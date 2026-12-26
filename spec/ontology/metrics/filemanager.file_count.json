@@ -1,0 +1,43 @@
+{
+  "metric": "filemanager.file_count",
+  "version": "1.0.0",
+  "display_name": "文件数",
+  "business_definition": "当前用户可见的文件总数（fe_file_manager 未回收）",
+  "formula": "count(fe_file_manager where recycle_flag = '0' and tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "fileType",
+    "parentId"
+  ],
+  "source": {
+    "object_types": [
+      "FileRecord"
+    ],
+    "service": "file.list"
+  },
+  "exclusions": [
+    "回收站文件"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "filemanager-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "files": [
+          {
+            "recycleFlag": "0"
+          },
+          {
+            "recycleFlag": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "risk",
+    "recentAssessments"
+  ],
+  "properties": {
+    "risk": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "categoryName": {
+          "type": "string"
+        },
+        "dimension": {
+          "type": "string"
+        },
+        "riskLevel": {
+          "type": "string"
+        },
+        "inherentScore": {
+          "type": "integer"
+        },
+        "residualScore": {
+          "type": "integer"
+        },
+        "strategy": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "isKey": {
+          "type": "integer"
+        },
+        "ownerName": {
+          "type": "string"
+        },
+        "nextReviewAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "status"
+      ]
+    },
+    "recentAssessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "assessPeriod": {
+            "type": "string"
+          },
+          "assessorName": {
+            "type": "string"
+          },
+          "likelihood": {
+            "type": "integer"
+          },
+          "impact": {
+            "type": "integer"
+          },
+          "inherentScore": {
+            "type": "integer"
+          },
+          "residualLikelihood": {
+            "type": "integer"
+          },
+          "residualImpact": {
+            "type": "integer"
+          },
+          "residualScore": {
+            "type": "integer"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "assessedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

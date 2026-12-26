@@ -1,0 +1,111 @@
+{
+  "object_type": "AuditSodConflict",
+  "version": "1.0.0",
+  "display_name": "不相容职责（SoD）冲突",
+  "module": "flowengine-audit",
+  "table": "audit_sod_conflict",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ruleId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ruleName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "userName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "roleA",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "roleB",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "conflictDesc",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "riskLevel",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "handleMeasure",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "handler",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "waiveReason",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "OPEN",
+    "RESOLVED",
+    "WAIVED",
+    "IGNORED"
+  ],
+  "transitions": [],
+  "actions": [
+    "audit.sod.conflict.query"
+  ],
+  "events": []
+}

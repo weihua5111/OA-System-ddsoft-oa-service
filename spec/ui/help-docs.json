@@ -1,0 +1,59 @@
+{
+  "uiSchemaId": "help-docs",
+  "version": "1.0.0",
+  "featureId": "HELP-DOCS",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "HelpDocsConfig",
+    "metrics": [
+      "helpdocs.doc_count"
+    ],
+    "terms": [
+      "help_docs"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/help-docs",
+    "component": "src/views/help-docs/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "helpdocs.doc.list",
+      "columns": [
+        "fileName",
+        "fileType",
+        "createTime"
+      ]
+    },
+    {
+      "type": "ConfigPanel",
+      "source": "helpdocs.config.get",
+      "bindings": [
+        "config"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "helpdocs.doc.list",
+        "helpdocs.config.get"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "helpdocs.config.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "helpdocs.doc.list",
+    "config": "helpdocs.config.get",
+    "saveConfig": "helpdocs.config.save"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "term": "portal_banner_top",
+  "version": "1.0.0",
+  "display_name": "轮播/置顶/加精",
+  "definition": "信息门户文章的展示权重标记：轮播（bannerFlag）、置顶与加精（special），不改变审核状态",
+  "synonyms": [
+    "轮播",
+    "置顶",
+    "加精"
+  ],
+  "metric_refs": [
+    "infoportal.published_article_count"
+  ],
+  "related_object_types": [
+    "InfoPortalArticle"
+  ],
+  "owner": "info-portal-team"
+}

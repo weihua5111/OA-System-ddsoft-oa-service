@@ -1,0 +1,91 @@
+{
+  "check": "E-TRACE",
+  "feature": "INFO-PORTAL",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "InfoPortalArticlePublished"
+  ],
+  "requestKey": "oa-trace-infoportal-1798288791",
+  "anchorAction": "infoportal.article.publish",
+  "envelope": [
+    "eventId",
+    "eventType",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "payload.action",
+    "payload.requestKey",
+    "payload.paramsDigest",
+    "payload.resultDigest"
+  ],
+  "anchor": {
+    "executedSuccess": true,
+    "hitlId": "106",
+    "confirmCodeIssued": true,
+    "idempotentReplay": true,
+    "cleanupDone": true,
+    "bizRef": "2136804344686694400",
+    "steps": {
+      "first": {
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "state": "WAIT_CONFIRM",
+        "ms": 16.289
+      },
+      "confirm": {
+        "http": 200,
+        "code": 200,
+        "state": "APPROVED",
+        "ms": 16.318
+      },
+      "execute": {
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 37.849,
+        "msg": "操作成功"
+      },
+      "replay": {
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "idempotentReplay": true,
+        "ms": 17.245
+      }
+    }
+  },
+  "timestamp": "2026-12-26T20:40:30+08:00",
+  "status": "passed",
+  "rowsForRequestKey": 1,
+  "envelopeMatched": 1,
+  "duplicateRows": 0,
+  "samples": [
+    {
+      "eventId": "4320b589-707d-4d55-a209-e12dd6d67408",
+      "eventType": "InfoPortalArticlePublished",
+      "aggregateType": "InfoPortalArticle",
+      "aggregateId": "2136804344686694400",
+      "correlationId": "oa-trace-infoportal-1798288791",
+      "status": "NEW",
+      "createdAt": "2026-12-26 20:40:30.345576",
+      "payloadKeys": [
+        "action",
+        "actorId",
+        "agent",
+        "caller",
+        "paramsDigest",
+        "requestKey",
+        "resultDigest",
+        "risk",
+        "tenantId",
+        "version"
+      ],
+      "payloadAction": "infoportal.article.publish",
+      "payloadRequestKey": "oa-trace-infoportal-1798288791"
+    }
+  ],
+  "idempotentReplay": true,
+  "measurement": "真实确认型写动作（/action/invoke → HITL APPROVE → 同 requestKey 带确认码执行）后，按 correlation_id=requestKey 核对 sys_event_outbox：事件类型、eventId、payload 摘要与唯一性",
+  "task": "D2-09-03"
+}

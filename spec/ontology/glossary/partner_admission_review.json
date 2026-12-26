@@ -1,0 +1,17 @@
+{
+  "term": "partner_admission_review",
+  "version": "1.0.0",
+  "display_name": "伙伴准入审核结论",
+  "definition": "对已提交准入申请给出通过/驳回结论的受控审批动作；通过联动主档 qualified 与角色 active，驳回仅置申请 rejected，意见必填且按 requestKey 幂等",
+  "synonyms": [
+    "准入审批",
+    "准入结论"
+  ],
+  "metric_refs": [
+    "partner.admission.pending_count"
+  ],
+  "related_object_types": [
+    "FePartnerAdmission"
+  ],
+  "owner": "partner-team"
+}

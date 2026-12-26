@@ -1,0 +1,28 @@
+{
+  "agent": "studio-design-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-STUDIO-001",
+  "display_name": "设计编排数字员工",
+  "mission": "在授权范围内按自然语言生成 Studio 页面草稿与文案候选，解释差异并组织人工确认；不直接修改页面",
+  "allowed_actions": [
+    "studio.ai.draft.list",
+    "studio.ai.draft.detail",
+    "studio.ai.draft.apply",
+    "studio.ai.draft.rollback",
+    "studio.page.patch"
+  ],
+  "denied_actions": ["studio.collab.member.role", "studio.collab.share", "studio.release.rollback"],
+  "max_risk": "L2",
+  "requires_human_for": ["L2", "L3", "L4"],
+  "budget": {
+    "max_steps": 20,
+    "max_tokens_per_task": 12000,
+    "max_cost_cny_per_day": 100,
+    "max_duration_seconds": 320
+  },
+  "memory_scope": "tenant+studio_draft",
+  "knowledge_scopes": ["studio-component-spec", "studio-design-guide"],
+  "kpi": { "task_success_rate": ">=0.90", "unauthorized_action_rate": 0, "direct_page_write": 0 },
+  "eval_suite": "spec/evals/studio-design-assistant/cases.json",
+  "owner": "studio-team"
+}

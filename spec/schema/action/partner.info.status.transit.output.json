@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "requestKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reasonCode": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotent": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

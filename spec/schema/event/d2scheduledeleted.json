@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "action",
+    "requestKey",
+    "tenantId"
+  ],
+  "properties": {
+    "event": {
+      "type": "string"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "aggregateId": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string"
+    },
+    "body": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

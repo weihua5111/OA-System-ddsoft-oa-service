@@ -1,0 +1,50 @@
+{
+  "rule": "helpdocs.config.save.guard",
+  "version": "1.0.0",
+  "display_name": "帮文库配置保存守卫",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "config"
+  ],
+  "condition": "helpdocs.config.save invoked",
+  "consequences": [
+    {
+      "require_permission": "system:config:edit"
+    },
+    {
+      "require_non_empty": "config"
+    }
+  ],
+  "priority": 100,
+  "owner": "help-docs-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "system:config:edit"
+        ]
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": []
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

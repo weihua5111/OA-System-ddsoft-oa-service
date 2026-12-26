@@ -1,0 +1,45 @@
+{
+  "metric": "infoportal.published_article_count",
+  "version": "1.0.0",
+  "display_name": "门户已发布文章数",
+  "business_definition": "信息门户审核通过且未删除的文章数（info_article）",
+  "formula": "count(info_article where audit_status = '1' and del_flag = '0' and tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "columnId",
+    "classId"
+  ],
+  "source": {
+    "object_types": [
+      "InfoPortalArticle"
+    ],
+    "service": "infoportal.article.list"
+  },
+  "exclusions": [
+    "待审",
+    "已拒绝",
+    "已删除"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "info-portal-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "articles": [
+          {
+            "auditStatus": "1"
+          },
+          {
+            "auditStatus": "0"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "object_type": "HelpDocsConfig",
+  "version": "1.0.0",
+  "display_name": "帮文库首页配置",
+  "module": "flowengine-configuration",
+  "table": "sys_personal_config",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "configKey",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "help_docs_config"
+      ]
+    },
+    {
+      "name": "configValue",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "updatedBy",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "updatedAt",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "DEFAULT",
+    "CONFIGURED"
+  ],
+  "transitions": [
+    {
+      "from": "DEFAULT",
+      "to": "CONFIGURED",
+      "action": "helpdocs.config.save"
+    },
+    {
+      "from": "CONFIGURED",
+      "to": "CONFIGURED",
+      "action": "helpdocs.config.save"
+    }
+  ],
+  "actions": [
+    "helpdocs.config.get",
+    "helpdocs.config.save"
+  ],
+  "events": [
+    "HelpDocsConfigSaved"
+  ],
+  "context_providers": [
+    "context.helpdocs.config"
+  ],
+  "relations": [],
+  "owner": "help-docs-team"
+}

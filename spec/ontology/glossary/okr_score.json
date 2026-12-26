@@ -1,0 +1,16 @@
+{
+  "term": "okr_score",
+  "version": "1.0.0",
+  "display_name": "评分",
+  "definition": "对目标与 KR 的最终打分，定稿前需确认且 AI 不得自行改分",
+  "synonyms": [
+    "OKR 评分"
+  ],
+  "metric_refs": [
+    "okr.dashboard.kr_achievement_rate"
+  ],
+  "related_object_types": [
+    "D5OkrObjective"
+  ],
+  "owner": "okr-team"
+}

@@ -1,0 +1,18 @@
+{
+  "term": "personal_calendar_event",
+  "version": "1.0.0",
+  "display_name": "个人日程",
+  "definition": "当前员工在个人日历（fe_oa_calendar_event）中创建或作为协同人参与的日程",
+  "synonyms": [
+    "日程",
+    "我的日程"
+  ],
+  "metric_refs": [
+    "calendar.event_count",
+    "calendar.today_event_count"
+  ],
+  "related_object_types": [
+    "CalendarEvent"
+  ],
+  "owner": "calendar-team"
+}

@@ -1,0 +1,17 @@
+{
+  "term": "partner_status_transit",
+  "version": "1.0.0",
+  "display_name": "伙伴主档状态迁移",
+  "definition": "伙伴主档生命周期状态机（potential→registered→auditing→qualified→frozen→blacklisted→exited，exited 终态）的受控迁移写操作，必经 partner.info.status.transit 并写审计与 Outbox 事件",
+  "synonyms": [
+    "伙伴状态流转",
+    "伙伴生命周期状态迁移"
+  ],
+  "metric_refs": [
+    "partner.info.qualified_rate"
+  ],
+  "related_object_types": [
+    "FePartner"
+  ],
+  "owner": "partner-team"
+}

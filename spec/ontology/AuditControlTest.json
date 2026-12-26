@@ -1,0 +1,104 @@
+{
+  "object_type": "AuditControlTest",
+  "version": "1.0.0",
+  "display_name": "控制测试",
+  "module": "flowengine-audit",
+  "table": "audit_control_test",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "controlId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "controlName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "testType",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "sampleSize",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deviationCount",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "conclusion",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isKeyControl",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deficiencyCandidate",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "EXECUTING",
+    "SUBMITTED",
+    "REVIEWED"
+  ],
+  "transitions": [],
+  "actions": [
+    "audit.test.query"
+  ],
+  "events": []
+}

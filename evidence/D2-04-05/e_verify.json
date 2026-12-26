@@ -1,0 +1,14 @@
+{
+  "task": "D2-04-05",
+  "status": "passed",
+  "commit": "4b4ed0a14e2978a2847346ce3f73eae39a91a4f7",
+  "verifiedAt": "2026-12-26T20:41:59+08:00",
+  "checks": [
+    {
+      "name": "calendar-eval-sec-perf",
+      "ok": true,
+      "output": "CALENDAR-RILI 评测/安全/性能/双轨/追踪证据全部通过"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

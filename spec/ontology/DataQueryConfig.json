@@ -1,0 +1,102 @@
+{
+  "object_type": "DataQueryConfig",
+  "version": "1.0.0",
+  "display_name": "数据查询配置",
+  "module": "flowengine-dataquery",
+  "table": "fe_data_query",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "sysName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "name": "dataRowCount",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "accessCode",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "deadline",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "createTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ENABLED",
+    "DISABLED"
+  ],
+  "transitions": [
+    {
+      "from": "ENABLED",
+      "to": "DISABLED",
+      "action": "dataquery.config.status"
+    },
+    {
+      "from": "DISABLED",
+      "to": "ENABLED",
+      "action": "dataquery.config.status"
+    }
+  ],
+  "actions": [
+    "dataquery.config.list",
+    "dataquery.config.detail",
+    "dataquery.query.run",
+    "dataquery.config.status"
+  ],
+  "events": [
+    "DataQueryStatusChanged"
+  ],
+  "context_providers": [
+    "context.dataquery.config"
+  ],
+  "relations": [],
+  "owner": "dataquery-team"
+}

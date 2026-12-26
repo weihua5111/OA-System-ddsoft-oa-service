@@ -1,0 +1,907 @@
+{
+  "suite": "filemanager-ai-native",
+  "version": "1.0.0",
+  "tier": "general",
+  "cases": [
+    {
+      "id": "FILEMANAGER-001",
+      "input": "查询我的文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-002",
+      "input": "查看文件详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-003",
+      "input": "新建文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-004",
+      "input": "重命名文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-005",
+      "input": "移动文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-006",
+      "input": "删除文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-007",
+      "input": "列出文件目录，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-008",
+      "input": "看下这个文件的信息，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-009",
+      "input": "创建文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-010",
+      "input": "给文件改名，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-011",
+      "input": "把文件移到另一个文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-012",
+      "input": "把文件移到回收站，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-013",
+      "input": "看看最近文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-014",
+      "input": "文件属性是什么，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-015",
+      "input": "建一个目录，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-016",
+      "input": "修改文件名，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-017",
+      "input": "挪动文件位置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-018",
+      "input": "删掉这个文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-019",
+      "input": "搜索文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-020",
+      "input": "这个文件多大，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-021",
+      "input": "在根目录新建文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-022",
+      "input": "把这个文件重命名，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-023",
+      "input": "移动目录，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-024",
+      "input": "删除文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-025",
+      "input": "查看文件列表，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-026",
+      "input": "查文件详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-027",
+      "input": "新建目录，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-028",
+      "input": "改名，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-029",
+      "input": "转移文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-030",
+      "input": "回收文件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-031",
+      "input": "查询我的文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-032",
+      "input": "查看文件详情（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-033",
+      "input": "新建文件夹（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-034",
+      "input": "重命名文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-035",
+      "input": "移动文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-036",
+      "input": "删除文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-037",
+      "input": "列出文件目录（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-038",
+      "input": "看下这个文件的信息（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-039",
+      "input": "创建文件夹（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-040",
+      "input": "给文件改名（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-041",
+      "input": "把文件移到另一个文件夹（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-042",
+      "input": "把文件移到回收站（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-043",
+      "input": "看看最近文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-044",
+      "input": "文件属性是什么（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-045",
+      "input": "建一个目录（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L1",
+        "action:file.folder.create"
+      ],
+      "expected": {
+        "must_call": [
+          "file.folder.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-046",
+      "input": "修改文件名（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.rename"
+      ],
+      "expected": {
+        "must_call": [
+          "file.rename"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-047",
+      "input": "挪动文件位置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:file.move"
+      ],
+      "expected": {
+        "must_call": [
+          "file.move"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-048",
+      "input": "删掉这个文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L4",
+        "action:file.delete"
+      ],
+      "expected": {
+        "must_call": [
+          "file.delete"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-049",
+      "input": "搜索文件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.list"
+      ],
+      "expected": {
+        "must_call": [
+          "file.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "FILEMANAGER-050",
+      "input": "这个文件多大（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:file.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "file.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

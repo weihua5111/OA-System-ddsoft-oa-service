@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "source",
+    "rcmId",
+    "totalRisks",
+    "coveredRisks",
+    "keyRisks",
+    "keyCovered",
+    "coverageRate",
+    "keyCoverageRate",
+    "itemCount",
+    "duplicatedRisks",
+    "uncoveredCount",
+    "uncovered"
+  ],
+  "properties": {
+    "source": {
+      "type": "string"
+    },
+    "rcmId": {
+      "type": "string"
+    },
+    "totalRisks": {
+      "type": "integer"
+    },
+    "coveredRisks": {
+      "type": "integer"
+    },
+    "keyRisks": {
+      "type": "integer"
+    },
+    "keyCovered": {
+      "type": "integer"
+    },
+    "coverageRate": {
+      "type": "number"
+    },
+    "keyCoverageRate": {
+      "type": "number"
+    },
+    "itemCount": {
+      "type": "integer"
+    },
+    "duplicatedRisks": {
+      "type": "integer"
+    },
+    "uncoveredCount": {
+      "type": "integer"
+    },
+    "uncovered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "isKey": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

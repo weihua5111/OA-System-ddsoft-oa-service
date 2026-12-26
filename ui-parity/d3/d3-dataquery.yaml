@@ -1,0 +1,19 @@
+suite: dataquery-parity
+version: "1.0.0"
+cases:
+  - id: parity-dataquery-config-list
+    classic: "/data-query/list"
+    agentAction: dataquery.config.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-dataquery-config-detail
+    classic: "/data-query/list"
+    agentAction: dataquery.config.detail
+    assert: [object_fields_equal, audit_present]
+  - id: parity-dataquery-query-run
+    classic: "/data-query/open"
+    agentAction: dataquery.query.run
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-dataquery-config-status
+    classic: "/data-query/list"
+    agentAction: dataquery.config.status
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

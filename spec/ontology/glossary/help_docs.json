@@ -1,0 +1,18 @@
+{
+  "term": "help_docs",
+  "version": "1.0.0",
+  "display_name": "帮文库",
+  "definition": "基于文件管理 fe_file_manager 的文档分享平台；首页配置存于 sys_personal_config 的 help_docs_config 键，配置只决定首页展示哪些文件夹，不改变文档本身可见范围",
+  "synonyms": [
+    "帮文库",
+    "文库首页"
+  ],
+  "metric_refs": [
+    "helpdocs.doc_count"
+  ],
+  "related_object_types": [
+    "HelpDocsConfig",
+    "HelpDoc"
+  ],
+  "owner": "help-docs-team"
+}

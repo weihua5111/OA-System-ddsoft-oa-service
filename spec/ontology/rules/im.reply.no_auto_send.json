@@ -1,0 +1,20 @@
+{
+  "rule": "im.reply.no_auto_send",
+  "version": "1.0.0",
+  "display_name": "AI 回复草稿禁止自动发送",
+  "scope": {"domain": "D2", "org": "*", "effective_from": "2026-12-26"},
+  "kind": "POLICY",
+  "facts": ["action.capability_type", "action.code", "subject.confirmed"],
+  "condition": "action.capability_type == 'DRAFT' && action.code == 'im.reply.draft'",
+  "consequences": [
+    {"forbid": ["im.message.send", "sendMessageBody"], "agent_allowed": false},
+    {"require": ["human_fill_input", "human_confirm_send"]}
+  ],
+  "priority": 200,
+  "owner": "d2-workbench-team",
+  "tests": [
+    {"given": {"capability_type": "DRAFT", "code": "im.reply.draft"}, "expect": {"auto_send": false}},
+    {"given": {"capability_type": "COMMAND", "code": "im.message.send"}, "expect": {"auto_send": false, "requires_confirmation": true}}
+  ],
+  "rollback": {"previous_version": "1.0.0", "strategy": "version_switch"}
+}

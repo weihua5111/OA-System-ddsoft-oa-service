@@ -1,0 +1,46 @@
+{
+  "object_type": "StudioAiDraft",
+  "version": "1.0.0",
+  "display_name": "Studio AI 生成草稿",
+  "module": "flowengine-studio",
+  "table": "studio_ai_draft",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false },
+    { "name": "projectId", "type": "long", "required": true, "pii": false },
+    { "name": "pageId", "type": "long", "required": true, "pii": false },
+    { "name": "taskType", "type": "string", "required": true, "pii": false },
+    { "name": "uiMode", "type": "string", "required": false, "pii": false },
+    { "name": "providerId", "type": "string", "required": false, "pii": false },
+    { "name": "prompt", "type": "string", "required": true, "sensitive": true },
+    { "name": "baseRevision", "type": "int", "required": true, "pii": false },
+    { "name": "status", "type": "enum", "values": ["DRAFT", "APPLIED", "REVERTED"], "required": true, "pii": false },
+    { "name": "resultJson", "type": "string", "required": true, "pii": false },
+    { "name": "previewJson", "type": "string", "required": true, "pii": false },
+    { "name": "appliedRevision", "type": "int", "required": false, "pii": false },
+    { "name": "rollbackVersionId", "type": "long", "required": false, "pii": false },
+    { "name": "appliedVersionId", "type": "long", "required": false, "pii": false },
+    { "name": "version", "type": "int", "required": true, "pii": false },
+    { "name": "createdBy", "type": "long", "required": true, "pii": false },
+    { "name": "createdAt", "type": "datetime", "required": true, "pii": false },
+    { "name": "updatedAt", "type": "datetime", "required": true, "pii": false }
+  ],
+  "states": ["DRAFT", "APPLIED", "REVERTED"],
+  "transitions": [
+    { "from": "DRAFT", "to": "APPLIED", "action": "studio.ai.draft.apply" },
+    { "from": "APPLIED", "to": "REVERTED", "action": "studio.ai.draft.rollback" }
+  ],
+  "actions": [
+    "studio.ai.draft.list",
+    "studio.ai.draft.detail",
+    "studio.ai.draft.apply",
+    "studio.ai.draft.rollback"
+  ],
+  "events": ["StudioAiDraftApplied", "StudioAiDraftReverted"],
+  "context_providers": ["studio.ai.draft.context"],
+  "relations": [],
+  "owner": "studio-team"
+}

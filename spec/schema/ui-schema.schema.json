@@ -9,6 +9,15 @@
     "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "featureId": { "type": "string" },
     "mode": { "type": "string", "enum": ["generative", "deterministic", "hybrid"] },
+    "semanticRefs": {
+      "type": "object",
+      "properties": {
+        "objectType": { "type": "string" },
+        "metrics": { "type": "array", "items": { "type": "string" } },
+        "terms": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
     "fallback": {
       "type": "object",
       "required": ["classicRoute", "component"],

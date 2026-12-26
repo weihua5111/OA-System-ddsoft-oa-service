@@ -1,0 +1,33 @@
+{
+  "metric": "helpdocs.favorite_count",
+  "version": "1.0.0",
+  "display_name": "帮文库收藏数",
+  "business_definition": "当前用户收藏的帮文库文档数量",
+  "formula": "count(fe_file_manager_favorite where user_id = :userId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "fileType"
+  ],
+  "source": {
+    "object_types": [
+      "HelpDoc"
+    ],
+    "service": "helpdocs.doc.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "help-docs-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "favorites": 1
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

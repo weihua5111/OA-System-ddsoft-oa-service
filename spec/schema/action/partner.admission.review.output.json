@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "decision",
+    "requestKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "rejected"
+      ]
+    },
+    "requestKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotent": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

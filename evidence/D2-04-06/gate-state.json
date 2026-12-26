@@ -1,0 +1,2055 @@
+{
+  "task": "D2-04-06",
+  "check": "GATE-STATE",
+  "moduleKey": "calendar",
+  "feature": "CALENDAR-RILI",
+  "verifiedAt": "2026-12-26T20:38:06+08:00",
+  "governance": {
+    "success": true,
+    "enabled": true,
+    "stage": "G2",
+    "rollbackSeconds": "300",
+    "disabledActions": [
+      "calendar.event.update",
+      "calendar.event.delete",
+      "file.rename",
+      "file.move",
+      "file.delete",
+      "infoportal.article.update",
+      "d50302.okr.score.finalize"
+    ],
+    "allowedActions": [
+      "calendar.event.list",
+      "helpdocs.config.get",
+      "helpdocs.doc.list",
+      "file.list",
+      "file.detail",
+      "infoportal.article.list",
+      "infoportal.article.detail",
+      "dataquery.config.list",
+      "dataquery.config.detail",
+      "dataquery.query.run",
+      "okr.cycle.list",
+      "okr.objective.list",
+      "d50301.okr.query",
+      "d50302.okr.review.query",
+      "calendar.event.create",
+      "helpdocs.config.save",
+      "file.folder.create",
+      "infoportal.article.publish",
+      "dataquery.config.status",
+      "d50301.okr.align"
+    ],
+    "dryRunOnlyActions": [],
+    "grayTenants": [],
+    "grayDeptIds": [],
+    "grayRoleKeys": [],
+    "fallbackClassicRoutes": {
+      "calendar": "/rili-calendar",
+      "filemanager": "/filemanager/filemanager",
+      "helpdocs": "/help-docs",
+      "infoportal": "/info/portal",
+      "dataquery": "/data-query/list",
+      "okr": "/okr/dashboards"
+    },
+    "carryContextOnHandoff": true,
+    "runtimeOverride": false,
+    "updatedAt": "2026-12-26T20:38:06.6771261",
+    "updatedBy": "1",
+    "audit": [
+      {
+        "at": "2026-12-26T20:34:34.4505182",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "infoportal.article.publish"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:34.7487031",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "infoportal.article.publish"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:35.0062298",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:35.5737246",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:35.8485701",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:36.1283259",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:36.4100136",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:36.6886867",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:38.373302",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:39.7764541",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:40.0619429",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G0",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:40.7693802",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G0",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G1",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:41.5505447",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G1",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:42.5138174",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "dataquery.config.status"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:42.7948856",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "dataquery.config.status"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:43.0738726",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:43.6361198",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:43.9153208",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:44.2003093",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:44.4852856",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:44.917579",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:46.4716805",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:48.2209717",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:48.5030789",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G0",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:49.2026207",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G0",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G1",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:49.9029722",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G1",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:51.0270546",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "d50301.okr.align"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:51.3080164",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "d50301.okr.align"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:51.730309",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:52.3032466",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:52.5688059",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:52.8503613",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:53.133942",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:53.4155742",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:55.153322",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:34:56.275302",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:37:57.2326376",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:37:58.7744597",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G0",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:37:59.4759478",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G0",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G1",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:00.1860326",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G1",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:01.3029574",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "calendar.event.create"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:01.6340589",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize",
+            "calendar.event.create"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:01.9202945",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:02.4709136",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "__999999999__"
+          ],
+          "grayRoleKeys": [
+            "__no_such_role__"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:02.7753704",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "000000"
+          ],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:03.0326097",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:03.3116391",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": [
+            "superadmin"
+          ]
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:03.5927547",
+        "by": "1",
+        "action": "update",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [
+            "__no_such_tenant__"
+          ],
+          "grayDeptIds": [
+            "103"
+          ],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:05.2998176",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": false,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      },
+      {
+        "at": "2026-12-26T20:38:06.6771261",
+        "by": "1",
+        "action": "reset",
+        "before": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        },
+        "after": {
+          "enabled": true,
+          "stage": "G2",
+          "disabledActions": [
+            "calendar.event.update",
+            "calendar.event.delete",
+            "file.rename",
+            "file.move",
+            "file.delete",
+            "infoportal.article.update",
+            "d50302.okr.score.finalize"
+          ],
+          "grayTenants": [],
+          "grayDeptIds": [],
+          "grayRoleKeys": []
+        }
+      }
+    ]
+  },
+  "module": {
+    "classicRoute": "/rili-calendar",
+    "readAction": "calendar.event.list",
+    "writeAction": "calendar.event.create",
+    "disabledAction": "calendar.event.update"
+  },
+  "status": "passed"
+}

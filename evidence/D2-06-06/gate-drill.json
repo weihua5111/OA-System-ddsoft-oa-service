@@ -1,0 +1,89 @@
+{
+  "task": "D2-06-06",
+  "check": "GATE-DRILL",
+  "verifiedAt": "2026-12-26T17:05:30+08:00",
+  "rollbackWindowSeconds": 300,
+  "drillDurationSeconds": 157.9,
+  "rolledBackWithinWindow": true,
+  "scenarios": [
+    {
+      "scenario": "g0",
+      "port": 8093,
+      "env": {
+        "IM_AI_NATIVE_STAGE": "G0"
+      },
+      "started": true,
+      "checks": [
+        {
+          "name": "G0_stage",
+          "passed": true,
+          "actual": "G0"
+        },
+        {
+          "name": "G0_only_query_allowed",
+          "passed": true,
+          "allowedActions": [
+            "im.conversation.context",
+            "im.conversation.summary",
+            "im.message.todo.extract",
+            "im.message.sensitive.check"
+          ]
+        },
+        {
+          "name": "G0_draft_blocked",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "name": "G0_l0_query_ok",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "name": "G0_classic_chat_ok",
+          "passed": true,
+          "http": 200
+        }
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "disabled",
+      "port": 8094,
+      "env": {
+        "IM_AI_NATIVE_ENABLED": "false"
+      },
+      "started": true,
+      "checks": [
+        {
+          "name": "one_click_disabled",
+          "passed": true,
+          "actual": false
+        },
+        {
+          "name": "no_action_allowed",
+          "passed": true,
+          "allowedActions": []
+        },
+        {
+          "name": "summary_disabled",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "name": "draft_disabled",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "name": "classic_chat_100_percent_ok",
+          "passed": true,
+          "http": 200
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "status": "passed",
+  "note": "同一构建产物在 8093/8094 临时端口以 G0 / enabled=false 真实启动验证；主实例 8083 保持 G1，5 分钟内可回退到 G0 或关闭态。"
+}

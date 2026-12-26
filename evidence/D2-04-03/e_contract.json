@@ -1,0 +1,67 @@
+{
+  "task": "D2-04-03",
+  "check": "E-CONTRACT",
+  "feature": "CALENDAR-RILI",
+  "status": "passed",
+  "contracts": {
+    "actions": {
+      "calendar.event.list": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "calendar.event.create": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "D2ScheduleCreated"
+        ]
+      },
+      "calendar.event.update": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "D2ScheduleUpdated"
+        ]
+      },
+      "calendar.event.delete": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "D2ScheduleDeleted"
+        ]
+      }
+    },
+    "events": {
+      "D2ScheduleCreated": {
+        "manifest": true,
+        "schema": "spec/schema/event/d2schedulecreated.json",
+        "schema_exists": true
+      },
+      "D2ScheduleUpdated": {
+        "manifest": true,
+        "schema": "spec/schema/event/d2scheduleupdated.json",
+        "schema_exists": true
+      },
+      "D2ScheduleDeleted": {
+        "manifest": true,
+        "schema": "spec/schema/event/d2scheduledeleted.json",
+        "schema_exists": true
+      }
+    }
+  },
+  "detail": "CALENDAR-RILI 后端入网契约与运行证据校验全部通过",
+  "source": "scripts/ai-native/verify_oa_modules_ai_native.py"
+}

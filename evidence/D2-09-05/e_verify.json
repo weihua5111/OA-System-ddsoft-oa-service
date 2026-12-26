@@ -1,0 +1,14 @@
+{
+  "task": "D2-09-05",
+  "status": "passed",
+  "commit": "4b4ed0a14e2978a2847346ce3f73eae39a91a4f7",
+  "verifiedAt": "2026-12-26T20:42:05+08:00",
+  "checks": [
+    {
+      "name": "infoportal-eval-sec-perf",
+      "ok": true,
+      "output": "INFO-PORTAL 评测/安全/性能/双轨/追踪证据全部通过"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

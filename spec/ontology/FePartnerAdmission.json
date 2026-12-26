@@ -1,0 +1,176 @@
+{
+  "object_type": "FePartnerAdmission",
+  "version": "1.0.0",
+  "display_name": "伙伴准入申请",
+  "module": "flowengine-partner",
+  "table": "fe_partner_admission",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "partner-team",
+  "context_providers": [
+    "partner.admission.context",
+    "partner.scope.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "admissionNo",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "partnerId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "partnerName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "roleType",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "source",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "manual",
+        "import",
+        "invite",
+        "portal"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "cancelled"
+      ]
+    },
+    {
+      "name": "submitDate",
+      "type": "date",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "reviewBy",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "reviewTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "reviewOpinion",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "score",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "version",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "formData",
+      "type": "text",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "processInstId",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected",
+    "cancelled"
+  ],
+  "transitions": [
+    {
+      "from": "submitted",
+      "to": "approved",
+      "action": "partner.admission.review"
+    },
+    {
+      "from": "submitted",
+      "to": "rejected",
+      "action": "partner.admission.review"
+    }
+  ],
+  "actions": [
+    "partner.admission.list",
+    "partner.admission.review"
+  ],
+  "events": [
+    "PartnerAdmissionReviewed"
+  ]
+}

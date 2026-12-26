@@ -1,0 +1,52 @@
+{
+  "check": "E-PARITY",
+  "feature": "DATAQUERY",
+  "base": "http://127.0.0.1:8084",
+  "sharedPort": "ActionGateway → 领域应用服务",
+  "pairs": [
+    {
+      "action": "dataquery.config.detail",
+      "classic": "GET /data-query/manage/{id}",
+      "fields": {
+        "id": {
+          "action": "2122329370320138241",
+          "classic": "2122329370320138241",
+          "equal": true
+        },
+        "sysName": {
+          "action": "会员查询系统",
+          "classic": "会员查询系统",
+          "equal": true
+        },
+        "status": {
+          "action": "1",
+          "classic": "1",
+          "equal": true
+        },
+        "accessCode": {
+          "action": "f37nCdeQ",
+          "classic": "f37nCdeQ",
+          "equal": true
+        }
+      },
+      "consistent": true
+    },
+    {
+      "action": "dataquery.config.list",
+      "classic": "GET /data-query/manage/list",
+      "fields": {
+        "actionCount": 1,
+        "actionTotal": "1",
+        "classicCode": 200,
+        "classicDataPresent": false
+      },
+      "consistent": true,
+      "note": "经典列表接口返回 data 为空，分页包装口径差异，仅以详情双轨为准"
+    }
+  ],
+  "consistent": true,
+  "status": "passed",
+  "measurement": "同一业务口径下 /action/invoke 与经典 REST 双轨比对（字段级），均打真实 8083/被测实例",
+  "timestamp": "2026-12-26T20:40:43+08:00",
+  "task": "D3-07-05"
+}

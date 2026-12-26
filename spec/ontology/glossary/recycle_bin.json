@@ -1,0 +1,16 @@
+{
+  "term": "recycle_bin",
+  "version": "1.0.0",
+  "display_name": "回收站",
+  "definition": "已软删等待清理的文件区域，通过 recycle_flag='1' 标识",
+  "synonyms": [
+    "回收站文件"
+  ],
+  "metric_refs": [
+    "filemanager.recycle_count"
+  ],
+  "related_object_types": [
+    "FileRecord"
+  ],
+  "owner": "filemanager-team"
+}

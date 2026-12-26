@@ -1,0 +1,111 @@
+{
+  "object_type": "AuditCsaTask",
+  "version": "1.0.0",
+  "display_name": "CSA 自评任务",
+  "module": "flowengine-audit",
+  "table": "audit_csa_task",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "taskNo",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "schemeId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "respondentOrgName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "processName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "controlId",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "controlName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "respondentName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "totalScore",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "questionCount",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "answeredCount",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "SUBMITTED",
+    "REVIEWED",
+    "RETURNED"
+  ],
+  "transitions": [],
+  "actions": [
+    "audit.csa.query"
+  ],
+  "events": []
+}

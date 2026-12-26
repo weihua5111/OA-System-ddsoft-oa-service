@@ -1,0 +1,15 @@
+{
+  "policy": "calendar.event.delete",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "CalendarEvent"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:schedule:edit'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：task:schedule:edit，无法执行 calendar.event.delete",
+  "audit": true
+}

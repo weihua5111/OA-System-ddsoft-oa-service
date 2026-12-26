@@ -1,0 +1,76 @@
+{
+  "task": "D5-03-04",
+  "check": "E-CONTRACT",
+  "feature": "OKR-DASHBOARDS",
+  "status": "passed",
+  "contracts": {
+    "actions": {
+      "okr.cycle.list": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "okr.objective.list": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "d50301.okr.query": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "d50302.okr.review.query": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "d50301.okr.align": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "D5OkrAligned"
+        ]
+      },
+      "d50302.okr.score.finalize": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L3",
+        "events": [
+          "D5OkrScoreFinalized"
+        ]
+      }
+    },
+    "events": {
+      "D5OkrAligned": {
+        "manifest": true,
+        "schema": "spec/schema/event/d5okraligned.json",
+        "schema_exists": true
+      },
+      "D5OkrScoreFinalized": {
+        "manifest": true,
+        "schema": "spec/schema/event/d5okrscorefinalized.json",
+        "schema_exists": true
+      }
+    }
+  },
+  "detail": "OKR-DASHBOARDS 后端入网契约与运行证据校验全部通过",
+  "source": "scripts/ai-native/verify_oa_modules_ai_native.py"
+}

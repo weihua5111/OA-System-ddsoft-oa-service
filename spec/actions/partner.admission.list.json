@@ -1,0 +1,47 @@
+{
+  "action": "partner.admission.list",
+  "version": "1.0.0",
+  "object_type": "FePartnerAdmission",
+  "display_name": "查询伙伴准入申请列表",
+  "business_definition": "按伙伴/关键字/状态/角色类型/来源/数据范围分页查询准入申请列表，口径与经典页 GET /partner/admission/list 完全一致；只读无副作用",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: partner:admission:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "partner_admin",
+    "business_admin"
+  ],
+  "permissions": [
+    "partner:admission:list"
+  ],
+  "data_scope": "tenant+scope",
+  "input_schema": "spec/schema/action/partner.admission.list.input.json",
+  "output_schema": "spec/schema/action/partner.admission.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

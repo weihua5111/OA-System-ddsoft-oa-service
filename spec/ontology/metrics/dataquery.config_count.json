@@ -1,0 +1,40 @@
+{
+  "metric": "dataquery.config_count",
+  "version": "1.0.0",
+  "display_name": "数据查询配置数",
+  "business_definition": "当前租户下数据查询配置总数（fe_data_query）",
+  "formula": "count(fe_data_query where tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "DataQueryConfig"
+    ],
+    "service": "dataquery.config.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "dataquery-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "configs": [
+          {
+            "status": "1"
+          },
+          {
+            "status": "0"
+          }
+        ]
+      },
+      "expect": {
+        "count": 2
+      }
+    }
+  ]
+}

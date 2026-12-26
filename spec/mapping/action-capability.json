@@ -1,12 +1,13 @@
 {
   "generatedBy": "scripts/ai-native/mapping_seed.py",
-  "decidedAt": "2026-12-24",
+  "decidedAt": "2026-12-26",
   "notes": [
     "mappings 为人工确认的契约动作与运行时能力码对应关系；命名不同源：契约用 domain.object.verb，运行时用 domain.verb。",
     "unimplemented_actions 为已声明的规划态契约，不计入门禁红项，但必须写明原因。",
     "unmapped_capabilities 为已声明暂未纳入契约的运行时能力。",
     "task.create 保留 OaActionGateway 版本（OaTaskOkrCapabilities），OaBizCapabilities 的直写版本已删除。",
-    "form.template.list 已拆为 org.form.template.list（form_design）与 project.form.template.list（fe_form_template）。"
+    "form.template.list 已拆为 org.form.template.list（form_design）与 project.form.template.list（fe_form_template）。",
+    "audit.* 14 个内控审计 AI Copilot 能力与同名动作契约一一映射（2026-12-26 补齐，action == capability_code）。"
   ],
   "sentinelToolCodes": [
     {
@@ -62,6 +63,62 @@
     {
       "action": "assistant.chat.delegate",
       "capability_code": "assistant.chat.delegate"
+    },
+    {
+      "action": "audit.control.query",
+      "capability_code": "audit.control.query"
+    },
+    {
+      "action": "audit.csa.query",
+      "capability_code": "audit.csa.query"
+    },
+    {
+      "action": "audit.dashboard.overview",
+      "capability_code": "audit.dashboard.overview"
+    },
+    {
+      "action": "audit.deficiency.action.verify",
+      "capability_code": "audit.deficiency.action.verify"
+    },
+    {
+      "action": "audit.deficiency.close",
+      "capability_code": "audit.deficiency.close"
+    },
+    {
+      "action": "audit.deficiency.query",
+      "capability_code": "audit.deficiency.query"
+    },
+    {
+      "action": "audit.rcm.coverage",
+      "capability_code": "audit.rcm.coverage"
+    },
+    {
+      "action": "audit.risk.assess",
+      "capability_code": "audit.risk.assess"
+    },
+    {
+      "action": "audit.risk.detail",
+      "capability_code": "audit.risk.detail"
+    },
+    {
+      "action": "audit.risk.heatmap",
+      "capability_code": "audit.risk.heatmap"
+    },
+    {
+      "action": "audit.risk.query",
+      "capability_code": "audit.risk.query"
+    },
+    {
+      "action": "audit.risk.status.change",
+      "capability_code": "audit.risk.status.change"
+    },
+    {
+      "action": "audit.sod.conflict.query",
+      "capability_code": "audit.sod.conflict.query"
+    },
+    {
+      "action": "audit.test.query",
+      "capability_code": "audit.test.query"
     },
     {
       "action": "automation.run",

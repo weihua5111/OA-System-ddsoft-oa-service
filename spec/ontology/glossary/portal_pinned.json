@@ -1,0 +1,16 @@
+{
+  "term": "portal_pinned",
+  "version": "1.0.0",
+  "display_name": "置顶文章",
+  "definition": "在信息门户栏目列表顶部固定展示的文章",
+  "synonyms": [
+    "置顶帖"
+  ],
+  "metric_refs": [
+    "infoportal.published_article_count"
+  ],
+  "related_object_types": [
+    "InfoPortalArticle"
+  ],
+  "owner": "info-portal-team"
+}

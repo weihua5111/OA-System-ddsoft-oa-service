@@ -1,0 +1,47 @@
+{
+  "action": "partner.info.stats",
+  "version": "1.0.0",
+  "object_type": "FePartner",
+  "display_name": "查询伙伴主档统计",
+  "business_definition": "按数据范围统计伙伴主档指标（总数/合格/待审/即将到期/年度金额），口径与经典页 GET /partner/info/stats 完全一致；只读无副作用",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: partner:info:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "partner_admin",
+    "business_admin"
+  ],
+  "permissions": [
+    "partner:info:list"
+  ],
+  "data_scope": "tenant+scope",
+  "input_schema": "spec/schema/action/partner.info.stats.input.json",
+  "output_schema": "spec/schema/action/partner.info.stats.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,0 +1,49 @@
+{
+  "action": "infoportal.article.publish",
+  "version": "1.0.0",
+  "object_type": "InfoPortalArticle",
+  "display_name": "发布信息门户文章",
+  "business_definition": "以当前用户身份发布信息门户文章（落真实表 info_article，审核状态由领域服务规则决定）；幂等键 requestKey，产生 Outbox 事件 InfoPortalArticlePublished",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: community:group:add"
+  ],
+  "effects": [
+    "InfoPortalArticle state mutated by infoportal.article.publish",
+    "emit InfoPortalArticlePublished"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "community:group:add"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/infoportal.article.publish.input.json",
+  "output_schema": "spec/schema/action/infoportal.article.publish.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "InfoPortalArticlePublished"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

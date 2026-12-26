@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "风险 ID，与 code 二选一"
+    },
+    "code": {
+      "type": "string",
+      "description": "风险编码，与 id 二选一"
+    },
+    "status": {
+      "type": "string",
+      "description": "目标状态：DRAFT/ASSESSED/ACTIVE/CLOSED/CANCELLED（需符合风险状态机流转）"
+    },
+    "reason": {
+      "type": "string",
+      "description": "变更原因"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "additionalProperties": false
+}

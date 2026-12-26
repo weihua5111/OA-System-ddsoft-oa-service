@@ -1,0 +1,98 @@
+{
+  "object_type": "CalendarEvent",
+  "version": "1.0.0",
+  "display_name": "个人日程事件",
+  "module": "flowengine-admin",
+  "table": "fe_oa_calendar_event",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "startTime",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "endTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "allDay",
+      "type": "boolean",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "content",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "ownerId",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "createTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "CANCELLED"
+  ],
+  "transitions": [
+    {
+      "from": "ACTIVE",
+      "to": "CANCELLED",
+      "action": "calendar.event.create"
+    }
+  ],
+  "actions": [
+    "calendar.event.list",
+    "calendar.event.create"
+  ],
+  "events": [
+    "D2ScheduleCreated"
+  ],
+  "context_providers": [
+    "calendar.event.list"
+  ],
+  "relations": [],
+  "owner": "calendar-team"
+}

@@ -1,0 +1,56 @@
+{
+  "check": "E-PARITY",
+  "feature": "FILEMANAGER",
+  "base": "http://127.0.0.1:8084",
+  "sharedPort": "ActionGateway → 领域应用服务",
+  "pairs": [
+    {
+      "action": "file.detail",
+      "classic": "GET /fe/file-manager/detail",
+      "fields": {
+        "fileName~fileName": {
+          "action": "fe5f4947a17fd2ac266610d2dc2e803556aee051cb6ee2bf80b8a764c826e78b(1).png",
+          "classic": "fe5f4947a17fd2ac266610d2dc2e803556aee051cb6ee2bf80b8a764c826e78b(1).png",
+          "equal": true
+        },
+        "fileSize~fileSize": {
+          "action": "55061",
+          "classic": "55061",
+          "equal": true
+        },
+        "suffix~fileSuffix": {
+          "action": "png",
+          "classic": "png",
+          "equal": true
+        }
+      },
+      "consistent": true
+    },
+    {
+      "action": "file.list",
+      "classic": "GET /fe/file-manager/search",
+      "fields": {
+        "count": {
+          "action": "203",
+          "classic": "203",
+          "equal": true
+        },
+        "pageLen": {
+          "action": 3,
+          "classic": 3,
+          "equal": true
+        },
+        "classicHttp": 200,
+        "classicCode": 200
+      },
+      "consistent": true,
+      "note": "file.list 走 FeFileQueryService.searchAllFiles 可见范围查询"
+    }
+  ],
+  "consistent": true,
+  "status": "passed",
+  "measurement": "同一业务口径下 /action/invoke 与经典 REST 双轨比对（字段级），均打真实 8083/被测实例",
+  "timestamp": "2026-12-26T20:41:51+08:00",
+  "task": "D2-08-03",
+  "governanceWindow": "受控验证窗口：OA_GOV_TEMP_OPEN=1，执行前将 governance.disabledActions 临时置空（全部模块动作放开）以覆盖默认关闭写动作的契约/安全矩阵，执行结束立即 reset 回默认关闭态"
+}

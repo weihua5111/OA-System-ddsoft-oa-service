@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/ai-native/evidence_claim_check.py",
-  "generatedAt": "2026-12-26T08:52:39+08:00",
+  "generatedAt": "2026-12-26T14:27:29+08:00",
   "mode": "strict",
   "declarationSource": "spec/tasks/declared-evidence.json",
   "rule": "声明为 E2E / 评测 / 压测 / 真机验收的任务，不接受 E-C 证据（v5.2 B.5 / 9.2 / B.11 W0-02）",
@@ -11,15 +11,25 @@
     "taskCards": "spec/tasks/declared-evidence.json"
   },
   "counts": {
-    "evidenceDirs": 103,
+    "evidenceDirs": 105,
     "completed": 102,
-    "total": 103,
+    "total": 105,
     "pass": 101,
-    "warn": 0,
-    "fail": 2,
-    "violations": 2
+    "warn": 1,
+    "fail": 3,
+    "violations": 5
   },
   "violations": [
+    {
+      "task": "AI-GOV-LEDGER-01",
+      "evidenceGrade": null,
+      "declaredTypes": [],
+      "reasons": [
+        "summary.task=None 与目录名 'AI-GOV-LEDGER-01' 不一致",
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
+        "summary.status=None（非 passed）"
+      ]
+    },
     {
       "task": "AI-GOV-WRITE-01",
       "evidenceGrade": null,
@@ -42,6 +52,27 @@
     }
   ],
   "tasks": [
+    {
+      "task": "AI-GOV-LEDGER-01",
+      "dir": "evidence/AI-GOV-LEDGER-01",
+      "taskField": null,
+      "inCompleted": false,
+      "status": null,
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "summary.task=None 与目录名 'AI-GOV-LEDGER-01' 不一致",
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
+        "summary.status=None（非 passed）"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
     {
       "task": "AI-GOV-WRITE-01",
       "dir": "evidence/AI-GOV-WRITE-01",
@@ -1920,6 +1951,34 @@
       "verdict": "PASS",
       "violations": [],
       "warnings": []
+    },
+    {
+      "task": "D4-05-01",
+      "dir": "evidence/D4-05-01",
+      "taskField": null,
+      "inCompleted": false,
+      "status": null,
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D4-05-01/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "缺少 summary.json"
+      ]
     },
     {
       "task": "D5-01-01",

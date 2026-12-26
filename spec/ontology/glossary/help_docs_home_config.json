@@ -1,0 +1,16 @@
+{
+  "term": "help_docs_home_config",
+  "version": "1.0.0",
+  "display_name": "帮文库首页配置",
+  "definition": "帮文库首页展示配置，存放在 sys_personal_config 的 help_docs_config 键（整份 JSON）",
+  "synonyms": [
+    "首页配置"
+  ],
+  "metric_refs": [
+    "helpdocs.doc_count"
+  ],
+  "related_object_types": [
+    "HelpDocsConfig"
+  ],
+  "owner": "help-docs-team"
+}

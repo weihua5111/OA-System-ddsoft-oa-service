@@ -1,0 +1,61 @@
+{
+  "rule": "infoportal.article.publish.guard",
+  "version": "1.0.0",
+  "display_name": "信息门户文章发布守卫",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "articleTitle",
+    "articleContent"
+  ],
+  "condition": "infoportal.article.publish invoked",
+  "consequences": [
+    {
+      "require_permission": "community:group:add"
+    },
+    {
+      "require_non_empty": "articleTitle"
+    },
+    {
+      "require_non_empty": "articleContent"
+    },
+    {
+      "require_human_confirmation": true
+    }
+  ],
+  "priority": 100,
+  "owner": "info-portal-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "community:group:add"
+        ],
+        "articleTitle": "标题",
+        "articleContent": "<p>正文</p>"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "articleTitle": "标题",
+        "articleContent": "正文"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

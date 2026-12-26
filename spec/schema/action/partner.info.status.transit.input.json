@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "reason",
+    "requestKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "potential",
+        "registered",
+        "auditing",
+        "qualified",
+        "frozen",
+        "blacklisted",
+        "exited"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reasonCode": {
+      "type": "string",
+      "enum": [
+        "quota_exceeded",
+        "credit_exceeded",
+        "compliance_frozen",
+        "risk_review",
+        "no_business",
+        "contract_expired",
+        "manual",
+        "blacklist"
+      ]
+    },
+    "requestKey": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

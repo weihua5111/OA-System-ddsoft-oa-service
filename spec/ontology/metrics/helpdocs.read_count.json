@@ -1,0 +1,36 @@
+{
+  "metric": "helpdocs.read_count",
+  "version": "1.0.0",
+  "display_name": "帮文库文档阅读数",
+  "business_definition": "帮文库文档累计阅读次数（汇总 fe_file_manager.browse_count）",
+  "formula": "sum(fe_file_manager.browse_count where tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "fileType"
+  ],
+  "source": {
+    "object_types": [
+      "HelpDoc"
+    ],
+    "service": "helpdocs.doc.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "help-docs-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "browseCounts": [
+          3,
+          4
+        ]
+      },
+      "expect": {
+        "sum": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "object_type": "InfoPortalArticle",
+  "version": "1.0.0",
+  "display_name": "信息门户文章",
+  "module": "flowengine-community",
+  "table": "info_article",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "articleTitle",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "articleContent",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "columnId",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "classId",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "auditStatus",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "userName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "readCount",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "bannerFlag",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isTop",
+      "type": "boolean",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isFeatured",
+      "type": "boolean",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "PENDING_AUDIT",
+    "PUBLISHED",
+    "REJECTED"
+  ],
+  "transitions": [
+    {
+      "from": "PENDING_AUDIT",
+      "to": "PUBLISHED",
+      "action": "infoportal.article.publish"
+    },
+    {
+      "from": "PENDING_AUDIT",
+      "to": "REJECTED",
+      "action": "infoportal.article.publish"
+    }
+  ],
+  "actions": [
+    "infoportal.article.list",
+    "infoportal.article.detail",
+    "infoportal.article.publish"
+  ],
+  "events": [
+    "InfoPortalArticlePublished"
+  ],
+  "context_providers": [
+    "context.infoportal.article"
+  ],
+  "relations": [],
+  "owner": "info-portal-team"
+}

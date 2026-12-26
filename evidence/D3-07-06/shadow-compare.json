@@ -1,0 +1,42 @@
+{
+  "check": "SHADOW-COMPARE",
+  "task": "D3-07-06",
+  "module": "dataquery",
+  "feature": "DATAQUERY",
+  "base": "http://127.0.0.1:8084",
+  "action": "dataquery.config.status",
+  "classic": "POST /data-query/manage/status",
+  "fieldsCompared": [
+    "status"
+  ],
+  "comparisons": {
+    "status": {
+      "ai": "0",
+      "classic": "0",
+      "equal": true
+    }
+  },
+  "consistent": true,
+  "shadow": {
+    "consistent": true,
+    "diffs": [],
+    "ai": {
+      "status": "0"
+    },
+    "classic": {
+      "status": "0"
+    },
+    "aiExecuted": true,
+    "aiStatus": "SUCCESS",
+    "aiHitlId": "99",
+    "classicExecuted": true,
+    "cleanup": {
+      "ai": true,
+      "classic": true,
+      "restored": true
+    },
+    "note": "AI dataquery.config.status 与经典 POST /data-query/manage/status 从同一初态切到同一目标态，读回经典详情比对 status"
+  },
+  "status": "passed",
+  "timestamp": "2026-12-26T20:38:39+08:00"
+}

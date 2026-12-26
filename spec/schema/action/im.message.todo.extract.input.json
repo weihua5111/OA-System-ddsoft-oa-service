@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["sessionId"],
+  "properties": {
+    "sessionId": {"type": "string", "minLength": 1, "maxLength": 128, "description": "IM 会话ID，必填"},
+    "sessionType": {"type": "string", "enum": ["friend", "group"], "description": "会话类型，默认 friend"},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "读取最近消息条数，默认 20"}
+  },
+  "additionalProperties": false
+}

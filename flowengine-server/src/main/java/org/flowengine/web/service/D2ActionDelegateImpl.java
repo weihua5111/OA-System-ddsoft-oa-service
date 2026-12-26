@@ -7,6 +7,7 @@ import org.flowengine.admin.application.home.dto.SaveHomePanelRequest;
 import org.flowengine.admin.application.oa.project.service.OaCalendarAppService;
 import org.flowengine.admin.application.oa.project.dto.CalendarEventSaveRequest;
 import org.flowengine.application.im.service.ImMessageApplicationService;
+import org.flowengine.application.im.service.ImSensitiveWordService;
 import org.flowengine.answer.application.service.QuestionApplicationService;
 import org.flowengine.answer.application.dto.QuestionPublishCmd;
 import org.flowengine.common.core.exception.ServiceException;
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -44,6 +46,7 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
     private final ObjectProvider<ArchiveAppService> meetingArchive;
     private final ObjectProvider<ReservationAppService> reservation;
     private final ObjectProvider<ImMessageApplicationService> imMessage;
+    private final ObjectProvider<ImSensitiveWordService> imSensitiveWord;
     // notice.publish 现在委派到公告/制度策略链路（sys_d2_notice_policy），不再注入站内信/资讯服务。
     private final ObjectProvider<D2NoticeActionPort> noticePolicy;
     private final ObjectProvider<InfoArticleService> infoArticle;
@@ -74,6 +77,9 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             case "room.booking.cancel" -> cancelRoom(a);
             case "im.draft" -> ok(Map.of("history", imMessage.getObject().getChatHistory(
                     str(a.get("sessionId")), "friend", null, 20)));
+            // 20261226-chenweihua：AI 上下文与敏感校验复用既有 IM 领域服务，避免 AI 侧另建事实来源。
+            case "im.context" -> imContext(a);
+            case "im.sensitive.check" -> imSensitiveCheck(a);
             // notice.publish 语义是公告/制度策略（D2NoticePolicy / sys_d2_notice_policy），
             // 不再写资讯文章；资讯文章发布能力保留为独立动作码 info.article.publish。
             case "notice.publish" -> saveNoticePolicy(a);
@@ -195,6 +201,37 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             throw new ServiceException("[D2_EXAM_SESSION_REQUIRED] 考试会话ID不能为空");
         }
         return exam.getObject().submit(sessionId, Boolean.TRUE.equals(a.get("forced")));
+    }
+
+    private Map<String, Object> imContext(Map<String, Object> a) {
+        String sessionId = str(a.get("sessionId"));
+        if (sessionId == null || sessionId.isBlank()) {
+            throw new ServiceException("[D2_IM_SESSION_REQUIRED] 会话ID不能为空");
+        }
+        String type = "group".equals(str(a.get("sessionType"))) ? "group" : "friend";
+        Integer limit = num(a.get("limit"));
+        int size = limit == null || limit < 1 ? 20 : Math.min(limit, 50);
+        List<Map<String, Object>> rows = new java.util.ArrayList<>();
+        for (var msg : imMessage.getObject().getChatHistory(sessionId, type, null, size)) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("msgId", msg.getMsgId());
+            row.put("fromId", msg.getFromId());
+            row.put("fromUsername", msg.getFromUsername());
+            row.put("toUserId", msg.getToUserId());
+            row.put("content", msg.getContent());
+            row.put("contentType", msg.getContentType());
+            row.put("sendTime", msg.getSendTime());
+            row.put("timestamp", msg.getTimestamp());
+            row.put("isWithdrawn", msg.getIsWithdrawn());
+            rows.add(row);
+        }
+        return ok(Map.of("messages", rows));
+    }
+
+    private Map<String, Object> imSensitiveCheck(Map<String, Object> a) {
+        String content = str(a.get("content"));
+        boolean sensitive = imSensitiveWord.getObject().containsSensitiveWord(content);
+        return ok(Map.of("sensitive", sensitive));
     }
 
     private static Map<String, Object> ok(Map<String, Object> body) {

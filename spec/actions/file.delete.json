@@ -1,7 +1,7 @@
 {
   "action": "file.delete",
   "version": "1.0.0",
-  "object_type": "D2FileAsset",
+  "object_type": "FileRecord",
   "display_name": "删除文件",
   "business_definition": "删除本人创建的文件至回收站（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -14,8 +14,9 @@
     "permission: workbench:file:save"
   ],
   "effects": [
-    "D2FileAsset state mutated by file.delete",
-    "irreversible delete requires human approval and dual review"
+    "FileRecord state mutated by file.delete",
+    "irreversible delete requires human approval and dual review",
+    "emit FileDeleted"
   ],
   "dry_run": true,
   "audience": [
@@ -36,11 +37,14 @@
     "p99_ms": 1500,
     "availability": "99.99%"
   },
-  "events": [],
+  "events": [
+    "FileDeleted"
+  ],
   "audit": {
     "required": true,
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": false,
+  "compensation": "删除为本人文件移入回收站（逻辑删除），可由回收站恢复能力 FeFileOperationService.restoreFromRecycle 还原，恢复动作须写入审计"
 }

@@ -1,0 +1,58 @@
+{
+  "action": "partner.admission.review",
+  "version": "1.0.0",
+  "object_type": "FePartnerAdmission",
+  "display_name": "审核伙伴准入申请",
+  "business_definition": "对已提交（submitted）的准入申请给出通过/驳回结论：通过则申请 approved + 主档 qualified + 角色 active + 写 change_log；驳回则申请 rejected；意见必填、按 requestKey 幂等并写 Outbox 事件",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: partner:admission:review",
+    "admission status == submitted",
+    "requestKey present (idempotency)"
+  ],
+  "effects": [
+    "FePartnerAdmission state mutated to approved|rejected by partner.admission.review",
+    "FePartner main record set to qualified on approval",
+    "partner role set to active on approval",
+    "write change_log",
+    "emit PartnerAdmissionReviewed"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接产生审批结论与主档状态变更，采用人工审批与幂等键控制",
+  "audience": [
+    "partner_admin",
+    "approver"
+  ],
+  "permissions": [
+    "partner:admission:review"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/partner.admission.review.input.json",
+  "output_schema": "spec/schema/action/partner.admission.review.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "PartnerAdmissionReviewed"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": [
+      "reviewOpinion"
+    ]
+  },
+  "agent_allowed": false,
+  "compensation": "按审计留痕将准入申请状态回退至 submitted 并回滚主档 qualified 与角色 active 的联动变更，写入补偿事件 PartnerAdmissionReviewed"
+}

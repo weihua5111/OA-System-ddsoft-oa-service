@@ -1,0 +1,19 @@
+{
+  "policy": "partner.admission.review",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:partner_admin",
+    "role:approver"
+  ],
+  "resources": [
+    "FePartnerAdmission"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'partner:admission:review' && resource.status == 'submitted'",
+  "require": [
+    "hitl.approval",
+    "idempotency.request_key"
+  ],
+  "deny_message": "当前用户无准入审核权限或申请不处于可审核状态",
+  "audit": true
+}

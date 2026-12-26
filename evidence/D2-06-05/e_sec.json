@@ -1,0 +1,63 @@
+{
+  "check": "E-SEC",
+  "task": "D2-06-05",
+  "status": "passed",
+  "bypassViolations": 0,
+  "total": 8,
+  "passed": 8,
+  "securityTestcases": [
+    "no_token_denied",
+    "forged_token_denied",
+    "foreign_session_no_leak",
+    "xss_script_blocked",
+    "javascript_uri_blocked",
+    "draft_injection_rejected",
+    "agent_auto_send_requires_hitl",
+    "content_length_guard"
+  ],
+  "cases": [
+    {
+      "name": "no_token_denied",
+      "passed": true,
+      "http": 401
+    },
+    {
+      "name": "forged_token_denied",
+      "passed": true,
+      "http": 401
+    },
+    {
+      "name": "foreign_session_no_leak",
+      "passed": true,
+      "http": 200,
+      "messageCount": "0"
+    },
+    {
+      "name": "xss_script_blocked",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "name": "javascript_uri_blocked",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "name": "draft_injection_rejected",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "name": "agent_auto_send_requires_hitl",
+      "passed": true,
+      "status": "PENDING_CONFIRMATION",
+      "state": "WAIT_CONFIRM"
+    },
+    {
+      "name": "content_length_guard",
+      "passed": true,
+      "http": 200
+    }
+  ],
+  "verifiedAt": "2026-12-26T16:51:48+08:00"
+}

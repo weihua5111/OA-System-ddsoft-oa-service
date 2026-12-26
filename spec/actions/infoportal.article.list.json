@@ -1,0 +1,46 @@
+{
+  "action": "infoportal.article.list",
+  "version": "1.0.0",
+  "object_type": "InfoPortalArticle",
+  "display_name": "查询信息门户文章列表",
+  "business_definition": "按门户口径分页查询已发布文章（真实表 info_article，可见范围由领域服务按当前用户收敛），口径与 GET /fe/info-c/article/page 一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: community:group:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "community:group:query"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/infoportal.article.list.input.json",
+  "output_schema": "spec/schema/action/infoportal.article.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

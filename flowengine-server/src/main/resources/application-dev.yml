@@ -528,3 +528,56 @@ d3:
 flowengine:
   fault-injection:
     enabled: ${FLOWENGINE_FAULT_INJECTION_ENABLED:false}
+--- # IM AI 原生写入分级与一键关闭（D2-06-06 / v5 9.5 G0～G2）
+# 未过门能力只允许以关闭态存在；enabled=false 时仅传统聊天可用。
+# G0=只读查询，G1=查询+草稿，G2=增加确认型写入（仍禁止 Agent 自动外发）。
+# 可通过环境变量 IM_AI_NATIVE_ENABLED / IM_AI_NATIVE_STAGE 在 5 分钟内回退。
+im:
+  ai-native:
+    enabled: ${IM_AI_NATIVE_ENABLED:true}
+    stage: ${IM_AI_NATIVE_STAGE:G1}
+    rollback-seconds: 300
+    disabled-actions:
+      - im.message.send
+
+--- # IM 安全检测入口保留原始请求体（D2-06-06）
+# 全局 XSS Filter 会先剥离 <script>/onerror= 等载荷，导致 im.sensitive.block 无法识别注入。
+# 仅对安全检测/草稿/自主智能体入口跳过通用清洗，由 ImAiNativeActionService.checkSensitive
+# 按 im.sensitive.block 规则判定并阻断；默认排除路径一并保留。
+xss:
+  exclude-urls:
+    - /static/**
+    - /public/**
+    - /css/**
+    - /js/**
+    - /images/**
+    - /favicon.ico
+    - /swagger-ui/**
+    - /v3/api-docs/**
+    - /doc.html
+    - /im/ai-native/sensitive-check
+    - /im/ai-native/draft
+    - /im/ai-native/agent/run
+--- # OA 六模块 AI 原生写入分级与一键关闭（v5 9.5 G0～G2，D2-04-06 等）
+# 作用范围：日历/帮文库/文件管理/信息门户/数据查询/OKR 看板六个 feature 已登记 Action。
+# G0=只读；G1=只读+写动作仅 dryRun 预演；G2=增加确认型写入（L2/L3 仍走 HITL，L4 永久禁止 Agent 自动执行）。
+# enabled=false 一键关闭后六模块 Action 全部拒绝，经典 REST 完全不受影响。
+# 可通过环境变量 OA_AI_NATIVE_ENABLED / OA_AI_NATIVE_STAGE 在 5 分钟内回退，
+# 也可运行时 POST /action/ai-native/governance 立即切换（暂存内存，reset 后回到本配置默认值）。
+# disabled-actions 默认收纳尚无「真实写执行 + 影子对比」证据的写动作：未过门能力仅以关闭态存在。
+oa:
+  ai-native:
+    enabled: ${OA_AI_NATIVE_ENABLED:true}
+    stage: ${OA_AI_NATIVE_STAGE:G2}
+    rollback-seconds: 300
+    disabled-actions:
+      - calendar.event.update
+      - calendar.event.delete
+      - file.rename
+      - file.move
+      - file.delete
+      - infoportal.article.update
+      - d50302.okr.score.finalize
+    gray-tenants: []
+    gray-dept-ids: []
+    gray-role-keys: []

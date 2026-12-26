@@ -32,9 +32,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import java.util.Map;
-
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
@@ -61,6 +61,7 @@ public class StudioAiController {
 
     private final StudioAiApplicationService studioAiApplicationService;
     private final StudioAiDraftApplicationService studioAiDraftApplicationService;
+    private final StudioAiDraftActionPort studioAiDraftActionPort;
     private final StudioAiConcurrencyGuard concurrencyGuard;
 
     @Value("${flowengine.studio.ai.request-timeout-ms:320000}")
@@ -226,14 +227,45 @@ public class StudioAiController {
                 ? Integer.valueOf(String.valueOf(body.get("revision"))) : null;
         String versionLabel = body == null || body.get("versionLabel") == null
                 ? null : String.valueOf(body.get("versionLabel"));
-        return R.ok(studioAiDraftApplicationService.applyOwned(currentTenant(), currentUserId(), isAdminQuietly(),
-                parseLong(id, "id"), revision, versionLabel));
+        String requestKey = body == null || body.get("requestKey") == null
+                ? null : String.valueOf(body.get("requestKey"));
+        return toRestResponse(studioAiDraftActionPort.apply(
+                parseLong(id, "id").toString(), revision, versionLabel, requestKey));
     }
 
     @PostMapping("/drafts/{id}/rollback")
     public R<Map<String, Object>> rollbackDraft(@PathVariable String id) {
-        return R.ok(studioAiDraftApplicationService.rollbackOwned(currentTenant(), currentUserId(),
-                isAdminQuietly(), parseLong(id, "id")));
+        return toRestResponse(studioAiDraftActionPort.rollback(parseLong(id, "id").toString(), null));
+    }
+
+    /**
+     * REST 兼容入口只投影 Action Gateway 结果：未确认/拒绝一律如实返回失败并带回确认信息，
+     * 绝不绕过 HITL 直连领域服务，也不伪造成功。
+     */
+    private static R<Map<String, Object>> toRestResponse(Map<String, Object> outcome) {
+        if (outcome == null) {
+            return R.fail("Action 网关无返回结果");
+        }
+        String status = outcome.get("status") == null ? "" : String.valueOf(outcome.get("status"));
+        if (!"SUCCESS".equals(status)) {
+            String message = outcome.get("message") == null
+                    ? "操作未完成：" + status : String.valueOf(outcome.get("message"));
+            if ("PENDING_CONFIRMATION".equals(status)) {
+                message = "需要人工确认后执行（确认单 " + outcome.get("hitlId") + "）";
+            }
+            return R.fail(message, outcome);
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        if (outcome.get("result") instanceof Map<?, ?> raw) {
+            raw.forEach((k, v) -> data.put(String.valueOf(k), v));
+        }
+        if (outcome.get("invocationId") != null) {
+            data.put("invocationId", outcome.get("invocationId"));
+        }
+        if (outcome.get("eventsPublished") != null) {
+            data.put("eventsPublished", outcome.get("eventsPublished"));
+        }
+        return R.ok(data);
     }
 
     private Map<String, Object> toDraftView(StudioAiDraft draft) {

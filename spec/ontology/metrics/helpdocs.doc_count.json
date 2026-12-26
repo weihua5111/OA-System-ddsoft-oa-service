@@ -1,0 +1,44 @@
+{
+  "metric": "helpdocs.doc_count",
+  "version": "1.0.0",
+  "display_name": "帮文库文档数",
+  "business_definition": "当前用户可见的帮文库文档总数（fe_file_manager 未回收且物理存在）",
+  "formula": "count(fe_file_manager where recycle_flag = '0' and tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "fileType",
+    "parentId"
+  ],
+  "source": {
+    "object_types": [
+      "HelpDoc"
+    ],
+    "service": "helpdocs.doc.list"
+  },
+  "exclusions": [
+    "回收站文件",
+    "物理文件缺失记录"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "help-docs-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "files": [
+          {
+            "recycleFlag": "0"
+          },
+          {
+            "recycleFlag": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

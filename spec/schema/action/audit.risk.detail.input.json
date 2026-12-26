@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "风险 ID"
+    },
+    "code": {
+      "type": "string",
+      "description": "风险编码（如 R-001），与 id 二选一"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

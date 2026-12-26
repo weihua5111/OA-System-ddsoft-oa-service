@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "description": "风险名称/编码模糊关键词"
+    },
+    "riskLevel": {
+      "type": "string",
+      "description": "风险等级：CRITICAL/HIGH/MEDIUM/LOW"
+    },
+    "status": {
+      "type": "string",
+      "description": "状态：DRAFT/ASSESSED/ACTIVE/CLOSED/CANCELLED"
+    },
+    "dimension": {
+      "type": "string",
+      "description": "风险维度：STRATEGY/MARKET/OPERATION/FINANCE/LEGAL/COMPLIANCE 等"
+    },
+    "isKey": {
+      "type": "integer",
+      "description": "是否关键风险：1 是，0 否"
+    },
+    "ownerName": {
+      "type": "string",
+      "description": "责任人姓名"
+    },
+    "categoryId": {
+      "type": "string",
+      "description": "风险分类 ID（含下级分类）"
+    },
+    "pageNum": {
+      "type": "integer",
+      "description": "页码，默认 1",
+      "minimum": 1
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，默认 10，最大 20",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

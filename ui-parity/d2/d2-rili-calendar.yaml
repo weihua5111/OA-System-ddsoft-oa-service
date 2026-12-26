@@ -1,0 +1,11 @@
+suite: rili-calendar-parity
+version: "1.0.0"
+cases:
+  - id: parity-calendar-event-list
+    classic: "/rili-calendar"
+    agentAction: calendar.event.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-calendar-event-create
+    classic: "/rili-calendar"
+    agentAction: calendar.event.create
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

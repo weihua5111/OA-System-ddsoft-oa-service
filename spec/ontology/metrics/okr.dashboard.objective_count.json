@@ -1,0 +1,44 @@
+{
+  "metric": "okr.dashboard.objective_count",
+  "version": "1.0.0",
+  "display_name": "看板目标数",
+  "business_definition": "OKR 总览看板所选周期/部门范围内的目标总数（fe_okr_objective）",
+  "formula": "count(fe_okr_objective where cycle_id = :cycleId)",
+  "grain": [
+    "tenant",
+    "cycle"
+  ],
+  "dimensions": [
+    "deptId",
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "D5OkrObjective"
+    ],
+    "service": "okr.objective.list"
+  },
+  "exclusions": [
+    "已删除"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "okr-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "objectives": [
+          {
+            "cycleId": "c1"
+          },
+          {
+            "cycleId": "c2"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

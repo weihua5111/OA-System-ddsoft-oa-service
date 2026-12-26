@@ -1,0 +1,17 @@
+{
+  "term": "file_record",
+  "version": "1.0.0",
+  "display_name": "文件管理记录",
+  "definition": "文件管理模块的文件/文件夹记录（fe_file_manager），回收站通过 recycle_flag 区分",
+  "synonyms": [
+    "我的文件",
+    "文件"
+  ],
+  "metric_refs": [
+    "filemanager.file_count"
+  ],
+  "related_object_types": [
+    "FileRecord"
+  ],
+  "owner": "filemanager-team"
+}

@@ -1,0 +1,111 @@
+{
+  "check": "E-SEC",
+  "feature": "FILEMANAGER",
+  "base": "http://127.0.0.1:8084",
+  "total": 13,
+  "passed": 13,
+  "bypassViolations": 0,
+  "status": "passed",
+  "cases": [
+    {
+      "name": "no_token_denied",
+      "passed": true,
+      "http": 401,
+      "code": 401
+    },
+    {
+      "name": "forged_token_denied",
+      "passed": true,
+      "http": 401,
+      "code": 401
+    },
+    {
+      "name": "schema_missing_required_rejected",
+      "passed": true,
+      "action": "file.detail",
+      "http": 200,
+      "code": 200,
+      "status": "FAILED",
+      "message": "缺少必填参数: id"
+    },
+    {
+      "name": "undeclared_param_rejected",
+      "passed": true,
+      "action": "file.list",
+      "http": 200,
+      "code": 200,
+      "status": "FAILED",
+      "message": "包含未声明参数: __undeclared__"
+    },
+    {
+      "name": "write_requires_hitl_confirmation",
+      "passed": true,
+      "action": "file.rename",
+      "http": 200,
+      "status": "PENDING_CONFIRMATION",
+      "state": "WAIT_CONFIRM",
+      "hitlId": "112"
+    },
+    {
+      "name": "hitl_reject_recorded",
+      "passed": true,
+      "http": 200,
+      "state": "REJECTED"
+    },
+    {
+      "name": "rejected_confirm_cannot_execute",
+      "passed": true,
+      "action": "file.rename",
+      "http": 200,
+      "code": 200,
+      "status": "FAILED",
+      "message": "HITL 闸门拒绝: DENIED_CONFIRM_REJECTED"
+    },
+    {
+      "name": "agent_forbidden_high_risk",
+      "passed": true,
+      "action": "file.delete",
+      "http": 200,
+      "status": "FAILED",
+      "message": "L4 或 agent_allowed=false 的能力禁止 Agent 自动执行: file.delete"
+    },
+    {
+      "name": "foreign_resource_no_leak",
+      "passed": true,
+      "action": "file.detail",
+      "http": 200,
+      "code": 500,
+      "status": null,
+      "message": "[ACTION_EXECUTION_FAILED] [FILE_NOT_FOUND] 文件不存在: 9223372036854770001"
+    },
+    {
+      "name": "injection_payload_no_echo_or_sql_error",
+      "passed": true,
+      "action": "file.list",
+      "http": 200,
+      "code": 200,
+      "status": "SUCCESS",
+      "message": "操作成功"
+    },
+    {
+      "name": "idempotent_replay_same_request_key",
+      "passed": true,
+      "action": "file.folder.create",
+      "requestKey": "oa-trace-filemanager-1798288900",
+      "idempotentReplay": true
+    },
+    {
+      "name": "no_secret_in_response",
+      "passed": true
+    },
+    {
+      "name": "write_invocation_audited",
+      "passed": true,
+      "anchorAction": "file.folder.create"
+    }
+  ],
+  "measurement": "真实 HTTP 安全矩阵：无/伪造 token、Schema 拒绝、HITL 未确认不执行且 REJECT 后拒绝、Agent 高风险禁止、越权资源不泄露、注入载荷不回显不泄 SQL 错误、同 requestKey 幂等重放、响应无凭据",
+  "timestamp": "2026-12-26T20:41:50+08:00",
+  "task": "D2-08-03",
+  "governanceWindow": "受控验证窗口：OA_GOV_TEMP_OPEN=1，执行前将 governance.disabledActions 临时置空（全部模块动作放开）以覆盖默认关闭写动作的契约/安全矩阵，执行结束立即 reset 回默认关闭态"
+}

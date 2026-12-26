@@ -1,0 +1,70 @@
+{
+  "rule": "partner.info.status.transition_valid",
+  "version": "1.0.0",
+  "display_name": "伙伴主档状态迁移合法性",
+  "scope": {
+    "domain": "D4",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "partner.status",
+    "partner.toStatus"
+  ],
+  "condition": "partner.info.status.transit invoked",
+  "consequences": [
+    {
+      "require_allowed_transition": [
+        "partner.status",
+        "partner.toStatus"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "partner-team",
+  "tests": [
+    {
+      "given": {
+        "partner.status": "potential",
+        "partner.toStatus": "registered"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "partner.status": "auditing",
+        "partner.toStatus": "potential"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "partner.status": "exited",
+        "partner.toStatus": "qualified"
+      },
+      "expect": {
+        "allowed": false,
+        "code": "PARTNER_TRANSITION_INVALID"
+      }
+    },
+    {
+      "given": {
+        "partner.status": "potential",
+        "partner.toStatus": "qualified"
+      },
+      "expect": {
+        "allowed": false,
+        "code": "PARTNER_TRANSITION_INVALID"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

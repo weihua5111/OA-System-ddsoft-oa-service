@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "assessmentId",
+    "riskId",
+    "riskCode",
+    "riskName",
+    "assessPeriod",
+    "inherentScore",
+    "residualScore",
+    "riskLevel",
+    "assessor",
+    "assessedAt"
+  ],
+  "properties": {
+    "assessmentId": {
+      "type": "string"
+    },
+    "riskId": {
+      "type": "string"
+    },
+    "riskCode": {
+      "type": "string"
+    },
+    "riskName": {
+      "type": "string"
+    },
+    "assessPeriod": {
+      "type": "string"
+    },
+    "inherentScore": {
+      "type": "integer"
+    },
+    "residualScore": {
+      "type": "integer"
+    },
+    "riskLevel": {
+      "type": "string"
+    },
+    "assessor": {
+      "type": "string"
+    },
+    "assessedAt": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

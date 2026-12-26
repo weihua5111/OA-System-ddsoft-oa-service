@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "description": "测试名称/编号/控制名称关键词"
+    },
+    "controlId": {
+      "type": "string",
+      "description": "控制 ID"
+    },
+    "testType": {
+      "type": "string",
+      "description": "测试类型，如 DESIGN/OPERATING"
+    },
+    "conclusion": {
+      "type": "string",
+      "description": "测试结论，如 EFFECTIVE/PARTIAL/INEFFECTIVE"
+    },
+    "status": {
+      "type": "string",
+      "description": "测试状态"
+    },
+    "isKeyControl": {
+      "type": "integer",
+      "description": "是否关键控制：1 是，0 否"
+    },
+    "pageNum": {
+      "type": "integer",
+      "description": "页码，默认 1",
+      "minimum": 1
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，默认 10，最大 20",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

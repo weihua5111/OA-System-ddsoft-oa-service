@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "total",
+    "pageNum",
+    "pageSize",
+    "returned",
+    "tasks"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "pageNum": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    },
+    "returned": {
+      "type": "integer"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskNo": {
+            "type": "string"
+          },
+          "schemeId": {
+            "type": "string"
+          },
+          "schemeCode": {
+            "type": "string"
+          },
+          "respondentOrgName": {
+            "type": "string"
+          },
+          "processName": {
+            "type": "string"
+          },
+          "controlId": {
+            "type": "string"
+          },
+          "controlName": {
+            "type": "string"
+          },
+          "respondentName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalScore": {
+            "type": "number"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "answeredCount": {
+            "type": "integer"
+          },
+          "submittedAt": {
+            "type": "string"
+          },
+          "reviewedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "taskNo"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

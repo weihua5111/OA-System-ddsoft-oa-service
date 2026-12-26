@@ -1,0 +1,64 @@
+{
+  "uiSchemaId": "partner-info",
+  "version": "1.0.0",
+  "featureId": "PARTNER-INFO",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/partner/list",
+    "component": "src/views/partner/list.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "partner.info.list",
+      "columns": [
+        "id",
+        "partnerNo",
+        "name",
+        "status",
+        "roles",
+        "ownerName",
+        "annualAmount"
+      ]
+    },
+    {
+      "type": "MetricCards",
+      "source": "partner.info.stats",
+      "bindings": [
+        "total",
+        "qualified",
+        "pending",
+        "expiring",
+        "amount"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "partner.info.list",
+        "partner.info.detail",
+        "partner.info.stats",
+        "partner.admission.list"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "partner.info.status.transit",
+        "partner.admission.review"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "partner.info.list",
+    "detail": "partner.info.detail",
+    "stats": "partner.info.stats",
+    "statusTransit": "partner.info.status.transit",
+    "admissionList": "partner.admission.list",
+    "admissionReview": "partner.admission.review"
+  }
+}

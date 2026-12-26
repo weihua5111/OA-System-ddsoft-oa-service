@@ -1,0 +1,60 @@
+{
+  "task": "D2-09-03",
+  "check": "E-CONTRACT",
+  "feature": "INFO-PORTAL",
+  "status": "passed",
+  "contracts": {
+    "actions": {
+      "infoportal.article.list": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "infoportal.article.detail": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "infoportal.article.publish": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "InfoPortalArticlePublished"
+        ]
+      },
+      "infoportal.article.update": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "InfoPortalArticleUpdated"
+        ]
+      }
+    },
+    "events": {
+      "InfoPortalArticlePublished": {
+        "manifest": true,
+        "schema": "spec/schema/event/infoportalarticlepublished.json",
+        "schema_exists": true
+      },
+      "InfoPortalArticleUpdated": {
+        "manifest": true,
+        "schema": "spec/schema/event/infoportalarticleupdated.json",
+        "schema_exists": true
+      }
+    }
+  },
+  "detail": "INFO-PORTAL 后端入网契约与运行证据校验全部通过",
+  "source": "scripts/ai-native/verify_oa_modules_ai_native.py"
+}

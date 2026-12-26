@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "updated"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "articleTitle": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

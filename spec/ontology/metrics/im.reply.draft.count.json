@@ -1,0 +1,18 @@
+{
+  "metric": "im.reply.draft.count",
+  "version": "1.0.0",
+  "display_name": "AI 回复草稿数",
+  "business_definition": "当前租户下由 im.reply.draft / d2207.save 落库的未发送回复草稿投影记录数",
+  "formula": "count(sys_d2_ai_projection where tenant_id = tenantId and action in ('im.draft', 'im.reply.draft'))",
+  "grain": ["tenant", "stat_date"],
+  "dimensions": ["actor_id", "session"],
+  "source": {"object_types": ["D2ImMessage"], "service": "im.reply.draft"},
+  "exclusions": ["已发送", "已放弃"],
+  "sensitivity": "INTERNAL",
+  "owner": "d2-workbench-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"drafts": 3}, "expect": {"count": 3}},
+    {"given": {"drafts": 0}, "expect": {"count": 0}}
+  ]
+}

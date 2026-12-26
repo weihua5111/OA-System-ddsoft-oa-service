@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "风险 ID，与 code 二选一"
+    },
+    "code": {
+      "type": "string",
+      "description": "风险编码，与 id 二选一"
+    },
+    "likelihood": {
+      "type": "integer",
+      "description": "固有可能性 1~5",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "impact": {
+      "type": "integer",
+      "description": "固有影响 1~5",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "residualLikelihood": {
+      "type": "integer",
+      "description": "剩余可能性 1~5",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "residualImpact": {
+      "type": "integer",
+      "description": "剩余影响 1~5",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "assessPeriod": {
+      "type": "string",
+      "description": "评估期间，如 2026年度；为空默认取当前年月"
+    },
+    "conclusion": {
+      "type": "string",
+      "description": "评估结论"
+    },
+    "suggestion": {
+      "type": "string",
+      "description": "管控建议"
+    }
+  },
+  "required": [
+    "likelihood",
+    "impact",
+    "residualLikelihood",
+    "residualImpact"
+  ],
+  "additionalProperties": false
+}

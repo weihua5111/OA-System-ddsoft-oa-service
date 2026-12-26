@@ -1,0 +1,63 @@
+{
+  "check": "E-PARITY",
+  "task": "D2-06-05",
+  "status": "passed",
+  "sharedPort": "ImAiNativeActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "pairs": [
+    {
+      "action": "im.conversation.context",
+      "direct": 200,
+      "gateway": 200,
+      "fields": [
+        "messageCount",
+        "source"
+      ],
+      "consistent": true
+    },
+    {
+      "action": "im.conversation.summary",
+      "direct": 200,
+      "gateway": 200,
+      "fields": [
+        "messageCount",
+        "source"
+      ],
+      "consistent": true
+    },
+    {
+      "action": "im.message.todo.extract",
+      "direct": 200,
+      "gateway": 200,
+      "fields": [
+        "messageCount",
+        "source"
+      ],
+      "consistent": true
+    },
+    {
+      "action": "im.message.sensitive.check",
+      "direct": 200,
+      "gateway": 200,
+      "fields": [
+        "blocked",
+        "rule"
+      ],
+      "consistent": true
+    },
+    {
+      "action": "im.reply.draft",
+      "direct": 200,
+      "gateway": 200,
+      "fields": [
+        "projectionId",
+        "autoSend",
+        "draftText"
+      ],
+      "consistent": true
+    }
+  ],
+  "consistent": true,
+  "aiOwnsBusinessState": false,
+  "verifiedAt": "2026-12-26T16:51:48+08:00"
+}

@@ -1,0 +1,23 @@
+{
+  "task": "D5-03-05",
+  "check": "E-E2E",
+  "feature": "OKR-DASHBOARDS",
+  "status": "passed",
+  "source": "ddsoft-oa-web/docs/ai-native/evidence/oa-modules/okr.json",
+  "total": 19,
+  "passed": 19,
+  "failed": 0,
+  "route": "/okr/dashboards",
+  "classicRoute": "/okr/dashboards/dashboard",
+  "webModuleFile": "modules/okr.ts",
+  "mountFiles": [
+    "src/layouts/base-layout/index.vue",
+    "src/views/okr/okr-dashboards.vue"
+  ],
+  "parity": {
+    "source": "evidence/D5-03-06/e_parity.json",
+    "status": "passed"
+  },
+  "detail": "OKR-DASHBOARDS 前端 AI 原生投影与真实浏览器 E2E 校验通过",
+  "measurement": "真实浏览器（Chrome headless）访问 9527 dev 页面（自动登录），点击 AI 原生悬浮入口，真实调用 /action/invoke 并投影结果；覆盖入口渲染/意图列表/自然语言匹配/写意图引导/接口失败回退/关闭 AI 入口降级/人工接手回经典路由"
+}

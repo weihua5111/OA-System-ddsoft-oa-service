@@ -1,0 +1,59 @@
+{
+  "uiSchemaId": "filemanager",
+  "version": "1.0.0",
+  "featureId": "FILEMANAGER",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "FileRecord",
+    "metrics": [
+      "filemanager.file_count"
+    ],
+    "terms": [
+      "file_record"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/filemanager/filemanager",
+    "component": "src/views/_business/filemanager/filemanager/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "file.list",
+      "columns": [
+        "fileId",
+        "fileName",
+        "fileType",
+        "createTime"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "file.list",
+        "file.detail"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "file.folder.create",
+        "file.rename",
+        "file.move",
+        "file.delete"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "file.list",
+    "detail": "file.detail",
+    "createFolder": "file.folder.create",
+    "rename": "file.rename",
+    "move": "file.move",
+    "delete": "file.delete"
+  }
+}

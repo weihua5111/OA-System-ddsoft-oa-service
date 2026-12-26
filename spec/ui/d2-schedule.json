@@ -4,19 +4,49 @@
   "featureId": "D2-SCHEDULE",
   "mode": "hybrid",
   "fallback": {
-    "classicRoute": "/d2/schedule",
-    "component": "src/views/d2/index.vue"
+    "classicRoute": "/rili-calendar",
+    "component": "src/views/_business/rili-calendar/index.vue"
   },
   "components": [
     {
+      "type": "CalendarAgenda",
+      "source": "calendar.event.list",
+      "columns": [
+        "id",
+        "title",
+        "startTime",
+        "endTime"
+      ]
+    },
+    {
       "type": "ActionBar",
       "actions": [
-        "d2204.save"
+        "calendar.event.list"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "calendar.event.create"
       ]
     }
   ],
   "bindings": {
-    "save": "d2204.save",
-    "fallback": "/d2/schedule"
+    "query": "calendar.event.list",
+    "createEvent": "calendar.event.create",
+    "fallback": "/rili-calendar"
+  },
+  "semanticRefs": {
+    "objectType": "CalendarEvent",
+    "metrics": [
+      "calendar.event_count"
+    ],
+    "terms": [
+      "calendar_event"
+    ]
   }
 }

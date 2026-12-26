@@ -1,0 +1,15 @@
+{
+  "policy": "dataquery.query.run",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "DataQueryConfig"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'dataquery:manage:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：dataquery:manage:list，无法执行 dataquery.query.run",
+  "audit": true
+}

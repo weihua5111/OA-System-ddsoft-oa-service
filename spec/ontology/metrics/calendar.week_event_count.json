@@ -1,0 +1,35 @@
+{
+  "metric": "calendar.week_event_count",
+  "version": "1.0.0",
+  "display_name": "本周日程数",
+  "business_definition": "本周（周一至周日）当前用户可见的日程数量（重复日程按展开次数计）",
+  "formula": "count(expand(fe_oa_calendar_event) where user_id = :userId and start_time in this_week and del_flag = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "eventType",
+    "allDay"
+  ],
+  "source": {
+    "object_types": [
+      "CalendarEvent"
+    ],
+    "service": "calendar.event.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "calendar-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "weekEvents": 5,
+        "nextWeekEvents": 2
+      },
+      "expect": {
+        "count": 5
+      }
+    }
+  ]
+}

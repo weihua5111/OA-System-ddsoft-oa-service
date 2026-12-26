@@ -1,0 +1,35 @@
+{
+  "taskId": "STUDIO-BE-01 / STUDIO-BE-03（第一批切片）",
+  "title": "Studio AI 草稿语义底座与治理契约（第一批）",
+  "status": "E-B",
+  "gates": {
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "status": "PASS",
+      "summary": "objects=100 actions=344 events=113 policies=264 agents=2 ui=46 features=46；0 error"
+    },
+    "realDb": {
+      "command": "真实 PostgreSQL Studio AI 草稿应用/回退链路（由用户重启服务后验证）",
+      "status": "SKIPPED",
+      "summary": "用户在运行应用，本轮未执行 mvn 编译或数据库写入验证"
+    }
+  },
+  "contracts": {
+    "objectTypes": ["spec/ontology/StudioAiDraft.json"],
+    "metrics": ["spec/ontology/metrics/studio.ai.draft.pending_count.json"],
+    "glossary": ["spec/ontology/glossary/studio_ai_draft.json"],
+    "rules": ["spec/ontology/rules/studio.ai.draft.apply.guard.json"],
+    "events": ["spec/events/StudioAiDraftApplied.json", "spec/events/StudioAiDraftReverted.json"],
+    "uiSchema": ["spec/ui/studio-ai-assistant.json"],
+    "agent": ["spec/agents/studio-design-assistant.json"],
+    "evals": ["spec/evals/studio-design-assistant/cases.json"],
+    "reboundActions": ["studio.ai.draft.apply", "studio.ai.draft.detail", "studio.ai.draft.list", "studio.ai.draft.rollback"],
+    "schemaUpdate": ["spec/schema/ui-schema.schema.json"]
+  },
+  "evidence": ["evidence/STUDIO-BE-01-03/spec_lint.log"],
+  "gaps": [
+    "STUDIO-BE-01 仅完成 StudioAiDraft 真实对象；StudioProject / StudioPage / StudioRelease 及其余 53 个 studio.* Action 的语义迁出待后续切片",
+    "真实运行层 Outbox 事件与 HITL 双轨闭环需后端重启后复验；未执行不计入通过项"
+  ],
+  "finishedAt": "2026-12-26T15:15:00+08:00"
+}

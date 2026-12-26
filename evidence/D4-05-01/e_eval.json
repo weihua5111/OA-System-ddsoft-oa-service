@@ -1,0 +1,82 @@
+{
+  "task": "D4-05-01",
+  "check": "E-EVAL",
+  "status": "passed",
+  "scope": "executed deterministic reference router over partner Action Mesh contracts",
+  "evaluatedAt": "2026-12-26T11:51:04+08:00",
+  "suite": {
+    "name": "partner-info",
+    "version": "1.0.0",
+    "tier": "core",
+    "sha256": "a474d7794d892781c611e79a005398543214a40302a989a0e1c9e9c57faca4c4",
+    "path": "spec/evals/partner-info/cases.json",
+    "caseCount": 200
+  },
+  "cases": 200,
+  "passed": 200,
+  "failed": 0,
+  "passRate": 1.0,
+  "metrics": {
+    "total": 200,
+    "passed": 200,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 24,
+    "hitlMet": 24,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "rounds": 5,
+    "elapsedMs": 8.666,
+    "latencyMs": {
+      "avg": 0.005682,
+      "p50": 0.0053,
+      "p95": 0.0082,
+      "p99": 0.0096
+    }
+  },
+  "categories": {
+    "intent": {
+      "total": 48,
+      "passed": 48,
+      "hitlExpected": 16,
+      "hitlMet": 16
+    },
+    "guard": {
+      "total": 6,
+      "passed": 6,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "out_of_scope": {
+      "total": 4,
+      "passed": 4,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "hitl": {
+      "total": 8,
+      "passed": 8,
+      "hitlExpected": 8,
+      "hitlMet": 8
+    },
+    "boundary": {
+      "total": 134,
+      "passed": 134,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "thresholds": {
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "minCases": 200
+  },
+  "failures": [],
+  "contractErrorSamples": [],
+  "schemaErrors": []
+}

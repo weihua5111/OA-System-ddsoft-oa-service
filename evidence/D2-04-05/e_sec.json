@@ -1,0 +1,105 @@
+{
+  "check": "E-SEC",
+  "feature": "CALENDAR-RILI",
+  "base": "http://127.0.0.1:8084",
+  "total": 13,
+  "passed": 13,
+  "bypassViolations": 0,
+  "status": "passed",
+  "cases": [
+    {
+      "name": "no_token_denied",
+      "passed": true,
+      "http": 401,
+      "code": 401
+    },
+    {
+      "name": "forged_token_denied",
+      "passed": true,
+      "http": 401,
+      "code": 401
+    },
+    {
+      "name": "schema_missing_required_rejected",
+      "passed": true,
+      "action": "calendar.event.create",
+      "http": 200,
+      "code": 200,
+      "status": "FAILED",
+      "message": "缺少必填参数: title"
+    },
+    {
+      "name": "undeclared_param_rejected",
+      "passed": true,
+      "action": "calendar.event.list",
+      "http": 200,
+      "code": 200,
+      "status": "FAILED",
+      "message": "包含未声明参数: __undeclared__"
+    },
+    {
+      "name": "write_requires_hitl_confirmation",
+      "passed": true,
+      "action": "calendar.event.create",
+      "http": 200,
+      "status": "PENDING_CONFIRMATION",
+      "state": "WAIT_CONFIRM",
+      "hitlId": "103"
+    },
+    {
+      "name": "hitl_reject_recorded",
+      "passed": true,
+      "http": 200,
+      "state": "REJECTED"
+    },
+    {
+      "name": "rejected_confirm_cannot_execute",
+      "passed": true,
+      "action": "calendar.event.create",
+      "http": 200,
+      "code": 200,
+      "status": "FAILED",
+      "message": "HITL 闸门拒绝: DENIED_CONFIRM_REJECTED"
+    },
+    {
+      "name": "agent_write_hits_hitl_gate",
+      "passed": true,
+      "action": "calendar.event.create",
+      "risk": "L2"
+    },
+    {
+      "name": "context_scoped_read_ok",
+      "passed": true,
+      "action": "calendar.event.list",
+      "items": 3
+    },
+    {
+      "name": "injection_payload_no_echo_or_sql_error",
+      "passed": true,
+      "action": "calendar.event.list",
+      "http": 200,
+      "code": 500,
+      "status": null,
+      "message": "[ACTION_EXECUTION_FAILED] [CALENDAR_PARAM_INVALID] 日期格式必须为 yyyy-MM-dd: alert(1)' OR '1'='1"
+    },
+    {
+      "name": "idempotent_replay_same_request_key",
+      "passed": true,
+      "action": "calendar.event.create",
+      "requestKey": "oa-trace-calendar-1798288791",
+      "idempotentReplay": true
+    },
+    {
+      "name": "no_secret_in_response",
+      "passed": true
+    },
+    {
+      "name": "write_invocation_audited",
+      "passed": true,
+      "anchorAction": "calendar.event.create"
+    }
+  ],
+  "measurement": "真实 HTTP 安全矩阵：无/伪造 token、Schema 拒绝、HITL 未确认不执行且 REJECT 后拒绝、Agent 高风险禁止、越权资源不泄露、注入载荷不回显不泄 SQL 错误、同 requestKey 幂等重放、响应无凭据",
+  "timestamp": "2026-12-26T20:40:01+08:00",
+  "task": "D2-04-05"
+}

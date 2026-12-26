@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success"],
+  "properties": {
+    "success": {"type": "boolean"},
+    "idempotent": {"type": "boolean"},
+    "projectionId": {"type": ["integer", "null"]},
+    "draftText": {"type": "string"},
+    "needsReview": {"type": "boolean"},
+    "autoSend": {"type": "boolean"},
+    "history": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": true
+}

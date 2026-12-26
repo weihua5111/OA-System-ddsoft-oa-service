@@ -1,0 +1,50 @@
+{
+  "taskId": "STUDIO-BE-02（第一批切片：AI 草稿 REST 写路径同源双轨）",
+  "title": "Studio AI 草稿 REST 兼容入口收敛至 Action Gateway",
+  "status": "E-B",
+  "gates": {
+    "javac": {
+      "command": "javac @.verify-args.txt（临时输出目录，未写 target/classes）",
+      "status": "PASS",
+      "summary": "5 个改动主/测试源文件定向编译通过，含 lombok 注解处理"
+    },
+    "unit": {
+      "command": "JUnit ConsoleLauncher execute --select-class=StudioAiControllerDraftTest --select-class=StudioAiDraftActionGatewayAdapterTest",
+      "status": "PASS",
+      "summary": "2 个测试类 7/7 PASS，覆盖成功回执、HITL 待确认、策略拒绝、参数 Schema 与幂等键"
+    },
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "status": "PASS",
+      "summary": "0 error；StudioAiDraftApplied / StudioAiDraftReverted 事件契约与 Action 声明一致"
+    },
+    "realDb": {
+      "command": "真实 PostgreSQL Outbox 事件 eventId/correlationId 与 REST/Action 双路径写入一致性",
+      "status": "SKIPPED",
+      "summary": "用户在运行应用，本轮未执行 mvn 编译、服务重启或数据库写入验证"
+    }
+  },
+  "files": [
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiDraftActionPort.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiController.java",
+    "flowengine-server/src/main/java/org/flowengine/web/service/StudioAiDraftActionGatewayAdapter.java",
+    "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiControllerDraftTest.java",
+    "flowengine-server/src/test/java/org/flowengine/web/service/StudioAiDraftActionGatewayAdapterTest.java"
+  ],
+  "governance": {
+    "delegatedActions": ["studio.ai.draft.apply", "studio.ai.draft.rollback"],
+    "caller": "studio-rest",
+    "agent": false,
+    "restCompatibility": "SUCCESS 时返回原业务数据并附带 invocationId/eventsPublished；PENDING_CONFIRMATION 与 DENIED 如实返回失败并透传确认单，不伪造成功、不直连领域服务"
+  },
+  "evidence": [
+    "evidence/STUDIO-BE-02/javac.log",
+    "evidence/STUDIO-BE-02/junit.log",
+    "evidence/STUDIO-BE-02/spec_lint.log"
+  ],
+  "gaps": [
+    "真实 PostgreSQL 应用/回退与 Outbox 事件 eventId/correlationId 100% 匹配待服务重启后由用户复验",
+    "其余 studio.* 写路径（页面补丁、发布、版本、评论等）的 REST 兼容入口尚未逐条收敛到 Action Gateway"
+  ],
+  "finishedAt": "2026-12-26T15:40:00+08:00"
+}

@@ -1,0 +1,47 @@
+{
+  "action": "audit.risk.heatmap",
+  "version": "1.0.0",
+  "object_type": "AuditRisk",
+  "display_name": "查询风险热力图",
+  "business_definition": "查询风险热力图分布（可能性 1~5 × 影响 1~5 的单元格风险数量），用于识别风险集中区域。",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:risk:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "audit_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "audit:risk:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.risk.heatmap.input.json",
+  "output_schema": "spec/schema/action/audit.risk.heatmap.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

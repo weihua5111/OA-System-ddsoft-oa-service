@@ -1,0 +1,322 @@
+{
+  "object_type": "FePartner",
+  "version": "1.0.0",
+  "display_name": "伙伴主档",
+  "module": "flowengine-partner",
+  "table": "fe_partner",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "partner-team",
+  "context_providers": [
+    "partner.info.context",
+    "partner.scope.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "partnerNo",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "shortName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "creditCode",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "legalPerson",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "registerCapital",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "establishDate",
+      "type": "date",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "industry",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "scale",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "province",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "website",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "potential",
+        "registered",
+        "auditing",
+        "qualified",
+        "frozen",
+        "blacklisted",
+        "exited"
+      ]
+    },
+    {
+      "name": "source",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "manual",
+        "import",
+        "invite",
+        "portal"
+      ]
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deptName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "roles",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tagIds",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "categoryIds",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "lastFollowTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "annualAmount",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "riskScore",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "bankAccount",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "version",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "remark",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "potential",
+    "registered",
+    "auditing",
+    "qualified",
+    "frozen",
+    "blacklisted",
+    "exited"
+  ],
+  "transitions": [
+    {
+      "from": "potential",
+      "to": "registered",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "registered",
+      "to": "auditing",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "auditing",
+      "to": "qualified",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "auditing",
+      "to": "potential",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "qualified",
+      "to": "frozen",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "qualified",
+      "to": "exited",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "frozen",
+      "to": "qualified",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "frozen",
+      "to": "exited",
+      "action": "partner.info.status.transit"
+    },
+    {
+      "from": "blacklisted",
+      "to": "qualified",
+      "action": "partner.info.status.transit"
+    }
+  ],
+  "actions": [
+    "partner.info.list",
+    "partner.info.detail",
+    "partner.info.stats",
+    "partner.info.status.transit"
+  ],
+  "events": [
+    "PartnerStatusTransited"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "uiSchemaId": "d5-okr-dashboard",
+  "version": "1.0.0",
+  "featureId": "OKR-DASHBOARDS",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "D5OkrObjective",
+    "metrics": [
+      "okr.dashboard.objective_count"
+    ],
+    "terms": [
+      "okr_dashboard"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/okr/dashboards/dashboard",
+    "component": "src/views/okr/dashboard/index.vue"
+  },
+  "components": [
+    {
+      "type": "MetricCards",
+      "source": "d50301.okr.query",
+      "bindings": [
+        "objectiveCount",
+        "cycleName",
+        "achievementRate"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "okr.objective.list",
+      "columns": [
+        "id",
+        "title",
+        "ownerName",
+        "progress",
+        "status"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "okr.cycle.list",
+        "okr.objective.list"
+      ]
+    },
+    {
+      "type": "ReviewPanel",
+      "source": "d50302.okr.review.query"
+    }
+  ],
+  "bindings": {
+    "summary": "d50301.okr.query",
+    "objectives": "okr.objective.list",
+    "cycles": "okr.cycle.list",
+    "reviews": "d50302.okr.review.query"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "uiSchemaId": "studio-ai-assistant",
+  "version": "1.0.0",
+  "featureId": "D3-STUDIO-AI",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "StudioAiDraft",
+    "metrics": ["studio.ai.draft.pending_count"],
+    "terms": ["studio_ai_draft"]
+  },
+  "fallback": {
+    "classicRoute": "/studio/editor/:projectId",
+    "component": "src/views/studio/editor/index.vue"
+  },
+  "components": [
+    { "type": "TaskCard", "source": "studio.ai.draft.detail", "fields": ["draftId", "pageId", "status", "baseRevision"] },
+    { "type": "DiffPreview", "source": "studio.ai.draft.detail", "fields": ["preview"] },
+    { "type": "ActionBar", "actions": ["studio.ai.draft.apply", "studio.ai.draft.rollback", "studio.page.patch"] },
+    { "type": "ConfirmCard", "actions": ["studio.ai.draft.apply", "studio.ai.draft.rollback", "studio.page.patch"] }
+  ],
+  "bindings": {
+    "apply": "studio.ai.draft.apply",
+    "rollback": "studio.ai.draft.rollback",
+    "updateCopy": "studio.page.patch",
+    "listDrafts": "studio.ai.draft.list",
+    "fallback": "/studio/editor/:projectId"
+  }
+}

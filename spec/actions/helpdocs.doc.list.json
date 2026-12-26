@@ -1,0 +1,46 @@
+{
+  "action": "helpdocs.doc.list",
+  "version": "1.0.0",
+  "object_type": "HelpDoc",
+  "display_name": "检索帮文库文档",
+  "business_definition": "按文件夹递归、关键词/类型全局搜索或根目录分页查询当前用户可见文档（真实表 fe_file_manager），口径与帮文库经典页一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workbench:file:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "workbench:file:list"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/helpdocs.doc.list.input.json",
+  "output_schema": "spec/schema/action/helpdocs.doc.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

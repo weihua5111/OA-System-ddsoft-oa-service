@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "approved",
+    "opinion",
+    "requestKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "opinion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requestKey": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

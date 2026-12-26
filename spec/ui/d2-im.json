@@ -5,18 +5,21 @@
   "mode": "hybrid",
   "fallback": {
     "classicRoute": "/d2/im",
-    "component": "src/views/d2/index.vue"
+    "component": "src/views/wecom/components/wecom-chat.vue"
   },
   "components": [
-    {
-      "type": "ActionBar",
-      "actions": [
-        "d2207.save"
-      ]
-    }
+    {"type": "ActionBar", "actions": ["im.conversation.summary", "im.message.todo.extract", "im.message.sensitive.check", "im.reply.draft"]},
+    {"type": "TaskCard", "source": "im.conversation.summary", "fallbackRoute": "/wecom"},
+    {"type": "ConfirmCard", "actions": ["im.message.send"], "risk": "L2"}
   ],
   "bindings": {
+    "context": "im.conversation.context",
+    "summary": "im.conversation.summary",
+    "todos": "im.message.todo.extract",
+    "sensitiveCheck": "im.message.sensitive.check",
+    "draft": "im.reply.draft",
+    "send": "im.message.send",
     "save": "d2207.save",
-    "fallback": "/d2/im"
+    "fallback": "/wecom"
   }
 }

@@ -1,0 +1,48 @@
+{
+  "action": "calendar.event.delete",
+  "version": "1.0.0",
+  "object_type": "CalendarEvent",
+  "display_name": "删除个人日程",
+  "business_definition": "仅日程所有者可删除（委派 OaCalendarAppService.deleteEvent，与 /fe/oa/calendar/events 同源）；写操作需显式确认 + requestKey 幂等，产生 Outbox 事件 D2ScheduleDeleted",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:schedule:edit"
+  ],
+  "effects": [
+    "CalendarEvent state mutated by calendar.event.delete",
+    "emit D2ScheduleDeleted"
+  ],
+  "dry_run": true,
+  "audience": [
+    "schedule_admin"
+  ],
+  "permissions": [
+    "task:schedule:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/calendar.event.delete.input.json",
+  "output_schema": "spec/schema/action/calendar.event.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D2ScheduleDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

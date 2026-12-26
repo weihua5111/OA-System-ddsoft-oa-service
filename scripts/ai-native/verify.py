@@ -33,6 +33,9 @@ from verify_d0601 import verify_d0601
 from verify_d0701 import verify_d0701
 from verify_d0801 import verify_d0801
 from verify_d0901 import verify_d0901
+from verify_im_ai_native import (verify_im_02, verify_im_03, verify_im_04, verify_im_05, verify_im_06,
+                                 verify_im_07)
+from verify_oa_modules_ai_native import TASK_PROFILES as OA_MODULE_PROFILES
 from verify_d1001 import verify_d1001
 from verify_d100101 import verify_d100101
 from verify_d100201 import verify_d100201
@@ -65,6 +68,7 @@ from verify_d80301 import verify_d80301
 from verify_d80401 import verify_d80401
 from verify_d80501 import verify_d80501
 from verify_d90101 import verify_d90101
+from verify_semantic_base import verify_semantic_task
 from verify_d90201 import verify_d90201
 from verify_d90301 import verify_d90301
 from verify_d90401 import verify_d90401
@@ -540,6 +544,22 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
     "D9-03-01": [("d90301-payment-governance", verify_d90301)],
     "D9-04-01": [("d90401-open-platform", verify_d90401)],
     "D9-05-01": [("d90501-multi-end-parity-perf-signature", _check_d90501)],
+    # 20261226-chenweihua：六模块语义底座任务（静态核对，不冒充运行层证据）
+    "D2-04-02": [("semantic-base", lambda root: verify_semantic_task(root, "D2-04-02"))],
+    "D2-07-02": [("semantic-base", lambda root: verify_semantic_task(root, "D2-07-02"))],
+    "D2-08-02": [("semantic-base", lambda root: verify_semantic_task(root, "D2-08-02"))],
+    "D2-09-02": [("semantic-base", lambda root: verify_semantic_task(root, "D2-09-02"))],
+    "D3-07-02": [("semantic-base", lambda root: verify_semantic_task(root, "D3-07-02"))],
+    "D5-03-03": [("semantic-base", lambda root: verify_semantic_task(root, "D5-03-03"))],
+    # 20261226-chenweihua：IM AI 原生 100% 垂直切片（契约 + 真实运行证据校验）
+    "D2-06-02": [("im-semantic-base", verify_im_02)],
+    "D2-06-03": [("im-backend-action-mesh", verify_im_03)],
+    "D2-06-04": [("im-frontend-projection", verify_im_04)],
+    "D2-06-05": [("im-eval-sec-perf", verify_im_05)],
+    "D2-06-06": [("im-gate-drill", verify_im_06)],
+    "D2-06-07": [("im-autonomous-agent", verify_im_07)],
+    # 20261227-chenweihua：六模块后端入网与评测/安全/性能/双轨/追踪（真实 HTTP + PostgreSQL 证据）
+    **OA_MODULE_PROFILES,
 }
 
 

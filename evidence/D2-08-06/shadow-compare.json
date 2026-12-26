@@ -1,0 +1,50 @@
+{
+  "check": "SHADOW-COMPARE",
+  "task": "D2-08-06",
+  "module": "filemanager",
+  "feature": "FILEMANAGER",
+  "base": "http://127.0.0.1:8084",
+  "action": "file.folder.create",
+  "classic": "POST /fe/file-manager/folder/create",
+  "fieldsCompared": [
+    "fileName",
+    "parentId"
+  ],
+  "comparisons": {
+    "fileName": {
+      "ai": "ai-native-gate-folder-shadow-1798288676",
+      "classic": "ai-native-gate-folder-shadow-1798288676",
+      "equal": true
+    },
+    "parentId": {
+      "ai": null,
+      "classic": null,
+      "equal": true
+    }
+  },
+  "consistent": true,
+  "shadow": {
+    "consistent": true,
+    "diffs": [],
+    "ai": {
+      "fileName": "ai-native-gate-folder-shadow-1798288676",
+      "parentId": null
+    },
+    "classic": {
+      "fileName": "ai-native-gate-folder-shadow-1798288676",
+      "parentId": null
+    },
+    "aiExecuted": true,
+    "aiStatus": "SUCCESS",
+    "aiHitlId": null,
+    "classicExecuted": true,
+    "cleanup": {
+      "ai": true,
+      "classic": true,
+      "restored": true
+    },
+    "note": "AI file.folder.create（L1 无确认）与经典 POST /fe/file-manager/folder/create 使用同一目录名，各自身份读回经典详情逐字段比对（G2 确认型写入由同模块 L2 file.rename 临时开放验证）"
+  },
+  "status": "passed",
+  "timestamp": "2026-12-26T20:38:22+08:00"
+}

@@ -1,0 +1,23 @@
+{
+  "rule": "studio.ai.draft.apply.guard",
+  "version": "1.0.0",
+  "display_name": "AI 草稿应用与回退状态守卫",
+  "scope": { "domain": "D3", "org": "*", "effective_from": "2026-12-26" },
+  "kind": "VALIDATION",
+  "facts": ["draft.status", "draft.baseRevision", "page.revision", "subject.permissions"],
+  "condition": "studio.ai.draft.apply invoked",
+  "consequences": [
+    { "require_status": "DRAFT" },
+    { "require_revision_match": ["draft.baseRevision", "page.revision"] },
+    { "require_permission": "studio:template:save" }
+  ],
+  "priority": 100,
+  "owner": "studio-team",
+  "tests": [
+    { "given": { "draft.status": "DRAFT", "draft.baseRevision": 3, "page.revision": 3, "subject.permissions": ["studio:template:save"] }, "expect": { "allowed": true } },
+    { "given": { "draft.status": "APPLIED", "draft.baseRevision": 3, "page.revision": 3, "subject.permissions": ["studio:template:save"] }, "expect": { "allowed": false, "code": "STUDIO_DRAFT_STATE_INVALID" } },
+    { "given": { "draft.status": "DRAFT", "draft.baseRevision": 3, "page.revision": 4, "subject.permissions": ["studio:template:save"] }, "expect": { "allowed": false, "code": "STUDIO_DRAFT_REVISION_CONFLICT" } },
+    { "given": { "draft.status": "DRAFT", "draft.baseRevision": 3, "page.revision": 3, "subject.permissions": [] }, "expect": { "allowed": false, "code": "STUDIO_DRAFT_FORBIDDEN" } }
+  ],
+  "rollback": { "previous_version": "1.0.0", "strategy": "version_switch" }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "description": "系统名关键词"
+    },
+    "pageNum": {
+      "type": "integer",
+      "description": "页码，从1开始"
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，上限100"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemeId": {
+      "type": "string",
+      "description": "CSA 评估方案 ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "任务状态，如 PENDING/DRAFT/SUBMITTED/REVIEWED"
+    },
+    "respondentOrgName": {
+      "type": "string",
+      "description": "填报组织名称关键词"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "任务编号/流程/控制名称关键词"
+    },
+    "pageNum": {
+      "type": "integer",
+      "description": "页码，默认 1",
+      "minimum": 1
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，默认 10，最大 20",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

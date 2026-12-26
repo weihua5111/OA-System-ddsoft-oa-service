@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "查询访问码"
+    },
+    "conditions": {
+      "type": "array",
+      "description": "查询条件数组 [{idx,value}]",
+      "items": {
+        "type": "object",
+        "properties": {
+          "idx": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false
+}

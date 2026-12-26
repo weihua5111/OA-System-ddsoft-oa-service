@@ -1,0 +1,16 @@
+{
+  "term": "readonly_sandbox",
+  "version": "1.0.0",
+  "display_name": "只读沙箱",
+  "definition": "数据查询执行只读 SQL 的隔离约束，禁止任何写语句与跨租户访问",
+  "synonyms": [
+    "只读 SQL 沙箱"
+  ],
+  "metric_refs": [
+    "dataquery.query_avg_duration_ms"
+  ],
+  "related_object_types": [
+    "DataQueryConfig"
+  ],
+  "owner": "dataquery-team"
+}

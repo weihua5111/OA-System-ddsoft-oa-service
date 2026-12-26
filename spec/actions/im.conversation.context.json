@@ -1,0 +1,30 @@
+{
+  "action": "im.conversation.context",
+  "version": "1.0.0",
+  "object_type": "D2ImMessage",
+  "display_name": "组装 IM 会话上下文",
+  "business_definition": "以当前登录用户身份读取授权会话的近期消息并组装带权限裁剪的上下文，事实仅来自 ImMessageApplicationService.getChatHistory（L0 只读）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "不产生业务写入；返回会话摘要上下文与来源标识"
+  ],
+  "dry_run": false,
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_session",
+  "input_schema": "spec/schema/action/im.conversation.context.input.json",
+  "output_schema": "spec/schema/action/im.conversation.context.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 300, "p99_ms": 800, "availability": "99.99%"},
+  "events": [],
+  "audit": {"required": true, "include_diff": false, "pii_fields": ["content"]},
+  "agent_allowed": true
+}

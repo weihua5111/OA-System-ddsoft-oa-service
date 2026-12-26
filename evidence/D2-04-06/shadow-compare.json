@@ -1,0 +1,66 @@
+{
+  "check": "SHADOW-COMPARE",
+  "task": "D2-04-06",
+  "module": "calendar",
+  "feature": "CALENDAR-RILI",
+  "base": "http://127.0.0.1:8084",
+  "action": "calendar.event.create",
+  "classic": "POST /fe/oa/calendar/events",
+  "fieldsCompared": [
+    "title",
+    "startTime",
+    "endTime",
+    "content"
+  ],
+  "comparisons": {
+    "title": {
+      "ai": "AI门控演练日程-shadow-1798288676",
+      "classic": "AI门控演练日程-shadow-1798288676",
+      "equal": true
+    },
+    "startTime": {
+      "ai": "2026-12-29 14:00:00",
+      "classic": "2026-12-29 14:00:00",
+      "equal": true
+    },
+    "endTime": {
+      "ai": "2026-12-29 15:00:00",
+      "classic": "2026-12-29 15:00:00",
+      "equal": true
+    },
+    "content": {
+      "ai": "gate drill shadow-1798288676",
+      "classic": "gate drill shadow-1798288676",
+      "equal": true
+    }
+  },
+  "consistent": true,
+  "shadow": {
+    "consistent": true,
+    "diffs": [],
+    "ai": {
+      "title": "AI门控演练日程-shadow-1798288676",
+      "startTime": "2026-12-29 14:00:00",
+      "endTime": "2026-12-29 15:00:00",
+      "content": "gate drill shadow-1798288676"
+    },
+    "classic": {
+      "title": "AI门控演练日程-shadow-1798288676",
+      "startTime": "2026-12-29 14:00:00",
+      "endTime": "2026-12-29 15:00:00",
+      "content": "gate drill shadow-1798288676"
+    },
+    "aiExecuted": true,
+    "aiStatus": "SUCCESS",
+    "aiHitlId": "92",
+    "classicExecuted": true,
+    "cleanup": {
+      "ai": true,
+      "classic": true,
+      "restored": true
+    },
+    "note": "AI calendar.event.create 与经典 POST /fe/oa/calendar/events 使用同一负载，读回经典详情逐字段比对"
+  },
+  "status": "passed",
+  "timestamp": "2026-12-26T20:38:06+08:00"
+}

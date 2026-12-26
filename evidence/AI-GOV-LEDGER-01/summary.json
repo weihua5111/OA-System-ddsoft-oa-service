@@ -1,0 +1,49 @@
+{
+  "id": "AI-GOV-LEDGER-01",
+  "date": "2026-12-26",
+  "author": "chenweihua",
+  "capability": "AI 治理台账：接入域登记表 + FDE 场景台账（人工维护，第②档）",
+  "migration": {
+    "file": "script/ddl/postgresql/migrations/V20270213_01__ai_governance_ledger.sql",
+    "tables": ["sys_ai_domain_registry", "sys_ai_fde_scene"],
+    "permissions": ["ai:registry:edit", "ai:fde:edit"],
+    "permission_parent": "1992000000000001002 (运营概览)",
+    "applied_via": "临时实例（8089）启动时 Flyway 应用，flyway_schema_history 记录 20270213.01 success=true；手工重复执行 0 行（幂等）"
+  },
+  "endpoints": [
+    { "method": "GET", "path": "/ai/governance/domains", "perm": "ai:overview:list" },
+    { "method": "POST", "path": "/ai/governance/domains", "perm": "ai:registry:edit" },
+    { "method": "PUT", "path": "/ai/governance/domains/{domainCode}", "perm": "ai:registry:edit" },
+    { "method": "GET", "path": "/ai/governance/scenes", "perm": "ai:overview:list" },
+    { "method": "POST", "path": "/ai/governance/scenes", "perm": "ai:fde:edit" },
+    { "method": "PUT", "path": "/ai/governance/scenes/{sceneCode}", "perm": "ai:fde:edit" }
+  ],
+  "compile": {
+    "cmd": "mvn -o -pl flowengine-modules/flowengine-system -DskipTests compile",
+    "result": "BUILD SUCCESS"
+  },
+  "apiProbe": {
+    "target": "http://localhost:8089（用 boot jar + 新增类叠加目录启动的临时实例，未改动 8083 上 IDE 运行实例）",
+    "cases": [
+      { "case": "GET domains 初始为空", "result": "200 data=[]" },
+      { "case": "POST domains 非法域标识 Bad Code!", "result": "[AI_LEDGER_001] 域标识需为 2-32 位小写字母、数字、- 或 _，且以字母开头" },
+      { "case": "POST domains 新增 probe-probe*", "result": "200 落库 registryId=1" },
+      { "case": "POST domains 重复标识", "result": "[AI_LEDGER_002] 域标识已登记" },
+      { "case": "POST domains maxRisk=L9", "result": "[AI_LEDGER_006] 最高风险等级须为 L0-L4" },
+      { "case": "PUT domains qpsLimit=abc", "result": "[AI_LEDGER_020] QPS 上限须为非负整数" },
+      { "case": "PUT domains effectiveTo<effectiveFrom", "result": "[AI_LEDGER_024] 失效日期不能早于生效日期" },
+      { "case": "PUT domains stage=ONLINE qpsLimit=50 accessModes=[ACTION_MANIFEST]", "result": "200 更新生效" },
+      { "case": "POST scenes 未登记域 no-such-domain", "result": "[AI_LEDGER_016] 所属接入域未登记，请先在系统接入台账登记" },
+      { "case": "POST scenes 新增 fde.probe.*（PILOT）", "result": "200 落库 sceneId=1，assetRefs 回落为数组" },
+      { "case": "PUT scenes stage=DONE", "result": "[AI_LEDGER_014] 场景阶段的取值不在允许范围" },
+      { "case": "PUT scenes stage=PUBLISHED", "result": "200，publishedAt 自动写入 2026-12-26 11:11:31" },
+      { "case": "GET scenes?domainCode=probe-*", "result": "200 返回 1 条，字段 camelCase 与前端 DTO 一致" }
+    ],
+    "cleanup": "探针行已删除，sys_ai_domain_registry=0 / sys_ai_fde_scene=0"
+  },
+  "notes": [
+    "数值字段沿用全局 Jackson 配置以字符串下发（registryId/qpsLimit/targetCalls 等），前端 DTO 按 number 声明但展示层按字符串兼容，编辑回填时以 String() 处理",
+    "8083 运行的 IDEA 实例未重启，重启（Rebuild + Run）后 /ai/governance/* 在默认端口生效",
+    "现有 sys_role 仅超级管理员等 3 个内置角色；FDE 团队角色需在角色管理勾选 ai:registry:edit / ai:fde:edit，或新建 FDE 角色后授予"
+  ]
+}

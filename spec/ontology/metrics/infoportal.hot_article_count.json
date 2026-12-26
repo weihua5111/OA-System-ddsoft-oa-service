@@ -1,0 +1,33 @@
+{
+  "metric": "infoportal.hot_article_count",
+  "version": "1.0.0",
+  "display_name": "热门文章数",
+  "business_definition": "按阅读量排序处于前列的信息门户文章数量",
+  "formula": "count(topN(info_article by read_count where status = 'published'))",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "columnId"
+  ],
+  "source": {
+    "object_types": [
+      "InfoPortalArticle"
+    ],
+    "service": "infoportal.article.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "info-portal-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "hotArticles": 5
+      },
+      "expect": {
+        "count": 5
+      }
+    }
+  ]
+}

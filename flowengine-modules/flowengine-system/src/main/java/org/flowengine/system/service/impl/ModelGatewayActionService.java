@@ -230,7 +230,17 @@ public class ModelGatewayActionService implements ModelGatewayActionPort {
 
     @Override
     public Map<String, Object> invoke(Map<String, Object> body) {
-        LoginUser u = requireWrite();
+        return doInvoke(body, true);
+    }
+
+    /** 20261226-chenweihua：域内 Agent 复用同一路由/配额/成本/审计管线，但权限按业务入口校验。 */
+    @Override
+    public Map<String, Object> invokeForAgent(Map<String, Object> body) {
+        return doInvoke(body, false);
+    }
+
+    private Map<String, Object> doInvoke(Map<String, Object> body, boolean configEditRequired) {
+        LoginUser u = configEditRequired ? requireWrite() : require("portal:layout:query");
         String tenantId = TenantIsolationGuard.requireTenantId();
         String capability = str(body.get("capability")) == null ? "chat" : str(body.get("capability"));
         String prompt = str(body.get("prompt")) == null ? "" : str(body.get("prompt"));

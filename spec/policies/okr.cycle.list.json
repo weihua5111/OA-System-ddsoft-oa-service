@@ -1,0 +1,15 @@
+{
+  "policy": "okr.cycle.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "OkrObjective"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'okr:cycle:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：okr:cycle:list，无法执行 okr.cycle.list",
+  "audit": true
+}

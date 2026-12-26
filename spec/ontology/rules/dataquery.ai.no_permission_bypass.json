@@ -1,0 +1,50 @@
+{
+  "rule": "dataquery.ai.no_permission_bypass",
+  "version": "1.0.0",
+  "display_name": "AI 不绕过数据查询配置权限",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions"
+  ],
+  "condition": "dataquery.* invoked by AI",
+  "consequences": [
+    {
+      "require_permission": "dataquery:manage:list"
+    }
+  ],
+  "priority": 100,
+  "owner": "dataquery-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "dataquery:manage:list"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": []
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

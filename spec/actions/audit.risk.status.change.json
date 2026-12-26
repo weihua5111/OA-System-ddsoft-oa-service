@@ -1,0 +1,51 @@
+{
+  "action": "audit.risk.status.change",
+  "version": "1.0.0",
+  "object_type": "AuditRisk",
+  "display_name": "变更风险状态",
+  "business_definition": "按风险状态机流转风险状态（DRAFT→ASSESSED/CANCELLED、ASSESSED→ACTIVE/DRAFT/CANCELLED、ACTIVE→CLOSED，终态不可回退）；未完成评估的风险不可进入 ACTIVE 状态。该操作会产生写操作，需审批通过后执行。",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:risk:edit",
+    "id or code present",
+    "target status allowed by RiskStateRule (DRAFT->ASSESSED/CANCELLED, ASSESSED->ACTIVE/DRAFT/CANCELLED, ACTIVE->CLOSED)",
+    "risk assessed before entering ACTIVE"
+  ],
+  "effects": [
+    "AuditRisk status mutated by audit.risk.status.change",
+    "audit_operation_log written"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "写操作由 workai 能力执行器生成审批单，审批通过后执行；能力本身未提供预演分支",
+  "audience": [
+    "audit_admin",
+    "approver"
+  ],
+  "permissions": [
+    "audit:risk:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.risk.status.change.input.json",
+  "output_schema": "spec/schema/action/audit.risk.status.change.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

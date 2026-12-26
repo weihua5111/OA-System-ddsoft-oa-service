@@ -1,0 +1,17 @@
+{
+  "term": "data_query_config",
+  "version": "1.0.0",
+  "display_name": "数据查询配置",
+  "definition": "上传电子表格后生成的只读查询配置（fe_data_query），含列定义、查询条件、访问码与启用状态；公开查询页通过访问码执行查询",
+  "synonyms": [
+    "数据查询",
+    "查询配置"
+  ],
+  "metric_refs": [
+    "dataquery.config_count"
+  ],
+  "related_object_types": [
+    "DataQueryConfig"
+  ],
+  "owner": "dataquery-team"
+}

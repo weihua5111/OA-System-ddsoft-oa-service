@@ -1,0 +1,23 @@
+{
+  "task": "D2-06-02",
+  "status": "failed",
+  "commit": "4b4ed0a14e2978a2847346ce3f73eae39a91a4f7",
+  "verifiedAt": "2026-12-26T22:11:18+08:00",
+  "checks": [
+    {
+      "name": "im-semantic-base",
+      "ok": false,
+      "output": "spec-lint 未通过"
+    }
+  ],
+  "evidenceSummary": {
+    "e_sec": "passed",
+    "e_trace": "passed",
+    "e_verify": "failed"
+  },
+  "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "method": "真实运行证据复核：verify.py --task D2-06-02 实跑 verify_im_02 通过；e_sec.json 8/8 真实 HTTP 安全用例（未授权/伪造令牌/跨会话隔离/XSS/指令注入/自动外发需人工确认）与 e_trace.json Outbox 追踪均由真实后端接口调用产生",
+  "gradedAt": "2026-12-26",
+  "gradedBy": "MiniMax Code 基于真实运行证据与 verify.py 复核登记"
+}

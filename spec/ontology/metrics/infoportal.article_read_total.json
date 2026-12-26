@@ -1,0 +1,36 @@
+{
+  "metric": "infoportal.article_read_total",
+  "version": "1.0.0",
+  "display_name": "信息门户总阅读量",
+  "business_definition": "信息门户已发布文章累计阅读量",
+  "formula": "sum(info_article.read_count where tenant_id = :tenantId and status = 'published')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "columnId"
+  ],
+  "source": {
+    "object_types": [
+      "InfoPortalArticle"
+    ],
+    "service": "infoportal.article.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "info-portal-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "readCounts": [
+          10,
+          20
+        ]
+      },
+      "expect": {
+        "sum": 30
+      }
+    }
+  ]
+}

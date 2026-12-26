@@ -1,0 +1,27 @@
+suite: filemanager-parity
+version: "1.0.0"
+cases:
+  - id: parity-file-list
+    classic: "/filemanager/filemanager"
+    agentAction: file.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-file-detail
+    classic: "/filemanager/filemanager"
+    agentAction: file.detail
+    assert: [object_fields_equal, audit_present]
+  - id: parity-file-folder-create
+    classic: "/filemanager/filemanager"
+    agentAction: file.folder.create
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]
+  - id: parity-file-rename
+    classic: "/filemanager/filemanager"
+    agentAction: file.rename
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]
+  - id: parity-file-move
+    classic: "/filemanager/filemanager"
+    agentAction: file.move
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]
+  - id: parity-file-delete
+    classic: "/filemanager/filemanager"
+    agentAction: file.delete
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

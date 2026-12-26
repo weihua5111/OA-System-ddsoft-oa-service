@@ -1,0 +1,30 @@
+{
+  "action": "im.message.todo.extract",
+  "version": "1.0.0",
+  "object_type": "D2ImMessage",
+  "display_name": "抽取 IM 会话待办候选",
+  "business_definition": "按已登记规则 im.todo.extraction 从授权会话消息中识别待办候选并附原文 msgId 依据；低置信度候选必须转人工确认，不直接创建业务待办（L0 只读）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "不产生业务写入；返回待办候选、规则编码与证据 msgId"
+  ],
+  "dry_run": false,
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_session",
+  "input_schema": "spec/schema/action/im.message.todo.extract.input.json",
+  "output_schema": "spec/schema/action/im.message.todo.extract.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 300, "p99_ms": 800, "availability": "99.99%"},
+  "events": [],
+  "audit": {"required": true, "include_diff": false, "pii_fields": ["content"]},
+  "agent_allowed": true
+}

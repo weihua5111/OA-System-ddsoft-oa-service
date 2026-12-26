@@ -1,0 +1,44 @@
+{
+  "metric": "calendar.event_count",
+  "version": "1.0.0",
+  "display_name": "个人日程数",
+  "business_definition": "当前用户可见的个人日程事件总数（fe_oa_calendar_event）",
+  "formula": "count(fe_oa_calendar_event where tenant_id = :tenantId and owner_id = :userId)",
+  "grain": [
+    "tenant",
+    "owner"
+  ],
+  "dimensions": [
+    "allDay",
+    "dateRange"
+  ],
+  "source": {
+    "object_types": [
+      "CalendarEvent"
+    ],
+    "service": "calendar.event.list"
+  },
+  "exclusions": [
+    "他人日程"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "calendar-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "events": [
+          {
+            "owner": "self"
+          },
+          {
+            "owner": "other"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "description": "规则/人员/角色关键词"
+    },
+    "status": {
+      "type": "string",
+      "description": "冲突状态，如 OPEN/HANDLING/WAIVED/HANDLED"
+    },
+    "riskLevel": {
+      "type": "string",
+      "description": "风险等级：HIGH/MEDIUM/LOW"
+    },
+    "ruleId": {
+      "type": "string",
+      "description": "SoD 规则 ID"
+    },
+    "pageNum": {
+      "type": "integer",
+      "description": "页码，默认 1",
+      "minimum": 1
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，默认 10，最大 20",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

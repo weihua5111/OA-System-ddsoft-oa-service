@@ -1,0 +1,10 @@
+{
+  "term": "im_conversation_summary",
+  "version": "1.0.0",
+  "display_name": "IM 会话摘要",
+  "definition": "基于当前用户有权读取的会话近期消息生成的结构化摘要，只引用领域服务返回的消息事实并标明来源，不允许模型补写未出现的结论",
+  "synonyms": ["会话摘要", "聊天摘要"],
+  "metric_refs": ["im.conversation.message_count"],
+  "related_object_types": ["D2ImMessage"],
+  "owner": "d2-workbench-team"
+}

@@ -1,0 +1,90 @@
+{
+  "task": "D2-08-03",
+  "check": "E-CONTRACT",
+  "feature": "FILEMANAGER",
+  "status": "passed",
+  "contracts": {
+    "actions": {
+      "file.list": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "file.detail": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "file.folder.create": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L1",
+        "events": [
+          "FileFolderCreated"
+        ]
+      },
+      "file.rename": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "FileRenamed"
+        ]
+      },
+      "file.move": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "FileMoved"
+        ]
+      },
+      "file.delete": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L4",
+        "events": [
+          "FileDeleted"
+        ]
+      }
+    },
+    "events": {
+      "FileFolderCreated": {
+        "manifest": true,
+        "schema": "spec/schema/event/filefoldercreated.json",
+        "schema_exists": true
+      },
+      "FileRenamed": {
+        "manifest": true,
+        "schema": "spec/schema/event/filerenamed.json",
+        "schema_exists": true
+      },
+      "FileMoved": {
+        "manifest": true,
+        "schema": "spec/schema/event/filemoved.json",
+        "schema_exists": true
+      },
+      "FileDeleted": {
+        "manifest": true,
+        "schema": "spec/schema/event/filedeleted.json",
+        "schema_exists": true
+      }
+    }
+  },
+  "detail": "FILEMANAGER 后端入网契约与运行证据校验全部通过",
+  "source": "scripts/ai-native/verify_oa_modules_ai_native.py"
+}

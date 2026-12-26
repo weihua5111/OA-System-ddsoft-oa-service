@@ -1,0 +1,17 @@
+{
+  "term": "my_files",
+  "version": "1.0.0",
+  "display_name": "我的文件",
+  "definition": "当前登录用户创建并拥有的 fe_file_manager 文件记录集合",
+  "synonyms": [
+    "个人文件",
+    "我的网盘"
+  ],
+  "metric_refs": [
+    "filemanager.file_count"
+  ],
+  "related_object_types": [
+    "FileRecord"
+  ],
+  "owner": "filemanager-team"
+}

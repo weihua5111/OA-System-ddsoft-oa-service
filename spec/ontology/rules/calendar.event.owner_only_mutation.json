@@ -1,0 +1,55 @@
+{
+  "rule": "calendar.event.owner_only_mutation",
+  "version": "1.0.0",
+  "display_name": "仅本人可改删日程",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.userId",
+    "event.ownerId"
+  ],
+  "condition": "calendar event update/delete invoked",
+  "consequences": [
+    {
+      "require_owner": true
+    }
+  ],
+  "priority": 100,
+  "owner": "calendar-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "userId": "1"
+        },
+        "event": {
+          "ownerId": "1"
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "userId": "1"
+        },
+        "event": {
+          "ownerId": "2"
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

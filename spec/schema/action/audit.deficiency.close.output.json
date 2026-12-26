@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "deficiencyId",
+    "code",
+    "title",
+    "status",
+    "closedAt",
+    "closedBy"
+  ],
+  "properties": {
+    "deficiencyId": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "closedAt": {
+      "type": "string"
+    },
+    "closedBy": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

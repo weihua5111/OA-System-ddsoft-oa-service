@@ -8,7 +8,8 @@
   "owner": "okr-team",
   "context_providers": [
     "d5.okr.objective.context",
-    "tenant.context"
+    "tenant.context",
+    "d50301.okr.query"
   ],
   "properties": [
     {

@@ -1,0 +1,18 @@
+{
+  "metric": "im.sensitive.intercept_count",
+  "version": "1.0.0",
+  "display_name": "敏感拦截次数",
+  "business_definition": "im.message.sensitive.check 返回 blocked=true 的检查次数，用于衡量注入与敏感内容拦截",
+  "formula": "count(im.message.sensitive.check where blocked = true)",
+  "grain": ["tenant", "stat_date"],
+  "dimensions": ["rule", "reason"],
+  "source": {"object_types": ["D2ImMessage"], "service": "im.message.sensitive.check"},
+  "exclusions": ["未启用敏感词库时的空检查"],
+  "sensitivity": "INTERNAL",
+  "owner": "d2-workbench-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"blockedChecks": 2}, "expect": {"count": 2}},
+    {"given": {"blockedChecks": 0}, "expect": {"count": 0}}
+  ]
+}

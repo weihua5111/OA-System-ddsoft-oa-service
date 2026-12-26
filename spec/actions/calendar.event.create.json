@@ -1,7 +1,7 @@
 {
   "action": "calendar.event.create",
   "version": "1.0.0",
-  "object_type": "D2Schedule",
+  "object_type": "CalendarEvent",
   "display_name": "创建个人日程",
   "business_definition": "以当前员工身份创建一条个人日程（写操作，需要审批）",
   "capability_type": "COMMAND",

@@ -1,0 +1,16 @@
+{
+  "term": "portal_featured",
+  "version": "1.0.0",
+  "display_name": "加精文章",
+  "definition": "经管理员标记为精华、在信息门户优先推荐的文章",
+  "synonyms": [
+    "精华帖"
+  ],
+  "metric_refs": [
+    "infoportal.hot_article_count"
+  ],
+  "related_object_types": [
+    "InfoPortalArticle"
+  ],
+  "owner": "info-portal-team"
+}

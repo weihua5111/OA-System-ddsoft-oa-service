@@ -1,7 +1,7 @@
 {
   "action": "file.folder.create",
   "version": "1.0.0",
-  "object_type": "D2FileAsset",
+  "object_type": "FileRecord",
   "display_name": "新建文件夹",
   "business_definition": "以当前用户身份创建文件夹（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -14,7 +14,8 @@
     "permission: workbench:file:save"
   ],
   "effects": [
-    "D2FileAsset state mutated by file.folder.create"
+    "FileRecord state mutated by file.folder.create",
+    "emit FileFolderCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -35,7 +36,9 @@
     "p99_ms": 1500,
     "availability": "99.99%"
   },
-  "events": [],
+  "events": [
+    "FileFolderCreated"
+  ],
   "audit": {
     "required": true,
     "include_diff": true,

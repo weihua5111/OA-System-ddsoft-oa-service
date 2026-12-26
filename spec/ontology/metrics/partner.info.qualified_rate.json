@@ -1,0 +1,40 @@
+{
+  "metric": "partner.info.qualified_rate",
+  "version": "1.0.0",
+  "display_name": "伙伴主档合格率",
+  "business_definition": "统计周期内状态为合格（qualified）的伙伴主档数占主档总数比例",
+  "formula": "count(fe_partner where status='qualified') / count(fe_partner)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "FePartner"
+    ],
+    "service": "partner.info.stats"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "partner-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "total": 100,
+        "qualified": 62
+      },
+      "expect": {
+        "ratio": 0.62
+      }
+    },
+    {
+      "given": {
+        "total": 0,
+        "qualified": 0
+      },
+      "expect": {
+        "ratio": 0.0
+      }
+    }
+  ]
+}

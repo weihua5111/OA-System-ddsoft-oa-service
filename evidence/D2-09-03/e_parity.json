@@ -1,0 +1,62 @@
+{
+  "check": "E-PARITY",
+  "feature": "INFO-PORTAL",
+  "base": "http://127.0.0.1:8084",
+  "sharedPort": "ActionGateway → 领域应用服务",
+  "pairs": [
+    {
+      "action": "infoportal.article.list",
+      "classic": "GET /fe/info-c/article/page",
+      "fields": {
+        "count": {
+          "action": "27",
+          "classic": "27",
+          "equal": true
+        },
+        "firstId": {
+          "action": "2124850075158929408",
+          "classic": "2124850075158929408",
+          "equal": true
+        },
+        "firstTitle": {
+          "action": "特朗普“再次施压”：我希望英伟达董事会重新聘用黄仁勋",
+          "classic": "特朗普“再次施压”：我希望英伟达董事会重新聘用黄仁勋",
+          "equal": true
+        }
+      },
+      "consistent": true
+    },
+    {
+      "action": "infoportal.article.detail",
+      "classic": "GET /fe/info-c/article/detail/{id}",
+      "fields": {
+        "articleTitle": {
+          "action": "特朗普“再次施压”：我希望英伟达董事会重新聘用黄仁勋",
+          "classic": "特朗普“再次施压”：我希望英伟达董事会重新聘用黄仁勋",
+          "equal": true
+        },
+        "columnId": {
+          "action": "2118008493956816898",
+          "classic": "2118008493956816898",
+          "equal": true
+        },
+        "classId": {
+          "action": null,
+          "classic": null,
+          "equal": true
+        },
+        "auditStatus": {
+          "action": "1",
+          "classic": "1",
+          "equal": true
+        }
+      },
+      "consistent": true
+    }
+  ],
+  "consistent": true,
+  "status": "passed",
+  "measurement": "同一业务口径下 /action/invoke 与经典 REST 双轨比对（字段级），均打真实 8083/被测实例",
+  "timestamp": "2026-12-26T20:40:32+08:00",
+  "task": "D2-09-03"
+}

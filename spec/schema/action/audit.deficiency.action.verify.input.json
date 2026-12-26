@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "actionId": {
+      "type": "string",
+      "description": "整改措施 ID"
+    },
+    "conclusion": {
+      "type": "string",
+      "description": "验证结论"
+    },
+    "note": {
+      "type": "string",
+      "description": "验证说明"
+    }
+  },
+  "required": [
+    "actionId",
+    "conclusion"
+  ],
+  "additionalProperties": false
+}

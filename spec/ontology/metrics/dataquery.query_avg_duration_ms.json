@@ -1,0 +1,36 @@
+{
+  "metric": "dataquery.query_avg_duration_ms",
+  "version": "1.0.0",
+  "display_name": "数据查询平均耗时",
+  "business_definition": "开放查询执行的平均耗时（毫秒）",
+  "formula": "avg(fe_data_query_log.duration_ms where config_id = :configId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "configId"
+  ],
+  "source": {
+    "object_types": [
+      "DataQueryConfig"
+    ],
+    "service": "dataquery.query.run"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "dataquery-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "durations": [
+          10,
+          30
+        ]
+      },
+      "expect": {
+        "avg": 20
+      }
+    }
+  ]
+}

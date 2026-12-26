@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /** Studio AI 草稿 HTTP 入口验收：显式身份解析、JSON 解析与治理服务委派。 */
@@ -32,6 +33,7 @@ class StudioAiControllerDraftTest {
     private MockedStatic<TenantHelper> tenant;
     private MockedStatic<LoginHelper> login;
     private StudioAiDraftApplicationService draftService;
+    private StudioAiDraftActionPort draftActionPort;
     private StudioAiController controller;
 
     @BeforeEach
@@ -42,8 +44,9 @@ class StudioAiControllerDraftTest {
         login.when(LoginHelper::getUserIdStr).thenReturn("1001");
         login.when(LoginHelper::isAdmin).thenReturn(false);
         draftService = mock(StudioAiDraftApplicationService.class);
+        draftActionPort = mock(StudioAiDraftActionPort.class);
         controller = new StudioAiController(mock(StudioAiApplicationService.class), draftService,
-                mock(StudioAiConcurrencyGuard.class));
+                draftActionPort, mock(StudioAiConcurrencyGuard.class));
     }
 
     @AfterEach
@@ -69,19 +72,55 @@ class StudioAiControllerDraftTest {
     }
 
     @Test
-    void applyAndRollbackParseBodyAndDelegateWithApplicantIdentity() {
-        when(draftService.applyOwned(TENANT, 1001L, false, 121L, 3, "首页改版"))
-                .thenReturn(Map.of("status", "APPLIED", "revision", 4));
+    void applyAndRollbackDelegateToActionGatewayAndProjectReceipt() {
+        when(draftActionPort.apply("121", 3, "首页改版", "req-1")).thenReturn(Map.of(
+                "status", "SUCCESS",
+                "invocationId", 91L,
+                "eventsPublished", List.of("StudioAiDraftApplied"),
+                "result", Map.of("status", "APPLIED", "revision", 4)));
         R<Map<String, Object>> applied = controller.applyDraft("121",
-                Map.of("revision", "3", "versionLabel", "首页改版"));
+                Map.of("revision", "3", "versionLabel", "首页改版", "requestKey", "req-1"));
+        assertEquals(R.SUCCESS, applied.getCode());
         assertEquals("APPLIED", applied.getData().get("status"));
+        assertEquals(91L, applied.getData().get("invocationId"));
+        assertEquals(List.of("StudioAiDraftApplied"), applied.getData().get("eventsPublished"));
 
-        when(draftService.rollbackOwned(TENANT, 1001L, false, 121L))
-                .thenReturn(Map.of("status", "REVERTED", "revision", 5));
+        when(draftActionPort.rollback("121", null)).thenReturn(Map.of(
+                "status", "SUCCESS",
+                "invocationId", 92L,
+                "eventsPublished", List.of("StudioAiDraftReverted"),
+                "result", Map.of("status", "REVERTED", "revision", 5)));
         R<Map<String, Object>> reverted = controller.rollbackDraft("121");
+        assertEquals(R.SUCCESS, reverted.getCode());
         assertEquals("REVERTED", reverted.getData().get("status"));
-        verify(draftService).applyOwned(TENANT, 1001L, false, 121L, 3, "首页改版");
-        verify(draftService).rollbackOwned(TENANT, 1001L, false, 121L);
+        assertEquals(92L, reverted.getData().get("invocationId"));
+        verify(draftActionPort).apply("121", 3, "首页改版", "req-1");
+        verify(draftActionPort).rollback("121", null);
+        // 写路径不得绕过 Action Gateway 直连领域服务
+        verifyNoInteractions(draftService);
+    }
+
+    @Test
+    void pendingHitlNeverFakesSuccessAndReturnsConfirmationInfo() {
+        Map<String, Object> pending = Map.of(
+                "status", "PENDING_CONFIRMATION",
+                "hitlId", 77L,
+                "confirmCode", "code-77");
+        when(draftActionPort.apply("121", null, null, null)).thenReturn(pending);
+        R<Map<String, Object>> response = controller.applyDraft("121", null);
+        assertTrue(response.getCode() != R.SUCCESS);
+        assertTrue(response.getMsg().contains("77"));
+        assertEquals("PENDING_CONFIRMATION", response.getData().get("status"));
+        assertEquals("code-77", response.getData().get("confirmCode"));
+    }
+
+    @Test
+    void deniedPolicyNeverFakesSuccess() {
+        when(draftActionPort.rollback("121", null))
+                .thenReturn(Map.of("status", "DENIED", "message", "[POLICY_DENIED] 无权限"));
+        R<Map<String, Object>> response = controller.rollbackDraft("121");
+        assertTrue(response.getCode() != R.SUCCESS);
+        assertTrue(response.getMsg().contains("POLICY_DENIED"));
     }
 
     @Test

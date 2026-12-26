@@ -1,0 +1,56 @@
+{
+  "task": "D5-03-03",
+  "status": "passed",
+  "commit": "4b4ed0a14e2978a2847346ce3f73eae39a91a4f7",
+  "verifiedAt": "2026-12-26T16:43:41+08:00",
+  "checks": [
+    {
+      "name": "semantic-base",
+      "ok": true,
+      "output": "D5-03-03 static semantic base verified: spec-lint PASS; registry OKR-DASHBOARDS route/ui aligned; objects=2 metrics=3 terms=4 rules=4 actions=4 events=0 evalCases=50 parity=present; backendSources=2; frontend-module-registered; rule tests declared-not-executed; runtime gates pending: N-04,N-05,N-07,N-10,N-11,N-12,N-13,N-14"
+    }
+  ],
+  "evidenceSummary": {
+    "e_verify": "passed"
+  },
+  "evidenceGrade": "E-B",
+  "evidenceConfidence": "medium",
+  "method": "静态语义底座核对：真实执行 spec-lint 并逐项核对 registry/UI Schema/ObjectType 真实表/指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例文件/UI Parity/前后端源文件；另记录既有后端编译与前端单测实跑结果；未启动服务，未做运行时 HTTP/DB/浏览器验证，规则 tests 仅校验声明结构未由规则引擎执行",
+  "executedChecks": [
+    {
+      "check": "spec-lint",
+      "command": "py scripts/ai-native/spec_lint.py",
+      "result": "PASS (0 errors)"
+    },
+    {
+      "check": "backend-compile",
+      "command": "mvnw.cmd -o -pl :flowengine-system,:flowengine-studio-api,:flowengine-server compile -DskipTests",
+      "result": "BUILD SUCCESS；此后未再修改 Java 源码"
+    },
+    {
+      "check": "frontend-unit",
+      "command": "vitest run src/views/_business/ai-native-shell/__tests__/moduleAiNative.spec.ts",
+      "result": "9/9 passed；目录整体 36 passed / 1 既有基线失败 d5Projection.spec.ts（与本次改动无关）"
+    },
+    {
+      "check": "semantic-verifier",
+      "command": "py scripts/ai-native/verify.py --task D5-03-03",
+      "result": "static semantic-base PASSED"
+    }
+  ],
+  "notExecuted": [
+    "运行时 HTTP / 数据库接口冒烟（未启动 8083 服务）",
+    "浏览器页面主链路与截图",
+    "越权/安全用例实测",
+    "Outbox 事件落库与 Trace 实测",
+    "样例外测评测未执行（6 套各 50 条仅存在）",
+    "性能压测未执行",
+    "规则 tests 样例未由规则引擎执行（仓库无规则评测引擎）"
+  ],
+  "runtimeFollowups": [
+    "D5-03-04",
+    "D5-03-05",
+    "D5-03-06",
+    "D5-03-07"
+  ]
+}

@@ -51,7 +51,23 @@
     "ARCHIVED",
     "PENDING_REVIEW"
   ],
-  "transitions": [],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "PENDING_REVIEW",
+      "action": "d2204.save"
+    },
+    {
+      "from": "PENDING_REVIEW",
+      "to": "ACTIVE",
+      "action": "d2204.save"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "ARCHIVED",
+      "action": "d2204.save"
+    }
+  ],
   "actions": [
     "d2204.query",
     "d2204.save"
@@ -59,7 +75,9 @@
   "events": [
     "D2ScheduleCreated"
   ],
-  "context_providers": [],
+  "context_providers": [
+    "calendar.event.list"
+  ],
   "relations": [],
   "owner": "d2-workbench-team"
 }

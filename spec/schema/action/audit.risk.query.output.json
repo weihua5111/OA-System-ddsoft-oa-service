@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "total",
+    "pageNum",
+    "pageSize",
+    "returned",
+    "risks"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "pageNum": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    },
+    "returned": {
+      "type": "integer"
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "dimension": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "inherentScore": {
+            "type": "integer"
+          },
+          "residualScore": {
+            "type": "integer"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "isKey": {
+            "type": "integer"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "nextReviewAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

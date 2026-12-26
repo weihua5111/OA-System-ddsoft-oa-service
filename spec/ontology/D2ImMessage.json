@@ -43,6 +43,12 @@
       "type": "string",
       "required": false,
       "pii": false
+    },
+    {
+      "name": "content",
+      "type": "string",
+      "required": false,
+      "pii": true
     }
   ],
   "states": [
@@ -51,15 +57,24 @@
     "ARCHIVED",
     "PENDING_REVIEW"
   ],
-  "transitions": [],
+  "transitions": [
+    {"from": "ACTIVE", "to": "DRAFT", "action": "im.reply.draft"},
+    {"from": "DRAFT", "to": "PENDING_REVIEW", "action": "im.message.sensitive.check"},
+    {"from": "PENDING_REVIEW", "to": "ACTIVE", "action": "im.message.send"}
+  ],
   "actions": [
     "d2207.query",
-    "d2207.save"
+    "d2207.save",
+    "im.conversation.context",
+    "im.conversation.summary",
+    "im.message.todo.extract",
+    "im.message.sensitive.check",
+    "im.reply.draft"
   ],
   "events": [
     "D2ImReplyDrafted"
   ],
-  "context_providers": [],
+  "context_providers": ["im.conversation.context"],
   "relations": [],
   "owner": "d2-workbench-team"
 }

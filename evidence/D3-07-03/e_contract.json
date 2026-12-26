@@ -1,0 +1,53 @@
+{
+  "task": "D3-07-03",
+  "check": "E-CONTRACT",
+  "feature": "DATAQUERY",
+  "status": "passed",
+  "contracts": {
+    "actions": {
+      "dataquery.config.list": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "dataquery.config.detail": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "dataquery.query.run": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L0",
+        "events": []
+      },
+      "dataquery.config.status": {
+        "manifest": true,
+        "policy": true,
+        "input_schema": true,
+        "output_schema": true,
+        "risk": "L2",
+        "events": [
+          "DataQueryStatusChanged"
+        ]
+      }
+    },
+    "events": {
+      "DataQueryStatusChanged": {
+        "manifest": true,
+        "schema": "spec/schema/event/dataquerystatuschanged.json",
+        "schema_exists": true
+      }
+    }
+  },
+  "detail": "DATAQUERY 后端入网契约与运行证据校验全部通过",
+  "source": "scripts/ai-native/verify_oa_modules_ai_native.py"
+}

@@ -1,0 +1,35 @@
+{
+  "metric": "okr.dashboard.kr_achievement_rate",
+  "version": "1.0.0",
+  "display_name": "KR 达成率",
+  "business_definition": "关键结果当前值相对目标值的达成比例",
+  "formula": "avg(min(current_value / target_value, 1))",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "cycleId",
+    "deptId"
+  ],
+  "source": {
+    "object_types": [
+      "D5OkrObjective"
+    ],
+    "service": "d50301.okr.query"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "okr-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "current": 50,
+        "target": 100
+      },
+      "expect": {
+        "rate": 0.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "action": "im.reply.draft",
+  "version": "1.0.0",
+  "object_type": "D2ImMessage",
+  "display_name": "生成 IM 回复草稿",
+  "business_definition": "记录 IM 回复草稿并落 AI 投影，委派既有 D2ImActionPort.draftReply 读取会话历史；受 im.reply.no_auto_send 约束，仅生成草稿、绝不自动发送，按 requestKey 幂等（L1 低风险写）",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query",
+    "content passes im.sensitive.block"
+  ],
+  "effects": [
+    "D2ImMessage state: ACTIVE -> DRAFT",
+    "emit D2ImReplyDrafted 到事件 Outbox",
+    "不写入 im_message 业务表、不触发 WebSocket 外发"
+  ],
+  "dry_run": true,
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_session",
+  "input_schema": "spec/schema/action/im.reply.draft.input.json",
+  "output_schema": "spec/schema/action/im.reply.draft.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": ["D2ImReplyDrafted"],
+  "audit": {"required": true, "include_diff": true, "pii_fields": ["content"]},
+  "agent_allowed": true
+}

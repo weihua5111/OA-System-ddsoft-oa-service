@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "potential",
+        "registered",
+        "auditing",
+        "qualified",
+        "frozen",
+        "blacklisted",
+        "exited"
+      ]
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grade": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ownerId": {
+      "type": "integer"
+    },
+    "deptId": {
+      "type": "integer"
+    },
+    "sort": {
+      "type": "string",
+      "minLength": 1
+    },
+    "orderDirection": {
+      "type": "string",
+      "enum": [
+        "asc",
+        "desc",
+        "ASC",
+        "DESC"
+      ]
+    },
+    "pageNum": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    }
+  },
+  "additionalProperties": false
+}

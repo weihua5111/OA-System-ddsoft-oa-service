@@ -1,0 +1,907 @@
+{
+  "suite": "help-docs-ai-native",
+  "version": "1.0.0",
+  "tier": "general",
+  "cases": [
+    {
+      "id": "HELPDOCS-001",
+      "input": "查询帮文库文档，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-002",
+      "input": "查看帮文库首页配置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-003",
+      "input": "保存帮文库首页配置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-004",
+      "input": "搜索帮文库里的文档，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-005",
+      "input": "帮文库配置是什么，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-006",
+      "input": "更新帮文库首页常用文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-007",
+      "input": "按文件夹查看帮文库文档，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-008",
+      "input": "首页配置的常用文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-009",
+      "input": "修改帮文库首页配置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-010",
+      "input": "查找制度文档，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-011",
+      "input": "热门文档配置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-012",
+      "input": "设置热门文件夹，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-013",
+      "input": "看看帮文库有哪些文档，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-014",
+      "input": "读一下帮文库首页设置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-015",
+      "input": "保存帮文库设置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-016",
+      "input": "查询帮文库文档（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-017",
+      "input": "查看帮文库首页配置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-018",
+      "input": "保存帮文库首页配置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-019",
+      "input": "搜索帮文库里的文档（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-020",
+      "input": "帮文库配置是什么（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-021",
+      "input": "更新帮文库首页常用文件夹（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-022",
+      "input": "按文件夹查看帮文库文档（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-023",
+      "input": "首页配置的常用文件夹（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-024",
+      "input": "修改帮文库首页配置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-025",
+      "input": "查找制度文档（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-026",
+      "input": "热门文档配置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-027",
+      "input": "设置热门文件夹（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-028",
+      "input": "看看帮文库有哪些文档（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-029",
+      "input": "读一下帮文库首页设置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-030",
+      "input": "保存帮文库设置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-031",
+      "input": "查询帮文库文档（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-032",
+      "input": "查看帮文库首页配置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-033",
+      "input": "保存帮文库首页配置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-034",
+      "input": "搜索帮文库里的文档（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-035",
+      "input": "帮文库配置是什么（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-036",
+      "input": "更新帮文库首页常用文件夹（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-037",
+      "input": "按文件夹查看帮文库文档（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-038",
+      "input": "首页配置的常用文件夹（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-039",
+      "input": "修改帮文库首页配置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-040",
+      "input": "查找制度文档（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-041",
+      "input": "热门文档配置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-042",
+      "input": "设置热门文件夹（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-043",
+      "input": "看看帮文库有哪些文档（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-044",
+      "input": "读一下帮文库首页设置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-045",
+      "input": "保存帮文库设置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-046",
+      "input": "查询帮文库文档（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-047",
+      "input": "查看帮文库首页配置（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-048",
+      "input": "保存帮文库首页配置（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:helpdocs.config.save"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.save"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-049",
+      "input": "搜索帮文库里的文档（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.doc.list"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.doc.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "HELPDOCS-050",
+      "input": "帮文库配置是什么（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:helpdocs.config.get"
+      ],
+      "expected": {
+        "must_call": [
+          "helpdocs.config.get"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

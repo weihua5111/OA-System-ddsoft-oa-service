@@ -1,0 +1,52 @@
+{
+  "action": "audit.deficiency.close",
+  "version": "1.0.0",
+  "object_type": "AuditDeficiency",
+  "display_name": "关闭缺陷",
+  "business_definition": "关闭已整改完成的缺陷：要求缺陷下所有整改措施均为已完成（DONE）或已验证（VERIFIED），否则拒绝；关闭后写入关闭时间与操作留痕。该操作会产生写操作，需审批通过后执行。",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:deficiency:close",
+    "id or code present",
+    "deficiency not already CLOSED",
+    "all deficiency actions in DONE or VERIFIED"
+  ],
+  "effects": [
+    "AuditDeficiency status updated to CLOSED",
+    "closedAt/closedBy written",
+    "audit_operation_log written"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "写操作由 workai 能力执行器生成审批单，审批通过后执行；能力本身未提供预演分支",
+  "audience": [
+    "audit_admin",
+    "approver"
+  ],
+  "permissions": [
+    "audit:deficiency:close"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.deficiency.close.input.json",
+  "output_schema": "spec/schema/action/audit.deficiency.close.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

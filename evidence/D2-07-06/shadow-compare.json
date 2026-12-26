@@ -1,0 +1,50 @@
+{
+  "check": "SHADOW-COMPARE",
+  "task": "D2-07-06",
+  "module": "helpdocs",
+  "feature": "HELP-DOCS",
+  "base": "http://127.0.0.1:8084",
+  "action": "helpdocs.config.save",
+  "classic": "POST /config/saveHelpDocs",
+  "fieldsCompared": [
+    "name",
+    "_aiNativeGateProbe"
+  ],
+  "comparisons": {
+    "name": {
+      "ai": "爱习文库中心",
+      "classic": "爱习文库中心",
+      "equal": true
+    },
+    "_aiNativeGateProbe": {
+      "ai": "shadow-1798288676",
+      "classic": "shadow-1798288676",
+      "equal": true
+    }
+  },
+  "consistent": true,
+  "shadow": {
+    "consistent": true,
+    "diffs": [],
+    "ai": {
+      "name": "爱习文库中心",
+      "_aiNativeGateProbe": "shadow-1798288676"
+    },
+    "classic": {
+      "name": "爱习文库中心",
+      "_aiNativeGateProbe": "shadow-1798288676"
+    },
+    "aiExecuted": true,
+    "aiStatus": "SUCCESS",
+    "aiHitlId": "94",
+    "classicExecuted": true,
+    "cleanup": {
+      "ai": true,
+      "classic": true,
+      "restored": true
+    },
+    "note": "AI helpdocs.config.save 与经典 POST /config/saveHelpDocs 使用同一配置负载，读回经典 /config/findHelpDocs 逐字段比对（比对后恢复原始配置）"
+  },
+  "status": "passed",
+  "timestamp": "2026-12-26T20:38:14+08:00"
+}

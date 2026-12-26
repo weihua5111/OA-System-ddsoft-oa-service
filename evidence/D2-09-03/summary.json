@@ -1,0 +1,54 @@
+{
+  "task": "D2-09-03",
+  "status": "passed",
+  "commit": "4b4ed0a14e2978a2847346ce3f73eae39a91a4f7",
+  "verifiedAt": "2026-12-26T20:42:04+08:00",
+  "checks": [
+    {
+      "name": "infoportal-backend-onboarding",
+      "ok": true,
+      "output": "INFO-PORTAL 后端入网契约与运行证据校验全部通过"
+    }
+  ],
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_eval": "passed",
+    "e_parity": "passed",
+    "e_perf": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed",
+    "e_verify": "passed"
+  },
+  "grade": "E-A",
+  "base": "http://127.0.0.1:8084",
+  "timestamp": "2026-12-26T20:40:33+08:00",
+  "evidence": {
+    "e_eval": {
+      "status": "passed",
+      "check": "E-EVAL"
+    },
+    "e_sec": {
+      "status": "passed",
+      "check": "E-SEC"
+    },
+    "e_parity": {
+      "status": "passed",
+      "check": "E-PARITY"
+    },
+    "e_trace": {
+      "status": "passed",
+      "check": "E-TRACE"
+    },
+    "e_perf": {
+      "status": "passed",
+      "check": "E-PERF"
+    }
+  },
+  "source_script": "scripts/ai-native/e2e_oa_modules_ai_native.py",
+  "measurement": "真实 HTTP 调用被测 Spring Boot 实例（8083/8084）+ 真实 PostgreSQL Outbox 取证；未通过项如实标注 failed，不伪造 passed",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8084 Spring Boot 实例（Bearer 鉴权）执行 /action/invoke 契约评测(50 条 Golden Set)、双轨对拍、安全矩阵、并发压测并回读 Outbox；verify.py 复核 PASS",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-26",
+  "gradedBy": "MiniMax Code 基于真实运行证据与 verify.py 复核登记"
+}

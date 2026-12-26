@@ -1,8 +1,28 @@
-# Legacy UI / Agent parity for D2-06-01 IM 消息与敏感拦截.
+# Legacy UI / Agent parity for D2-06-01 / D2-06-03 IM 消息与 AI 原生能力.
 suite: d2-im
-version: "1.0.0"
+version: "1.1.0"
 cases:
   - id: parity-save
     classic: "POST /d2/im/save"
     agentAction: d2207.save
     assert: [biz_key_equal, event_D2ImReplyDrafted, audit_present]
+  - id: parity-context
+    classic: "GET /im/ai-native/context"
+    agentAction: im.conversation.context
+    assert: [tenant_scoped, source_im_message_application_service, no_business_write]
+  - id: parity-summary
+    classic: "GET /im/ai-native/summary"
+    agentAction: im.conversation.summary
+    assert: [message_count_equal, no_hallucinated_facts, metric_ref_present]
+  - id: parity-todos
+    classic: "GET /im/ai-native/todos"
+    agentAction: im.message.todo.extract
+    assert: [rule_im_todo_extraction, citation_msg_id, needs_confirmation]
+  - id: parity-sensitive
+    classic: "POST /im/ai-native/sensitive-check"
+    agentAction: im.message.sensitive.check
+    assert: [rule_im_sensitive_block, injection_blocked]
+  - id: parity-draft
+    classic: "POST /im/ai-native/draft"
+    agentAction: im.reply.draft
+    assert: [idempotent_request_key, event_D2ImReplyDrafted, no_auto_send]

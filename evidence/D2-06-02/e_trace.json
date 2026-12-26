@@ -1,0 +1,25 @@
+{
+  "outboxTable": "sys_event_outbox",
+  "projectionTable": "sys_d2_ai_projection",
+  "events": [
+    "D2ImReplyDrafted"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "draftedEvents": 20,
+  "envelopeMatched": 18,
+  "nonEnvelopeAuditRecords": 2,
+  "projections": 69,
+  "passed": true,
+  "note": "nonEnvelopeAuditRecords 为 ActionGateway 审计摘要以同名写入的既有记录，非 IM 投影事件，已在证据缺口中登记",
+  "check": "E-TRACE",
+  "task": "D2-06-02",
+  "status": "passed",
+  "verifiedAt": "2026-12-26T16:51:48+08:00"
+}

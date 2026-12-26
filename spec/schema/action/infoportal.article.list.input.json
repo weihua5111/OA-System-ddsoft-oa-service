@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string"
+    },
+    "columnId": {
+      "type": "string"
+    },
+    "classId": {
+      "type": "string"
+    },
+    "readFlag": {
+      "type": "string",
+      "description": "1已读/0未读"
+    },
+    "collectFlag": {
+      "type": "string",
+      "description": "1已收藏/0未收藏"
+    },
+    "expiredFlag": {
+      "type": "string",
+      "description": "1已过期/0未过期"
+    },
+    "pageNo": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

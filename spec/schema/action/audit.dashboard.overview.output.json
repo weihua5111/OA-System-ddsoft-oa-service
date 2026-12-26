@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "risk",
+    "control",
+    "rcm",
+    "topRisks"
+  ],
+  "properties": {
+    "risk": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "keyTotal": {
+          "type": "integer"
+        },
+        "critical": {
+          "type": "integer"
+        },
+        "high": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "integer"
+        },
+        "draft": {
+          "type": "integer"
+        },
+        "assessCount": {
+          "type": "integer"
+        },
+        "levelDist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "value"
+            ]
+          }
+        },
+        "dimensionDist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "value"
+            ]
+          }
+        },
+        "statusDist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "total",
+        "keyTotal",
+        "critical",
+        "high",
+        "active",
+        "draft",
+        "assessCount"
+      ]
+    },
+    "control": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "keyTotal": {
+          "type": "integer"
+        },
+        "tested": {
+          "type": "integer"
+        },
+        "effective": {
+          "type": "integer"
+        },
+        "testRate": {
+          "type": "number"
+        },
+        "effectiveRate": {
+          "type": "number"
+        },
+        "modeDist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "value"
+            ]
+          }
+        },
+        "effectivenessDist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "total",
+        "keyTotal",
+        "tested",
+        "effective"
+      ]
+    },
+    "rcm": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "published": {
+          "type": "integer"
+        },
+        "latestId": {
+          "type": "string"
+        },
+        "latestName": {
+          "type": "string"
+        },
+        "latestYear": {
+          "type": "integer"
+        },
+        "latestVersion": {
+          "type": "integer"
+        },
+        "coverageRate": {
+          "type": "number"
+        },
+        "keyCoverageRate": {
+          "type": "number"
+        },
+        "statusDist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "total",
+        "published"
+      ]
+    },
+    "topRisks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "dimension": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "inherentScore": {
+            "type": "integer"
+          },
+          "residualScore": {
+            "type": "integer"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "isKey": {
+            "type": "integer"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "nextReviewAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

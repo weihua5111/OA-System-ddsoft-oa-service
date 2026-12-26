@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "folderId": {
+      "type": "integer",
+      "description": "文件夹ID，传入时递归查询该文件夹下全部文档"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "文档名关键词"
+    },
+    "fileType": {
+      "type": "string",
+      "description": "文件类型筛选"
+    },
+    "pageNo": {
+      "type": "integer",
+      "description": "页码，从1开始"
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，上限100"
+    },
+    "limit": {
+      "type": "integer",
+      "description": "文件夹递归查询上限，1~500，默认200"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

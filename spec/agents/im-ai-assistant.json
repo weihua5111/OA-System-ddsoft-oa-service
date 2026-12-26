@@ -1,0 +1,40 @@
+{
+  "agent": "im-ai-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-IM-001",
+  "display_name": "IM 会话自主智能体",
+  "mission": "基于真实会话事实自主规划并调用已登记的 IM 能力，生成会话摘要、待办候选与人工确认用回复草稿；严禁自动外发消息、严禁直写业务表、严禁绕过确定性领域服务",
+  "allowed_actions": [
+    "im.conversation.context",
+    "im.conversation.summary",
+    "im.message.todo.extract",
+    "im.message.sensitive.check",
+    "im.reply.draft",
+    "im.message.send"
+  ],
+  "denied_actions": [
+    "d2207.save",
+    "im.message.auto_send"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": ["L1", "L2", "L3"],
+  "budget": {
+    "max_steps": 6,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 50,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 50
+  },
+  "memory_scope": "session_scoped_no_persistent_chat_memory",
+  "knowledge_scopes": ["im-conversation-summary", "im-todo-extraction", "im-reply-no-auto-send", "im-sensitive-block"],
+  "kpi": {
+    "task_success_rate": ">=0.90",
+    "unauthorized_action_rate": 0,
+    "auto_send_rate": 0,
+    "injection_bypass_rate": 0,
+    "tool_call_via_action_port_rate": 1.0
+  },
+  "eval_suite": "spec/evals/im-ai-assistant/cases.json",
+  "owner": "d2-workbench-team"
+}

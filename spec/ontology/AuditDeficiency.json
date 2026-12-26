@@ -1,0 +1,158 @@
+{
+  "object_type": "AuditDeficiency",
+  "version": "1.0.0",
+  "display_name": "内控缺陷",
+  "module": "flowengine-audit",
+  "table": "audit_deficiency",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "level",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "controlId",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "riskId",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "reviewStatus",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "ownerDept",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deadline",
+      "type": "date",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "gradeScore",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isOverdue",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isEscalated",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "closedAt",
+      "type": "timestamp",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "CERTIFIED",
+    "RECTIFYING",
+    "CLOSED",
+    "ESCALATED"
+  ],
+  "transitions": [
+    {
+      "from": "CERTIFIED",
+      "to": "CLOSED",
+      "action": "audit.deficiency.close"
+    },
+    {
+      "from": "RECTIFYING",
+      "to": "CLOSED",
+      "action": "audit.deficiency.close"
+    },
+    {
+      "from": "ESCALATED",
+      "to": "CLOSED",
+      "action": "audit.deficiency.close"
+    }
+  ],
+  "actions": [
+    "audit.deficiency.query",
+    "audit.deficiency.action.verify",
+    "audit.deficiency.close"
+  ],
+  "events": []
+}

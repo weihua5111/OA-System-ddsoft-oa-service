@@ -1,0 +1,21 @@
+{
+  "rule": "im.todo.extraction",
+  "version": "1.0.0",
+  "display_name": "IM 待办候选识别规则",
+  "scope": {"domain": "D2", "org": "*", "effective_from": "2026-12-26"},
+  "kind": "CALCULATION",
+  "facts": ["message.content", "message.msgId", "message.isWithdrawn"],
+  "condition": "message.content matches '(请|麻烦|需要|待|尽快|截止|跟进|确认|提交|完成|安排|准备).{0,60}' and length <= 120",
+  "consequences": [
+    {"emit": "todo_candidate", "confidence": 0.7, "needsConfirmation": true},
+    {"require_citation": "message.msgId"},
+    {"forbid": "direct_todo_create"}
+  ],
+  "priority": 100,
+  "owner": "d2-workbench-team",
+  "tests": [
+    {"given": {"content": "请今天下班前提交周报", "isWithdrawn": "0"}, "expect": {"candidate": true, "needsConfirmation": true}},
+    {"given": {"content": "好的，收到", "isWithdrawn": "0"}, "expect": {"candidate": false}}
+  ],
+  "rollback": {"previous_version": "1.0.0", "strategy": "version_switch"}
+}

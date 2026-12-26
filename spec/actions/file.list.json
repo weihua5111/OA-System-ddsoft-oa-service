@@ -1,7 +1,7 @@
 {
   "action": "file.list",
   "version": "1.0.0",
-  "object_type": "D2FileAsset",
+  "object_type": "FileRecord",
   "display_name": "文件列表",
   "business_definition": "查询当前用户可见的文件（本人创建、公开或已授权）",
   "capability_type": "QUERY",

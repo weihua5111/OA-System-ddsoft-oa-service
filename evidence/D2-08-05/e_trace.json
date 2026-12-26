@@ -1,0 +1,79 @@
+{
+  "check": "E-TRACE",
+  "feature": "FILEMANAGER",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "FileFolderCreated"
+  ],
+  "requestKey": "oa-trace-filemanager-1798288900",
+  "anchorAction": "file.folder.create",
+  "envelope": [
+    "eventId",
+    "eventType",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "payload.action",
+    "payload.requestKey",
+    "payload.paramsDigest",
+    "payload.resultDigest"
+  ],
+  "anchor": {
+    "executedSuccess": true,
+    "hitlId": null,
+    "confirmCodeIssued": null,
+    "idempotentReplay": true,
+    "cleanupDone": true,
+    "bizRef": "483",
+    "steps": {
+      "first": {
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "state": null,
+        "ms": 31.43
+      },
+      "replay": {
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "idempotentReplay": true,
+        "ms": 11.402
+      }
+    }
+  },
+  "timestamp": "2026-12-26T20:41:49+08:00",
+  "status": "passed",
+  "rowsForRequestKey": 1,
+  "envelopeMatched": 1,
+  "duplicateRows": 0,
+  "samples": [
+    {
+      "eventId": "a7906ebe-52ec-447f-b4d2-0c6c853b8a1a",
+      "eventType": "FileFolderCreated",
+      "aggregateType": "FileRecord",
+      "aggregateId": "483",
+      "correlationId": "oa-trace-filemanager-1798288900",
+      "status": "NEW",
+      "createdAt": "2026-12-26 20:41:48.939205",
+      "payloadKeys": [
+        "action",
+        "actorId",
+        "agent",
+        "caller",
+        "paramsDigest",
+        "requestKey",
+        "resultDigest",
+        "risk",
+        "tenantId",
+        "version"
+      ],
+      "payloadAction": "file.folder.create",
+      "payloadRequestKey": "oa-trace-filemanager-1798288900"
+    }
+  ],
+  "idempotentReplay": true,
+  "measurement": "真实确认型写动作（/action/invoke → HITL APPROVE → 同 requestKey 带确认码执行）后，按 correlation_id=requestKey 核对 sys_event_outbox：事件类型、eventId、payload 摘要与唯一性",
+  "task": "D2-08-05",
+  "governanceWindow": "受控验证窗口：OA_GOV_TEMP_OPEN=1，执行前将 governance.disabledActions 临时置空（全部模块动作放开）以覆盖默认关闭写动作的契约/安全矩阵，执行结束立即 reset 回默认关闭态"
+}

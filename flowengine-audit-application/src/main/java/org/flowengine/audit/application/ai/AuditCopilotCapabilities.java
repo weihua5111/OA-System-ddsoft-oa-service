@@ -139,7 +139,7 @@ public class AuditCopilotCapabilities {
                 "READ", schema(
                         opt("keyword", "string", "风险名称/编码模糊关键词"),
                         opt("riskLevel", "string", "风险等级：CRITICAL/HIGH/MEDIUM/LOW"),
-                        opt("status", "string", "状态：DRAFT/ASSESSED/ACTIVE/MONITORING/CANCELLED/CLOSED"),
+                        opt("status", "string", "状态：DRAFT/ASSESSED/ACTIVE/CLOSED/CANCELLED"),
                         opt("dimension", "string", "风险维度：STRATEGY/MARKET/OPERATION/FINANCE/LEGAL/COMPLIANCE 等"),
                         opt("isKey", "integer", "是否关键风险：1 是，0 否"),
                         opt("ownerName", "string", "责任人姓名"),
@@ -532,12 +532,12 @@ public class AuditCopilotCapabilities {
     @Bean
     public WaCapabilityHandler auditRiskStatusChange(RiskAppService svc) {
         return new AuditCapability("audit.risk.status.change", "变更风险状态",
-                "按风险状态机流转风险状态（如 ASSESSED→ACTIVE、ACTIVE→MONITORING、任意→CLOSED/CANCELLED）；未完成评估的风险不可进入监控状态。"
+                "按风险状态机流转风险状态（DRAFT→ASSESSED/CANCELLED、ASSESSED→ACTIVE/DRAFT/CANCELLED、ACTIVE→CLOSED，终态不可回退）；未完成评估的风险不可进入 ACTIVE 状态。"
                         + "该操作会产生写操作，需审批通过后执行。",
                 "WRITE", schema(
                         opt("id", "string", "风险 ID，与 code 二选一"),
                         opt("code", "string", "风险编码，与 id 二选一"),
-                        req("status", "string", "目标状态：ACTIVE/MONITORING/CLOSED/CANCELLED 等"),
+                        req("status", "string", "目标状态：DRAFT/ASSESSED/ACTIVE/CLOSED/CANCELLED（需符合风险状态机流转）"),
                         opt("reason", "string", "变更原因")),
                 (ctx, args) -> {
                     requirePermission(ctx, "audit:risk:edit");

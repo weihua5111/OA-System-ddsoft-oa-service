@@ -1,0 +1,27 @@
+suite: partner-info-parity
+version: "1.0.0"
+cases:
+  - id: parity-partner-info-list
+    classic: "/partner/list"
+    agentAction: partner.info.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-partner-info-detail
+    classic: "/partner/detail/:id"
+    agentAction: partner.info.detail
+    assert: [object_fields_equal, audit_present]
+  - id: parity-partner-info-stats
+    classic: "/partner/dashboard"
+    agentAction: partner.info.stats
+    assert: [count_equal, audit_present]
+  - id: parity-partner-admission-list
+    classic: "/partner/admission"
+    agentAction: partner.admission.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-partner-admission-review
+    classic: "/partner/admission"
+    agentAction: partner.admission.review
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]
+  - id: parity-partner-info-status-transit
+    classic: "/partner/list"
+    agentAction: partner.info.status.transit
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

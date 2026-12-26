@@ -1,0 +1,65 @@
+{
+  "object_type": "AuditDashboard",
+  "version": "1.0.0",
+  "display_name": "内控审计驾驶舱总览快照",
+  "module": "flowengine-audit",
+  "primary_key": "generatedAt",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "generatedAt",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "riskTotal",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "controlTotal",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "rcmTotal",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "coverageRate",
+      "type": "number",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "topRisks",
+      "type": "array",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "audit.dashboard.overview"
+  ],
+  "events": []
+}

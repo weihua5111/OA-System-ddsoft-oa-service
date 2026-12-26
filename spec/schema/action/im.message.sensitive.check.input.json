@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["content"],
+  "properties": {
+    "content": {"type": "string", "maxLength": 4000, "description": "待检查文本，必填"}
+  },
+  "additionalProperties": false
+}

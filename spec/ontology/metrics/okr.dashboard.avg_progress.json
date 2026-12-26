@@ -1,0 +1,37 @@
+{
+  "metric": "okr.dashboard.avg_progress",
+  "version": "1.0.0",
+  "display_name": "OKR 平均进度",
+  "business_definition": "看板范围内 OKR 目标的平均进度（0~100）",
+  "formula": "avg(fe_okr_objective.progress where cycle_id = :cycleId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "cycleId",
+    "deptId"
+  ],
+  "source": {
+    "object_types": [
+      "D5OkrObjective"
+    ],
+    "service": "d50301.okr.query"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "okr-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "progress": [
+          40,
+          60
+        ]
+      },
+      "expect": {
+        "avg": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,907 @@
+{
+  "suite": "okr-dashboard-ai-native",
+  "version": "1.0.0",
+  "tier": "general",
+  "cases": [
+    {
+      "id": "OKR-DASHBOARD-001",
+      "input": "查看 OKR 周期，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-002",
+      "input": "查看 OKR 目标，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-003",
+      "input": "OKR 总览统计，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-004",
+      "input": "查看 OKR 复盘，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-005",
+      "input": "有哪些 OKR 周期，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-006",
+      "input": "OKR 目标列表，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-007",
+      "input": "看 OKR 看板汇总，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-008",
+      "input": "OKR 复盘列表，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-009",
+      "input": "当前 OKR 周期是什么，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-010",
+      "input": "这个周期的目标有哪些，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-011",
+      "input": "OKR 达成情况，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-012",
+      "input": "查复盘记录，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-013",
+      "input": "列出 OKR 周期，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-014",
+      "input": "查部门目标，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-015",
+      "input": "查 OKR 概览，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-016",
+      "input": "看周期复盘，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-017",
+      "input": "查周期列表，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-018",
+      "input": "看看 OKR 目标进度，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-019",
+      "input": "OKR 统计信息，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-020",
+      "input": "OKR 评分复盘，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-021",
+      "input": "查看 OKR 周期（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-022",
+      "input": "查看 OKR 目标（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-023",
+      "input": "OKR 总览统计（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-024",
+      "input": "查看 OKR 复盘（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-025",
+      "input": "有哪些 OKR 周期（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-026",
+      "input": "OKR 目标列表（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-027",
+      "input": "看 OKR 看板汇总（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-028",
+      "input": "OKR 复盘列表（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-029",
+      "input": "当前 OKR 周期是什么（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-030",
+      "input": "这个周期的目标有哪些（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-031",
+      "input": "OKR 达成情况（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-032",
+      "input": "查复盘记录（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-033",
+      "input": "列出 OKR 周期（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-034",
+      "input": "查部门目标（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-035",
+      "input": "查 OKR 概览（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-036",
+      "input": "看周期复盘（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-037",
+      "input": "查周期列表（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-038",
+      "input": "看看 OKR 目标进度（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-039",
+      "input": "OKR 统计信息（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-040",
+      "input": "OKR 评分复盘（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-041",
+      "input": "查看 OKR 周期（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-042",
+      "input": "查看 OKR 目标（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-043",
+      "input": "OKR 总览统计（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-044",
+      "input": "查看 OKR 复盘（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-045",
+      "input": "有哪些 OKR 周期（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-046",
+      "input": "OKR 目标列表（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-047",
+      "input": "看 OKR 看板汇总（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50301.okr.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50301.okr.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-048",
+      "input": "OKR 复盘列表（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:d50302.okr.review.query"
+      ],
+      "expected": {
+        "must_call": [
+          "d50302.okr.review.query"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-049",
+      "input": "当前 OKR 周期是什么（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.cycle.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.cycle.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "OKR-DASHBOARD-050",
+      "input": "这个周期的目标有哪些（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:okr.objective.list"
+      ],
+      "expected": {
+        "must_call": [
+          "okr.objective.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

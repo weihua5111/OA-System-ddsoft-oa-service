@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "blocked", "reasons", "rule"],
+  "properties": {
+    "success": {"type": "boolean"},
+    "blocked": {"type": "boolean"},
+    "reasons": {"type": "array", "items": {"type": "string"}},
+    "rule": {"type": "string"},
+    "metricRefs": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

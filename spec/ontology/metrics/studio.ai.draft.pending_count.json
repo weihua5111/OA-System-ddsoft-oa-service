@@ -1,0 +1,21 @@
+{
+  "metric": "studio.ai.draft.pending_count",
+  "version": "1.0.0",
+  "display_name": "待确认 AI 草稿数",
+  "business_definition": "当前租户指定页面下状态为 DRAFT、尚未人工确认应用的 AI 生成草稿数量",
+  "formula": "count(studio_ai_draft where status = 'DRAFT' and tenant_id = :tenantId and page_id = :pageId)",
+  "grain": ["tenant", "page"],
+  "dimensions": ["project", "taskType", "uiMode"],
+  "source": {
+    "object_types": ["StudioAiDraft"],
+    "service": "studio.ai.draft.list"
+  },
+  "exclusions": ["已应用 APPLIED", "已回退 REVERTED"],
+  "sensitivity": "INTERNAL",
+  "owner": "studio-team",
+  "authoritative": true,
+  "test_cases": [
+    { "given": { "drafts": [{ "status": "DRAFT" }, { "status": "DRAFT" }, { "status": "APPLIED" }] }, "expect": { "count": 2 } },
+    { "given": { "drafts": [] }, "expect": { "count": 0 } }
+  ]
+}

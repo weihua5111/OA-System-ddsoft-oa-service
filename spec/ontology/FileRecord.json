@@ -1,0 +1,106 @@
+{
+  "object_type": "FileRecord",
+  "version": "1.0.0",
+  "display_name": "文件管理记录",
+  "module": "flowengine-filemanager",
+  "table": "fe_file_manager",
+  "primary_key": "file_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "fileId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "fileName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "fileType",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "parentId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "filePath",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "fileSize",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "createTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "RECYCLED",
+    "DELETED"
+  ],
+  "transitions": [
+    {
+      "from": "ACTIVE",
+      "to": "RECYCLED",
+      "action": "file.delete"
+    },
+    {
+      "from": "RECYCLED",
+      "to": "DELETED",
+      "action": "file.delete"
+    },
+    {
+      "from": "RECYCLED",
+      "to": "ACTIVE",
+      "action": "file.move"
+    }
+  ],
+  "actions": [
+    "file.list",
+    "file.detail",
+    "file.folder.create",
+    "file.rename",
+    "file.move",
+    "file.delete"
+  ],
+  "events": [
+    "D2FileShared"
+  ],
+  "context_providers": [
+    "file.list"
+  ],
+  "relations": [],
+  "owner": "filemanager-team"
+}

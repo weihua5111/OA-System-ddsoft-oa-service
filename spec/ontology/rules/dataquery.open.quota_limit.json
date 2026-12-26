@@ -1,0 +1,54 @@
+{
+  "rule": "dataquery.open.quota_limit",
+  "version": "1.0.0",
+  "display_name": "开放查询次数与期限限制",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "config.expireAt",
+    "config.runCount",
+    "config.maxRunCount"
+  ],
+  "condition": "dataquery.query.run invoked",
+  "consequences": [
+    {
+      "require_within_quota_and_validity": true
+    }
+  ],
+  "priority": 100,
+  "owner": "dataquery-team",
+  "tests": [
+    {
+      "given": {
+        "config": {
+          "expireAt": "2099-12-31",
+          "runCount": 1,
+          "maxRunCount": 10
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "config": {
+          "expireAt": "2020-01-01",
+          "runCount": 11,
+          "maxRunCount": 10
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "metric": "filemanager.storage_total_bytes",
+  "version": "1.0.0",
+  "display_name": "文件存储总量",
+  "business_definition": "当前用户可见文件占用的存储字节总数",
+  "formula": "sum(fe_file_manager.file_size where tenant_id = :tenantId and del_flag = '0' and recycle_flag = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "fileType"
+  ],
+  "source": {
+    "object_types": [
+      "FileRecord"
+    ],
+    "service": "file.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "filemanager-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sizes": [
+          100,
+          200
+        ]
+      },
+      "expect": {
+        "sum": 300
+      }
+    }
+  ]
+}

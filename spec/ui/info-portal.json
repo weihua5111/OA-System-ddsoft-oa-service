@@ -1,0 +1,54 @@
+{
+  "uiSchemaId": "info-portal",
+  "version": "1.0.0",
+  "featureId": "INFO-PORTAL",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "InfoPortalArticle",
+    "metrics": [
+      "infoportal.published_article_count"
+    ],
+    "terms": [
+      "info_portal_article"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/info/portal",
+    "component": "src/views/info/portal/index.vue"
+  },
+  "components": [
+    {
+      "type": "ArticleFeed",
+      "source": "infoportal.article.list",
+      "columns": [
+        "id",
+        "articleTitle",
+        "columnId",
+        "readCount",
+        "createTime"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "infoportal.article.list",
+        "infoportal.article.detail"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "infoportal.article.publish"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "infoportal.article.list",
+    "detail": "infoportal.article.detail",
+    "publish": "infoportal.article.publish"
+  }
+}

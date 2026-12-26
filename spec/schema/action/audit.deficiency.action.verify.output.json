@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "actionId",
+    "deficiencyId",
+    "status",
+    "verifyConclusion",
+    "verifiedBy",
+    "verifiedAt"
+  ],
+  "properties": {
+    "actionId": {
+      "type": "string"
+    },
+    "deficiencyId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "verifyConclusion": {
+      "type": "string"
+    },
+    "verifyNote": {
+      "type": "string"
+    },
+    "verifiedBy": {
+      "type": "string"
+    },
+    "verifiedAt": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,49 @@
+{
+  "rule": "okr.dashboard.ai_no_score_change",
+  "version": "1.0.0",
+  "display_name": "AI 不改 OKR 分数",
+  "scope": {
+    "domain": "D5",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "agent.scoreWrite",
+    "subject.permissions"
+  ],
+  "condition": "okr dashboard invoked by AI",
+  "consequences": [
+    {
+      "forbid_agent_score_write": true
+    }
+  ],
+  "priority": 100,
+  "owner": "okr-team",
+  "tests": [
+    {
+      "given": {
+        "agent": {
+          "scoreWrite": false
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "agent": {
+          "scoreWrite": true
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

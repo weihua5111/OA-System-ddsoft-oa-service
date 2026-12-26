@@ -1,0 +1,33 @@
+{
+  "metric": "dataquery.query_run_count",
+  "version": "1.0.0",
+  "display_name": "数据查询执行次数",
+  "business_definition": "数据查询配置通过开放查询入口被执行的次数",
+  "formula": "count(fe_data_query_log where config_id = :configId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "configId"
+  ],
+  "source": {
+    "object_types": [
+      "DataQueryConfig"
+    ],
+    "service": "dataquery.query.run"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "dataquery-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "runs": 4
+      },
+      "expect": {
+        "count": 4
+      }
+    }
+  ]
+}

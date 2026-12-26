@@ -1,0 +1,62 @@
+{
+  "rule": "calendar.event.participant_visibility",
+  "version": "1.0.0",
+  "display_name": "日程参与者可见范围",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.userId",
+    "event.ownerId",
+    "event.collaboratorIds"
+  ],
+  "condition": "calendar.event.list invoked",
+  "consequences": [
+    {
+      "require_owner_or_collaborator": true
+    }
+  ],
+  "priority": 100,
+  "owner": "calendar-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "userId": "2"
+        },
+        "event": {
+          "ownerId": "1",
+          "collaboratorIds": [
+            "2"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "userId": "3"
+        },
+        "event": {
+          "ownerId": "1",
+          "collaboratorIds": [
+            "2"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

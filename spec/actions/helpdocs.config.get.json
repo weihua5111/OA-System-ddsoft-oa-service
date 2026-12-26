@@ -1,0 +1,46 @@
+{
+  "action": "helpdocs.config.get",
+  "version": "1.0.0",
+  "object_type": "HelpDocsConfig",
+  "display_name": "查询帮文库首页配置",
+  "business_definition": "读取帮文库首页配置（sys_personal_config 的 help_docs_config 键）；未配置时返回空对象，口径与 GET /config/findHelpDocs 一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "system:config:list"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/helpdocs.config.get.input.json",
+  "output_schema": "spec/schema/action/helpdocs.config.get.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

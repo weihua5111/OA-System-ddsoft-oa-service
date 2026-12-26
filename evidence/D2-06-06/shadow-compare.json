@@ -1,0 +1,33 @@
+{
+  "task": "D2-06-06",
+  "check": "SHADOW-COMPARE",
+  "verifiedAt": "2026-12-26T16:51:48+08:00",
+  "shadow": {
+    "http": 200,
+    "consistent": true,
+    "draftConsistencyRate": "1.0",
+    "diffs": [],
+    "projectionId": "70",
+    "passed": true
+  },
+  "governance": {
+    "success": true,
+    "enabled": true,
+    "stage": "G1",
+    "allowedActions": [
+      "im.conversation.context",
+      "im.conversation.summary",
+      "im.message.todo.extract",
+      "im.message.sensitive.check",
+      "im.reply.draft"
+    ],
+    "rollbackSeconds": "300",
+    "disabledActions": [
+      "im.message.send"
+    ],
+    "fallbackClassicRoute": "/wecom",
+    "carryContextOnHandoff": true,
+    "traceId": "45abb11f4d6f4e678d2cdaa70db5acb7"
+  },
+  "gatePassed": true
+}

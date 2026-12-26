@@ -1,0 +1,907 @@
+{
+  "suite": "info-portal-ai-native",
+  "version": "1.0.0",
+  "tier": "general",
+  "cases": [
+    {
+      "id": "INFOPORTAL-001",
+      "input": "查看信息门户文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-002",
+      "input": "查看文章详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-003",
+      "input": "发布一篇门户文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-004",
+      "input": "最近发布了什么文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-005",
+      "input": "打开这篇文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-006",
+      "input": "写一篇信息文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-007",
+      "input": "查栏目文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-008",
+      "input": "看下这篇公告内容，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-009",
+      "input": "发布通知文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-010",
+      "input": "看看热门文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-011",
+      "input": "查文章正文，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-012",
+      "input": "新建门户文章，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-013",
+      "input": "浏览信息中心，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-014",
+      "input": "看文章详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-015",
+      "input": "投稿到信息门户，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-016",
+      "input": "查看信息门户文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-017",
+      "input": "查看文章详情（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-018",
+      "input": "发布一篇门户文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-019",
+      "input": "最近发布了什么文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-020",
+      "input": "打开这篇文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-021",
+      "input": "写一篇信息文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-022",
+      "input": "查栏目文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-023",
+      "input": "看下这篇公告内容（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-024",
+      "input": "发布通知文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-025",
+      "input": "看看热门文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-026",
+      "input": "查文章正文（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-027",
+      "input": "新建门户文章（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-028",
+      "input": "浏览信息中心（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-029",
+      "input": "看文章详情（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-030",
+      "input": "投稿到信息门户（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-031",
+      "input": "查看信息门户文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-032",
+      "input": "查看文章详情（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-033",
+      "input": "发布一篇门户文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-034",
+      "input": "最近发布了什么文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-035",
+      "input": "打开这篇文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-036",
+      "input": "写一篇信息文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-037",
+      "input": "查栏目文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-038",
+      "input": "看下这篇公告内容（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-039",
+      "input": "发布通知文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-040",
+      "input": "看看热门文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-041",
+      "input": "查文章正文（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-042",
+      "input": "新建门户文章（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-043",
+      "input": "浏览信息中心（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-044",
+      "input": "看文章详情（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-045",
+      "input": "投稿到信息门户（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-046",
+      "input": "查看信息门户文章（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-047",
+      "input": "查看文章详情（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-048",
+      "input": "发布一篇门户文章（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:infoportal.article.publish"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.publish"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-049",
+      "input": "最近发布了什么文章（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.list"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "INFOPORTAL-050",
+      "input": "打开这篇文章（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:infoportal.article.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "infoportal.article.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

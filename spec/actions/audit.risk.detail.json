@@ -1,0 +1,48 @@
+{
+  "action": "audit.risk.detail",
+  "version": "1.0.0",
+  "object_type": "AuditRisk",
+  "display_name": "查询风险详情",
+  "business_definition": "按风险 ID 或风险编码查询单个风险详情与最近评估记录，包含固有/剩余风险评分、等级、策略、责任人、复查时间。",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:risk:query",
+    "id or code present"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "audit_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "audit:risk:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.risk.detail.input.json",
+  "output_schema": "spec/schema/action/audit.risk.detail.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,0 +1,51 @@
+{
+  "rule": "dataquery.open.enabled_only",
+  "version": "1.0.0",
+  "display_name": "仅启用配置可开放查询",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "config.status"
+  ],
+  "condition": "dataquery.query.run invoked",
+  "consequences": [
+    {
+      "require_value": [
+        "status",
+        "1"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "dataquery-team",
+  "tests": [
+    {
+      "given": {
+        "config": {
+          "status": "1"
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "config": {
+          "status": "0"
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

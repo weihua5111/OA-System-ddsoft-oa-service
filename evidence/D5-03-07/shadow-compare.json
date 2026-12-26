@@ -1,0 +1,74 @@
+{
+  "check": "SHADOW-COMPARE",
+  "task": "D5-03-07",
+  "module": "okr",
+  "feature": "OKR-DASHBOARDS",
+  "base": "http://127.0.0.1:8084",
+  "action": "d50301.okr.align",
+  "classic": "POST /okr/relation",
+  "fieldsCompared": [
+    "sourceType",
+    "sourceId",
+    "targetType",
+    "targetId",
+    "delFlag"
+  ],
+  "comparisons": {
+    "sourceType": {
+      "ai": "objective",
+      "classic": "objective",
+      "equal": true
+    },
+    "sourceId": {
+      "ai": "2133378385946025986",
+      "classic": "2133378385946025986",
+      "equal": true
+    },
+    "targetType": {
+      "ai": "objective",
+      "classic": "objective",
+      "equal": true
+    },
+    "targetId": {
+      "ai": "2119233982016991234",
+      "classic": "2119233982016991234",
+      "equal": true
+    },
+    "delFlag": {
+      "ai": "0",
+      "classic": "0",
+      "equal": true
+    }
+  },
+  "consistent": true,
+  "shadow": {
+    "consistent": true,
+    "diffs": [],
+    "ai": {
+      "sourceType": "objective",
+      "sourceId": "2133378385946025986",
+      "targetType": "objective",
+      "targetId": "2119233982016991234",
+      "delFlag": "0"
+    },
+    "classic": {
+      "sourceType": "objective",
+      "sourceId": "2133378385946025986",
+      "targetType": "objective",
+      "targetId": "2119233982016991234",
+      "delFlag": "0"
+    },
+    "aiExecuted": true,
+    "aiStatus": "SUCCESS",
+    "aiHitlId": "101",
+    "classicExecuted": true,
+    "cleanup": {
+      "ai": true,
+      "classic": true,
+      "restored": true
+    },
+    "note": "AI d50301.okr.align 与经典 POST /okr/relation 依次写入同一 (源,目标) 同源关系（AI 写→读回→清理→经典写→读回→清理），读回 /okr/relation/list 逐字段比对"
+  },
+  "status": "passed",
+  "timestamp": "2026-12-26T20:38:47+08:00"
+}

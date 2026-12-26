@@ -1,0 +1,49 @@
+{
+  "action": "helpdocs.config.save",
+  "version": "1.0.0",
+  "object_type": "HelpDocsConfig",
+  "display_name": "保存帮文库首页配置",
+  "business_definition": "整份覆盖保存帮文库首页配置（需 system:config:edit），落 sys_personal_config 的 help_docs_config 键；幂等键 requestKey，产生 Outbox 事件 HelpDocsConfigSaved",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:edit"
+  ],
+  "effects": [
+    "HelpDocsConfig state mutated by helpdocs.config.save",
+    "emit HelpDocsConfigSaved"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "system:config:edit"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/helpdocs.config.save.input.json",
+  "output_schema": "spec/schema/action/helpdocs.config.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "HelpDocsConfigSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

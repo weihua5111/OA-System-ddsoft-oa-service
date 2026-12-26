@@ -1,0 +1,112 @@
+{
+  "check": "E-PARITY",
+  "feature": "CALENDAR-RILI",
+  "base": "http://127.0.0.1:8084",
+  "sharedPort": "ActionGateway → 领域应用服务",
+  "pairs": [
+    {
+      "action": "calendar.event.list",
+      "classic": "GET /fe/oa/calendar/events",
+      "fields": {
+        "title": {
+          "action": "45345",
+          "classic": "45345",
+          "equal": true
+        },
+        "startTime": {
+          "action": "2026-12-01 00:00:00",
+          "classic": "2026-12-01 00:00:00",
+          "equal": true
+        },
+        "endTime": {
+          "action": "2026-12-01 23:59:59",
+          "classic": "2026-12-01 23:59:59",
+          "equal": true
+        },
+        "location": {
+          "action": null,
+          "classic": null,
+          "equal": true
+        },
+        "allDay": {
+          "action": true,
+          "classic": true,
+          "equal": true
+        }
+      },
+      "consistent": true,
+      "note": "按 eventId+title 对齐经典日历返回项（同 id 多条候选取 title 一致项）"
+    },
+    {
+      "action": "calendar.event.list",
+      "classic": "GET /fe/oa/calendar/events",
+      "fields": {
+        "title": {
+          "action": "45345",
+          "classic": "45345",
+          "equal": true
+        },
+        "startTime": {
+          "action": "2026-12-02 00:00:00",
+          "classic": "2026-12-02 00:00:00",
+          "equal": true
+        },
+        "endTime": {
+          "action": "2026-12-02 23:59:59",
+          "classic": "2026-12-02 23:59:59",
+          "equal": true
+        },
+        "location": {
+          "action": null,
+          "classic": null,
+          "equal": true
+        },
+        "allDay": {
+          "action": true,
+          "classic": true,
+          "equal": true
+        }
+      },
+      "consistent": true,
+      "note": "按 eventId+title 对齐经典日历返回项（同 id 多条候选取 title 一致项）"
+    },
+    {
+      "action": "calendar.event.list",
+      "classic": "GET /fe/oa/calendar/events",
+      "fields": {
+        "title": {
+          "action": "45345",
+          "classic": "45345",
+          "equal": true
+        },
+        "startTime": {
+          "action": "2026-12-03 00:00:00",
+          "classic": "2026-12-03 00:00:00",
+          "equal": true
+        },
+        "endTime": {
+          "action": "2026-12-03 23:59:59",
+          "classic": "2026-12-03 23:59:59",
+          "equal": true
+        },
+        "location": {
+          "action": null,
+          "classic": null,
+          "equal": true
+        },
+        "allDay": {
+          "action": true,
+          "classic": true,
+          "equal": true
+        }
+      },
+      "consistent": true,
+      "note": "按 eventId+title 对齐经典日历返回项（同 id 多条候选取 title 一致项）"
+    }
+  ],
+  "consistent": true,
+  "status": "passed",
+  "measurement": "同一业务口径下 /action/invoke 与经典 REST 双轨比对（字段级），均打真实 8083/被测实例",
+  "timestamp": "2026-12-26T20:40:01+08:00",
+  "task": "D2-04-03"
+}

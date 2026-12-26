@@ -1,0 +1,58 @@
+{
+  "action": "partner.info.status.transit",
+  "version": "1.0.0",
+  "object_type": "FePartner",
+  "display_name": "迁移伙伴主档状态",
+  "business_definition": "按伙伴生命周期状态机迁移主档状态，校验前置状态、必填原因与原因码（frozen/exited/blacklisted 必填），联动角色启停并写 change_log；按 requestKey 幂等并写 Outbox 事件",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: partner:info:status",
+    "partner in subject data scope",
+    "transition allowed by partner status machine",
+    "reason present",
+    "reasonCode present when target in (frozen, exited, blacklisted)",
+    "requestKey present (idempotency)"
+  ],
+  "effects": [
+    "FePartner status mutated by partner.info.status.transit",
+    "partner role status linked (suspended on frozen/blacklisted, active on qualified)",
+    "write change_log",
+    "emit PartnerStatusTransited"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接产生主档状态与角色启停变更，采用人工审批与幂等键控制",
+  "audience": [
+    "partner_admin",
+    "approver"
+  ],
+  "permissions": [
+    "partner:info:status"
+  ],
+  "data_scope": "tenant+scope",
+  "input_schema": "spec/schema/action/partner.info.status.transit.input.json",
+  "output_schema": "spec/schema/action/partner.info.status.transit.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "PartnerStatusTransited"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "compensation": "按审计前后状态快照回退至迁移前状态并恢复角色启停，写入补偿事件 PartnerStatusTransited"
+}

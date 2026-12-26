@@ -1,0 +1,15 @@
+suite: info-portal-parity
+version: "1.0.0"
+cases:
+  - id: parity-infoportal-article-list
+    classic: "/info/portal"
+    agentAction: infoportal.article.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-infoportal-article-detail
+    classic: "/info/portal"
+    agentAction: infoportal.article.detail
+    assert: [object_fields_equal, audit_present]
+  - id: parity-infoportal-article-publish
+    classic: "/info/portal"
+    agentAction: infoportal.article.publish
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

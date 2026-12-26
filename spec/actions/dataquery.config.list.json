@@ -1,0 +1,46 @@
+{
+  "action": "dataquery.config.list",
+  "version": "1.0.0",
+  "object_type": "DataQueryConfig",
+  "display_name": "查询数据查询配置列表",
+  "business_definition": "按关键词分页查询数据查询配置（真实表 fe_data_query），口径与 GET /data-query/manage/list 一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: dataquery:manage:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "dataquery:manage:list"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/dataquery.config.list.input.json",
+  "output_schema": "spec/schema/action/dataquery.config.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,0 +1,10 @@
+{
+  "term": "im_reply_draft",
+  "version": "1.0.0",
+  "display_name": "IM 回复草稿",
+  "definition": "AI 辅助生成的回复候选，仅写入 AI 投影并由用户填入输入框确认后经传统发送链路发出；AI 不得直接外发消息",
+  "synonyms": ["回复草稿", "草稿推荐"],
+  "metric_refs": ["im.reply.draft.count"],
+  "related_object_types": ["D2ImMessage"],
+  "owner": "d2-workbench-team"
+}

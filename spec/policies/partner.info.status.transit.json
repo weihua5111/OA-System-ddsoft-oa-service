@@ -1,0 +1,20 @@
+{
+  "policy": "partner.info.status.transit",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:partner_admin",
+    "role:approver"
+  ],
+  "resources": [
+    "FePartner"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'partner:info:status' && partner.scope in subject.dataScope",
+  "require": [
+    "hitl.approval",
+    "idempotency.request_key",
+    "state_machine.transition_valid"
+  ],
+  "deny_message": "当前用户无伙伴状态迁移权限或迁移不在状态机允许范围内",
+  "audit": true
+}

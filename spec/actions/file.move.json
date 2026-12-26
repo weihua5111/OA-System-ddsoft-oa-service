@@ -1,7 +1,7 @@
 {
   "action": "file.move",
   "version": "1.0.0",
-  "object_type": "D2FileAsset",
+  "object_type": "FileRecord",
   "display_name": "移动文件",
   "business_definition": "将本人创建的文件移动到本人可见目录（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -14,7 +14,8 @@
     "permission: workbench:file:save"
   ],
   "effects": [
-    "D2FileAsset state mutated by file.move"
+    "FileRecord state mutated by file.move",
+    "emit FileMoved"
   ],
   "dry_run": true,
   "audience": [
@@ -35,7 +36,9 @@
     "p99_ms": 1500,
     "availability": "99.99%"
   },
-  "events": [],
+  "events": [
+    "FileMoved"
+  ],
   "audit": {
     "required": true,
     "include_diff": true,

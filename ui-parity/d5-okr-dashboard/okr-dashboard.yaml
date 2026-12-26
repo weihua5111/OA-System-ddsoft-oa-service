@@ -1,0 +1,19 @@
+suite: okr-dashboard-parity
+version: "1.0.0"
+cases:
+  - id: parity-okr-dashboard-cycle-list
+    classic: "/okr/dashboards/cycle"
+    agentAction: okr.cycle.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-okr-dashboard-objective-list
+    classic: "/okr/dashboards/objective"
+    agentAction: okr.objective.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-okr-dashboard-summary
+    classic: "/okr/dashboards/dashboard"
+    agentAction: d50301.okr.query
+    assert: [count_equal, audit_present]
+  - id: parity-okr-dashboard-review
+    classic: "/okr/dashboards/dashboard"
+    agentAction: d50302.okr.review.query
+    assert: [object_fields_equal, count_equal, audit_present]

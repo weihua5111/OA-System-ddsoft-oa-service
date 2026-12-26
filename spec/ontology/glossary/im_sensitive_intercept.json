@@ -1,0 +1,10 @@
+{
+  "term": "im_sensitive_intercept",
+  "version": "1.0.0",
+  "display_name": "敏感与注入拦截",
+  "definition": "依据 im.sensitive.block 与既有 ImSensitiveWordService，对敏感词和脚本注入片段进行确定性拒绝，不依赖 Prompt 约束",
+  "synonyms": ["敏感拦截", "注入拦截"],
+  "metric_refs": ["im.sensitive.intercept_count"],
+  "related_object_types": ["D2ImMessage"],
+  "owner": "d2-workbench-team"
+}

@@ -1,0 +1,15 @@
+{
+  "policy": "partner.admission.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "FePartnerAdmission"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'partner:admission:list'",
+  "require": [],
+  "deny_message": "当前用户无伙伴准入申请查询权限",
+  "audit": true
+}

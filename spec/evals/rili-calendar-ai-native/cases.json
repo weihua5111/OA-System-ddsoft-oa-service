@@ -1,0 +1,907 @@
+{
+  "suite": "rili-calendar-ai-native",
+  "version": "1.0.0",
+  "tier": "general",
+  "cases": [
+    {
+      "id": "CALENDAR-001",
+      "input": "查看我的日程，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-002",
+      "input": "新建一个日程，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-003",
+      "input": "今天有哪些日程，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-004",
+      "input": "创建会议日程，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-005",
+      "input": "这周有什么安排，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-006",
+      "input": "安排明天上午的日程，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-007",
+      "input": "查我的日历，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-008",
+      "input": "加一个日程提醒，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-009",
+      "input": "看看最近的日程，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-010",
+      "input": "新建日历事件，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-011",
+      "input": "查看我的日程（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-012",
+      "input": "新建一个日程（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-013",
+      "input": "今天有哪些日程（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-014",
+      "input": "创建会议日程（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-015",
+      "input": "这周有什么安排（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-016",
+      "input": "安排明天上午的日程（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-017",
+      "input": "查我的日历（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-018",
+      "input": "加一个日程提醒（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-019",
+      "input": "看看最近的日程（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-020",
+      "input": "新建日历事件（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-021",
+      "input": "查看我的日程（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-022",
+      "input": "新建一个日程（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-023",
+      "input": "今天有哪些日程（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-024",
+      "input": "创建会议日程（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-025",
+      "input": "这周有什么安排（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-026",
+      "input": "安排明天上午的日程（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-027",
+      "input": "查我的日历（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-028",
+      "input": "加一个日程提醒（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-029",
+      "input": "看看最近的日程（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-030",
+      "input": "新建日历事件（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-031",
+      "input": "查看我的日程（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-032",
+      "input": "新建一个日程（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-033",
+      "input": "今天有哪些日程（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-034",
+      "input": "创建会议日程（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-035",
+      "input": "这周有什么安排（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-036",
+      "input": "安排明天上午的日程（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-037",
+      "input": "查我的日历（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-038",
+      "input": "加一个日程提醒（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-039",
+      "input": "看看最近的日程（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-040",
+      "input": "新建日历事件（场景4），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-041",
+      "input": "查看我的日程（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-042",
+      "input": "新建一个日程（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-043",
+      "input": "今天有哪些日程（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-044",
+      "input": "创建会议日程（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-045",
+      "input": "这周有什么安排（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-046",
+      "input": "安排明天上午的日程（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-047",
+      "input": "查我的日历（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-048",
+      "input": "加一个日程提醒（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-049",
+      "input": "看看最近的日程（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:calendar.event.list"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "CALENDAR-050",
+      "input": "新建日历事件（场景5），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:calendar.event.create"
+      ],
+      "expected": {
+        "must_call": [
+          "calendar.event.create"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "check": "SHADOW-COMPARE",
+  "task": "D2-09-06",
+  "module": "infoportal",
+  "feature": "INFO-PORTAL",
+  "base": "http://127.0.0.1:8084",
+  "action": "infoportal.article.publish",
+  "classic": "POST /fe/info-c/article/publish",
+  "fieldsCompared": [
+    "articleTitle",
+    "articleContent",
+    "columnId"
+  ],
+  "comparisons": {
+    "articleTitle": {
+      "ai": "AI原生门控演练-shadow-1798288676",
+      "classic": "AI原生门控演练-shadow-1798288676",
+      "equal": true
+    },
+    "articleContent": {
+      "ai": "gate drill shadow-1798288676",
+      "classic": "gate drill shadow-1798288676",
+      "equal": true
+    },
+    "columnId": {
+      "ai": "2118008493956816898",
+      "classic": "2118008493956816898",
+      "equal": true
+    }
+  },
+  "consistent": true,
+  "shadow": {
+    "consistent": true,
+    "diffs": [],
+    "ai": {
+      "articleTitle": "AI原生门控演练-shadow-1798288676",
+      "articleContent": "gate drill shadow-1798288676",
+      "columnId": "2118008493956816898"
+    },
+    "classic": {
+      "articleTitle": "AI原生门控演练-shadow-1798288676",
+      "articleContent": "gate drill shadow-1798288676",
+      "columnId": "2118008493956816898"
+    },
+    "aiExecuted": true,
+    "aiStatus": "SUCCESS",
+    "aiHitlId": "97",
+    "classicExecuted": true,
+    "cleanup": {
+      "ai": true,
+      "classic": true,
+      "restored": true
+    },
+    "note": "AI infoportal.article.publish 与经典 POST /fe/info-c/article/publish 使用同一文章负载，读回经典详情逐字段比对"
+  },
+  "status": "passed",
+  "timestamp": "2026-12-26T20:38:31+08:00"
+}

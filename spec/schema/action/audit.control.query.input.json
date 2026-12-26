@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "description": "控制名称/编码模糊关键词"
+    },
+    "controlType": {
+      "type": "string",
+      "description": "控制类型，如 PREVENTIVE/DETECTIVE/CORRECTIVE"
+    },
+    "controlMode": {
+      "type": "string",
+      "description": "控制方式：MANUAL/AUTO/HYBRID"
+    },
+    "frequency": {
+      "type": "string",
+      "description": "执行频率，如 DAILY/MONTHLY/QUARTERLY/YEARLY/PER_EVENT"
+    },
+    "status": {
+      "type": "string",
+      "description": "状态"
+    },
+    "isKey": {
+      "type": "integer",
+      "description": "是否关键控制：1 是，0 否"
+    },
+    "ownerName": {
+      "type": "string",
+      "description": "责任人姓名"
+    },
+    "pageNum": {
+      "type": "integer",
+      "description": "页码，默认 1",
+      "minimum": 1
+    },
+    "pageSize": {
+      "type": "integer",
+      "description": "每页条数，默认 10，最大 20",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "description": "日程ID（雪花ID字符串）"
+    },
+    "title": {
+      "type": "string",
+      "description": "日程标题，不超过200字"
+    },
+    "startTime": {
+      "type": "string",
+      "description": "开始时间 yyyy-MM-dd HH:mm[:ss]"
+    },
+    "endTime": {
+      "type": "string",
+      "description": "结束时间 yyyy-MM-dd HH:mm[:ss]，可空"
+    },
+    "content": {
+      "type": "string",
+      "description": "日程内容，可空"
+    },
+    "location": {
+      "type": "string",
+      "description": "地点，可空"
+    },
+    "allDay": {
+      "type": "boolean",
+      "description": "是否全天"
+    },
+    "eventType": {
+      "type": "string",
+      "description": "事件类型 personal/meeting/task/birthday/holiday"
+    },
+    "color": {
+      "type": "string",
+      "description": "颜色 #RRGGBB"
+    },
+    "remindMinutes": {
+      "type": "integer",
+      "description": "提前提醒分钟数"
+    },
+    "recurrenceRule": {
+      "type": "string",
+      "description": "重复规则 NONE/DAILY/WEEKLY/MONTHLY/YEARLY"
+    }
+  },
+  "required": [
+    "eventId",
+    "title",
+    "startTime"
+  ],
+  "additionalProperties": false
+}

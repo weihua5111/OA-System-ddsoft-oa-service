@@ -1,0 +1,18 @@
+{
+  "term": "okr_dashboard",
+  "version": "1.0.0",
+  "display_name": "OKR 总览看板",
+  "definition": "聚合 OKR 周期、目标、KR 与评分进度的只读总览页（/okr/dashboards/dashboard），统计口径以 /okr/stat/* 为准",
+  "synonyms": [
+    "OKR 看板",
+    "OKR 总览"
+  ],
+  "metric_refs": [
+    "okr.dashboard.objective_count"
+  ],
+  "related_object_types": [
+    "D5OkrObjective",
+    "D5OkrReview"
+  ],
+  "owner": "okr-team"
+}

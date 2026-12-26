@@ -1,0 +1,17 @@
+{
+  "term": "data_query",
+  "version": "1.0.0",
+  "display_name": "数据查询",
+  "definition": "基于只读 SQL 沙箱对业务库执行的参数化查询能力（fe_data_query 配置驱动）",
+  "synonyms": [
+    "开放查询"
+  ],
+  "metric_refs": [
+    "dataquery.config_count",
+    "dataquery.query_run_count"
+  ],
+  "related_object_types": [
+    "DataQueryConfig"
+  ],
+  "owner": "dataquery-team"
+}

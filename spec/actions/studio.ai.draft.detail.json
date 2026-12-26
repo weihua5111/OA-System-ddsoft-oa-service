@@ -1,7 +1,7 @@
 {
   "action": "studio.ai.draft.detail",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioAiDraft",
   "display_name": "AI 生成草稿详情",
   "business_definition": "查看 AI 草稿、结构化结果与差异预览",
   "capability_type": "QUERY",

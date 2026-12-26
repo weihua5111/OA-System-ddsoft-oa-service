@@ -1,0 +1,91 @@
+{
+  "check": "E-TRACE",
+  "feature": "HELP-DOCS",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "HelpDocsConfigSaved"
+  ],
+  "requestKey": "oa-trace-helpdocs-1798288791",
+  "anchorAction": "helpdocs.config.save",
+  "envelope": [
+    "eventId",
+    "eventType",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "payload.action",
+    "payload.requestKey",
+    "payload.paramsDigest",
+    "payload.resultDigest"
+  ],
+  "anchor": {
+    "executedSuccess": true,
+    "hitlId": "104",
+    "confirmCodeIssued": true,
+    "idempotentReplay": true,
+    "cleanupDone": true,
+    "bizRef": "87",
+    "steps": {
+      "first": {
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "state": "WAIT_CONFIRM",
+        "ms": 33.861
+      },
+      "confirm": {
+        "http": 200,
+        "code": 200,
+        "state": "APPROVED",
+        "ms": 27.784
+      },
+      "execute": {
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 46.521,
+        "msg": "操作成功"
+      },
+      "replay": {
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "idempotentReplay": true,
+        "ms": 27.241
+      }
+    }
+  },
+  "timestamp": "2026-12-26T20:40:10+08:00",
+  "status": "passed",
+  "rowsForRequestKey": 1,
+  "envelopeMatched": 1,
+  "duplicateRows": 0,
+  "samples": [
+    {
+      "eventId": "e24e6e53-d47c-47a6-8783-ec713176b57a",
+      "eventType": "HelpDocsConfigSaved",
+      "aggregateType": "HelpDocsConfig",
+      "aggregateId": null,
+      "correlationId": "oa-trace-helpdocs-1798288791",
+      "status": "NEW",
+      "createdAt": "2026-12-26 20:40:10.234647",
+      "payloadKeys": [
+        "action",
+        "actorId",
+        "agent",
+        "caller",
+        "paramsDigest",
+        "requestKey",
+        "resultDigest",
+        "risk",
+        "tenantId",
+        "version"
+      ],
+      "payloadAction": "helpdocs.config.save",
+      "payloadRequestKey": "oa-trace-helpdocs-1798288791"
+    }
+  ],
+  "idempotentReplay": true,
+  "measurement": "真实确认型写动作（/action/invoke → HITL APPROVE → 同 requestKey 带确认码执行）后，按 correlation_id=requestKey 核对 sys_event_outbox：事件类型、eventId、payload 摘要与唯一性",
+  "task": "D2-07-05"
+}

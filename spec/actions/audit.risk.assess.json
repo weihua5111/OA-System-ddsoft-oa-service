@@ -1,0 +1,53 @@
+{
+  "action": "audit.risk.assess",
+  "version": "1.0.0",
+  "object_type": "AuditRisk",
+  "display_name": "风险评估打分",
+  "business_definition": "对指定风险进行年度/专项评估：按 1~5 分填写固有与剩余可能性/影响，自动计算分值、风险等级并生成评估记录与操作留痕。该操作会产生写操作，需审批通过后执行。",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:risk:assess",
+    "id or code present",
+    "risk not in final status (CLOSED/CANCELLED)",
+    "likelihood/impact/residualLikelihood/residualImpact within 1..5"
+  ],
+  "effects": [
+    "AuditRisk scoring fields mutated by audit.risk.assess",
+    "AuditRisk status ASSESSED when previously DRAFT",
+    "audit_risk_assess record created",
+    "audit_operation_log written"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "写操作由 workai 能力执行器生成审批单，审批通过后执行；能力本身未提供预演分支",
+  "audience": [
+    "audit_admin",
+    "approver"
+  ],
+  "permissions": [
+    "audit:risk:assess"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.risk.assess.input.json",
+  "output_schema": "spec/schema/action/audit.risk.assess.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

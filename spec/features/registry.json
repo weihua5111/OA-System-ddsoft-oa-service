@@ -2274,15 +2274,15 @@
     "priority": "P1",
     "classic_hci": {
       "menu": "workbench:schedule:list",
-      "route": "/d2/schedule",
-      "component": "src/views/d2/index.vue",
+      "route": "/rili-calendar",
+      "component": "src/views/_business/rili-calendar/index.vue",
       "permissions": [
-        "workbench:schedule:list",
-        "workbench:schedule:save"
+        "task:schedule:edit",
+        "crm:schedule:add"
       ],
       "apis": [
-        "GET /d2/schedule/list",
-        "POST /d2/schedule/save"
+        "GET /fe/oa/calendar/events",
+        "POST /fe/oa/calendar/events"
       ]
     },
     "ai_native": {
@@ -2296,18 +2296,23 @@
       "ui_schema": "spec/ui/d2-schedule.json"
     },
     "object_types": [
-      "D2Schedule"
+      "D2Schedule",
+      "CalendarEvent"
     ],
     "actions": [
       "d2204.query",
-      "d2204.save"
+      "d2204.save",
+      "calendar.event.list",
+      "calendar.event.create"
     ],
     "events": [
       "D2ScheduleCreated"
     ],
     "policies": [
       "d2204.query",
-      "d2204.save"
+      "d2204.save",
+      "calendar.event.list",
+      "calendar.event.create"
     ],
     "tasks": [
       "D2-04-01"
@@ -2359,11 +2364,12 @@
         "note": "Policy 规则与权限边界测试证据齐全"
       },
       "N-06": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
+          "spec/ontology/CalendarEvent.json",
           "spec/ontology/D2Schedule.json"
         ],
-        "note": "D2Schedule 缺少 context_providers"
+        "note": "CalendarEvent/D2Schedule 已登记 context_providers 与敏感字段标记"
       },
       "N-07": {
         "status": "pending",
@@ -2433,14 +2439,15 @@
         "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
       },
       "N-16": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
+          "spec/ontology/CalendarEvent.json",
           "spec/ontology/D2Schedule.json",
           "spec/ontology/metrics",
           "spec/ontology/glossary",
           "spec/ontology/rules"
         ],
-        "note": "D2Schedule 有 4 个状态但 transitions 为空"
+        "note": "日历语义登记（指标/术语/规则）与状态迁移齐全"
       }
     }
   },
@@ -2810,16 +2817,24 @@
       ],
       "apis": [
         "GET /d2/im/list",
-        "POST /d2/im/save"
+        "POST /d2/im/save",
+        "GET /im/ai-native/context",
+        "GET /im/ai-native/summary",
+        "GET /im/ai-native/todos",
+        "POST /im/ai-native/sensitive-check",
+        "POST /im/ai-native/draft"
       ]
     },
     "ai_native": {
       "intents": [
-        "IM 消息与敏感拦截"
+        "IM 消息与敏感拦截",
+        "IM 会话摘要与待办",
+        "IM 回复草稿与敏感拦截"
       ],
       "entry": [
         "intent",
-        "page-copilot"
+        "page-copilot",
+        "agent"
       ],
       "ui_schema": "spec/ui/d2-im.json"
     },
@@ -2828,17 +2843,34 @@
     ],
     "actions": [
       "d2207.query",
-      "d2207.save"
+      "d2207.save",
+      "im.conversation.context",
+      "im.conversation.summary",
+      "im.message.todo.extract",
+      "im.message.sensitive.check",
+      "im.reply.draft",
+      "im.message.send"
     ],
     "events": [
       "D2ImReplyDrafted"
     ],
     "policies": [
       "d2207.query",
-      "d2207.save"
+      "d2207.save",
+      "im.conversation.context",
+      "im.conversation.summary",
+      "im.message.todo.extract",
+      "im.message.sensitive.check",
+      "im.reply.draft",
+      "im.message.send"
     ],
     "tasks": [
-      "D2-06-01"
+      "D2-06-01",
+      "D2-06-02",
+      "D2-06-03",
+      "D2-06-04",
+      "D2-06-05",
+      "D2-06-06"
     ],
     "parity_cases": [
       "ui-parity/d2/d2-im.yaml"
@@ -2887,15 +2919,19 @@
         "note": "Policy 规则与权限边界测试证据齐全"
       },
       "N-06": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
-          "spec/ontology/D2ImMessage.json"
+          "spec/ontology/D2ImMessage.json",
+          "spec/actions/im.conversation.context.json"
         ],
-        "note": "D2ImMessage 缺少 context_providers"
+        "note": "D2ImMessage 已登记 im.conversation.context 与敏感字段标记"
       },
       "N-07": {
-        "status": "pending",
-        "note": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/im-memory-knowledge-governance.md"
+        ],
+        "note": "IM 域 Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明"
       },
       "N-08": {
         "status": "passed",
@@ -2912,15 +2948,23 @@
         "note": "AI 入口、UI 兜底与确认策略齐全"
       },
       "N-10": {
-        "status": "not_applicable",
-        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/im-ai-assistant.json",
+          "spec/evals/im-ai-assistant/cases.json",
+          "evidence/D2-06-07/e_agent.json"
+        ],
+        "note": "im-ai-assistant Agent Manifest 覆盖 IM 全部动作，登记 L2 风险上限、L1/L2 人工确认、预算、KPI 与评测集"
       },
       "N-11": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
-          "evidence/D2-06-01/e_eval.json"
+          "spec/evals/im-ai-native/cases.json",
+          "evidence/D2-06-03/e_eval.json",
+          "evidence/D2-06-05/e_eval.json",
+          "evidence/D2-06-05/eval-report.json"
         ],
-        "note": "Golden Set 样例 5 条 < 50 条（medium）"
+        "note": "IM Golden Set 60 条真实 HTTP 评测 60/60（pass_rate=1.0），证据见 eval-report.json 与 e_eval.json"
       },
       "N-12": {
         "status": "passed",
@@ -2961,14 +3005,16 @@
         "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
       },
       "N-16": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/ontology/D2ImMessage.json",
-          "spec/ontology/metrics",
-          "spec/ontology/glossary",
-          "spec/ontology/rules"
+          "spec/ontology/metrics/im.conversation.message_count.json",
+          "spec/ontology/glossary/im_conversation_summary.json",
+          "spec/ontology/rules/im.todo.extraction.json",
+          "spec/ontology/rules/im.reply.no_auto_send.json",
+          "spec/ontology/rules/im.sensitive.block.json"
         ],
-        "note": "D2ImMessage 有 4 个状态但 transitions 为空"
+        "note": "IM 指标/术语/规则/状态迁移已登记且口径唯一"
       }
     }
   },
@@ -8012,6 +8058,1473 @@
           "spec/ontology/D5PmDailySnapshot.json",
           "spec/ontology/D5PmProject.json",
           "spec/ontology/D5IndicatorSubscription.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "PARTNER-INFO",
+    "domain": "D4",
+    "name": "伙伴档案、准入与状态治理",
+    "priority": "P0",
+    "risk_tier": "high",
+    "classic_hci": {
+      "menu": "partner:info:list",
+      "route": "/partner/list",
+      "component": "src/views/partner/list.vue",
+      "permissions": [
+        "partner:info:list",
+        "partner:info:query",
+        "partner:info:status",
+        "partner:admission:list",
+        "partner:admission:review"
+      ],
+      "apis": [
+        "GET /partner/info/list",
+        "GET /partner/info/{id}",
+        "GET /partner/info/stats",
+        "POST /partner/info/status",
+        "GET /partner/admission/list",
+        "POST /partner/admission/review"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询伙伴列表与档案",
+        "查看伙伴统计卡片",
+        "查询伙伴准入申请",
+        "审核伙伴准入申请",
+        "按状态机流转伙伴状态"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/partner-info.json"
+    },
+    "object_types": [
+      "FePartner",
+      "FePartnerAdmission"
+    ],
+    "actions": [
+      "partner.info.list",
+      "partner.info.detail",
+      "partner.info.stats",
+      "partner.admission.list",
+      "partner.admission.review",
+      "partner.info.status.transit"
+    ],
+    "events": [
+      "PartnerStatusTransited",
+      "PartnerAdmissionReviewed"
+    ],
+    "policies": [
+      "partner.info.list",
+      "partner.info.detail",
+      "partner.info.stats",
+      "partner.admission.list",
+      "partner.admission.review",
+      "partner.info.status.transit"
+    ],
+    "tasks": [
+      "D4-05-01"
+    ],
+    "parity_cases": [
+      "ui-parity/partner-info/partner-info.yaml"
+    ],
+    "owner": "partner-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/FePartner.json",
+          "spec/ontology/FePartnerAdmission.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/partner.info.list.json",
+          "spec/actions/partner.info.detail.json",
+          "spec/actions/partner.info.stats.json",
+          "spec/actions/partner.admission.list.json",
+          "spec/actions/partner.admission.review.json",
+          "spec/actions/partner.info.status.transit.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "pending",
+        "evidence": [
+          "spec/events/PartnerStatusTransited.json",
+          "spec/events/PartnerAdmissionReviewed.json"
+        ],
+        "note": "Event Envelope 已定义；Outbox 真跑证据 evidence/D4-05-01/e_trace.json 尚未采集"
+      },
+      "N-05": {
+        "status": "pending",
+        "evidence": [
+          "spec/policies/partner.info.list.json",
+          "spec/policies/partner.info.detail.json",
+          "spec/policies/partner.info.stats.json",
+          "spec/policies/partner.admission.list.json",
+          "spec/policies/partner.admission.review.json",
+          "spec/policies/partner.info.status.transit.json"
+        ],
+        "note": "Policy 规则齐全；权限边界测试证据 evidence/D4-05-01/e_sec.json 尚未采集"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/FePartner.json",
+          "spec/ontology/FePartnerAdmission.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/partner-memory-knowledge-governance.md"
+        ],
+        "note": "伙伴域 Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/partner-info/partner-info.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/partner-info.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "evidence": [],
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "spec/evals/partner-info/cases.json",
+          "evidence/D4-05-01/e_eval.json"
+        ],
+        "note": "Golden Set 200 条 ≥ 200（评测 200/200，hitl 24/24，契约错误 0）"
+      },
+      "N-12": {
+        "status": "pending",
+        "evidence": [],
+        "note": "缺少安全评审证据 evidence/D4-05-01/e_sec.json"
+      },
+      "N-13": {
+        "status": "pending",
+        "evidence": [
+          "spec/observability/alerts.json"
+        ],
+        "note": "缺少 Trace/成本证据 evidence/D4-05-01/e_trace.json"
+      },
+      "N-14": {
+        "status": "pending",
+        "evidence": [],
+        "note": "缺少性能预算/压测冒烟证据 evidence/D4-05-01/e_perf.json"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/FePartner.json",
+          "spec/ontology/FePartnerAdmission.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "HELP-DOCS",
+    "domain": "D2",
+    "name": "帮文库配置与文档检索",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "system:config:list",
+      "route": "/help-docs",
+      "component": "src/views/help-docs/index.vue",
+      "permissions": [
+        "system:config:list",
+        "system:config:edit",
+        "workbench:file:list"
+      ],
+      "apis": [
+        "GET /config/findHelpDocs",
+        "POST /config/saveHelpDocs",
+        "GET /fe/file-manager/root",
+        "GET /fe/file-manager/children/deep",
+        "GET /fe/file-manager/search"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询帮文库文档",
+        "查看帮文库首页配置",
+        "保存帮文库首页配置"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/help-docs.json"
+    },
+    "object_types": [
+      "HelpDocsConfig",
+      "HelpDoc"
+    ],
+    "actions": [
+      "helpdocs.config.get",
+      "helpdocs.doc.list",
+      "helpdocs.config.save"
+    ],
+    "events": [
+      "HelpDocsConfigSaved"
+    ],
+    "policies": [
+      "helpdocs.config.get",
+      "helpdocs.doc.list",
+      "helpdocs.config.save"
+    ],
+    "tasks": [
+      "D2-07-02",
+      "D2-07-03",
+      "D2-07-04",
+      "D2-07-05",
+      "D2-07-06"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-help-docs.yaml"
+    ],
+    "owner": "help-docs-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/HelpDocsConfig.json",
+          "spec/ontology/HelpDoc.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/helpdocs.config.get.json",
+          "spec/actions/helpdocs.doc.list.json",
+          "spec/actions/helpdocs.config.save.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/HelpDocsConfigSaved.json",
+          "evidence/D2-07-03/e_trace.json",
+          "evidence/D2-07-05/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/helpdocs.config.get.json",
+          "spec/policies/helpdocs.doc.list.json",
+          "spec/policies/helpdocs.config.save.json",
+          "evidence/D2-07-03/e_sec.json",
+          "evidence/D2-07-05/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/HelpDocsConfig.json",
+          "spec/ontology/HelpDoc.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明（待语义负责人确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d2/d2-help-docs.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/help-docs.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-07-03/e_eval.json",
+          "evidence/D2-07-05/e_eval.json"
+        ],
+        "note": "Golden Set 50 条 ≥ 50"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-07-03/e_sec.json",
+          "evidence/D2-07-05/e_sec.json"
+        ],
+        "note": "安全评审证据齐全"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-07-03/e_trace.json",
+          "evidence/D2-07-05/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-07-03/e_perf.json",
+          "evidence/D2-07-05/e_perf.json"
+        ],
+        "note": "压测冒烟证据齐全"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/HelpDocsConfig.json",
+          "spec/ontology/HelpDoc.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "FILEMANAGER",
+    "domain": "D2",
+    "name": "文件管理语义检索与操作投影",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "filemanager",
+      "route": "/filemanager/filemanager",
+      "component": "src/views/_business/filemanager/filemanager/index.vue",
+      "permissions": [
+        "workbench:file:list",
+        "workbench:file:save"
+      ],
+      "apis": [
+        "GET /fe/file-manager/root",
+        "GET /fe/file-manager/children",
+        "GET /fe/file-manager/detail",
+        "POST /fe/file-manager/folder",
+        "POST /fe/file-manager/rename",
+        "POST /fe/file-manager/move",
+        "POST /fe/file-manager/delete"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询文件列表",
+        "查看文件详情",
+        "新建文件夹",
+        "重命名文件",
+        "移动文件",
+        "删除文件"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/filemanager.json"
+    },
+    "object_types": [
+      "FileRecord"
+    ],
+    "actions": [
+      "file.list",
+      "file.detail",
+      "file.folder.create",
+      "file.rename",
+      "file.move",
+      "file.delete"
+    ],
+    "events": [
+      "D2FileShared",
+      "FileFolderCreated",
+      "FileRenamed",
+      "FileMoved",
+      "FileDeleted"
+    ],
+    "policies": [
+      "file.list",
+      "file.detail",
+      "file.folder.create",
+      "file.rename",
+      "file.move",
+      "file.delete"
+    ],
+    "tasks": [
+      "D2-08-02",
+      "D2-08-03",
+      "D2-08-04",
+      "D2-08-05",
+      "D2-08-06"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-filemanager.yaml"
+    ],
+    "owner": "filemanager-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/FileRecord.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/file.list.json",
+          "spec/actions/file.detail.json",
+          "spec/actions/file.folder.create.json",
+          "spec/actions/file.rename.json",
+          "spec/actions/file.move.json",
+          "spec/actions/file.delete.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/D2FileShared.json",
+          "spec/events/FileFolderCreated.json",
+          "spec/events/FileRenamed.json",
+          "spec/events/FileMoved.json",
+          "spec/events/FileDeleted.json",
+          "evidence/D2-08-03/e_trace.json",
+          "evidence/D2-08-05/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/file.list.json",
+          "spec/policies/file.detail.json",
+          "spec/policies/file.folder.create.json",
+          "spec/policies/file.rename.json",
+          "spec/policies/file.move.json",
+          "spec/policies/file.delete.json",
+          "evidence/D2-08-03/e_sec.json",
+          "evidence/D2-08-05/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/FileRecord.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明（待语义负责人确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d2/d2-filemanager.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/filemanager.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-08-03/e_eval.json",
+          "evidence/D2-08-05/e_eval.json"
+        ],
+        "note": "Golden Set 50 条 ≥ 50"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-08-03/e_sec.json",
+          "evidence/D2-08-05/e_sec.json"
+        ],
+        "note": "安全评审证据齐全"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-08-03/e_trace.json",
+          "evidence/D2-08-05/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-08-03/e_perf.json",
+          "evidence/D2-08-05/e_perf.json"
+        ],
+        "note": "压测冒烟证据齐全"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/FileRecord.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "INFO-PORTAL",
+    "domain": "D2",
+    "name": "信息门户文章查询与发布投影",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "info_portal",
+      "route": "/info/portal",
+      "component": "src/views/info/portal/index.vue",
+      "permissions": [
+        "community:group:query",
+        "community:group:add"
+      ],
+      "apis": [
+        "GET /fe/info-c/article/page",
+        "GET /fe/info-c/article/detail/{id}",
+        "POST /fe/info-c/article/publish",
+        "GET /fe/info-c/home/index"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询信息门户文章",
+        "查看文章详情",
+        "发布信息门户文章"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/info-portal.json"
+    },
+    "object_types": [
+      "InfoPortalArticle"
+    ],
+    "actions": [
+      "infoportal.article.list",
+      "infoportal.article.detail",
+      "infoportal.article.publish",
+      "infoportal.article.update"
+    ],
+    "events": [
+      "InfoPortalArticlePublished",
+      "InfoPortalArticleUpdated"
+    ],
+    "policies": [
+      "infoportal.article.list",
+      "infoportal.article.detail",
+      "infoportal.article.publish",
+      "infoportal.article.update"
+    ],
+    "tasks": [
+      "D2-09-02",
+      "D2-09-03",
+      "D2-09-04",
+      "D2-09-05",
+      "D2-09-06"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-info-portal.yaml"
+    ],
+    "owner": "info-portal-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/InfoPortalArticle.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/infoportal.article.list.json",
+          "spec/actions/infoportal.article.detail.json",
+          "spec/actions/infoportal.article.publish.json",
+          "spec/actions/infoportal.article.update.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/InfoPortalArticlePublished.json",
+          "spec/events/InfoPortalArticleUpdated.json",
+          "evidence/D2-09-03/e_trace.json",
+          "evidence/D2-09-05/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/infoportal.article.list.json",
+          "spec/policies/infoportal.article.detail.json",
+          "spec/policies/infoportal.article.publish.json",
+          "spec/policies/infoportal.article.update.json",
+          "evidence/D2-09-03/e_sec.json",
+          "evidence/D2-09-05/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/InfoPortalArticle.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明（待语义负责人确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d2/d2-info-portal.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/info-portal.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-09-03/e_eval.json",
+          "evidence/D2-09-05/e_eval.json"
+        ],
+        "note": "Golden Set 50 条 ≥ 50"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-09-03/e_sec.json",
+          "evidence/D2-09-05/e_sec.json"
+        ],
+        "note": "安全评审证据齐全"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-09-03/e_trace.json",
+          "evidence/D2-09-05/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-09-03/e_perf.json",
+          "evidence/D2-09-05/e_perf.json"
+        ],
+        "note": "压测冒烟证据齐全"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/InfoPortalArticle.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "CALENDAR-RILI",
+    "domain": "D2",
+    "name": "日程管理页 AI 原生投影",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "rili-calendar",
+      "route": "/rili-calendar",
+      "component": "src/views/_business/rili-calendar/index.vue",
+      "permissions": [
+        "task:schedule:edit",
+        "crm:schedule:add"
+      ],
+      "apis": [
+        "GET /fe/oa/calendar/events",
+        "POST /fe/oa/calendar/events"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询我的日程",
+        "创建个人日程"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/rili-calendar.json"
+    },
+    "object_types": [
+      "CalendarEvent"
+    ],
+    "actions": [
+      "calendar.event.list",
+      "calendar.event.create",
+      "calendar.event.update",
+      "calendar.event.delete"
+    ],
+    "events": [
+      "D2ScheduleCreated",
+      "D2ScheduleUpdated",
+      "D2ScheduleDeleted"
+    ],
+    "policies": [
+      "calendar.event.list",
+      "calendar.event.create",
+      "calendar.event.update",
+      "calendar.event.delete"
+    ],
+    "tasks": [
+      "D2-04-02",
+      "D2-04-03",
+      "D2-04-04",
+      "D2-04-05",
+      "D2-04-06"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-rili-calendar.yaml"
+    ],
+    "owner": "calendar-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/CalendarEvent.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/calendar.event.list.json",
+          "spec/actions/calendar.event.create.json",
+          "spec/actions/calendar.event.update.json",
+          "spec/actions/calendar.event.delete.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/D2ScheduleCreated.json",
+          "spec/events/D2ScheduleUpdated.json",
+          "spec/events/D2ScheduleDeleted.json",
+          "evidence/D2-04-03/e_trace.json",
+          "evidence/D2-04-05/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/calendar.event.list.json",
+          "spec/policies/calendar.event.create.json",
+          "spec/policies/calendar.event.update.json",
+          "spec/policies/calendar.event.delete.json",
+          "evidence/D2-04-03/e_sec.json",
+          "evidence/D2-04-05/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/CalendarEvent.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明（待语义负责人确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d2/d2-rili-calendar.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/rili-calendar.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-04-03/e_eval.json",
+          "evidence/D2-04-05/e_eval.json"
+        ],
+        "note": "Golden Set 50 条 ≥ 50"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-04-03/e_sec.json",
+          "evidence/D2-04-05/e_sec.json"
+        ],
+        "note": "安全评审证据齐全"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-04-03/e_trace.json",
+          "evidence/D2-04-05/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D2-04-03/e_perf.json",
+          "evidence/D2-04-05/e_perf.json"
+        ],
+        "note": "压测冒烟证据齐全"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/CalendarEvent.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "DATAQUERY",
+    "domain": "D3",
+    "name": "数据查询系统配置与查询执行投影",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "dataquery:manage:list",
+      "route": "/data-query/list",
+      "component": "src/views/dataquery/list.vue",
+      "permissions": [
+        "dataquery:manage:list",
+        "dataquery:manage:query",
+        "dataquery:manage:edit"
+      ],
+      "apis": [
+        "GET /data-query/manage/list",
+        "GET /data-query/manage/{id}",
+        "POST /data-query/manage/status",
+        "POST /data-query/open/{code}/query"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询数据查询配置",
+        "查看配置详情",
+        "执行数据查询",
+        "启停查询配置"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/dataquery.json"
+    },
+    "object_types": [
+      "DataQueryConfig"
+    ],
+    "actions": [
+      "dataquery.config.list",
+      "dataquery.config.detail",
+      "dataquery.query.run",
+      "dataquery.config.status"
+    ],
+    "events": [
+      "DataQueryStatusChanged"
+    ],
+    "policies": [
+      "dataquery.config.list",
+      "dataquery.config.detail",
+      "dataquery.query.run",
+      "dataquery.config.status"
+    ],
+    "tasks": [
+      "D3-07-02",
+      "D3-07-03",
+      "D3-07-04",
+      "D3-07-05",
+      "D3-07-06"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-dataquery.yaml"
+    ],
+    "owner": "dataquery-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/DataQueryConfig.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/dataquery.config.list.json",
+          "spec/actions/dataquery.config.detail.json",
+          "spec/actions/dataquery.query.run.json",
+          "spec/actions/dataquery.config.status.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/DataQueryStatusChanged.json",
+          "evidence/D3-07-03/e_trace.json",
+          "evidence/D3-07-05/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/dataquery.config.list.json",
+          "spec/policies/dataquery.config.detail.json",
+          "spec/policies/dataquery.query.run.json",
+          "spec/policies/dataquery.config.status.json",
+          "evidence/D3-07-03/e_sec.json",
+          "evidence/D3-07-05/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/DataQueryConfig.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明（待语义负责人确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d3/d3-dataquery.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/dataquery.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D3-07-03/e_eval.json",
+          "evidence/D3-07-05/e_eval.json"
+        ],
+        "note": "Golden Set 50 条 ≥ 50"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D3-07-03/e_sec.json",
+          "evidence/D3-07-05/e_sec.json"
+        ],
+        "note": "安全评审证据齐全"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D3-07-03/e_trace.json",
+          "evidence/D3-07-05/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D3-07-03/e_perf.json",
+          "evidence/D3-07-05/e_perf.json"
+        ],
+        "note": "压测冒烟证据齐全"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/DataQueryConfig.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "OKR-DASHBOARDS",
+    "domain": "D5",
+    "name": "OKR 总览看板 AI 原生投影",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "okr:goal:list",
+      "route": "/okr/dashboards",
+      "component": "src/views/okr/dashboard/index.vue",
+      "permissions": [
+        "okr:cycle:list",
+        "okr:goal:list",
+        "okr:goal:query",
+        "okr:review:list"
+      ],
+      "apis": [
+        "GET /okr/stat/summary",
+        "GET /okr/stat/distribution",
+        "GET /okr/stat/trend",
+        "GET /okr/goal/page",
+        "GET /okr/cycle/list"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询 OKR 周期",
+        "查询 OKR 目标",
+        "查看 OKR 总览统计",
+        "查看 OKR 复盘"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d5-okr-dashboard.json"
+    },
+    "object_types": [
+      "D5OkrObjective",
+      "D5OkrReview"
+    ],
+    "actions": [
+      "okr.cycle.list",
+      "okr.objective.list",
+      "d50301.okr.query",
+      "d50302.okr.review.query",
+      "d50301.okr.align",
+      "d50302.okr.score.finalize"
+    ],
+    "events": [
+      "D5OkrAligned",
+      "D5OkrScoreFinalized"
+    ],
+    "policies": [
+      "okr.cycle.list",
+      "okr.objective.list",
+      "d50301.okr.query",
+      "d50302.okr.review.query",
+      "d50301.okr.align",
+      "d50302.okr.score.finalize"
+    ],
+    "tasks": [
+      "D5-03-03",
+      "D5-03-04",
+      "D5-03-05",
+      "D5-03-06",
+      "D5-03-07"
+    ],
+    "parity_cases": [
+      "ui-parity/d5-okr-dashboard/okr-dashboard.yaml"
+    ],
+    "owner": "okr-team",
+    "status": "in_progress",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/D5OkrObjective.json",
+          "spec/ontology/D5OkrReview.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/okr.cycle.list.json",
+          "spec/actions/okr.objective.list.json",
+          "spec/actions/d50301.okr.query.json",
+          "spec/actions/d50302.okr.review.query.json",
+          "spec/actions/d50301.okr.align.json",
+          "spec/actions/d50302.okr.score.finalize.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/D5OkrAligned.json",
+          "spec/events/D5OkrScoreFinalized.json",
+          "evidence/D5-03-04/e_trace.json",
+          "evidence/D5-03-06/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/okr.cycle.list.json",
+          "spec/policies/okr.objective.list.json",
+          "spec/policies/d50301.okr.query.json",
+          "spec/policies/d50302.okr.review.query.json",
+          "spec/policies/d50301.okr.align.json",
+          "spec/policies/d50302.okr.score.finalize.json",
+          "evidence/D5-03-04/e_sec.json",
+          "evidence/D5-03-06/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/D5OkrObjective.json",
+          "spec/ontology/D5OkrReview.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明（待语义负责人确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d5-okr-dashboard/okr-dashboard.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/d5-okr-dashboard.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D5-03-04/e_eval.json",
+          "evidence/D5-03-06/e_eval.json"
+        ],
+        "note": "Golden Set 50 条 ≥ 50"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D5-03-04/e_sec.json",
+          "evidence/D5-03-06/e_sec.json"
+        ],
+        "note": "安全评审证据齐全"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D5-03-04/e_trace.json",
+          "evidence/D5-03-06/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/D5-03-04/e_perf.json",
+          "evidence/D5-03-06/e_perf.json"
+        ],
+        "note": "压测冒烟证据齐全"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/D5OkrObjective.json",
+          "spec/ontology/D5OkrReview.json",
           "spec/ontology/metrics",
           "spec/ontology/glossary",
           "spec/ontology/rules"

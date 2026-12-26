@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "total",
+    "pageNum",
+    "pageSize",
+    "returned",
+    "deficiencies"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "pageNum": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    },
+    "returned": {
+      "type": "integer"
+    },
+    "deficiencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reviewStatus": {
+            "type": "string"
+          },
+          "gradeScore": {
+            "type": "integer"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "ownerDept": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string"
+          },
+          "isOverdue": {
+            "type": "integer"
+          },
+          "isEscalated": {
+            "type": "integer"
+          },
+          "controlName": {
+            "type": "string"
+          },
+          "riskName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "title"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

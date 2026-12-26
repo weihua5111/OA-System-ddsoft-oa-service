@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "total",
+    "pageNum",
+    "pageSize",
+    "returned",
+    "conflicts"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "pageNum": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    },
+    "returned": {
+      "type": "integer"
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "ruleCode": {
+            "type": "string"
+          },
+          "ruleName": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "roleA": {
+            "type": "string"
+          },
+          "roleB": {
+            "type": "string"
+          },
+          "conflictDesc": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "handleMeasure": {
+            "type": "string"
+          },
+          "handler": {
+            "type": "string"
+          },
+          "handledAt": {
+            "type": "string"
+          },
+          "waiveReason": {
+            "type": "string"
+          },
+          "waiveDeadline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ruleId"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

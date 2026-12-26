@@ -1,0 +1,17 @@
+{
+  "term": "calendar_event",
+  "version": "1.0.0",
+  "display_name": "个人日程",
+  "definition": "日程管理页创建的个人日程事件（fe_oa_calendar_event），仅本人可见可改",
+  "synonyms": [
+    "日程",
+    "日历事件"
+  ],
+  "metric_refs": [
+    "calendar.event_count"
+  ],
+  "related_object_types": [
+    "CalendarEvent"
+  ],
+  "owner": "calendar-team"
+}

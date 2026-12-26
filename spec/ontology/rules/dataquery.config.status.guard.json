@@ -1,0 +1,60 @@
+{
+  "rule": "dataquery.config.status.guard",
+  "version": "1.0.0",
+  "display_name": "数据查询启停守卫",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "status"
+  ],
+  "condition": "dataquery.config.status invoked",
+  "consequences": [
+    {
+      "require_permission": "dataquery:manage:edit"
+    },
+    {
+      "require_one_of": [
+        "status",
+        [
+          "1",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "dataquery-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "dataquery:manage:edit"
+        ],
+        "status": "1"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "dataquery:manage:edit"
+        ],
+        "status": "9"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

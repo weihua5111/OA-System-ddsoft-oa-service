@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "source": "ddsoft-oa-web/docs/ai-native/evidence/D2-06-04/e2e-im-ai-native.json",
+  "task": "D2-06-04",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "deliverySummary": "ddsoft-oa-web/docs/ai-native/evidence/D2-06-04/summary.json",
+  "deliveryStatus": "PASS",
+  "detail": "IM AI 原生契约与运行证据校验全部通过",
+  "measurement": "真实浏览器 E2E（/wecom + 真实 8083），由 verify_im_04 读取并登记"
+}

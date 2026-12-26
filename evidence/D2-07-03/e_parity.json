@@ -1,0 +1,42 @@
+{
+  "check": "E-PARITY",
+  "feature": "HELP-DOCS",
+  "base": "http://127.0.0.1:8084",
+  "sharedPort": "ActionGateway → 领域应用服务",
+  "pairs": [
+    {
+      "action": "helpdocs.config.get",
+      "classic": "GET /config/findHelpDocs",
+      "fields": {
+        "commonKeys": 8,
+        "diffKeys": [],
+        "equal": true
+      },
+      "consistent": true,
+      "actionKeys": 8,
+      "classicKeys": 8
+    },
+    {
+      "action": "helpdocs.doc.list",
+      "classic": "GET /fe/file-manager/root",
+      "fields": {
+        "count": {
+          "action": "179",
+          "classic": "179",
+          "equal": true
+        },
+        "firstFileName": {
+          "action": "fe5f4947a17fd2ac266610d2dc2e803556aee051cb6ee2bf80b8a764c826e78b(1).png",
+          "classic": "fe5f4947a17fd2ac266610d2dc2e803556aee051cb6ee2bf80b8a764c826e78b(1).png",
+          "equal": true
+        }
+      },
+      "consistent": true
+    }
+  ],
+  "consistent": true,
+  "status": "passed",
+  "measurement": "同一业务口径下 /action/invoke 与经典 REST 双轨比对（字段级），均打真实 8083/被测实例",
+  "timestamp": "2026-12-26T20:40:12+08:00",
+  "task": "D2-07-03"
+}

@@ -1,0 +1,16 @@
+{
+  "term": "okr_alignment",
+  "version": "1.0.0",
+  "display_name": "对齐",
+  "definition": "目标之间的纵向/横向支撑关系，不得成环",
+  "synonyms": [
+    "OKR 对齐"
+  ],
+  "metric_refs": [
+    "okr.dashboard.objective_count"
+  ],
+  "related_object_types": [
+    "D5OkrObjective"
+  ],
+  "owner": "okr-team"
+}

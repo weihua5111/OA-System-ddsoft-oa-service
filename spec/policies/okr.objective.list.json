@@ -1,0 +1,15 @@
+{
+  "policy": "okr.objective.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "OkrObjective"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'okr:goal:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：okr:goal:list，无法执行 okr.objective.list",
+  "audit": true
+}

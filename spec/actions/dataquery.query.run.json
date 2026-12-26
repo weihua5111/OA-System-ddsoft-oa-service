@@ -1,0 +1,46 @@
+{
+  "action": "dataquery.query.run",
+  "version": "1.0.0",
+  "object_type": "DataQueryConfig",
+  "display_name": "执行数据查询",
+  "business_definition": "按访问码与条件执行数据查询，限流/过期/次数/停用规则由 DataQueryOpenService 判定，口径与 POST /data-query/open/{code}/query 一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: dataquery:manage:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "dataquery:manage:list"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/dataquery.query.run.input.json",
+  "output_schema": "spec/schema/action/dataquery.query.run.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

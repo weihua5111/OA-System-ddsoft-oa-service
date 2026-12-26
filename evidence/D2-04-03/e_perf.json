@@ -1,0 +1,30 @@
+{
+  "check": "E-PERF",
+  "feature": "CALENDAR-RILI",
+  "action": "calendar.event.list",
+  "args": {
+    "limit": 5
+  },
+  "base": "http://127.0.0.1:8084",
+  "timestamp": "2026-12-26T20:40:02+08:00",
+  "concurrency": 2,
+  "iterations": 20,
+  "warmup_discarded": 2,
+  "duration_ms": 357.533,
+  "success_rate": 1.0,
+  "throttled_429": 0,
+  "defect_5xx_or_timeout_or_failed": 0,
+  "latency_ms": {
+    "p50": 31.202,
+    "p95": 52.408,
+    "p99": 52.408,
+    "min": 23.644,
+    "max": 52.408
+  },
+  "budget_p95_ms": 300.0,
+  "budget_p99_ms": 800.0,
+  "budget_ref": "docs/ai-native/DDSOFT-OA-AI原生OA架构规划与实施验收标准-v5.md#5.1",
+  "status": "passed",
+  "measurement": "真实并发 HTTP 压测：/action/invoke 调 calendar.event.list，20 次请求 / 并发 2，丢弃 2 次预热；预算取自 v5 §5.1 标准读接口 P95≤300ms / P99≤800ms",
+  "task": "D2-04-03"
+}

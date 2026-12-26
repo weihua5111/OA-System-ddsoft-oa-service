@@ -1,0 +1,16 @@
+{
+  "term": "all_day_event",
+  "version": "1.0.0",
+  "display_name": "全天日程",
+  "definition": "all_day=true，不占用具体小时段的日程，仍受起止时间窗口约束",
+  "synonyms": [
+    "全天事项"
+  ],
+  "metric_refs": [
+    "calendar.event_count"
+  ],
+  "related_object_types": [
+    "CalendarEvent"
+  ],
+  "owner": "calendar-team"
+}

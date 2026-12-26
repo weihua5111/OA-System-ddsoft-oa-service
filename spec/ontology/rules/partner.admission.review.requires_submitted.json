@@ -1,0 +1,70 @@
+{
+  "rule": "partner.admission.review.requires_submitted",
+  "version": "1.0.0",
+  "display_name": "伙伴准入审核前置状态与意见必填",
+  "scope": {
+    "domain": "D4",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "admission.status",
+    "admission.approved",
+    "admission.opinion"
+  ],
+  "condition": "partner.admission.review invoked",
+  "consequences": [
+    {
+      "require_status": [
+        "admission.status",
+        "submitted"
+      ]
+    },
+    {
+      "require_non_empty": [
+        "admission.opinion"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "partner-team",
+  "tests": [
+    {
+      "given": {
+        "admission.status": "submitted",
+        "admission.approved": true,
+        "admission.opinion": "资质齐全，通过"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "admission.status": "draft",
+        "admission.approved": true,
+        "admission.opinion": "资质齐全，通过"
+      },
+      "expect": {
+        "allowed": false,
+        "code": "PARTNER_ADMISSION_NOT_SUBMITTED"
+      }
+    },
+    {
+      "given": {
+        "admission.status": "submitted",
+        "admission.approved": false,
+        "admission.opinion": ""
+      },
+      "expect": {
+        "allowed": false,
+        "code": "PARTNER_ADMISSION_OPINION_REQUIRED"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

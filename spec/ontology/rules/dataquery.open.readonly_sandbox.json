@@ -1,0 +1,44 @@
+{
+  "rule": "dataquery.open.readonly_sandbox",
+  "version": "1.0.0",
+  "display_name": "只读 SQL 沙箱",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "sql.text"
+  ],
+  "condition": "dataquery.query.run executes sql",
+  "consequences": [
+    {
+      "require_readonly_sql": true
+    }
+  ],
+  "priority": 100,
+  "owner": "dataquery-team",
+  "tests": [
+    {
+      "given": {
+        "sql": "select 1"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "sql": "delete from t"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

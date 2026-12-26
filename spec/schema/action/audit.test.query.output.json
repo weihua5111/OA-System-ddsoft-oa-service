@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "total",
+    "pageNum",
+    "pageSize",
+    "returned",
+    "tests"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "pageNum": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    },
+    "returned": {
+      "type": "integer"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "controlId": {
+            "type": "string"
+          },
+          "controlCode": {
+            "type": "string"
+          },
+          "controlName": {
+            "type": "string"
+          },
+          "testType": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string"
+          },
+          "sampleSize": {
+            "type": "integer"
+          },
+          "deviationCount": {
+            "type": "integer"
+          },
+          "conclusion": {
+            "type": "string"
+          },
+          "isKeyControl": {
+            "type": "integer"
+          },
+          "deficiencyCandidate": {
+            "type": "integer"
+          },
+          "deficiencyId": {
+            "type": "string"
+          },
+          "testerName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "nextTestAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "controlId"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

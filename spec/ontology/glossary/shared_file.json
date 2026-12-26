@@ -1,0 +1,17 @@
+{
+  "term": "shared_file",
+  "version": "1.0.0",
+  "display_name": "共享文件",
+  "definition": "通过 fe_file_manager_auth 显式授权或设为公开而可被其他用户访问的文件",
+  "synonyms": [
+    "公开文件",
+    "授权文件"
+  ],
+  "metric_refs": [
+    "filemanager.file_count"
+  ],
+  "related_object_types": [
+    "FileRecord"
+  ],
+  "owner": "filemanager-team"
+}

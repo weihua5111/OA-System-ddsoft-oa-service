@@ -1,0 +1,17 @@
+{
+  "term": "info_portal_article",
+  "version": "1.0.0",
+  "display_name": "信息门户文章",
+  "definition": "信息门户发布的内容（info_article），按审核状态对外可见；旧 info.article.* 动作落 article_info 属口径错位，门户 AI 入口统一使用 infoportal.* 动作",
+  "synonyms": [
+    "门户文章",
+    "信息文章"
+  ],
+  "metric_refs": [
+    "infoportal.published_article_count"
+  ],
+  "related_object_types": [
+    "InfoPortalArticle"
+  ],
+  "owner": "info-portal-team"
+}

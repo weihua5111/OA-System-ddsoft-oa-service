@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "cellCount",
+    "cells"
+  ],
+  "properties": {
+    "cellCount": {
+      "type": "integer"
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "likelihood": {
+            "type": "integer"
+          },
+          "impact": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "likelihood",
+          "impact",
+          "count"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

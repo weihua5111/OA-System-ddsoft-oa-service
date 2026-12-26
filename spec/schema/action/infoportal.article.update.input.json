@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "文章ID（雪花ID字符串）"
+    },
+    "articleTitle": {
+      "type": "string",
+      "description": "文章标题，不超过200字"
+    },
+    "articleContent": {
+      "type": "string",
+      "description": "文章正文（富文本 HTML，服务端做安全清洗）"
+    },
+    "columnId": {
+      "type": "string"
+    },
+    "classId": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "string"
+    },
+    "special": {
+      "type": "string"
+    },
+    "bannerFlag": {
+      "type": "string",
+      "description": "0否 1是"
+    },
+    "needAudit": {
+      "type": "string",
+      "description": "0直接发布 1待审核"
+    },
+    "requestKey": {
+      "type": "string",
+      "description": "幂等键；缺省时按参数摘要派生"
+    }
+  },
+  "required": [
+    "id",
+    "articleTitle",
+    "articleContent"
+  ],
+  "additionalProperties": false
+}

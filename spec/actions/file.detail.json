@@ -1,7 +1,7 @@
 {
   "action": "file.detail",
   "version": "1.0.0",
-  "object_type": "D2FileAsset",
+  "object_type": "FileRecord",
   "display_name": "文件详情",
   "business_definition": "查看单个可见文件的元数据",
   "capability_type": "QUERY",

@@ -1,0 +1,34 @@
+{
+  "metric": "calendar.today_event_count",
+  "version": "1.0.0",
+  "display_name": "今日日程数",
+  "business_definition": "今日（当前自然日）当前用户可见的日程数量",
+  "formula": "count(fe_oa_calendar_event where user_id = :userId and start_time in today and del_flag = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "eventType"
+  ],
+  "source": {
+    "object_types": [
+      "CalendarEvent"
+    ],
+    "service": "calendar.event.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "calendar-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "todayEvents": 2,
+        "otherEvents": 3
+      },
+      "expect": {
+        "count": 2
+      }
+    }
+  ]
+}

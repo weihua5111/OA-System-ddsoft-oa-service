@@ -1,0 +1,11 @@
+{
+  "policy": "im.message.todo.extract",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["D2ImMessage"],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'portal:layout:query' || subject.isSuperAdmin)",
+  "require": ["human_confirmation_before_todo_create"],
+  "deny_message": "当前用户无权抽取该 IM 会话待办候选",
+  "audit": true
+}

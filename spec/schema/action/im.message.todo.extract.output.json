@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "rule", "items"],
+  "properties": {
+    "success": {"type": "boolean"},
+    "rule": {"type": "string"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["msgId", "text", "confidence", "needsConfirmation"]
+      }
+    },
+    "metricRefs": {"type": "array", "items": {"type": "string"}},
+    "source": {"type": "string"}
+  },
+  "additionalProperties": true
+}

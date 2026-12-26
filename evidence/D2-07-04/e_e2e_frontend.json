@@ -1,0 +1,22 @@
+{
+  "task": "D2-07-04",
+  "check": "E-E2E",
+  "feature": "HELP-DOCS",
+  "status": "passed",
+  "source": "ddsoft-oa-web/docs/ai-native/evidence/oa-modules/helpdocs.json",
+  "total": 22,
+  "passed": 22,
+  "failed": 0,
+  "route": "/help-docs",
+  "classicRoute": "/help-docs",
+  "webModuleFile": "modules/helpDocs.ts",
+  "mountFiles": [
+    "src/layouts/base-layout/index.vue"
+  ],
+  "parity": {
+    "source": "evidence/D2-07-05/e_parity.json",
+    "status": "passed"
+  },
+  "detail": "HELP-DOCS 前端 AI 原生投影与真实浏览器 E2E 校验通过",
+  "measurement": "真实浏览器（Chrome headless）访问 9527 dev 页面（自动登录），点击 AI 原生悬浮入口，真实调用 /action/invoke 并投影结果；覆盖入口渲染/意图列表/自然语言匹配/写意图引导/接口失败回退/关闭 AI 入口降级/人工接手回经典路由"
+}

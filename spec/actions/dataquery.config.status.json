@@ -1,0 +1,49 @@
+{
+  "action": "dataquery.config.status",
+  "version": "1.0.0",
+  "object_type": "DataQueryConfig",
+  "display_name": "启停数据查询配置",
+  "business_definition": "启用/停用数据查询配置（status 仅支持 1 启用 / 0 停用），口径与 POST /data-query/manage/status 一致；幂等键 requestKey，产生 Outbox 事件 DataQueryStatusChanged",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: dataquery:manage:edit"
+  ],
+  "effects": [
+    "DataQueryConfig state mutated by dataquery.config.status",
+    "emit DataQueryStatusChanged"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "dataquery:manage:edit"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/dataquery.config.status.input.json",
+  "output_schema": "spec/schema/action/dataquery.config.status.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "DataQueryStatusChanged"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

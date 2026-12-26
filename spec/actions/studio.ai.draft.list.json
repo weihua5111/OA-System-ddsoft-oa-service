@@ -1,7 +1,7 @@
 {
   "action": "studio.ai.draft.list",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioAiDraft",
   "display_name": "AI 生成草稿列表",
   "business_definition": "查询指定页面最近的 AI 生成草稿（校验项目成员权限）",
   "capability_type": "QUERY",

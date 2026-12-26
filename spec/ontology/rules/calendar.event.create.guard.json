@@ -1,0 +1,62 @@
+{
+  "rule": "calendar.event.create.guard",
+  "version": "1.0.0",
+  "display_name": "个人日程创建守卫",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "title",
+    "startTime",
+    "endTime"
+  ],
+  "condition": "calendar.event.create invoked",
+  "consequences": [
+    {
+      "require_permission": "crm:schedule:add"
+    },
+    {
+      "require_non_empty": "title"
+    },
+    {
+      "require_end_after_start": [
+        "startTime",
+        "endTime"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "calendar-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "crm:schedule:add"
+        ],
+        "title": "例会",
+        "startTime": "2026-12-26 09:00"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "title": "例会",
+        "startTime": "2026-12-26 09:00"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

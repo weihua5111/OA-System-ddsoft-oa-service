@@ -1,12 +1,12 @@
 {
   "generatedBy": "scripts/ai-native/capability_inventory.py",
   "scannedJavaFiles": 32,
-  "totalRegistrations": 319,
-  "distinctCodes": 319,
+  "totalRegistrations": 333,
+  "distinctCodes": 333,
   "duplicates": {},
   "duplicateBeanMethods": {},
-  "readCount": 130,
-  "writeCount": 189,
+  "readCount": 140,
+  "writeCount": 193,
   "capabilities": [
     {
       "code": "agent.task.create",
@@ -139,6 +139,160 @@
       "line": 129,
       "beanMethod": "kernelAssistantChatDelegate",
       "kind": "SimpleCapability"
+    },
+    {
+      "code": "audit.control.query",
+      "name": "查询控制库",
+      "description": "按关键词、控制类型、控制方式、执行频率、状态、是否关键控制、责任人分页查询控制措施。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 223,
+      "beanMethod": "auditControlQuery",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.csa.query",
+      "name": "查询 CSA 自评任务",
+      "description": "按方案 ID、任务状态、填报组织、关键词分页查询 CSA（控制自我评估）任务及得分、答题进度。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 370,
+      "beanMethod": "auditCsaQuery",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.dashboard.overview",
+      "name": "内控审计驾驶舱总览",
+      "description": "查询内控审计驾驶舱核心指标：风险总数/关键风险/重大及高风险数量/风险等级与维度分布、控制总数/关键控制/测试覆盖率与有效率、RCM 发布情况与最新已发布矩阵覆盖率，以及高风险 Top 清单。回答内控整体状况、上报摘要前优先调用。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 85,
+      "beanMethod": "auditDashboardOverview",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.deficiency.action.verify",
+      "name": "验证缺陷整改措施",
+      "description": "对指定整改措施填写验证结论并标记为已验证（VERIFIED），写入验证人与验证时间及操作留痕。该操作会产生写操作，需审批通过后执行。",
+      "domain": "内控审计",
+      "sideEffect": "WRITE",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 556,
+      "beanMethod": "auditDeficiencyActionVerify",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.deficiency.close",
+      "name": "关闭缺陷",
+      "description": "关闭已整改完成的缺陷：要求缺陷下所有整改措施均为已完成（DONE）或已验证（VERIFIED），否则拒绝；关闭后写入关闭时间与操作留痕。该操作会产生写操作，需审批通过后执行。",
+      "domain": "内控审计",
+      "sideEffect": "WRITE",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 581,
+      "beanMethod": "auditDeficiencyClose",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.deficiency.query",
+      "name": "查询缺陷清单",
+      "description": "按关键词、缺陷等级、来源、状态、责任人、是否超期分页查询内控缺陷，返回等级、定级分、整改期限、超期与升级标识。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 414,
+      "beanMethod": "auditDeficiencyQuery",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.rcm.coverage",
+      "name": "查询 RCM 控制矩阵覆盖率",
+      "description": "查询指定 RCM 控制矩阵对风险的覆盖情况（总体覆盖率、关键风险覆盖率、条目数、未覆盖风险清单）；不传 rcmId 时自动取最新已发布矩阵。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 271,
+      "beanMethod": "auditRcmCoverage",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.risk.assess",
+      "name": "风险评估打分",
+      "description": "对指定风险进行年度/专项评估：按 1~5 分填写固有与剩余可能性/影响，自动计算分值、风险等级并生成评估记录与操作留痕。该操作会产生写操作，需审批通过后执行。",
+      "domain": "内控审计",
+      "sideEffect": "WRITE",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 493,
+      "beanMethod": "auditRiskAssess",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.risk.detail",
+      "name": "查询风险详情",
+      "description": "按风险 ID 或风险编码查询单个风险详情与最近评估记录，包含固有/剩余风险评分、等级、策略、责任人、复查时间。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 172,
+      "beanMethod": "auditRiskDetail",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.risk.heatmap",
+      "name": "查询风险热力图",
+      "description": "查询风险热力图分布（可能性 1~5 × 影响 1~5 的单元格风险数量），用于识别风险集中区域。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 209,
+      "beanMethod": "auditRiskHeatmap",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.risk.query",
+      "name": "查询风险库",
+      "description": "按关键词、风险等级、状态、风险维度、是否关键风险、责任人或分类分页查询风险库，返回总数与风险摘要列表。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 137,
+      "beanMethod": "auditRiskQuery",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.risk.status.change",
+      "name": "变更风险状态",
+      "description": "按风险状态机流转风险状态（DRAFT→ASSESSED/CANCELLED、ASSESSED→ACTIVE/DRAFT/CANCELLED、ACTIVE→CLOSED，终态不可回退）；未完成评估的风险不可进入 ACTIVE 状态。该操作会产生写操作，需审批通过后执行。",
+      "domain": "内控审计",
+      "sideEffect": "WRITE",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 534,
+      "beanMethod": "auditRiskStatusChange",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.sod.conflict.query",
+      "name": "查询不相容职责（SoD）冲突",
+      "description": "按关键词、处理状态、风险等级、规则 ID 分页查询不相容职责冲突清单及其处理/豁免状态。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 447,
+      "beanMethod": "auditSodConflictQuery",
+      "kind": "AuditCapability"
+    },
+    {
+      "code": "audit.test.query",
+      "name": "查询控制测试",
+      "description": "按关键词、控制 ID、测试类型、测试结论、测试状态、是否关键控制分页查询控制测试计划与执行结果。",
+      "domain": "内控审计",
+      "sideEffect": "READ",
+      "source": "flowengine-audit-application/src/main/java/org/flowengine/audit/application/ai/AuditCopilotCapabilities.java",
+      "line": 320,
+      "beanMethod": "auditTestQuery",
+      "kind": "AuditCapability"
     },
     {
       "code": "automation.run",

@@ -1,0 +1,18 @@
+{
+  "metric": "im.conversation.message_count",
+  "version": "1.0.0",
+  "display_name": "会话消息量",
+  "business_definition": "一次 IM 上下文读取中，授权会话在指定窗口内未被撤回的文本与文件消息条数",
+  "formula": "count(im_message where session_id = sessionId and is_withdrawn != '1' and tenant_id = tenantId)",
+  "grain": ["tenant", "session", "window"],
+  "dimensions": ["session_type", "sender"],
+  "source": {"object_types": ["D2ImMessage"], "service": "im.conversation.summary"},
+  "exclusions": ["已撤回消息", "系统提示消息", "跨租户消息"],
+  "sensitivity": "INTERNAL",
+  "owner": "d2-workbench-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"visibleMessages": 12}, "expect": {"messageCount": 12}},
+    {"given": {"visibleMessages": 0}, "expect": {"messageCount": 0}}
+  ]
+}

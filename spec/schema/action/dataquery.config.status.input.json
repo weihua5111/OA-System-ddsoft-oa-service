@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "配置ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "1 启用 / 0 停用",
+      "enum": [
+        "1",
+        "0"
+      ]
+    },
+    "requestKey": {
+      "type": "string",
+      "description": "幂等键；缺省时按参数摘要派生"
+    }
+  },
+  "required": [
+    "id",
+    "status"
+  ],
+  "additionalProperties": false
+}

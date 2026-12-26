@@ -1,0 +1,18 @@
+{
+  "term": "help_docs_folder",
+  "version": "1.0.0",
+  "display_name": "常用/热门文件夹",
+  "definition": "帮文库首页配置中引用的文件夹入口，仅影响展示，不改变文档可见范围",
+  "synonyms": [
+    "热门文件夹",
+    "常用文件夹"
+  ],
+  "metric_refs": [
+    "helpdocs.doc_count"
+  ],
+  "related_object_types": [
+    "HelpDoc",
+    "HelpDocsConfig"
+  ],
+  "owner": "help-docs-team"
+}

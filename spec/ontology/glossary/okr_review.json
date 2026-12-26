@@ -1,0 +1,16 @@
+{
+  "term": "okr_review",
+  "version": "1.0.0",
+  "display_name": "复盘",
+  "definition": "周期中对目标执行情况的结构化回顾记录（复盘类型 mid/final 等）",
+  "synonyms": [
+    "OKR 复盘"
+  ],
+  "metric_refs": [
+    "okr.dashboard.objective_count"
+  ],
+  "related_object_types": [
+    "D5OkrObjective"
+  ],
+  "owner": "okr-team"
+}

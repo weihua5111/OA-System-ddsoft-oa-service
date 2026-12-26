@@ -1,0 +1,16 @@
+{
+  "term": "open_query",
+  "version": "1.0.0",
+  "display_name": "开放查询",
+  "definition": "外部通过访问码调用 dataquery.query.run 的只读查询方式，受启停/限流/期限/次数约束",
+  "synonyms": [
+    "访问码查询"
+  ],
+  "metric_refs": [
+    "dataquery.query_run_count"
+  ],
+  "related_object_types": [
+    "DataQueryConfig"
+  ],
+  "owner": "dataquery-team"
+}

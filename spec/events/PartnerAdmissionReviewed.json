@@ -1,0 +1,17 @@
+{
+  "event": "PartnerAdmissionReviewed",
+  "version": "1.0.0",
+  "producer": "flowengine-partner",
+  "aggregate": "FePartnerAdmission",
+  "aggregate_id_field": "aggregateId",
+  "tenant_field": "tenantId",
+  "partition_key": "aggregate_id",
+  "schema": "spec/schema/event/partneradmissionreviewed.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "notification"
+  ],
+  "retention_days": 180
+}

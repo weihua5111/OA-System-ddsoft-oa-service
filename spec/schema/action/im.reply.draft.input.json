@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["sessionId"],
+  "properties": {
+    "sessionId": {"type": "string", "minLength": 1, "maxLength": 128, "description": "IM 会话ID，必填"},
+    "content": {"type": "string", "maxLength": 4000, "description": "回复草稿内容，可空；命中敏感/脚本注入片段时拒绝"},
+    "requestKey": {"type": "string", "maxLength": 128, "description": "幂等键，可空"}
+  },
+  "additionalProperties": false
+}

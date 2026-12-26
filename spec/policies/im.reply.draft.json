@@ -1,0 +1,11 @@
+{
+  "policy": "im.reply.draft",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["D2ImMessage"],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'portal:layout:query' || subject.isSuperAdmin) && !content.blocked",
+  "require": ["hitl.confirmation_before_send"],
+  "deny_message": "当前用户无权生成 IM 回复草稿或内容已被敏感规则拦截",
+  "audit": true
+}

@@ -1,7 +1,7 @@
 {
   "action": "file.rename",
   "version": "1.0.0",
-  "object_type": "D2FileAsset",
+  "object_type": "FileRecord",
   "display_name": "文件重命名",
   "business_definition": "重命名本人创建的文件（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -14,7 +14,8 @@
     "permission: workbench:file:save"
   ],
   "effects": [
-    "D2FileAsset state mutated by file.rename"
+    "FileRecord state mutated by file.rename",
+    "emit FileRenamed"
   ],
   "dry_run": true,
   "audience": [
@@ -35,7 +36,9 @@
     "p99_ms": 1500,
     "availability": "99.99%"
   },
-  "events": [],
+  "events": [
+    "FileRenamed"
+  ],
   "audit": {
     "required": true,
     "include_diff": true,

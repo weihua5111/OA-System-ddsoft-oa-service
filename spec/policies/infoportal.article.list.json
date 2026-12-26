@@ -1,0 +1,15 @@
+{
+  "policy": "infoportal.article.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "InfoPortalArticle"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'community:group:query'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：community:group:query，无法执行 infoportal.article.list",
+  "audit": true
+}

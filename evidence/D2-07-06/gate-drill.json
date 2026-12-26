@@ -1,0 +1,292 @@
+{
+  "task": "D2-07-06",
+  "check": "GATE-DRILL",
+  "module": "helpdocs",
+  "feature": "HELP-DOCS",
+  "name": "帮文库",
+  "base": "http://127.0.0.1:8084",
+  "verifiedAt": "2026-12-26T20:38:14+08:00",
+  "rollbackWindowSeconds": 300,
+  "drillDurationSeconds": 7.99,
+  "restoreLatencyMs": 266.6,
+  "rolledBackWithinWindow": true,
+  "scenarios": [
+    {
+      "scenario": "G0",
+      "checks": [
+        {
+          "name": "G0_state",
+          "passed": true,
+          "stage": "G0"
+        },
+        {
+          "name": "G0_allowed_query_only",
+          "passed": true,
+          "allowedCount": 14,
+          "hasWrite": false
+        },
+        {
+          "name": "G0_read_allowed",
+          "passed": true,
+          "status": "SUCCESS",
+          "code": ""
+        },
+        {
+          "name": "G0_write_blocked",
+          "passed": true,
+          "code": "ACTION_AI_STAGE_BLOCKED",
+          "status": "FAILED"
+        },
+        {
+          "name": "G0_dryrun_write_blocked",
+          "passed": true,
+          "code": "ACTION_AI_STAGE_BLOCKED"
+        },
+        {
+          "name": "G0_classic_read_ok",
+          "passed": true,
+          "http": 200,
+          "code": 200
+        }
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "G1",
+      "checks": [
+        {
+          "name": "G1_state",
+          "passed": true,
+          "stage": "G1"
+        },
+        {
+          "name": "G1_allowed_query_only",
+          "passed": true,
+          "allowedCount": 14
+        },
+        {
+          "name": "G1_dryrun_only_lists_write",
+          "passed": true,
+          "dryRunOnly": [
+            "calendar.event.create",
+            "helpdocs.config.save",
+            "file.folder.create"
+          ]
+        },
+        {
+          "name": "G1_read_allowed",
+          "passed": true,
+          "status": "SUCCESS"
+        },
+        {
+          "name": "G1_write_dryrun_allowed",
+          "passed": true,
+          "status": "DRY_RUN",
+          "code": ""
+        },
+        {
+          "name": "G1_write_blocked",
+          "passed": true,
+          "code": "ACTION_AI_STAGE_BLOCKED",
+          "status": "FAILED"
+        },
+        {
+          "name": "G1_classic_read_ok",
+          "passed": true,
+          "http": 200,
+          "code": 200
+        }
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "G2",
+      "checks": [
+        {
+          "name": "G2_state",
+          "passed": true,
+          "stage": "G2",
+          "writeAllowed": true
+        },
+        {
+          "name": "G2_default_closed_actions",
+          "passed": true,
+          "closedCount": 7
+        },
+        {
+          "name": "G2_read_allowed",
+          "passed": true,
+          "status": "SUCCESS"
+        },
+        {
+          "name": "G2_write_dryrun_allowed",
+          "passed": true,
+          "status": "DRY_RUN",
+          "code": ""
+        },
+        {
+          "name": "G2_write_requires_hitl",
+          "passed": true,
+          "action": "helpdocs.config.save",
+          "firstStatus": "PENDING_CONFIRMATION",
+          "hitlId": "93"
+        },
+        {
+          "name": "G2_confirm_record_approved",
+          "passed": true,
+          "state": "APPROVED"
+        },
+        {
+          "name": "G2_write_confirmed_success",
+          "passed": true,
+          "status": "SUCCESS",
+          "code": "",
+          "msg": "操作成功"
+        },
+        {
+          "name": "G2_write_cleanup",
+          "passed": true,
+          "refId": null
+        },
+        {
+          "name": "G2_single_action_revoke_effective",
+          "passed": true,
+          "revokedCode": "ACTION_AI_ACTION_DISABLED",
+          "restoredStatus": "DRY_RUN"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "gray",
+      "checks": [
+        {
+          "name": "gray_mismatch_denied",
+          "passed": true,
+          "code": "ACTION_AI_GRAY_BLOCKED"
+        },
+        {
+          "name": "gray_write_blocked",
+          "passed": true,
+          "code": "ACTION_AI_GRAY_BLOCKED"
+        },
+        {
+          "name": "gray_classic_unaffected",
+          "passed": true,
+          "http": 200,
+          "code": 200
+        },
+        {
+          "name": "gray_tenant_match_allowed",
+          "passed": true,
+          "tenant": "000000",
+          "status": "SUCCESS"
+        },
+        {
+          "name": "gray_dept_match_allowed",
+          "passed": true,
+          "deptId": "103",
+          "status": "SUCCESS"
+        },
+        {
+          "name": "gray_role_match_allowed",
+          "passed": true,
+          "roleKey": "superadmin",
+          "status": "SUCCESS"
+        },
+        {
+          "name": "gray_any_dimension_match_allowed",
+          "passed": true,
+          "status": "SUCCESS"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "disabled",
+      "checks": [
+        {
+          "name": "disabled_state",
+          "passed": true,
+          "enabled": false
+        },
+        {
+          "name": "disabled_allowed_actions_empty",
+          "passed": true,
+          "allowedCount": 0
+        },
+        {
+          "name": "disabled_read_blocked",
+          "passed": true,
+          "code": "ACTION_AI_DISABLED"
+        },
+        {
+          "name": "disabled_write_blocked",
+          "passed": true,
+          "code": "ACTION_AI_DISABLED"
+        },
+        {
+          "name": "disabled_dryrun_blocked",
+          "passed": true,
+          "code": "ACTION_AI_DISABLED"
+        },
+        {
+          "name": "disabled_classic_reads_all_ok",
+          "passed": true,
+          "classicReads": {
+            "calendar": {
+              "http": 200,
+              "code": 200
+            },
+            "helpdocs": {
+              "http": 200,
+              "code": 200
+            },
+            "filemanager": {
+              "http": 200,
+              "code": 200
+            },
+            "infoportal": {
+              "http": 200,
+              "code": 200
+            },
+            "dataquery": {
+              "http": 200,
+              "code": 200
+            },
+            "okr": {
+              "http": 200,
+              "code": 200
+            }
+          }
+        },
+        {
+          "name": "disabled_classic_write_ok",
+          "passed": true,
+          "http": 200,
+          "code": 200,
+          "id": null
+        },
+        {
+          "name": "disabled_classic_write_cleanup",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "handoff": {
+    "classicRoute": "/help-docs",
+    "readAction": "helpdocs.config.get",
+    "writeAction": "helpdocs.config.save",
+    "denyCodesObserved": [
+      "ACTION_AI_DISABLED",
+      "ACTION_AI_GRAY_BLOCKED",
+      "ACTION_AI_STAGE_BLOCKED"
+    ],
+    "carryContextOnHandoff": true,
+    "fallbackClassicRouteInGovernance": "/help-docs"
+  },
+  "status": "passed",
+  "note": "通过运行时端点 POST /action/ai-native/governance 依次切换 G0/G1/G2/灰度/一键关闭并 reset 回默认值；被测实例 http://127.0.0.1:8084；与经典 REST 共用同一数据库，测试数据按模块清理"
+}

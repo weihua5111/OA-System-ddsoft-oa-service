@@ -1,0 +1,84 @@
+{
+  "object_type": "AuditRcm",
+  "version": "1.0.0",
+  "display_name": "RCM 控制矩阵",
+  "module": "flowengine-audit",
+  "table": "audit_rcm",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "rcmYear",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "versionNo",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "itemCount",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "riskCount",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "publishedAt",
+      "type": "timestamp",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "REVIEWING",
+    "APPROVED",
+    "PUBLISHED",
+    "ARCHIVED"
+  ],
+  "transitions": [],
+  "actions": [
+    "audit.rcm.coverage"
+  ],
+  "events": []
+}

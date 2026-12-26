@@ -1,0 +1,38 @@
+{
+  "metric": "partner.admission.pending_count",
+  "version": "1.0.0",
+  "display_name": "待审准入申请数",
+  "business_definition": "状态为已提交（submitted）等待审核结论的伙伴准入申请数量",
+  "formula": "count(fe_partner_admission where status='submitted')",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "FePartnerAdmission"
+    ],
+    "service": "partner.admission.list"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "partner-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "submitted": 7
+      },
+      "expect": {
+        "count": 7
+      }
+    },
+    {
+      "given": {
+        "submitted": 0
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

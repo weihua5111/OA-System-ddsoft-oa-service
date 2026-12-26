@@ -1,0 +1,51 @@
+{
+  "uiSchemaId": "rili-calendar",
+  "version": "1.0.0",
+  "featureId": "CALENDAR-RILI",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "CalendarEvent",
+    "metrics": [
+      "calendar.event_count"
+    ],
+    "terms": [
+      "calendar_event"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/rili-calendar",
+    "component": "src/views/_business/rili-calendar/index.vue"
+  },
+  "components": [
+    {
+      "type": "CalendarAgenda",
+      "source": "calendar.event.list",
+      "columns": [
+        "id",
+        "title",
+        "startTime",
+        "endTime"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "calendar.event.list"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "calendar.event.create"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "calendar.event.list",
+    "createEvent": "calendar.event.create"
+  }
+}

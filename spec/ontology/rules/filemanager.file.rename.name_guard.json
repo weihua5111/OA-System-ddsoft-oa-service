@@ -1,0 +1,50 @@
+{
+  "rule": "filemanager.file.rename.name_guard",
+  "version": "1.0.0",
+  "display_name": "文件重命名名称守卫",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "fileName"
+  ],
+  "condition": "file.rename invoked",
+  "consequences": [
+    {
+      "require_non_empty": "fileName"
+    },
+    {
+      "max_length": [
+        "fileName",
+        200
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "filemanager-team",
+  "tests": [
+    {
+      "given": {
+        "fileName": "合同.pdf"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "fileName": ""
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

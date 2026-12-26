@@ -1,0 +1,175 @@
+{
+  "object_type": "AuditRisk",
+  "version": "1.0.0",
+  "display_name": "内控审计风险",
+  "module": "flowengine-audit",
+  "table": "audit_risk",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "audit-team",
+  "context_providers": [
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "categoryId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "categoryName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "dimension",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "inherentScore",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "residualScore",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "riskLevel",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "strategy",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isKey",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "nextReviewAt",
+      "type": "date",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "lastAssessAt",
+      "type": "timestamp",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ASSESSED",
+    "ACTIVE",
+    "CLOSED",
+    "CANCELLED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ASSESSED",
+      "action": "audit.risk.assess"
+    },
+    {
+      "from": "DRAFT",
+      "to": "CANCELLED",
+      "action": "audit.risk.status.change"
+    },
+    {
+      "from": "ASSESSED",
+      "to": "ACTIVE",
+      "action": "audit.risk.status.change"
+    },
+    {
+      "from": "ASSESSED",
+      "to": "DRAFT",
+      "action": "audit.risk.status.change"
+    },
+    {
+      "from": "ASSESSED",
+      "to": "CANCELLED",
+      "action": "audit.risk.status.change"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "CLOSED",
+      "action": "audit.risk.status.change"
+    }
+  ],
+  "actions": [
+    "audit.risk.query",
+    "audit.risk.detail",
+    "audit.risk.heatmap",
+    "audit.risk.assess",
+    "audit.risk.status.change"
+  ],
+  "events": []
+}

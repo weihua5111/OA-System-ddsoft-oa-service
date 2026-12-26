@@ -1,0 +1,16 @@
+{
+  "term": "info_portal",
+  "version": "1.0.0",
+  "display_name": "信息门户",
+  "definition": "信息门户首页及栏目页的文章发布与展示入口（真实表 info_article）",
+  "synonyms": [
+    "门户首页"
+  ],
+  "metric_refs": [
+    "infoportal.published_article_count"
+  ],
+  "related_object_types": [
+    "InfoPortalArticle"
+  ],
+  "owner": "info-portal-team"
+}

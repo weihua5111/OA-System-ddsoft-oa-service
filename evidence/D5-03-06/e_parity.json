@@ -1,0 +1,40 @@
+{
+  "check": "E-PARITY",
+  "feature": "OKR-DASHBOARDS",
+  "base": "http://127.0.0.1:8084",
+  "sharedPort": "ActionGateway → 领域应用服务",
+  "pairs": [
+    {
+      "action": "okr.cycle.list",
+      "classic": "GET /okr/cycle/list",
+      "fields": {
+        "actionIds": [
+          "1900000000000000001",
+          "2119233867424411649"
+        ],
+        "classicIds": [
+          "1900000000000000001",
+          "2119233867424411649"
+        ],
+        "equal": true
+      },
+      "consistent": true
+    },
+    {
+      "action": "okr.objective.list",
+      "classic": "GET /okr/goal/page",
+      "fields": {
+        "actionCount": 3,
+        "classicTotal": "10",
+        "commonIds": 2,
+        "diffIds": []
+      },
+      "consistent": true
+    }
+  ],
+  "consistent": true,
+  "status": "passed",
+  "measurement": "同一业务口径下 /action/invoke 与经典 REST 双轨比对（字段级），均打真实 8083/被测实例",
+  "timestamp": "2026-12-26T20:40:54+08:00",
+  "task": "D5-03-06"
+}

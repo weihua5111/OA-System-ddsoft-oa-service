@@ -1,0 +1,58 @@
+{
+  "rule": "filemanager.file.move.target_guard",
+  "version": "1.0.0",
+  "display_name": "文件移动目标目录守卫",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.userId",
+    "target.ownerId",
+    "target.visible"
+  ],
+  "condition": "file.move invoked",
+  "consequences": [
+    {
+      "require_target_owner_visible": true
+    }
+  ],
+  "priority": 100,
+  "owner": "filemanager-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "userId": "1"
+        },
+        "target": {
+          "ownerId": "1",
+          "visible": true
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "userId": "1"
+        },
+        "target": {
+          "ownerId": "2",
+          "visible": false
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

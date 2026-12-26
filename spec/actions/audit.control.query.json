@@ -1,0 +1,47 @@
+{
+  "action": "audit.control.query",
+  "version": "1.0.0",
+  "object_type": "AuditControl",
+  "display_name": "查询控制库",
+  "business_definition": "按关键词、控制类型、控制方式、执行频率、状态、是否关键控制、责任人分页查询控制措施。",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:control:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "audit_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "audit:control:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.control.query.input.json",
+  "output_schema": "spec/schema/action/audit.control.query.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

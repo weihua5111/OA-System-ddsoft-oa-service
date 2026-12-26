@@ -2646,9 +2646,11 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                     optText(a, "traceRef")));
 
             // ==================== 只读 Action：由领域查询服务直供，不进执行器 ====================
+            // 20261226-chenweihua：calendar.event.list / file.detail / file.list 已由
+            // FileCalendarReadActionExtension 经领域查询服务接入网关（供六个业务模块 AI 原生入口调用），
+            // 其余只读动作维持直供并显式拒绝。
             case "org.dept.query", "org.user.query", "org.role.query", "org.position.query",
                  "org.tree.query", "platform.tenant.query", "platform.quota.get",
-                 "calendar.event.list", "file.detail", "file.list",
                  "form.design.detail", "form.design.list", "form.design.version.list",
                  "form.field.version.list", "form.instance.list",
                  "info.article.detail", "info.article.list",

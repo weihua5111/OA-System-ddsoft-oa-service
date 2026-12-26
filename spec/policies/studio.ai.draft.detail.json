@@ -6,7 +6,7 @@
     "role:authenticated"
   ],
   "resources": [
-    "D3StudioAiGen"
+    "StudioAiDraft"
   ],
   "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'studio:template:list'",
   "require": [],

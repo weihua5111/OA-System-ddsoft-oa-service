@@ -1,0 +1,48 @@
+{
+  "action": "audit.rcm.coverage",
+  "version": "1.0.0",
+  "object_type": "AuditRcm",
+  "display_name": "查询 RCM 控制矩阵覆盖率",
+  "business_definition": "查询指定 RCM 控制矩阵对风险的覆盖情况（总体覆盖率、关键风险覆盖率、条目数、未覆盖风险清单）；不传 rcmId 时自动取最新已发布矩阵。",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: audit:rcm:query",
+    "published RCM matrix exists when rcmId absent"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "audit_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "audit:rcm:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/audit.rcm.coverage.input.json",
+  "output_schema": "spec/schema/action/audit.rcm.coverage.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

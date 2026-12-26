@@ -110,6 +110,13 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
     private ActionGatewayActionService self;
 
     /**
+     * 20261227-chenweihua：OA 六模块 AI 原生写入分级 / 灰度 / 一键关闭门禁（v5 9.5）。
+     * 字段注入保持既有构造签名不变，单测直接 new 本类时为空即不启用治理。
+     */
+    @Autowired(required = false)
+    private OaAiNativeGovernanceService oaAiNativeGovernance;
+
+    /**
      * 内核执行失败后的审计落库：必须走独立事务。
      *
      * <p>内核领域服务与本网关同处一个事务（REQUIRED），内核抛异常会把共享事务标记为 rollback-only。
@@ -304,6 +311,15 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
             boolean agentAllowed = Boolean.TRUE.equals(m.get("agent_allowed"));
             if (agent && (!agentAllowed || "L4".equals(risk))) {
                 return deny("ACTION_AGENT_FORBIDDEN", "L4 或 agent_allowed=false 的能力禁止 Agent 自动执行: " + code);
+            }
+            // 2.5) OA 六模块 AI 原生写入分级 / 灰度 / 一键关闭（v5 9.5 G0～G2）：
+            //      只作用于六模块已登记 Action；经典 REST 不经过本网关，关闭后不受影响。
+            if (oaAiNativeGovernance != null) {
+                OaAiNativeGovernanceService.Decision gate = oaAiNativeGovernance.check(code,
+                        text(m.get("capability_type")), risk, dry, agent, tenantId, user);
+                if (!gate.allowed()) {
+                    return deny(gate.code(), gate.message());
+                }
             }
             // 3) 参数 Schema 校验
             String schemaErr = validateInput(m, args);

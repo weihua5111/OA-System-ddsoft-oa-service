@@ -1,0 +1,16 @@
+{
+  "term": "recurring_event",
+  "version": "1.0.0",
+  "display_name": "重复日程",
+  "definition": "带重复规则（DAILY/WEEKLY/MONTHLY/YEARLY）的日程序列，查询窗口内按次展开",
+  "synonyms": [
+    "循环日程"
+  ],
+  "metric_refs": [
+    "calendar.week_event_count"
+  ],
+  "related_object_types": [
+    "CalendarEvent"
+  ],
+  "owner": "calendar-team"
+}

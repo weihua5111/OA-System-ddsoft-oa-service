@@ -35,6 +35,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingPathVariableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -264,6 +265,21 @@ public class GlobalExceptionHandler {
         String requestURI = request.getRequestURI();
         log.error("请求路径中缺少必需的路径变量'{}',发生系统异常.", requestURI);
         return R.fail(String.format("请求路径中缺少必需的路径变量[%s]", e.getVariableName()));
+    }
+
+    /**
+     * 缺少必需的查询参数
+     *
+     * <p>这是客户端调用参数错误（如 /okr/stat/summary 未带 cycleId），不是服务端故障：
+     * 原先没有专用 handler，落到 handleException 兜底被记成「发生未知异常」ERROR + 整页堆栈。
+     * 与参数类型不匹配同一口径：记 WARN（只记参数名），响应体 code=400 提示缺哪个参数。</p>
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public R<Void> handleMissingServletRequestParameterException(MissingServletRequestParameterException e,
+                                                               HttpServletRequest request) {
+        log.warn("请求地址'{}',缺少必需请求参数'{}'", request.getRequestURI(), e.getParameterName());
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST,
+                String.format("缺少必需的请求参数[%s]", e.getParameterName()));
     }
 
     /**

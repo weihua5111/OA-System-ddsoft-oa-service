@@ -131,6 +131,160 @@
       "alternatives": []
     },
     {
+      "action": "audit.control.query",
+      "candidate": "audit.control.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.test.query",
+        "audit.risk.query",
+        "audit.deficiency.query"
+      ]
+    },
+    {
+      "action": "audit.csa.query",
+      "candidate": "audit.csa.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.test.query",
+        "audit.risk.query",
+        "audit.deficiency.query"
+      ]
+    },
+    {
+      "action": "audit.dashboard.overview",
+      "candidate": "audit.dashboard.overview",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.test.query",
+        "audit.risk.query",
+        "audit.risk.heatmap"
+      ]
+    },
+    {
+      "action": "audit.deficiency.action.verify",
+      "candidate": "audit.deficiency.action.verify",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.deficiency.query",
+        "audit.deficiency.close",
+        "audit.test.query"
+      ]
+    },
+    {
+      "action": "audit.deficiency.close",
+      "candidate": "audit.deficiency.close",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.deficiency.query",
+        "audit.deficiency.action.verify",
+        "audit.test.query"
+      ]
+    },
+    {
+      "action": "audit.deficiency.query",
+      "candidate": "audit.deficiency.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.test.query",
+        "audit.risk.query",
+        "audit.deficiency.close"
+      ]
+    },
+    {
+      "action": "audit.rcm.coverage",
+      "candidate": "audit.rcm.coverage",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.test.query",
+        "audit.risk.query",
+        "audit.risk.heatmap"
+      ]
+    },
+    {
+      "action": "audit.risk.assess",
+      "candidate": "audit.risk.assess",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.risk.query",
+        "audit.risk.heatmap",
+        "audit.risk.detail"
+      ]
+    },
+    {
+      "action": "audit.risk.detail",
+      "candidate": "audit.risk.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.risk.query",
+        "audit.risk.heatmap",
+        "audit.risk.assess"
+      ]
+    },
+    {
+      "action": "audit.risk.heatmap",
+      "candidate": "audit.risk.heatmap",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.risk.query",
+        "audit.risk.detail",
+        "audit.risk.assess"
+      ]
+    },
+    {
+      "action": "audit.risk.query",
+      "candidate": "audit.risk.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50102.risk.query",
+        "audit.test.query",
+        "audit.risk.heatmap"
+      ]
+    },
+    {
+      "action": "audit.risk.status.change",
+      "candidate": "audit.risk.status.change",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.risk.query",
+        "audit.risk.heatmap",
+        "audit.risk.detail"
+      ]
+    },
+    {
+      "action": "audit.sod.conflict.query",
+      "candidate": "audit.sod.conflict.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.test.query",
+        "audit.risk.query",
+        "audit.deficiency.query"
+      ]
+    },
+    {
+      "action": "audit.test.query",
+      "candidate": "audit.test.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "audit.risk.query",
+        "audit.deficiency.query",
+        "audit.csa.query"
+      ]
+    },
+    {
       "action": "automation.run",
       "candidate": "automation.run",
       "confidence": 1.0,
@@ -1042,8 +1196,8 @@
       "ambiguous": false,
       "alternatives": [
         "d50102.risk.mitigate",
-        "project.risk.list",
-        "platform.tenant.query"
+        "audit.risk.query",
+        "project.risk.list"
       ]
     },
     {
@@ -2414,6 +2568,72 @@
         "org.user.status",
         "org.user.search",
         "org.user.reset-password"
+      ]
+    },
+    {
+      "action": "partner.admission.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "partner.admission.review",
+      "candidate": "okr.review.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "d8.content.review",
+        "d8.exam.score.review",
+        "d50302.okr.review.query"
+      ]
+    },
+    {
+      "action": "partner.info.detail",
+      "candidate": "info.article.detail",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.inst.detail",
+        "task.detail",
+        "studio.release.detail"
+      ]
+    },
+    {
+      "action": "partner.info.list",
+      "candidate": "info.article.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.initiated.list",
+        "workflow.done.list"
+      ]
+    },
+    {
+      "action": "partner.info.stats",
+      "candidate": "info.article.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "info.article.list",
+        "info.article.detail",
+        "info.article.create"
+      ]
+    },
+    {
+      "action": "partner.info.status.transit",
+      "candidate": "d50101.project.status.transit",
+      "confidence": 0.5,
+      "ambiguous": false,
+      "alternatives": [
+        "task.status.update",
+        "platform.tenant.status",
+        "platform.package.status"
       ]
     },
     {

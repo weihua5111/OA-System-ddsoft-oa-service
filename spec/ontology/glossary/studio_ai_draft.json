@@ -1,0 +1,10 @@
+{
+  "term": "studio_ai_draft",
+  "version": "1.0.0",
+  "display_name": "AI 生成草稿",
+  "definition": "模型按用户意图生成的结构化页面/布局描述，落库于 studio_ai_draft 且状态为 DRAFT；模型不得直接修改 studio_page，必须经人工确认后由确定性 Action 应用并生成版本快照",
+  "synonyms": ["设计草稿", "AI 草稿"],
+  "metric_refs": ["studio.ai.draft.pending_count"],
+  "related_object_types": ["StudioAiDraft"],
+  "owner": "studio-team"
+}

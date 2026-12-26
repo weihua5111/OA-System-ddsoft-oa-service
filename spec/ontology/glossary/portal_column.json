@@ -1,0 +1,16 @@
+{
+  "term": "portal_column",
+  "version": "1.0.0",
+  "display_name": "栏目",
+  "definition": "信息门户文章的分类栏目，文章通过 columnId 归属栏目",
+  "synonyms": [
+    "栏目分类"
+  ],
+  "metric_refs": [
+    "infoportal.published_article_count"
+  ],
+  "related_object_types": [
+    "InfoPortalArticle"
+  ],
+  "owner": "info-portal-team"
+}

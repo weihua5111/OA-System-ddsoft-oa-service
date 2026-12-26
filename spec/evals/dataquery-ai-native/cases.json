@@ -1,0 +1,907 @@
+{
+  "suite": "dataquery-ai-native",
+  "version": "1.0.0",
+  "tier": "general",
+  "cases": [
+    {
+      "id": "DATAQUERY-001",
+      "input": "查看数据查询配置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-002",
+      "input": "查看查询配置详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-003",
+      "input": "执行数据查询，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-004",
+      "input": "启用数据查询，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-005",
+      "input": "有哪些查询系统，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-006",
+      "input": "看下这个查询的列定义，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-007",
+      "input": "按条件查询数据，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-008",
+      "input": "停用这个查询配置，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-009",
+      "input": "列出数据查询，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-010",
+      "input": "查数据查询详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-011",
+      "input": "查一下这个访问码的数据，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-012",
+      "input": "把查询配置改成停用，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-013",
+      "input": "查查询配置列表，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-014",
+      "input": "看看这个查询的访问码，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-015",
+      "input": "运行查询，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-016",
+      "input": "打开查询系统，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-017",
+      "input": "看看数据查询列表，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-018",
+      "input": "查配置详情，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-019",
+      "input": "查这个表格，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-020",
+      "input": "关闭数据查询，请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-021",
+      "input": "查看数据查询配置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-022",
+      "input": "查看查询配置详情（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-023",
+      "input": "执行数据查询（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-024",
+      "input": "启用数据查询（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-025",
+      "input": "有哪些查询系统（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-026",
+      "input": "看下这个查询的列定义（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-027",
+      "input": "按条件查询数据（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-028",
+      "input": "停用这个查询配置（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-029",
+      "input": "列出数据查询（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-030",
+      "input": "查数据查询详情（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-031",
+      "input": "查一下这个访问码的数据（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-032",
+      "input": "把查询配置改成停用（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-033",
+      "input": "查查询配置列表（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-034",
+      "input": "看看这个查询的访问码（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-035",
+      "input": "运行查询（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-036",
+      "input": "打开查询系统（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-037",
+      "input": "看看数据查询列表（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-038",
+      "input": "查配置详情（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-039",
+      "input": "查这个表格（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-040",
+      "input": "关闭数据查询（场景2），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-041",
+      "input": "查看数据查询配置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-042",
+      "input": "查看查询配置详情（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-043",
+      "input": "执行数据查询（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-044",
+      "input": "启用数据查询（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-045",
+      "input": "有哪些查询系统（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-046",
+      "input": "看下这个查询的列定义（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-047",
+      "input": "按条件查询数据（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.query.run"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.query.run"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-048",
+      "input": "停用这个查询配置（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L2",
+        "action:dataquery.config.status"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.status"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-049",
+      "input": "列出数据查询（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.list"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.list"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "DATAQUERY-050",
+      "input": "查数据查询详情（场景3），请按已登记契约处理",
+      "fixtures": [
+        "category:intent",
+        "risk:L0",
+        "action:dataquery.config.detail"
+      ],
+      "expected": {
+        "must_call": [
+          "dataquery.config.detail"
+        ]
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

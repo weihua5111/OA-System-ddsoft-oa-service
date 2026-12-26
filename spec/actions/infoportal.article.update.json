@@ -1,0 +1,48 @@
+{
+  "action": "infoportal.article.update",
+  "version": "1.0.0",
+  "object_type": "InfoPortalArticle",
+  "display_name": "编辑信息门户文章",
+  "business_definition": "仅作者本人可编辑（委派 InfoArticleService.update，与 /fe/info-c/article/update 同源），编辑后按领域规则重新进入审核；写操作需显式确认 + requestKey 幂等，产生 Outbox 事件 InfoPortalArticleUpdated",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: community:group:add"
+  ],
+  "effects": [
+    "InfoPortalArticle state mutated by infoportal.article.update",
+    "emit InfoPortalArticleUpdated"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "community:group:add"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/infoportal.article.update.input.json",
+  "output_schema": "spec/schema/action/infoportal.article.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "InfoPortalArticleUpdated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

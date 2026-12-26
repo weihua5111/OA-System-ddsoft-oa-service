@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "total",
+    "pageNum",
+    "pageSize",
+    "returned",
+    "controls"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "pageNum": {
+      "type": "integer"
+    },
+    "pageSize": {
+      "type": "integer"
+    },
+    "returned": {
+      "type": "integer"
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "controlType": {
+            "type": "string"
+          },
+          "controlMode": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "isKey": {
+            "type": "integer"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "designEffectiveness": {
+            "type": "string"
+          },
+          "operatingEffectiveness": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "nextTestAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

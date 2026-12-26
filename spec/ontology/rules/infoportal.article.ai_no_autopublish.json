@@ -1,0 +1,49 @@
+{
+  "rule": "infoportal.article.ai_no_autopublish",
+  "version": "1.0.0",
+  "display_name": "AI 不得自动发布门户文章",
+  "scope": {
+    "domain": "D2",
+    "org": "*",
+    "effective_from": "2026-12-26"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "agent.autoPublish",
+    "subject.permissions"
+  ],
+  "condition": "infoportal.article.publish invoked by agent",
+  "consequences": [
+    {
+      "forbid_agent_auto_publish": true
+    }
+  ],
+  "priority": 100,
+  "owner": "info-portal-team",
+  "tests": [
+    {
+      "given": {
+        "agent": {
+          "autoPublish": false
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "agent": {
+          "autoPublish": true
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

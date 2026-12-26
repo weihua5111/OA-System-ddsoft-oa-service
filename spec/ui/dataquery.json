@@ -1,0 +1,64 @@
+{
+  "uiSchemaId": "dataquery",
+  "version": "1.0.0",
+  "featureId": "DATAQUERY",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "DataQueryConfig",
+    "metrics": [
+      "dataquery.config_count"
+    ],
+    "terms": [
+      "data_query_config"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/data-query/list",
+    "component": "src/views/dataquery/list.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "dataquery.config.list",
+      "columns": [
+        "id",
+        "sysName",
+        "status",
+        "dataRowCount",
+        "createTime"
+      ]
+    },
+    {
+      "type": "QueryRunner",
+      "source": "dataquery.query.run",
+      "bindings": [
+        "code",
+        "conditions"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "dataquery.config.list",
+        "dataquery.config.detail",
+        "dataquery.query.run"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "dataquery.config.status"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "dataquery.config.list",
+    "detail": "dataquery.config.detail",
+    "run": "dataquery.query.run",
+    "status": "dataquery.config.status"
+  }
+}
