@@ -6,8 +6,11 @@ import org.flowengine.admin.application.home.service.HomePanelAppService;
 import org.flowengine.admin.application.home.dto.SaveHomePanelRequest;
 import org.flowengine.admin.application.oa.project.service.OaCalendarAppService;
 import org.flowengine.admin.application.oa.project.dto.CalendarEventSaveRequest;
+import org.flowengine.application.im.dto.ChatSessionDTO;
+import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImSensitiveWordService;
+import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.answer.application.service.QuestionApplicationService;
 import org.flowengine.answer.application.dto.QuestionPublishCmd;
 import org.flowengine.common.core.exception.ServiceException;
@@ -26,6 +29,10 @@ import org.flowengine.system.service.D2NoticeActionPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +54,8 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
     private final ObjectProvider<ReservationAppService> reservation;
     private final ObjectProvider<ImMessageApplicationService> imMessage;
     private final ObjectProvider<ImSensitiveWordService> imSensitiveWord;
+    // 20261227-chenweihua：未读/我未回复聚合需要读取当前用户会话列表（IM 领域服务，不直读业务表）
+    private final ObjectProvider<ImSessionApplicationService> imSession;
     // notice.publish 现在委派到公告/制度策略链路（sys_d2_notice_policy），不再注入站内信/资讯服务。
     private final ObjectProvider<D2NoticeActionPort> noticePolicy;
     private final ObjectProvider<InfoArticleService> infoArticle;
@@ -80,6 +89,8 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             // 20261226-chenweihua：AI 上下文与敏感校验复用既有 IM 领域服务，避免 AI 侧另建事实来源。
             case "im.context" -> imContext(a);
             case "im.sensitive.check" -> imSensitiveCheck(a);
+            // 20261227-chenweihua：群聊未读 + @我 + 「我未回复」聚合，供 AI 工作台与摘要使用
+            case "im.unread.aggregate" -> imUnreadAggregate(actorId, a);
             // notice.publish 语义是公告/制度策略（D2NoticePolicy / sys_d2_notice_policy），
             // 不再写资讯文章；资讯文章发布能力保留为独立动作码 info.article.publish。
             case "notice.publish" -> saveNoticePolicy(a);
@@ -226,6 +237,151 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             rows.add(row);
         }
         return ok(Map.of("messages", rows));
+    }
+
+    /**
+     * 20261227-chenweihua：群聊/单聊未读与「我未回复」聚合。
+     * 事实来源：ImSessionApplicationService.findListLayimUser（当前登录用户的会话列表与未读/@我）
+     *          + ImMessageApplicationService.getChatHistory（最近消息判断最后一条是否来自对方且我未回复）。
+     * 只读当前用户自己的会话，不写库、不跨用户；单会话读取异常只跳过该会话，不影响整体聚合。
+     */
+    private Map<String, Object> imUnreadAggregate(Long actorId, Map<String, Object> a) {
+        Integer limitArg = num(a.get("limit"));
+        int limit = limitArg == null || limitArg < 1 ? 20 : Math.min(limitArg, 50);
+        String me = actorId == null ? null : String.valueOf(actorId);
+        List<ChatSessionDTO> rawSessions = imSession.getObject().findListLayimUser();
+        List<ChatSessionDTO> sessions = rawSessions == null ? new ArrayList<>() : new ArrayList<>(rawSessions);
+        // 最近活跃的会话优先；扫描上限至少 30 个，避免大量免打扰会话拖慢聚合
+        int scan = Math.min(sessions.size(), Math.max(limit, 30));
+        List<Map<String, Object>> active = new ArrayList<>();
+        int unreadSessions = 0;
+        int totalUnread = 0;
+        int totalMention = 0;
+        int waitingReplyCount = 0;
+        if (!sessions.isEmpty()) {
+            sessions.sort(Comparator.comparing(ChatSessionDTO::getLastChatTime,
+                    Comparator.nullsLast(Comparator.<LocalDateTime>reverseOrder())));
+        }
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        for (int i = 0; i < scan; i++) {
+            ChatSessionDTO session = sessions.get(i);
+            String sid = session.getSessionId();
+            if (sid == null || sid.isBlank()) {
+                continue;
+            }
+            String type = "group".equalsIgnoreCase(session.getType()) ? "group" : "friend";
+            int unread = Math.max(session.getUnRead(), 0);
+            int mention = Math.max(session.getMentionUnread(), 0);
+            if (unread > 0) {
+                unreadSessions++;
+            }
+            totalUnread += unread;
+            totalMention += mention;
+            boolean waitingReply = false;
+            String lastMessage = session.getLastMessageContent();
+            String lastFromName = null;
+            LocalDateTime lastTime = session.getLastChatTime();
+            try {
+                List<MessageDTO> history = imMessage.getObject().getChatHistory(sid, type, null, 12);
+                if (history != null && !history.isEmpty()) {
+                    boolean foundMine = false;
+                    boolean foundOther = false;
+                    // 倒序扫描：先遇到我发的消息 = 已回复；先遇到对方消息且其后无我发的消息 = 我未回复
+                    for (int j = history.size() - 1; j >= 0; j--) {
+                        MessageDTO msg = history.get(j);
+                        if (msg == null) {
+                            continue;
+                        }
+                        // 已撤回消息不参与「我未回复」判定与摘要预览
+                        if ("1".equals(String.valueOf(msg.getIsWithdrawn()))) {
+                            continue;
+                        }
+                        String from = msg.getFromId();
+                        if (from == null || from.isBlank()) {
+                            continue;
+                        }
+                        if (me != null && me.equals(from)) {
+                            foundMine = true;
+                            break;
+                        }
+                        if (!foundOther) {
+                            foundOther = true;
+                            lastMessage = previewOf(msg);
+                            lastFromName = firstNonBlank(msg.getFromUsername(), from);
+                            if (msg.getSendTime() != null) {
+                                lastTime = msg.getSendTime();
+                            }
+                        }
+                    }
+                    waitingReply = foundOther && !foundMine;
+                }
+            } catch (Exception ex) {
+                // 单会话历史读取失败时退化为按未读/@我判断，不中断整体聚合
+                waitingReply = false;
+            }
+            if (waitingReply) {
+                waitingReplyCount++;
+            }
+            if (unread <= 0 && mention <= 0 && !waitingReply) {
+                continue;
+            }
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("sessionId", sid);
+            row.put("id", session.getId());
+            row.put("name", firstNonBlank(session.getToUserName(), session.getUserName(), sid));
+            row.put("type", type);
+            row.put("unread", unread);
+            row.put("mentionUnread", mention);
+            row.put("waitingReply", waitingReply);
+            row.put("lastMessage", trimText(lastMessage, 120));
+            row.put("lastFromName", lastFromName);
+            row.put("lastChatTime", lastTime == null ? null : formatter.format(lastTime));
+            row.put("notDisturb", session.isNotDisturb());
+            active.add(row);
+        }
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < active.size() && i < limit; i++) {
+            rows.add(active.get(i));
+        }
+        Map<String, Object> totals = new LinkedHashMap<>();
+        totals.put("scanned", scan);
+        totals.put("unreadSessions", unreadSessions);
+        totals.put("totalUnread", totalUnread);
+        totals.put("totalMention", totalMention);
+        totals.put("waitingReply", waitingReplyCount);
+        totals.put("activeSessions", active.size());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("sessions", rows);
+        out.put("totals", totals);
+        return ok(out);
+    }
+
+    /** 消息预览：非文本消息统一用占位符，避免空串导致摘要无信息 */
+    private static String previewOf(MessageDTO msg) {
+        String content = msg.getContent();
+        if (content != null && !content.isBlank()) {
+            return content;
+        }
+        return "[非文本消息]";
+    }
+
+    private static String firstNonBlank(String... values) {
+        if (values != null) {
+            for (String value : values) {
+                if (value != null && !value.isBlank()) {
+                    return value;
+                }
+            }
+        }
+        return "";
+    }
+
+    private static String trimText(String value, int max) {
+        if (value == null) {
+            return "";
+        }
+        String oneLine = value.replaceAll("\\s+", " ").trim();
+        return oneLine.length() <= max ? oneLine : oneLine.substring(0, max) + "…";
     }
 
     private Map<String, Object> imSensitiveCheck(Map<String, Object> a) {
