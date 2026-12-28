@@ -1,12 +1,13 @@
 package org.flowengine.app.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.vo.SystemUserConfigVo;
-import org.flowengine.app.web.service.ISystemUserConfigService;
+import org.flowengine.app.web.service.SettingsActionPort;
 import org.flowengine.common.core.xss.HtmlEscapeUtils;
 import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
@@ -25,27 +26,30 @@ import java.util.Map;
 @RequestMapping("/system/user-config")
 public class SystemUserConfigController {
 
-    private final ISystemUserConfigService userConfigService;
+    /** 传统 REST 与 Action Gateway（settings.config.*）共用同一领域端口，保证双轨同源。 */
+    private final SettingsActionPort settingsActionPort;
 
     @SaCheckLogin
+    @SaCheckPermission("system:user-config:query")
     @GetMapping("/{configType}")
     @Operation(summary = "获取当前用户指定类型的配置")
     public R<SystemUserConfigVo> get(@PathVariable String configType) {
-        SystemUserConfigVo vo = userConfigService.get(configType);
+        SystemUserConfigVo vo = settingsActionPort.getCurrentUserConfig(configType);
         return vo != null ? R.ok(vo) : R.ok(new SystemUserConfigVo());
     }
 
     @SaCheckLogin
+    @SaCheckPermission("system:user-config:save")
     @PutMapping("/{configType}")
     @Operation(summary = "保存或更新当前用户指定类型的配置")
     public R<Void> save(@PathVariable String configType, @RequestBody Map<String, String> body) {
-        String configContent = body.get("configContent");
+        String configContent = body == null ? null : body.get("configContent");
         if (configContent == null) {
             return R.fail("configContent 不能为空");
         }
         // XSS 过滤器会将引号等字符转义为 HTML 实体（如 &#34;），此处还原
         // 这样既保留了 XSS 防护，又能正确存储 JSON 字符串
-        userConfigService.save(configType, HtmlEscapeUtils.unescapeHtml(configContent));
+        settingsActionPort.saveCurrentUserConfig(configType, HtmlEscapeUtils.unescapeHtml(configContent), null);
         return R.ok("success");
     }
 }

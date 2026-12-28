@@ -1,0 +1,48 @@
+{
+  "action": "menu.node.list",
+  "version": "1.0.0",
+  "object_type": "MenuNode",
+  "display_name": "查询菜单节点列表",
+  "business_definition": "菜单管理只读查询：按菜单类型 type（大数前缀兜底匹配）、parentId 过滤与 isShow（仅纯数字生效，防注入）查询 sys_menu 未删除节点，返回 menuType/menuList/bizContainerMenus；菜单/父节点/类型大数 ID 统一转字符串避免前端精度丢失，并合并 sys_menu_extend.ext_data 扩展字段；不写库、不产生事件。",
+  "capability_type": "QUERY",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:list",
+    "isShow 非纯数字时忽略该过滤条件"
+  ],
+  "effects": [
+    "Read-only query of sys_menu menu nodes with extend data"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:menu:list"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.node.list.input.json",
+  "output_schema": "spec/schema/action/menu.node.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 60
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 800,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

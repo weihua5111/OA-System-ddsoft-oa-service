@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "item",
+    "dataReady",
+    "sourceRefs"
+  ],
+  "properties": {
+    "item": {
+      "type": "object"
+    },
+    "dataReady": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": "string"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": true
+}

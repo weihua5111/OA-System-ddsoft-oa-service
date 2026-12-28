@@ -4,7 +4,7 @@
   "object_type": "User",
   "display_name": "修改用户",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:user:edit"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-user-update.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -27,18 +27,24 @@
   "audit": {
     "required": true,
     "include_diff": true,
-    "pii_fields": []
+    "pii_fields": [
+      "phonenumber",
+      "email",
+      "idCard",
+      "password"
+    ]
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行修改用户，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "修改当前租户用户资料或部门：校验 system:user:edit、用户可操作与数据范围、账号/手机/邮箱唯一，密码不明文回显，同一事务写 UserUpdated",
   "audience": [
     "user_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:user:edit"
+    "permission: system:user:edit",
+    "confirmation required before execution (requires_confirmation=true)"
   ],
   "effects": [
     "User state mutated by org.user.update",

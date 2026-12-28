@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserConfigSaved",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "UserConfigSaved"
+      ]
+    },
+    "occurredAt": {
+      "type": "string"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "aggregateId": {
+      "type": "string"
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "operatorId": {
+      "type": "integer"
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "configType": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "CREATE",
+            "UPDATE"
+          ]
+        },
+        "contentDigest": {
+          "type": "string"
+        },
+        "contentLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requestKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "tenantId",
+        "configType",
+        "operation",
+        "contentDigest",
+        "contentLength"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "event",
+    "tenantId"
+  ],
+  "additionalProperties": true
+}

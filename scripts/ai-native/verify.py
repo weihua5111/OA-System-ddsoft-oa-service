@@ -35,7 +35,12 @@ from verify_d0801 import verify_d0801
 from verify_d0901 import verify_d0901
 from verify_im_ai_native import (verify_im_02, verify_im_03, verify_im_04, verify_im_05, verify_im_06,
                                  verify_im_07)
+from verify_im_ai_workspace import verify_im_workspace
 from verify_oa_modules_ai_native import TASK_PROFILES as OA_MODULE_PROFILES
+# 20261228-ROOT-MERGE：管理模块新增功能离线验收 profile（轮播图/应用管理/菜单管理/基础设置）
+from verify_admin_governance import TASK_PROFILES as ADMIN_GOVERNANCE_PROFILES
+# 20261227-chenweihua：Studio 任务验收 profile（BE-01 语义底座 / BE-02 写路径双轨 / BE-03 契约投影与门禁登记）
+from verify_studio_tasks import verify_studio_be01, verify_studio_be02, verify_studio_be03
 from verify_d1001 import verify_d1001
 from verify_d100101 import verify_d100101
 from verify_d100201 import verify_d100201
@@ -186,6 +191,7 @@ from verify_d221201 import verify_d221201
 from verify_d30101 import verify_d30101
 from verify_d30102 import verify_d30102
 from verify_d30103 import verify_d30103
+from verify_d30104 import verify_d30104
 from verify_d30201 import verify_d30201
 from verify_d30202 import verify_d30202
 from verify_d30301 import verify_d30301
@@ -521,6 +527,7 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
     "D3-01-01": [("d30101-workflow-model", verify_d30101)],
     "D3-01-02": [("d30102-workflow-instance", verify_d30102)],
     "D3-01-03": [("d30103-d3-wf-ai-orch", verify_d30103)],
+    "D3-01-04": [("d30104-workflow-runtime", verify_d30104)],
     "D3-02-01": [("d30201-d3-form-design", verify_d30201)],
     "D3-02-02": [("d30202-d3-form-perm", verify_d30202)],
     "D3-03-01": [("d30301-d3-superform", verify_d30301)],
@@ -558,8 +565,16 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
     "D2-06-05": [("im-eval-sec-perf", verify_im_05)],
     "D2-06-06": [("im-gate-drill", verify_im_06)],
     "D2-06-07": [("im-autonomous-agent", verify_im_07)],
+    # 20261228：IM AI 工作台 4.0（21 Action + 6 ObjectType + 5 Event + 证据校验）
+    "IM-AI-NATIVE-4.0": [("im-ai-workspace", verify_im_workspace)],
     # 20261227-chenweihua：六模块后端入网与评测/安全/性能/双轨/追踪（真实 HTTP + PostgreSQL 证据）
     **OA_MODULE_PROFILES,
+    # 20261228-ROOT-MERGE：管理模块新增功能离线验收 profile（真实复跑 spec_lint + 契约/证据/实现/前端核对）
+    **ADMIN_GOVERNANCE_PROFILES,
+    # 20261227-chenweihua：Studio 任务验收 profile（真实复跑 spec_lint / 规则测试 / 契约一致性）
+    "STUDIO-BE-01": [("studio-semantic-base", verify_studio_be01)],
+    "STUDIO-BE-02": [("studio-dual-track", verify_studio_be02)],
+    "STUDIO-BE-03": [("studio-contract-projection", verify_studio_be03)],
 }
 
 
@@ -580,6 +595,7 @@ def verify_task(task: str, root: Path | None = None, write_evidence: bool = True
     summary = {
         "task": task,
         "status": "passed" if all_ok else "failed",
+        "passed": all_ok,
         "commit": run_git(["rev-parse", "HEAD"], root),
         "verifiedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "checks": checks,
@@ -608,7 +624,7 @@ def verify_task(task: str, root: Path | None = None, write_evidence: bool = True
         summary_path = evidence_dir / "summary.json"
         # 判级与复核注解由 evidence_grade.py / 复核脚本增补，重跑 verify 不得把它们冲掉。
         # verify 自己拥有的字段只有下面这几个，其余旧字段一律保留。
-        own_keys = {"task", "status", "commit", "verifiedAt", "checks", "evidenceSummary"}
+        own_keys = {"task", "status", "passed", "commit", "verifiedAt", "checks", "evidenceSummary"}
         preserved = {}
         if summary_path.exists():
             try:

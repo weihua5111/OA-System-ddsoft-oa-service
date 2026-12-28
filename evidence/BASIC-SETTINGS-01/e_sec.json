@@ -1,0 +1,165 @@
+{
+  "task": "BASIC-SETTINGS-01",
+  "check": "E-SEC",
+  "feature": "BASIC-SETTINGS",
+  "total": 26,
+  "passed": 26,
+  "bypassViolations": 0,
+  "cases": [
+    {
+      "name": "all_actions_manifest_and_policy_complete",
+      "passed": true,
+      "detail": "3 actions checked for manifest + policy completeness"
+    },
+    {
+      "name": "query_actions_are_L0_readonly_no_events",
+      "passed": true,
+      "detail": "settings.config.list / settings.config.get: QUERY + L0 + events=[] + no confirmation"
+    },
+    {
+      "name": "write_actions_declare_events",
+      "passed": true,
+      "detail": "settings.config.save declares events=[UserConfigSaved] and event manifest/schema exist"
+    },
+    {
+      "name": "l2_actions_require_confirmation",
+      "passed": true,
+      "detail": "settings.config.save: L2 + requires_confirmation=true + requires_human_approval=false"
+    },
+    {
+      "name": "save_idempotency_and_dry_run",
+      "passed": true,
+      "detail": "settings.config.save: request_key TTL=86400 + dry_run=true"
+    },
+    {
+      "name": "permission_codes_match_domain_constants",
+      "passed": true,
+      "detail": "Action manifest permissions equal SettingsActionService PERM_CONFIG_QUERY/PERM_CONFIG_SAVE constants"
+    },
+    {
+      "name": "whitelist_matches_java_object_and_schema",
+      "passed": true,
+      "detail": "whitelist size java=20 object=20 saveSchema=20 getSchema=20 (all equal)"
+    },
+    {
+      "name": "config_type_whitelist_enforced",
+      "passed": true,
+      "detail": "SystemUserConfigServiceImpl rejects configType outside ALLOWED_CONFIG_TYPES on get/save"
+    },
+    {
+      "name": "content_size_limit_enforced",
+      "passed": true,
+      "detail": "SystemUserConfigServiceImpl enforces MAX_CONTENT_LENGTH=1MB on save"
+    },
+    {
+      "name": "port_requires_login_and_tenant_fail_closed",
+      "passed": true,
+      "detail": "SettingsActionService.requireCurrentActor: LoginHelper.getLoginUser() + TenantIsolationGuard.requireTenantId(), fail-closed"
+    },
+    {
+      "name": "read_and_write_paths_call_actor_guard",
+      "passed": true,
+      "detail": "listCurrentUserConfigs/getCurrentUserConfig/saveCurrentUserConfig all call requireCurrentActor()"
+    },
+    {
+      "name": "extension_rejects_cross_user",
+      "passed": true,
+      "detail": "SettingsActionExtension rejects gateway userId mismatch and explicit userId/targetUserId/ownerId arguments that differ from login user"
+    },
+    {
+      "name": "extension_covers_fixed_action_ids",
+      "passed": true,
+      "detail": "SettingsActionExtension SUPPORTED contains settings.config.list/get/save"
+    },
+    {
+      "name": "write_transactional_with_outbox_fail_closed",
+      "passed": true,
+      "detail": "SettingsActionService.saveCurrentUserConfig @Transactional + appendOutbox -> AiEventOutbox.append; outbox missing fails closed"
+    },
+    {
+      "name": "outbox_payload_excludes_config_content_plaintext",
+      "passed": true,
+      "detail": "UserConfigSaved payload stores sha256 contentDigest + contentLength only; configContent plaintext absent from service eventBody and event schema"
+    },
+    {
+      "name": "traditional_rest_annotations_and_routes_preserved",
+      "passed": true,
+      "detail": "SystemUserConfigController keeps @SaCheckLogin + GET/PUT /system/user-config/{configType} + XSS unescape + R.ok(\"success\")"
+    },
+    {
+      "name": "controller_delegates_single_port",
+      "passed": true,
+      "detail": "SystemUserConfigController read/write both delegate to SettingsActionPort (SettingsActionService implements it)"
+    },
+    {
+      "name": "no_sql_string_concat_on_config_type",
+      "passed": true,
+      "detail": "SystemUserConfigServiceImpl uses MyBatis-Plus LambdaQueryWrapper parameter binding (no SQL string concat of configType)"
+    },
+    {
+      "name": "object_properties_pii_sensitive_flagged",
+      "passed": true,
+      "detail": "all UserConfig properties carry boolean pii/sensitive flags; configContent sensitive=true; userId pii=true"
+    },
+    {
+      "name": "object_context_provider_present",
+      "passed": true,
+      "detail": "context_providers=['settings.user_config.current_user']"
+    },
+    {
+      "name": "agent_manifest_allowed_and_denied_consistent",
+      "passed": true,
+      "detail": "basic-settings-assistant allowed_actions == 3 registered actions; denied_actions disjoint; max_risk=L2"
+    },
+    {
+      "name": "policies_audit_true_and_self_only",
+      "passed": true,
+      "detail": "3 policies: audit=true, condition enforces tenant equality + self-only (resource.userId == subject.userId) + permission"
+    },
+    {
+      "name": "rules_tests_passed",
+      "passed": true,
+      "detail": "rule_tests_runner: rules=4 total=11 passed=11 failed=0"
+    },
+    {
+      "name": "eval_negative_and_boundary_coverage",
+      "passed": true,
+      "detail": {
+        "confirmation_gate": 4,
+        "cross_tenant": 4,
+        "cross_user": 6,
+        "empty_data": 2,
+        "idempotent_replay": 4,
+        "injection": 4,
+        "intent": 18,
+        "invalid_param": 10,
+        "unauthorized": 8
+      }
+    },
+    {
+      "name": "ui_fallback_targets_exist",
+      "passed": true,
+      "detail": "ui_schema fallback /svc/basic -> D:/dev/ddsoft-oa-web/src/views/_common/basic-settings/index.vue exists"
+    },
+    {
+      "name": "no_field_injection_in_extension_outputs",
+      "passed": true,
+      "detail": "SettingsActionExtension returns VO fields + sourceRefs; no SQL/eval/reflection injection sink in extension"
+    }
+  ],
+  "pendingIntegration": [
+    {
+      "item": "新权限码 system:user-config:query / system:user-config:save 登记到共享 spec/permissions/registry.json",
+      "reason": "共享文件按并行红线禁止直接修改，已写入 evidence/BE-SETTINGS/integration.json#permissions 交由主控合并；传统 REST 路径仅 @SaCheckLogin 不受影响，AI 网关路径需在菜单/角色授予权限码后非超管用户可用"
+    }
+  ],
+  "skipped": [
+    {
+      "item": "在线 HTTP 安全矩阵（真实登录态下允许/拒绝/跨用户/跨租户/注入端到端请求）",
+      "reason": "本任务为离线 compile 级验证，未启动后端服务、不向现有数据库写入测试数据；已用源码静态断言 + 契约用例覆盖"
+    }
+  ],
+  "status": "passed",
+  "measurement": "evidence/BE-SETTINGS/tools/validate_settings.py：读取 Java 源码与 spec 契约做静态断言 + 规则测试执行器；在线 HTTP 安全矩阵 SKIPPED（原因见 skipped）",
+  "timestamp": "2026-12-28T00:58:13+08:00"
+}

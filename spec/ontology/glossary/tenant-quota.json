@@ -1,0 +1,20 @@
+{
+  "term": "tenant_quota",
+  "version": "1.0.0",
+  "display_name": "租户配额",
+  "definition": "租户资源上限配置（sys_tenant_quota，主键 tenant_id）：maxUsers 用户名额、maxStorageMb 存储配额、monthlyAiTokens 月度 AI token、rateLimitPerMinute 每分钟请求上限；-1 表示不限制，rateLimitPerMinute 必须大于 0；maxUsers 与 sys_tenant.account_count 双写同源",
+  "synonyms": [
+    "租户配额",
+    "用户名额",
+    "配额"
+  ],
+  "metric_refs": [
+    "tenant.active_user_count",
+    "tenant.quota_utilization"
+  ],
+  "related_object_types": [
+    "TenantQuota",
+    "Tenant"
+  ],
+  "owner": "platform-team"
+}

@@ -1,0 +1,355 @@
+{
+  "protocol": "studio.generation/v2",
+  "version": "2.0.0",
+  "description": "Studio AI 生成编排 SSE v2 事件协议契约：编排器 StudioAiGenerationApplicationService 与控制器 StudioAiGenerationController 共同遵循；事件枚举唯一真源见 GenerationEventType。",
+  "encoding": "text/event-stream",
+  "endpoint": {
+    "method": "POST",
+    "path": "/studio/ai/generation/run",
+    "requestContentType": "application/json",
+    "produces": "text/event-stream",
+    "auth": "@SaCheckLogin（登录态 + 租户隔离由全局租户插件处理）",
+    "concurrency": "复用 StudioAiConcurrencyGuard（租户/用户/全局有界并发 + 队列满拒绝 AI_BUSY）",
+    "protocolSelector": {
+      "queryOrBodyField": "protocol",
+      "values": ["v2", "v1"],
+      "default": "v2"
+    },
+    "related": [
+      { "method": "GET", "path": "/studio/ai/generation/runs", "purpose": "按 projectId/pageId/status 查询 run 列表（limit ≤ 50）" },
+      { "method": "GET", "path": "/studio/ai/generation/runs/{runId}", "purpose": "按 runId 查询 run 详情" },
+      { "method": "POST", "path": "/studio/ai/generation/runs/{runId}/cancel", "purpose": "取消运行中的 run（幂等，返回 cancelled 标记）" }
+    ]
+  },
+  "enums": {
+    "status": ["RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"],
+    "intent": ["CREATE_PROJECT", "CREATE_PAGE", "EDIT_PAGE", "REPAIR", "CLONE_IMAGE", "CLONE_URL"],
+    "errorCode": [
+      "CANCELLED",
+      "MODEL_TIMEOUT",
+      "MODEL_TRUNCATED",
+      "MODEL_EMPTY_OUTPUT",
+      "MODEL_RATE_LIMITED",
+      "MODEL_UPSTREAM_ERROR",
+      "MODEL_GATEWAY_UNAVAILABLE",
+      "MODEL_SECRET_RESOLVE_FAILED",
+      "MODEL_BASE_URL_MISSING",
+      "MODEL_CONFIG_ERROR",
+      "MODEL_REQUEST_INVALID",
+      "VALIDATION_FAILED",
+      "UNSAFE_OUTPUT",
+      "DRAFT_CREATE_FAILED",
+      "PAGE_UNAVAILABLE",
+      "GENERATION_FAILED",
+      "AI_BUSY",
+      "REVISION_CONFLICT",
+      "PATCH_REWRITE_REJECTED",
+      "PATCH_OUT_OF_SELECTION",
+      "PATCH_TARGET_NOT_FOUND",
+      "PATCH_OP_UNSUPPORTED",
+      "PATCH_ID_CONFLICT",
+      "PATCH_INVALID",
+      "SESSION_INVALID",
+      "COST_BUDGET_EXCEEDED"
+    ],
+    "event": [
+      "run_started",
+      "plan",
+      "delta",
+      "sir",
+      "section",
+      "visual_diff",
+      "validation",
+      "repair",
+      "diff",
+      "draft",
+      "error",
+      "done"
+    ]
+  },
+  "events": {
+    "run_started": {
+      "order": 1,
+      "description": "run 已落库（studio_ai_generation RUNNING）后立即发出；sessionId 可为 null。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["runId", "sessionId", "intent"],
+        "properties": {
+          "runId": { "type": "string" },
+          "sessionId": { "type": ["string", "null"] },
+          "intent": { "type": "string", "enum": ["CREATE_PROJECT", "CREATE_PAGE", "EDIT_PAGE", "REPAIR", "CLONE_IMAGE", "CLONE_URL"] }
+        }
+      }
+    },
+    "plan": {
+      "order": 2,
+      "description": "确定性生成蓝图（原型/分区/组件计划/数据需求/假设/待澄清问题）。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["archetype", "sections", "components", "dataNeeds", "assumptions", "questions"],
+        "properties": {
+          "archetype": { "type": "string" },
+          "sections": { "type": "array", "items": { "type": "string" } },
+          "components": { "type": "array", "items": { "type": "string" } },
+          "dataNeeds": { "type": "array", "items": { "type": "string" } },
+          "assumptions": { "type": "array", "items": { "type": "string" } },
+          "questions": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "delta": {
+      "order": 3,
+      "description": "进度说明/流式片段，不直接作为 HTML 渲染；可按序多次出现。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sectionIndex", "text"],
+        "properties": {
+          "sectionIndex": { "type": "integer" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "sir": {
+      "order": 4,
+      "description": "视觉结构中间表示（SIR），仅 IMAGE/URL 复刻意图发出；文本生成流不发。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "viewport", "sections", "charts", "tokens", "confidence"],
+        "properties": {
+          "source": { "type": "string", "enum": ["IMAGE", "URL"] },
+          "viewport": { "type": "string" },
+          "sections": { "type": "array", "items": { "type": "object" } },
+          "charts": { "type": "array", "items": { "type": "object" } },
+          "tokens": { "type": "object" },
+          "confidence": { "type": "number" }
+        }
+      }
+    },
+    "section": {
+      "order": 5,
+      "description": "已编译归一化的合法节点（编译通过后发出一次，sectionIndex=0）。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sectionIndex", "nodes"],
+        "properties": {
+          "sectionIndex": { "type": "integer" },
+          "nodes": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "visual_diff": {
+      "order": 6,
+      "description": "视觉 diff 迭代轮次，仅图/URL 复刻流程发出；文本生成流不发。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["round", "ssim", "blockConsistency", "textAccuracy", "diffs"],
+        "properties": {
+          "round": { "type": "integer" },
+          "ssim": { "type": "number" },
+          "blockConsistency": { "type": "number" },
+          "textAccuracy": { "type": "number" },
+          "diffs": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "validation": {
+      "order": 7,
+      "description": "每次编译/校验（含修复轮）的结果；失败时 errors 为结构化问题列表。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ok", "errors"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "code", "message", "hint"],
+              "properties": {
+                "path": { "type": "string" },
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "hint": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repair": {
+      "order": 8,
+      "description": "校验失败后进入第 round 轮自动修复（最多 2 轮），errors 为触发修复的问题列表。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["round", "errors"],
+        "properties": {
+          "round": { "type": "integer", "minimum": 1, "maximum": 2 },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "code", "message", "hint"],
+              "properties": {
+                "path": { "type": "string" },
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "hint": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "diff": {
+      "order": 9,
+      "description": "生成节点与现有页面节点的差异（整页生成 replace 语义；多轮按元素 id 编辑 patch 语义，见 summary.mode）。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["added", "updated", "removed", "summary"],
+        "properties": {
+          "added": { "type": "array", "items": { "type": "string" } },
+          "updated": { "type": "array", "items": { "type": "string" } },
+          "removed": { "type": "array", "items": { "type": "string" } },
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["added", "updated", "removed", "nodeCount", "existingNodeCount", "mode"],
+            "properties": {
+              "added": { "type": "integer" },
+              "updated": { "type": "integer" },
+              "removed": { "type": "integer" },
+              "nodeCount": { "type": "integer" },
+              "existingNodeCount": { "type": "integer" },
+              "mode": { "type": "string", "enum": ["replace", "patch"] }
+            }
+          }
+        }
+      }
+    },
+    "draft": {
+      "order": 10,
+      "description": "草稿持久化成功事件（run 成功且目标落草稿时发出：PAGE_PATCH 需指定 pageId，NEW_PAGE/NEW_PROJECT 为新建目标草稿）；draftId 为 studio_ai_draft.id。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["draftId", "targetType", "baseRevision", "preview"],
+        "properties": {
+          "draftId": { "type": "integer" },
+          "targetType": { "type": "string", "enum": ["PAGE_PATCH", "NEW_PAGE", "NEW_PROJECT"] },
+          "baseRevision": { "type": ["integer", "null"] },
+          "preview": { "type": "object" }
+        }
+      }
+    },
+    "error": {
+      "order": 11,
+      "description": "失败/取消错误；紧随其后发出 done（status=FAILED/CANCELLED）。并发准入拒绝（AI_BUSY）时无 run 记录，仅发 error 后结束流。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message", "retryable"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "retryable": { "type": "boolean" }
+        }
+      }
+    },
+    "done": {
+      "order": 12,
+      "description": "终止事件：runId / 最终状态 / usage（累计 token 与总耗时）。",
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["runId", "status", "usage"],
+        "properties": {
+          "runId": { "type": "string" },
+          "status": { "type": "string", "enum": ["SUCCEEDED", "FAILED", "CANCELLED"] },
+          "usage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["promptTokens", "completionTokens", "latencyMs"],
+            "properties": {
+              "promptTokens": { "type": "integer" },
+              "completionTokens": { "type": "integer" },
+              "latencyMs": { "type": "integer" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "eventOrder": {
+    "success": ["run_started", "plan", "delta", "section", "validation", "diff", "draft", "done"],
+    "successWithoutPage": ["run_started", "plan", "delta", "section", "validation", "diff", "done"],
+    "repairSuccess": [
+      "run_started", "plan", "delta", "validation(ok=false)", "repair(round=1)",
+      "delta", "section", "validation(ok=true)", "diff", "draft", "done"
+    ],
+    "failure": ["run_started", "plan", "delta", "validation(ok=false)", "repair(round=1)", "validation(ok=false)", "repair(round=2)", "validation(ok=false)", "error", "done"],
+    "cancelled": ["run_started", "error(code=CANCELLED)", "done(status=CANCELLED)"],
+    "notes": "delta 可出现 0..n 次；validation/repair 按修复轮重复；sir/visual_diff 仅图/URL 复刻流程。"
+  },
+  "cancellation": {
+    "triggers": [
+      "SSE 连接断开（emitter.onCompletion / onError）",
+      "SSE 超时（emitter.onTimeout，默认 flowengine.studio.ai.request-timeout-ms=320000）",
+      "POST /studio/ai/generation/runs/{runId}/cancel",
+      "工作线程中断（Future.cancel(true)）"
+    ],
+    "propagation": "GenerationCancelToken 置位并传播到模型端口 GenerateRequest.cancelToken；编排器在每个阶段检查点、模型调用前后与草稿创建前检查，取消时抛 GenerationException.Cancelled。",
+    "persistence": "run 记录更新为 status=CANCELLED、errorCode=CANCELLED；不创建草稿（draft_id 为空）；SSE 发出 error(code=CANCELLED) + done(status=CANCELLED)。"
+  },
+  "timeout": {
+    "runTimeoutMsField": "timeoutMs（默认 300000）",
+    "sseTimeoutField": "flowengine.studio.ai.request-timeout-ms（默认 320000）",
+    "persistence": "整体耗时超过 timeoutMs 抛 GenerationException.Timeout → run 记录 status=FAILED、errorCode=MODEL_TIMEOUT、不落草稿；SSE 发出 error(code=MODEL_TIMEOUT, retryable=true) + done(status=FAILED)。"
+  },
+  "upstreamFailure": {
+    "codes": ["MODEL_GATEWAY_UNAVAILABLE", "MODEL_UPSTREAM_ERROR", "MODEL_RATE_LIMITED", "MODEL_TIMEOUT", "MODEL_TRUNCATED", "MODEL_EMPTY_OUTPUT", "MODEL_SECRET_RESOLVE_FAILED", "MODEL_BASE_URL_MISSING", "MODEL_CONFIG_ERROR"],
+    "persistence": "run 记录 status=FAILED + errorCode；不落草稿；SSE 发出 error(retryable 视分类) + done(status=FAILED)。"
+  },
+  "repairPolicy": {
+    "maxRounds": 2,
+    "meaning": "repair.round 为已执行的修复模型调用序号（1..2）；repair_count 记录最终修复轮数；耗尽后 errorCode=VALIDATION_FAILED（含 UNSAFE_CONTENT 问题时为 UNSAFE_OUTPUT）。"
+  },
+  "multiTurnEdit": {
+    "protocolRef": "spec/studio/edit-protocol/v1.json",
+    "trigger": "request 携带 pageId + baseRevision 且目标类型为 PAGE_PATCH",
+    "output": "模型只输出 {\"ops\":[...]}（add/update/remove/move/props/style/layout），不整页重写；draft 事件 targetType=PAGE_PATCH，preview.mode=patch",
+    "conflict": "baseRevision 与页面当前 revision 不一致 → errorCode=REVISION_CONFLICT，不创建/不修改草稿，保留既有草稿；resultSummary 携带 baseRevision/latestRevision/hint",
+    "rewriteRejection": "模型输出 nodes/pages/components → PATCH_REWRITE_REJECTED（进入修复轮，耗尽失败）",
+    "session": "会话上下文经 studio_ai_session 持久化（会话 ID 缺省由服务端生成）；上下文按 ai/context 预算裁剪最旧历史",
+    "selection": "选中节点+子孙节点（或 bounds 相交节点+子孙节点）为允许作用域，越界 op → PATCH_OUT_OF_SELECTION"
+  },
+  "v1Compatibility": {
+    "legacyEndpoint": "POST /studio/ai/generate（既有 StudioAiController，保持原样不修改）",
+    "legacyEvents": ["stage", "delta", "result", "draft", "error"],
+    "projector": "GenerationV1CompatProjector（新端点传 protocol=v1 时启用；把 v2 事件投影为既有 StudioAiStreamEvent 词汇）",
+    "mapping": {
+      "run_started": "stage(preparing)",
+      "plan": "stage(planning)",
+      "delta": "delta(text)",
+      "section": "stage(validating)",
+      "repair": "stage(repairing, 第 N 轮)",
+      "diff": "stage(previewing)",
+      "validation": "无独立 v1 事件（失败在修复耗尽后经 error 投影）",
+      "sir": "忽略",
+      "visual_diff": "忽略",
+      "draft": "缓存 draftId/preview，run 成功后按 v1 顺序先 result 后 draft 补发",
+      "error": "error(message)",
+      "done": "成功：result(AiGenerationResult) + draft(draftId, previewJson)；失败：error（若未发过）"
+    }
+  }
+}

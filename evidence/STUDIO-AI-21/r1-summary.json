@@ -1,0 +1,1166 @@
+{
+  "task": "STUDIO-AI-21",
+  "taskId": "STUDIO-AI-21-R1",
+  "stage": "rectification-r1",
+  "status": "passed_with_metrics_gaps",
+  "date": "2026-12-27",
+  "generatedAt": "2026-12-27T22:17:07+08:00",
+  "supersedesNote": "旧轮次证据（eval-results.json / eval-full.log / summary.json / eval/{sir,document,render} 7 样本）全部保留不覆盖；本文件为 R1 整改轮次汇总。",
+  "aggregate": {
+    "total": 16,
+    "succeeded": 16,
+    "failedSamples": [],
+    "allPassCount": 7,
+    "belowThresholdSamples": [
+      "proto-login",
+      "proto-workbench",
+      "proto-form",
+      "proto-approval",
+      "proto-report",
+      "proto-settings",
+      "chart-sales-trend",
+      "chart-category-share",
+      "chart-radar-gauge"
+    ],
+    "meanComponentMappingCoverage": 0.9726,
+    "meanSirMappingCoverage": 1.0,
+    "expectedComponentMatchedTotal": 168,
+    "expectedComponentCountTotal": 173,
+    "expectedComponentHitRate": 0.9711,
+    "totalVlmCalls": 32,
+    "totalTextAuditCalls": 16,
+    "totalTextAuditTextsAdded": 5,
+    "totalTextAuditTextsEnriched": 3,
+    "totalPromptTokens": 57226,
+    "totalCompletionTokens": 66212,
+    "meanTextAccuracy": 0.9578,
+    "meanChartRecognition": 1.0,
+    "meanBlockStructureConsistency": 0.9208,
+    "meanSsim": 0.8578,
+    "meanDiffRounds": 0.125,
+    "convergedCount": 14,
+    "playwrightRenderCount": 16,
+    "java2dFallbackCount": 0,
+    "ocrDegradedCount": 16,
+    "checkPassCounts": {
+      "componentMappingCoverage": {
+        "passed": 16,
+        "total": 16
+      },
+      "textAccuracy": {
+        "passed": 13,
+        "total": 16
+      },
+      "chartRecognition": {
+        "passed": 16,
+        "total": 16
+      },
+      "blockStructureConsistency": {
+        "passed": 10,
+        "total": 16
+      },
+      "ssim": {
+        "passed": 14,
+        "total": 16
+      },
+      "diffConvergence": {
+        "passed": 14,
+        "total": 16
+      }
+    }
+  },
+  "thresholdsByKind": {
+    "prototype": {
+      "componentMappingCoverage": 0.85,
+      "textAccuracy": 0.95,
+      "chartRecognition": 0.9,
+      "blockStructureConsistency": 0.9,
+      "ssim": 0.8,
+      "diffConvergence": 0.85
+    },
+    "chart": {
+      "componentMappingCoverage": 0.85,
+      "textAccuracy": 0.95,
+      "chartRecognition": 0.9,
+      "blockStructureConsistency": 0.9,
+      "ssim": 0.8,
+      "diffConvergence": 0.85
+    },
+    "url": {
+      "componentMappingCoverage": 0.9,
+      "textAccuracy": 0.98,
+      "chartRecognition": 0.9,
+      "blockStructureConsistency": 0.92,
+      "ssim": 0.85,
+      "diffConvergence": 0.9
+    }
+  },
+  "metricDefinitionChange": {
+    "componentMappingCoverage": {
+      "before": "旧口径实际为 SIR 映射成功率（映射成功 SIR 元素数 / SIR 元素总数），与夹具/计划口径不一致",
+      "after": "严格对齐 spec/studio/visual-samples/fixtures.json 与计划 §3.1.1：期望组件命中数 / 期望组件总数。期望组件按 raw 去重；别名归一 page-shell→frame、header→pageHeader、row/stack/stats-row/legend→flex（flex 用 node.name 区分 stats-row/legend）、grid(Ncol)→grid、two-column(split)→split、widget:biz-calendar→biz-calendar、chart(type)→chart(chartType)；阈值不放宽（prototype/chart ≥0.85）"
+    },
+    "sirMappingCoverage": {
+      "before": "原名 componentMappingCoverage（误作夹具指标）",
+      "after": "改名为诊断字段 sirMappingCoverage = 映射成功到 Catalog 可生成类型的 SIR 元素数 / SIR 元素总数，不参与阈值判定"
+    },
+    "blockStructureConsistency": {
+      "before": "期望组件序列 vs 扁平节点阅读序的 LCS（未保留容器层级，实际一致率普遍偏低）",
+      "after": "tree-preorder-block-signature-lcs/v1：参考区块签名 = 期望组件序列中的布局区块级 token 首次出现去重序列；生成区块签名 = UI Document 树（parentId 子节点按 top,left,id 排序）DFS 前序区块级 token 首次出现去重序列；一致率 = LCS / 参考区块序列长度。区块级词表 = page-shell/header/stats-row/legend/grid(Ncol)/two-column(split)/card/chart(type)/table/tabs/timeline/tree/steps/widget:biz-calendar；通用 row/stack/flex 与叶子组件不计入区块签名"
+    },
+    "textAccuracy": {
+      "note": "口径不变（期望文本召回率，归一化去空白后出现在 SIR/节点文本池）；R1 仅提升文本召回手段（强化提示词逐字输出全量文本、maxOutputTokens 4096→8192、每分块追加 1 次文本补漏 VLM 调用并记录调用与 token）"
+    },
+    "thresholds": "未放宽任何阈值：prototype/chart componentMappingCoverage≥0.85、textAccuracy≥0.95、chartRecognition≥0.90、blockStructureConsistency≥0.90、ssim≥0.80、diffConvergence≥0.85"
+  },
+  "rectification": {
+    "codeChanges": [
+      "SIR 嵌套 children 保留为树（不再展平）+ 递归 childCount/allChildren + 深度/数量预算告警",
+      "SIR→Catalog 层级重建：显式 page-shell 提升为根 frame / 缺失时合成覆盖视口的根 page-shell；嵌套 children 转 parentId 父子树；section.layout 转区块容器（row→flex 或并排双卡 grid(2col)、column→flex(stack)、grid→grid(Ncol)，role summary/kpi 或 ≥2 statistic → stats-row，role legend → legend）；容器 bbox 自底向上并集并 clamp 视口",
+      "夹具词表映射：page-shell→frame、header→pageHeader、row/stack/stats-row/legend→flex（按 name 保留结构名）、grid(Ncol)→grid(props.columns)、two-column(split)→split、widget:biz-calendar→biz-calendar、chart(type)→chart(chartType)、data-table→table 等；resolve 支持剥离 (qualifier) 与 widget: 前缀",
+      "VLM 提示词强化：逐字保留全部可见文本（标题/表头/单元格/标签/占位符/按钮/分页/图例/轴标签）、表格表头与单元格独立 text 子项、保留容器层级嵌套输出；新增第二遍文本补漏提示词",
+      "文本补漏管线：每分块主感知后追加 1 次 VLM 文本补漏调用（maxOutputTokens 默认 4096→8192，textAuditEnabled 默认 true），命中已有 input/select/textarea/date 控件写 props.placeholder 不新增节点，否则追加 text 子项 textSource=vlm-text-audit；调用次数并入 vlmCalls、token 并入 promptTokens/completionTokens；perception.vlm.textAudit* 与 perception.textAudit 可观测；失败只告警不阻断",
+      "保真度指标口径对齐夹具：componentMappingCoverage=期望组件命中/期望总数；原 SIR 映射成功率改名 sirMappingCoverage 诊断字段；块结构一致率改为树前序区块签名 LCS；阈值不放宽",
+      "协议文档 spec/studio/vision-protocol/v1.json 同步（别名表、层级 nodeForm、textAudit、metricDefinitions、blockStructureAlgorithm、limits.maxNestingDepth=8）"
+    ],
+    "metricTable": [
+      {
+        "sampleId": "proto-login",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 28,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 9,
+        "expectedComponentCount": 9,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 0.9333,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.9157,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "textAccuracy"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [
+          "忘记密码？"
+        ],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "two-column(split)",
+          "card"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3585,
+        "completionTokens": 1723,
+        "latencyMs": 13777
+      },
+      {
+        "sampleId": "proto-workbench",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 78,
+        "componentMappingCoverage": 0.9091,
+        "expectedComponentMatched": 10,
+        "expectedComponentCount": 11,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8333,
+        "ssim": 0.8498,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "missingExpectedComponents": [
+          "grid(4col)"
+        ],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "two-column(split)",
+          "table",
+          "grid(4col)",
+          "timeline"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "card",
+          "two-column(split)",
+          "table",
+          "timeline"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3588,
+        "completionTokens": 7350,
+        "latencyMs": 34671
+      },
+      {
+        "sampleId": "proto-dashboard",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 83,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 13,
+        "expectedComponentCount": 13,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 0.9512,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8158,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [
+          "西部物流",
+          "¥76,200"
+        ],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "grid(2col)",
+          "chart(line)",
+          "chart(pie)",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "card",
+          "stats-row",
+          "grid(2col)",
+          "chart(line)",
+          "chart(pie)",
+          "legend",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3590,
+        "completionTokens": 5957,
+        "latencyMs": 26495
+      },
+      {
+        "sampleId": "proto-crud-list",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 56,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 11,
+        "expectedComponentCount": 11,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 0.9524,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8708,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [
+          "订单号 / 客户名称",
+          "请选择订单状态"
+        ],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "card",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3586,
+        "completionTokens": 4064,
+        "latencyMs": 23620
+      },
+      {
+        "sampleId": "proto-tree-table",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 50,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 11,
+        "expectedComponentCount": 11,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8841,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "two-column(split)",
+          "card",
+          "tree",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "two-column(split)",
+          "card",
+          "tree",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3577,
+        "completionTokens": 2913,
+        "latencyMs": 20863
+      },
+      {
+        "sampleId": "proto-detail",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 53,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 10,
+        "expectedComponentCount": 10,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8748,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "grid(2col)",
+          "card",
+          "timeline",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "grid(2col)",
+          "card",
+          "timeline",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3581,
+        "completionTokens": 3828,
+        "latencyMs": 23468
+      },
+      {
+        "sampleId": "proto-form",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 34,
+        "componentMappingCoverage": 0.9167,
+        "expectedComponentMatched": 11,
+        "expectedComponentCount": 12,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 0.7,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.6667,
+        "ssim": 0.7682,
+        "diffRounds": 1,
+        "converged": false,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "textAccuracy",
+          "blockStructureConsistency",
+          "ssim",
+          "diffConvergence"
+        ],
+        "missingExpectedComponents": [
+          "grid(2col)"
+        ],
+        "missingExpectedTexts": [
+          "请输入姓名（必填）",
+          "请输入手机号（必填）",
+          "请选择部门",
+          "请输入岗位",
+          "请选择用工性质",
+          "请输入备注",
+          "请输入紧急联系人姓名",
+          "请输入联系电话",
+          "请输入联系地址"
+        ],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "grid(2col)"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "card"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 2,
+        "textAuditTextsEnriched": 2,
+        "promptTokens": 3588,
+        "completionTokens": 3511,
+        "latencyMs": 22469
+      },
+      {
+        "sampleId": "proto-approval",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 35,
+        "componentMappingCoverage": 0.9231,
+        "expectedComponentMatched": 12,
+        "expectedComponentCount": 13,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 0.9545,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.75,
+        "ssim": 0.8972,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "missingExpectedComponents": [
+          "grid(2col)"
+        ],
+        "missingExpectedTexts": [
+          "开始日期"
+        ],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "steps",
+          "grid(2col)"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "card",
+          "steps",
+          "two-column(split)"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3580,
+        "completionTokens": 2532,
+        "latencyMs": 22299
+      },
+      {
+        "sampleId": "proto-calendar",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 81,
+        "componentMappingCoverage": 0.9231,
+        "expectedComponentMatched": 12,
+        "expectedComponentCount": 13,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8507,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [
+          "date"
+        ],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "two-column(split)",
+          "card",
+          "widget:biz-calendar",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "two-column(split)",
+          "card",
+          "widget:biz-calendar",
+          "grid(6col)",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3580,
+        "completionTokens": 5924,
+        "latencyMs": 34849
+      },
+      {
+        "sampleId": "proto-kanban",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 49,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 10,
+        "expectedComponentCount": 10,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.9174,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "grid(3col)",
+          "card"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3581,
+        "completionTokens": 3525,
+        "latencyMs": 27027
+      },
+      {
+        "sampleId": "proto-report",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 88,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 13,
+        "expectedComponentCount": 13,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.7906,
+        "diffRounds": 1,
+        "converged": false,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "grid(2col)",
+          "chart(bar)",
+          "chart(line)",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "card",
+          "stats-row",
+          "grid(2col)",
+          "chart(bar)",
+          "legend",
+          "chart(line)",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3584,
+        "completionTokens": 5598,
+        "latencyMs": 31825
+      },
+      {
+        "sampleId": "proto-settings",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "nodes": 39,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 13,
+        "expectedComponentCount": 13,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 0.8333,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8613,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "textAccuracy"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [
+          "请输入姓名",
+          "请输入手机号",
+          "请输入邮箱",
+          "请选择部门"
+        ],
+        "expectedBlockSequence": [
+          "page-shell",
+          "card",
+          "tabs",
+          "grid(2col)"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "card",
+          "tabs",
+          "grid(2col)"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 1,
+        "textAuditTextsEnriched": 1,
+        "promptTokens": 3578,
+        "completionTokens": 2592,
+        "latencyMs": 19492
+      },
+      {
+        "sampleId": "chart-sales-trend",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "nodes": 70,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 9,
+        "expectedComponentCount": 9,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.875,
+        "ssim": 0.8324,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "grid(2col)",
+          "card",
+          "chart(area)",
+          "chart(line)",
+          "legend"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "grid(2col)",
+          "card",
+          "chart(area)",
+          "legend",
+          "chart(line)"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3557,
+        "completionTokens": 4641,
+        "latencyMs": 29529
+      },
+      {
+        "sampleId": "chart-dept-compare",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "nodes": 63,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 8,
+        "expectedComponentCount": 8,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8323,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": true,
+        "failedChecks": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "card",
+          "chart(bar)",
+          "legend",
+          "table"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "card",
+          "chart(bar)",
+          "legend",
+          "table"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3557,
+        "completionTokens": 5973,
+        "latencyMs": 36569
+      },
+      {
+        "sampleId": "chart-category-share",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "nodes": 53,
+        "componentMappingCoverage": 1.0,
+        "expectedComponentMatched": 8,
+        "expectedComponentCount": 8,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8571,
+        "ssim": 0.8741,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "grid(2col)",
+          "card",
+          "chart(pie)",
+          "legend"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "header",
+          "stats-row",
+          "card",
+          "grid(2col)",
+          "chart(pie)",
+          "legend"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 0,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3557,
+        "completionTokens": 3792,
+        "latencyMs": 24361
+      },
+      {
+        "sampleId": "chart-radar-gauge",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "nodes": 39,
+        "componentMappingCoverage": 0.8889,
+        "expectedComponentMatched": 8,
+        "expectedComponentCount": 9,
+        "sirMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.75,
+        "ssim": 0.8896,
+        "diffRounds": 0,
+        "converged": true,
+        "renderMethod": "playwright",
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "missingExpectedComponents": [
+          "header"
+        ],
+        "missingExpectedTexts": [],
+        "expectedBlockSequence": [
+          "page-shell",
+          "header",
+          "grid(2col)",
+          "card",
+          "chart(radar)",
+          "chart(gauge)",
+          "legend",
+          "stats-row"
+        ],
+        "actualBlockSequence": [
+          "page-shell",
+          "grid(2col)",
+          "card",
+          "chart(radar)",
+          "legend",
+          "chart(gauge)",
+          "stats-row"
+        ],
+        "vlmCalls": 2,
+        "textAuditCalls": 1,
+        "textAuditTextsAdded": 2,
+        "textAuditTextsEnriched": 0,
+        "promptTokens": 3557,
+        "completionTokens": 2289,
+        "latencyMs": 19407
+      }
+    ],
+    "passStats": {
+      "totalSamples": 16,
+      "succeededSamples": 16,
+      "allPassSamples": 7,
+      "allPassSampleIds": [
+        "proto-dashboard",
+        "proto-crud-list",
+        "proto-tree-table",
+        "proto-detail",
+        "proto-calendar",
+        "proto-kanban",
+        "chart-dept-compare"
+      ],
+      "belowThresholdSampleIds": [
+        "proto-login",
+        "proto-workbench",
+        "proto-form",
+        "proto-approval",
+        "proto-report",
+        "proto-settings",
+        "chart-sales-trend",
+        "chart-category-share",
+        "chart-radar-gauge"
+      ],
+      "failedRuntimeSampleIds": [],
+      "perCheckPassCounts": {
+        "componentMappingCoverage": {
+          "passed": 16,
+          "total": 16,
+          "threshold": 0.85
+        },
+        "textAccuracy": {
+          "passed": 13,
+          "total": 16,
+          "threshold": 0.95
+        },
+        "chartRecognition": {
+          "passed": 16,
+          "total": 16,
+          "threshold": 0.9
+        },
+        "blockStructureConsistency": {
+          "passed": 10,
+          "total": 16,
+          "threshold": 0.9
+        },
+        "ssim": {
+          "passed": 14,
+          "total": 16,
+          "threshold": 0.8
+        },
+        "diffConvergence": {
+          "passed": 14,
+          "total": 16,
+          "threshold": "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "stillFailing": [
+      {
+        "sampleId": "proto-login",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "textAccuracy"
+        ],
+        "reasons": [
+          "textAccuracy=0.9333<0.95，缺失期望文本 ['忘记密码？']"
+        ]
+      },
+      {
+        "sampleId": "proto-workbench",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "reasons": [
+          "blockStructureConsistency=0.8333<0.9，期望区块序列=['page-shell', 'card', 'two-column(split)', 'table', 'grid(4col)', 'timeline']，实际区块序列=['page-shell', 'header', 'stats-row', 'card', 'two-column(split)', 'table', 'timeline']，未命中区块=['grid(4col)']"
+        ]
+      },
+      {
+        "sampleId": "proto-form",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "textAccuracy",
+          "blockStructureConsistency",
+          "ssim",
+          "diffConvergence"
+        ],
+        "reasons": [
+          "textAccuracy=0.7<0.95，缺失期望文本 ['请输入姓名（必填）', '请输入手机号（必填）', '请选择部门', '请输入岗位', '请选择用工性质', '请输入备注', '请输入紧急联系人姓名', '请输入联系电话', '请输入联系地址']",
+          "blockStructureConsistency=0.6667<0.9，期望区块序列=['page-shell', 'card', 'grid(2col)']，实际区块序列=['page-shell', 'header', 'card']，未命中区块=['grid(2col)']",
+          "ssim=0.7682<0.8（diff 轮次 1，收敛=False）",
+          "diffConvergence 未收敛（finalSsim=0.7682，diff 轮次 1）"
+        ]
+      },
+      {
+        "sampleId": "proto-approval",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "reasons": [
+          "blockStructureConsistency=0.75<0.9，期望区块序列=['page-shell', 'card', 'steps', 'grid(2col)']，实际区块序列=['page-shell', 'card', 'steps', 'two-column(split)']，未命中区块=['grid(2col)']"
+        ]
+      },
+      {
+        "sampleId": "proto-report",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ],
+        "reasons": [
+          "ssim=0.7906<0.8（diff 轮次 1，收敛=False）",
+          "diffConvergence 未收敛（finalSsim=0.7906，diff 轮次 1）"
+        ]
+      },
+      {
+        "sampleId": "proto-settings",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "textAccuracy"
+        ],
+        "reasons": [
+          "textAccuracy=0.8333<0.95，缺失期望文本 ['请输入姓名', '请输入手机号', '请输入邮箱', '请选择部门']"
+        ]
+      },
+      {
+        "sampleId": "chart-sales-trend",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "reasons": [
+          "blockStructureConsistency=0.875<0.9，期望区块序列=['page-shell', 'header', 'stats-row', 'grid(2col)', 'card', 'chart(area)', 'chart(line)', 'legend']，实际区块序列=['page-shell', 'header', 'stats-row', 'grid(2col)', 'card', 'chart(area)', 'legend', 'chart(line)']，未命中区块=[]"
+        ]
+      },
+      {
+        "sampleId": "chart-category-share",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "reasons": [
+          "blockStructureConsistency=0.8571<0.9，期望区块序列=['page-shell', 'header', 'stats-row', 'grid(2col)', 'card', 'chart(pie)', 'legend']，实际区块序列=['page-shell', 'header', 'stats-row', 'card', 'grid(2col)', 'chart(pie)', 'legend']，未命中区块=[]"
+        ]
+      },
+      {
+        "sampleId": "chart-radar-gauge",
+        "status": "SUCCEEDED",
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "reasons": [
+          "blockStructureConsistency=0.75<0.9，期望区块序列=['page-shell', 'header', 'grid(2col)', 'card', 'chart(radar)', 'chart(gauge)', 'legend', 'stats-row']，实际区块序列=['page-shell', 'grid(2col)', 'card', 'chart(radar)', 'legend', 'chart(gauge)', 'stats-row']，未命中区块=['header']"
+        ]
+      }
+    ],
+    "tests": {
+      "moduleTotals": [
+        {
+          "tests": 48,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "perClass": [
+        {
+          "class": "ModelGatewayVisionClientTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "SirCatalogMapperTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "StudioAiVisionApplicationServiceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "VisionDocumentCompilerTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "VisionRenderMetricsDiffTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "VisionSirPipelineTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "VisionUploadSecurityTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "StudioAiVisionControllerTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "modules": [
+        "flowengine-studio-application",
+        "flowengine-studio-api"
+      ],
+      "buildSuccess": true
+    },
+    "specLint": {
+      "exitCode": 0,
+      "result": "PASS",
+      "lastLine": "[spec-lint] PASS"
+    },
+    "logs": {
+      "evalFullLog": "evidence/STUDIO-AI-21/r1-eval-full.log",
+      "evalResults": "evidence/STUDIO-AI-21/eval-results-r1.json",
+      "testsLog": "evidence/STUDIO-AI-21/r1-tests.log",
+      "specLintLog": "evidence/STUDIO-AI-21/r1-spec-lint.log",
+      "smokeLog": "evidence/STUDIO-AI-21/r1-eval-smoke.log",
+      "runner": "evidence/STUDIO-AI-21/eval/VisionEvalRunner.java"
+    },
+    "evalArtifacts": {
+      "sirDir": "evidence/STUDIO-AI-21/eval/r1/sir/",
+      "documentDir": "evidence/STUDIO-AI-21/eval/r1/document/",
+      "renderDir": "evidence/STUDIO-AI-21/eval/r1/render/",
+      "perSample": "每样本 1 份 SIR JSON、1 份 UI Document v2 JSON、1 份 desktop Playwright 渲染 PNG"
+    },
+    "changedFiles": [
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/SirDocument.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/SirParser.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionPromptBuilder.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionSirPipeline.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionSettings.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/mapping/SirCatalogMapper.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/metrics/VisionFidelityEvaluator.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionTestSupport.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionSirPipelineTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/SirCatalogMapperTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionRenderMetricsDiffTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/StudioAiVisionApplicationServiceTest.java",
+      "spec/studio/vision-protocol/v1.json",
+      "evidence/STUDIO-AI-21/eval/VisionEvalRunner.java",
+      "evidence/STUDIO-AI-21/eval-results-r1.json",
+      "evidence/STUDIO-AI-21/r1-eval-full.log",
+      "evidence/STUDIO-AI-21/r1-eval-smoke.log",
+      "evidence/STUDIO-AI-21/r1-tests.log",
+      "evidence/STUDIO-AI-21/r1-spec-lint.log",
+      "evidence/STUDIO-AI-21/r1-summary.json",
+      "evidence/STUDIO-AI-21/eval/r1/sir/*.sir.json (16)",
+      "evidence/STUDIO-AI-21/eval/r1/document/*.document.json (16)",
+      "evidence/STUDIO-AI-21/eval/r1/render/*-desktop-playwright.png (16)"
+    ],
+    "safety": {
+      "deliverableOnly": "仅产出 SIR 与 UI Document v2，未输出 HTML/脚本/代码；全部样本经 AI-11 严格校验与 UI Document v2 编译通过",
+      "vlmEndpoint": "仅 ACTIVE 端点 vision-primary-deepseek-v4.1-flash-1214（deepseek-v4.1-flash-1214）；GRAY 的 vision-backup-qwen3.8-flash 未激活",
+      "apiKeyHandling": "密钥仅从环境变量 WORKAI_AI_API_KEY 解析（env:// 引用），未打印/未落盘（日志 keyPresent=true）",
+      "ocr": "未配置 PaddleOCR/EasyOCR 命令行 → 如实降级为 VLM 文本抽取，perception.ocr.degraded=true、aggregate.ocrDegradedCount 如实记录",
+      "rawImage": "原图字节/ base64 不入摘要/日志/证据（run 记录 base64Free=true 检查保留）"
+    },
+    "limitations": [
+      "未配置真实 OCR 引擎，文本召回依赖 VLM 两遍抽取（OCR 降级如实记录）",
+      "未达标的样本/指标如实保留，未放宽阈值、未剔除样本、未伪造数据"
+    ]
+  }
+}

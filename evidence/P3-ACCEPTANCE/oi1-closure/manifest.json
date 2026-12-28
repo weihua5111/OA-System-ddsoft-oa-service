@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-12-28T05:39:09.200Z",
+  "files": [
+    {
+      "file": "a11y-closure.json",
+      "bytes": 1265,
+      "sha256": "22b19f605b3a2df39146df53bbb5940e1c5350f51f7b8ccfd75c4c6c239fe1e4"
+    },
+    {
+      "file": "ai-delivery-fe09-closure.log",
+      "bytes": 196,
+      "sha256": "c9f5bdf890411e112977912159bac2a4f6504519421f73245de1225b12e2c54f"
+    },
+    {
+      "file": "api-url.json",
+      "bytes": 704,
+      "sha256": "484d9827cf0eb40289fabed7481c75fb8739cdde2d12685799b96c7272b8f892"
+    },
+    {
+      "file": "api-vision.json",
+      "bytes": 612,
+      "sha256": "53392db414d1181a226631b21875fb13fe61a0dd9fca81e76682f0ca450e4985"
+    },
+    {
+      "file": "browser-image-e2e.json",
+      "bytes": 22409,
+      "sha256": "e696d52e93afb00889f56410b038d752ff6755d2ce0e13f4b0696afaf23fca6f"
+    },
+    {
+      "file": "browser-url-e2e.json",
+      "bytes": 8205,
+      "sha256": "892b0b3fb84d0e34c2b1d8240fb7227f0e97e1da364953d55cfbe686a7f17c0e"
+    },
+    {
+      "file": "db-cleanup-round2.json",
+      "bytes": 6165,
+      "sha256": "67e30d4af63db227713dce7e608feadac1d7a322b4c5291bd980191ce0fcef6c"
+    },
+    {
+      "file": "eslint-closure.log",
+      "bytes": 1524,
+      "sha256": "54ced4777380e695638971ad3f5c68b592e44acbce82e4d74f480b91b208f28f"
+    },
+    {
+      "file": "image-02-workbench.png",
+      "bytes": 123332,
+      "sha256": "a7c652cafd419713515c6451d7126252d8ea7669243e160c68f8acf71d848622"
+    },
+    {
+      "file": "image-03-uploader.png",
+      "bytes": 128851,
+      "sha256": "312b0bdcf3470bff790a52dbcb86d8d3e3983f4ef8702dddc4e13f8e9a94bd85"
+    },
+    {
+      "file": "image-05-compare.png",
+      "bytes": 128197,
+      "sha256": "afcb5e447827e4319c29e4d936d3691d5d0e2e7954bb44f6df67c34a527e3639"
+    },
+    {
+      "file": "image-07-applied.png",
+      "bytes": 127287,
+      "sha256": "82de4e544a7d4270b8c6e32b4aa17445ef992d33254fa4cac6432f340fb4d784"
+    },
+    {
+      "file": "image-09-rolledback.png",
+      "bytes": 127660,
+      "sha256": "f842f50929e4d5849f037b1fc1b92d304b268f3db4bdce9ebda573ba56f3c99a"
+    },
+    {
+      "file": "loading-ux-browser.json",
+      "bytes": 1401,
+      "sha256": "fd237e74a4f096a68e572f6491c8519189d634e77cb254ed603b70f2d124fe4a"
+    },
+    {
+      "file": "prod-build.json",
+      "bytes": 5056,
+      "sha256": "d19a011216d9cc38511af1c1cd1c3b4e18534d2f1a94433836174f61174f495a"
+    },
+    {
+      "file": "url-02-compare.png",
+      "bytes": 126419,
+      "sha256": "b2be065d54597af661037954dabe6863db74fa6413118d80aa321ae972869283"
+    },
+    {
+      "file": "url-04-applied.png",
+      "bytes": 126102,
+      "sha256": "26f674983cd22f70d657ddec94459505fb99ecd76bf9a1ed9dbe105fb7ae3c08"
+    },
+    {
+      "file": "url-06-rolledback.png",
+      "bytes": 128528,
+      "sha256": "6c5266251e069603269d3dd9295c7a39c3b61a03f369fb314b3c7c128b155cf3"
+    },
+    {
+      "file": "ux-01-panel-loading.png",
+      "bytes": 85761,
+      "sha256": "a99e1774dbae353fd0ca1924b77783fbb2150621b6237386311a40004d9eec9a"
+    },
+    {
+      "file": "ux-02-model-error.png",
+      "bytes": 126281,
+      "sha256": "663879c4c28bbe8f3f8a660e3cf6b4453889c229955b8fe5072c8d06e6989f1c"
+    },
+    {
+      "file": "ux-03-model-loading.png",
+      "bytes": 134382,
+      "sha256": "a5411af7ad19d9dca772accc65fd2983bd5affc0e82f2f7d0294eb68ebbe4653"
+    },
+    {
+      "file": "ux-04-model-loaded.png",
+      "bytes": 126299,
+      "sha256": "5e892595b9c26ff43a3a07e4d14c9faccfd665067d22f37c9970956ad6571ae9"
+    },
+    {
+      "file": "vitest-closure.log",
+      "bytes": 1990,
+      "sha256": "6a2aa0c834ad3facea2134680388a59ba8505ef1ed04a5e4bf9a0be075ffa1aa"
+    }
+  ]
+}

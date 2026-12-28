@@ -1,0 +1,89 @@
+{
+  "uiSchemaId": "app-admin",
+  "version": "1.0.0",
+  "featureId": "APP-ADMIN",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "App",
+    "metrics": [
+      "appadmin.app_count",
+      "appadmin.classify_count"
+    ],
+    "terms": [
+      "appadmin_app",
+      "appadmin_classify"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/app-admin",
+    "component": "src/views/_business/app-admin/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "app.list",
+      "columns": [
+        "appName",
+        "appGroup",
+        "linkType",
+        "appShowStatus",
+        "sortNo",
+        "updateTime"
+      ]
+    },
+    {
+      "type": "TreePanel",
+      "source": "app.classify.list",
+      "bindings": [
+        "groupName",
+        "parentId",
+        "sort"
+      ]
+    },
+    {
+      "type": "DetailPanel",
+      "source": "app.detail",
+      "bindings": [
+        "item"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "app.list",
+        "app.detail",
+        "app.classify.list",
+        "app.create",
+        "app.update",
+        "app.status",
+        "app.classify.save"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "app.create",
+        "app.update",
+        "app.status",
+        "app.delete",
+        "app.classify.save",
+        "app.classify.delete"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "app.list",
+    "detail": "app.detail",
+    "createApp": "app.create",
+    "updateApp": "app.update",
+    "deleteApp": "app.delete",
+    "updateAppStatus": "app.status",
+    "classifyList": "app.classify.list",
+    "classifySave": "app.classify.save",
+    "classifyDelete": "app.classify.delete"
+  }
+}

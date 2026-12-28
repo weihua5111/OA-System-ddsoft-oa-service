@@ -1,5 +1,29 @@
 # GS-02 真达标推进报告（真实运行产物 + 差距清单）
 
+> **2026-12-27 更新（现状核对，下方 12-25 表格中「未满足/不存在」的部分条目已被后续提交落地，以本节为准）**
+>
+> 结论不变：**GS-02 仍未达到 v5.2 真达标**；`verify.py --task GS-02` 如实 FAILED（`summary.status=failed`），`evidenceGrade=E-A` 与 `baseline` 未改动，未伪造任何证据。
+>
+> ### 已在后续提交（`54bec143b` / `eb930bda3`）与本轮落地的代码/口径能力
+>
+> 1. **EV-P5 决策回放端点**：`GET /model-gateway/decisions/replay?correlationId=`（`ModelGatewayController` → `ModelGatewayActionService.replayDecision`）+ `sys_model_decision` 表（`V20270212_02__gs02_model_decision.sql` 已应用）。`live_gs02_eval.py` 已按 traceId 逐例回放并比对 intent/action/requiresHuman。
+>    - 本轮加固：`tryParseJsonObject` 对齐评测侧 `extract_json`（去 ```` ```json ```` 围栏、取首尾 `{...}`）；JSON 输出缺失 intent 时按评测同口径推导（action 别名→intent；无 action→`refuse`；未知 action 保持 null），非 JSON 输出（stub/降级）仍不臆造。
+> 2. **E-EVAL 真格式构建器**：`gs02_true_eval.py` 已含 `JUDGE`、14 项 `EVAL_METRICS`（11 必测 + 3 可选，`draft_consistency` 标 `applicable=false`）、`build_metrics`（含 L2/L3 实测分母）、`build_regression`、`build_true_eval_artifact`、`render_eval_report`；`live_gs02_eval.py --verify-producer` 可产出真格式 `evidence/GS-02/e_eval.json` 与 `reports/eval.md`（producer=`verify.py --task GS-02` + commit）。
+>    - 离线自测（合成 240 例记录 → `build_true_eval_artifact` → `true_acceptance.evaluate_eval`）：48 条规则全部通过（**仅证明结构与判定口径通过，不是真实模型证据，未写入 evidence**）。
+> 3. **四类故障注入**：`FaultInjectionService` + `/ops/fault-injection/{type}`（默认关闭，仅 `flowengine.fault-injection.enabled=true` 时注册；激活/恢复写 `sys_ops_action_event`）已挂载：slow_model=`ModelGatewayActionService`、db=`FaultDbInterceptor`（仅写操作）、redis=`OnlinePresenceTracker`（在线人数上报/汇总降级本节点）、queue=`D3OutboxDispatcher`（无生产调用方）+ **本轮新增 `AiOutboxRelay`（生产 `@Scheduled` Outbox 中继）暂停消费并统计真实 PENDING 积压**。
+>    - 本轮加固：`FaultInjectionService.recordObservation` 接收挂载点真实观测并透出到 `status().faults[type]` 顶层（恢复/过期重置，未上报保持缺失）；四类挂载点上报实际降级路径（如 `model-gateway/local-fallback`、`db-write-delayed`、`presence-local-fallback`、`outbox-paused`）；`live_gs02_perf.py` 读取快照真实 `degradeActivated`（探针无降级响应时）。
+> 4. **口径对齐**：`spec/perf/collab-task.json` 已改 `complete.p99_ms=1500`（与 5.1 预算一致）；`spec/agents/collab-task-assistant.json` budget 已含 `perTask=0.12`、`perTenantDay=100`。
+>
+> ### 仍然阻塞（必须真实环境/配额，不能离线补齐）
+>
+> - 真实模型重跑 240 例产出真格式 `e_eval.json`（专用端点 `gs02-live-model-20261225100237` 剩余约 126k tokens，重跑约 119k，仅够一次）；EV-P5 真实通过率未验证。
+> - 5000/10000 in-flight 压测环境与容量档位（当前 dev `perUserConcurrency=16` / `perUserRatePerSecond=20`）、≥1800s 持续窗口（故障注入按规范应在 30 分钟窗口内执行，脚本当前仍在窗口后单独编排）、四类各 ≥300s 真实注入与恢复/完整性/队列安全观测、24h 稳定性、月度可用性、回滚演练、独立 30 分钟 baseline。
+> - 故障注入完整性字段（`dataLoss/duplicateWrites/consistencyViolations`）与 db/queue 降级探针尚无实测采集（脚本 db/queue 探针目前只读 `GET /oa/task/page`；未测字段保持 null，不填 0 冒充）。
+>
+> ### 复跑现状（2026-12-27）
+>
+> `verify.py --task GS-02`：`spec-lint`/`golden-eval`/`gs02-evidence` PASS，`true-eval`（38/46 规则失败）/`true-perf`（34/42 规则失败）如实 FAIL（明细见 `evidence/W0-GATE/gs02-true-acceptance-eval.json` / `-perf.json`）；`evidence_claim_check.py --report-only` 仅 GS-02 FAIL。
+
 - 更新时间：2026-12-25T17:55:00+08:00
 - **结论：GS-02 仍未达到 v5.2 真达标定义；本轮补齐判定口径/严格校验器并接入 `verify.py --task GS-02` 后，`verify.py --task GS-02` 如实 FAIL（`summary.status=failed`）。`summary.json.baseline` 与 `evidenceGrade=E-A` 保持未改动。**
 - 本轮只做「把尺子造准 + 如实记录」：不伪造 5000 in-flight、不伪造故障注入、不以离线 baseline 冒充真达标。
@@ -96,7 +120,7 @@ cd D:\dev\ddsoft-oa-service
 . 'C:\Users\45113\oa-dev-env.ps1'
 py scripts\ai-native\golden_gs02.py                 # 重建 v2.1.0 EV-P4 套件（240 例）
 py scripts\ai-native\true_acceptance.py --kind both # 单独跑严格校验（输出到 evidence\W0-GATE）
-py scripts\ai-native\verify.py --task GS-02         # 当前如实 FAIL：true-eval 37/45、true-perf 34/41
+py scripts\ai-native\verify.py --task GS-02         # 当前如实 FAIL：true-eval 38/46、true-perf 34/42
 py scripts\ai-native\evidence_claim_check.py        # GS-02=FAIL
 py scripts\ai-native\status_source.py               # 用官方生成器重建 spec\tasks\status.json
 py scripts\ai-native\live_gs02_eval.py              # 重跑 240 例真实模型评测（需先补回放/指标/配额）

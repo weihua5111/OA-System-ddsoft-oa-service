@@ -1,0 +1,3802 @@
+{
+  "taskId": "STUDIO-AI-24",
+  "validator": "scripts/ai-native/visual-samples/validate_visual_samples.py",
+  "validatedAt": "2026-12-27T23:24:24+08:00",
+  "specDir": "spec/studio/visual-samples",
+  "passed": true,
+  "exitCode": 0,
+  "errors": [],
+  "warnings": [],
+  "checks": [
+    {
+      "id": "index.schemaVersion",
+      "passed": true,
+      "detail": "schemaVersion='studio.visual-samples/v1'"
+    },
+    {
+      "id": "index.fixturesRef",
+      "passed": true,
+      "detail": "fixturesRef='fixtures.json'"
+    },
+    {
+      "id": "index.planRef.task",
+      "passed": true,
+      "detail": "planRef must mention STUDIO-AI-24"
+    },
+    {
+      "id": "samples.count>=20",
+      "passed": true,
+      "detail": "total samples=26 (need >=20)"
+    },
+    {
+      "id": "sample.proto-login.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-login.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-login'"
+    },
+    {
+      "id": "sample.proto-login.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-login"
+    },
+    {
+      "id": "sample.proto-login.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-login.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-login.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-login.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-login.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-login.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-login.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-login.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-login.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-login.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-login.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-login.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-login.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'login')"
+    },
+    {
+      "id": "sample.proto-login.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-login.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-login-v1.png')"
+    },
+    {
+      "id": "sample.proto-login.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-login-v1.png"
+    },
+    {
+      "id": "sample.proto-login.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-login.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c actual=f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c"
+    },
+    {
+      "id": "sample.proto-login.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-login.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-login.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-login.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (34269 bytes)"
+    },
+    {
+      "id": "sample.proto-workbench.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-workbench.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-workbench'"
+    },
+    {
+      "id": "sample.proto-workbench.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-workbench"
+    },
+    {
+      "id": "sample.proto-workbench.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-workbench.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-workbench.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-workbench.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-workbench.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-workbench.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-workbench.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-workbench.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-workbench.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-workbench.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-workbench.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-workbench.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-workbench.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'workbench')"
+    },
+    {
+      "id": "sample.proto-workbench.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-workbench.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-workbench-v1.png')"
+    },
+    {
+      "id": "sample.proto-workbench.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-workbench-v1.png"
+    },
+    {
+      "id": "sample.proto-workbench.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-workbench.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0 actual=18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0"
+    },
+    {
+      "id": "sample.proto-workbench.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-workbench.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-workbench.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-workbench.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (53915 bytes)"
+    },
+    {
+      "id": "sample.proto-dashboard.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-dashboard.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-dashboard'"
+    },
+    {
+      "id": "sample.proto-dashboard.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-dashboard"
+    },
+    {
+      "id": "sample.proto-dashboard.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-dashboard.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-dashboard.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-dashboard.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-dashboard.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-dashboard.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-dashboard.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-dashboard.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-dashboard.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-dashboard.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-dashboard.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-dashboard.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-dashboard.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'dashboard')"
+    },
+    {
+      "id": "sample.proto-dashboard.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-dashboard.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-dashboard-v1.png')"
+    },
+    {
+      "id": "sample.proto-dashboard.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-dashboard-v1.png"
+    },
+    {
+      "id": "sample.proto-dashboard.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-dashboard.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783 actual=33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783"
+    },
+    {
+      "id": "sample.proto-dashboard.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-dashboard.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-dashboard.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-dashboard.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (68657 bytes)"
+    },
+    {
+      "id": "sample.proto-crud-list.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-crud-list.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-crud-list'"
+    },
+    {
+      "id": "sample.proto-crud-list.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-crud-list"
+    },
+    {
+      "id": "sample.proto-crud-list.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-crud-list.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-crud-list.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-crud-list.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-crud-list.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-crud-list.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-crud-list.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-crud-list.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-crud-list.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-crud-list.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-crud-list.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-crud-list.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-crud-list.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'crud-list')"
+    },
+    {
+      "id": "sample.proto-crud-list.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-crud-list.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-crud-list-v1.png')"
+    },
+    {
+      "id": "sample.proto-crud-list.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-crud-list-v1.png"
+    },
+    {
+      "id": "sample.proto-crud-list.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-crud-list.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9 actual=aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9"
+    },
+    {
+      "id": "sample.proto-crud-list.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-crud-list.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-crud-list.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-crud-list.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (39462 bytes)"
+    },
+    {
+      "id": "sample.proto-tree-table.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-tree-table.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-tree-table'"
+    },
+    {
+      "id": "sample.proto-tree-table.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-tree-table"
+    },
+    {
+      "id": "sample.proto-tree-table.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-tree-table.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-tree-table.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-tree-table.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-tree-table.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-tree-table.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-tree-table.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-tree-table.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-tree-table.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-tree-table.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-tree-table.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-tree-table.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-tree-table.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'tree-table')"
+    },
+    {
+      "id": "sample.proto-tree-table.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-tree-table.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-tree-table-v1.png')"
+    },
+    {
+      "id": "sample.proto-tree-table.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-tree-table-v1.png"
+    },
+    {
+      "id": "sample.proto-tree-table.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-tree-table.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff actual=e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff"
+    },
+    {
+      "id": "sample.proto-tree-table.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-tree-table.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-tree-table.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-tree-table.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (36106 bytes)"
+    },
+    {
+      "id": "sample.proto-detail.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-detail.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-detail'"
+    },
+    {
+      "id": "sample.proto-detail.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-detail"
+    },
+    {
+      "id": "sample.proto-detail.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-detail.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-detail.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-detail.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-detail.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-detail.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-detail.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-detail.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-detail.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-detail.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-detail.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-detail.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-detail.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'detail')"
+    },
+    {
+      "id": "sample.proto-detail.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-detail.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-detail-v1.png')"
+    },
+    {
+      "id": "sample.proto-detail.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-detail-v1.png"
+    },
+    {
+      "id": "sample.proto-detail.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-detail.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=582433e6ccd3eadd7264527e3030cb893bbcbf0d17b5fe376c526d0ab1210e56 actual=582433e6ccd3eadd7264527e3030cb893bbcbf0d17b5fe376c526d0ab1210e56"
+    },
+    {
+      "id": "sample.proto-detail.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-detail.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-detail.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-detail.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (47502 bytes)"
+    },
+    {
+      "id": "sample.proto-form.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-form.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-form'"
+    },
+    {
+      "id": "sample.proto-form.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-form"
+    },
+    {
+      "id": "sample.proto-form.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-form.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-form.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-form.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-form.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-form.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-form.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-form.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-form.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-form.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-form.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-form.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-form.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'form')"
+    },
+    {
+      "id": "sample.proto-form.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-form.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-form-v1.png')"
+    },
+    {
+      "id": "sample.proto-form.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-form-v1.png"
+    },
+    {
+      "id": "sample.proto-form.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-form.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83 actual=403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83"
+    },
+    {
+      "id": "sample.proto-form.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-form.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-form.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-form.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (41318 bytes)"
+    },
+    {
+      "id": "sample.proto-approval.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-approval.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-approval'"
+    },
+    {
+      "id": "sample.proto-approval.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-approval"
+    },
+    {
+      "id": "sample.proto-approval.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-approval.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-approval.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-approval.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-approval.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-approval.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-approval.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-approval.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-approval.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-approval.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-approval.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-approval.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-approval.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'approval')"
+    },
+    {
+      "id": "sample.proto-approval.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-approval.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-approval-v1.png')"
+    },
+    {
+      "id": "sample.proto-approval.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-approval-v1.png"
+    },
+    {
+      "id": "sample.proto-approval.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-approval.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753 actual=3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753"
+    },
+    {
+      "id": "sample.proto-approval.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-approval.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-approval.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-approval.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (32121 bytes)"
+    },
+    {
+      "id": "sample.proto-calendar.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-calendar.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-calendar'"
+    },
+    {
+      "id": "sample.proto-calendar.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-calendar"
+    },
+    {
+      "id": "sample.proto-calendar.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-calendar.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-calendar.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-calendar.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-calendar.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-calendar.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-calendar.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-calendar.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-calendar.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-calendar.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-calendar.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-calendar.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-calendar.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'calendar')"
+    },
+    {
+      "id": "sample.proto-calendar.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-calendar.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-calendar-v1.png')"
+    },
+    {
+      "id": "sample.proto-calendar.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-calendar-v1.png"
+    },
+    {
+      "id": "sample.proto-calendar.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-calendar.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=4c756629f1ab37a9146afc3e2b6ed1b218d24f68c6e56b6d26aaf9d24ddd5e06 actual=4c756629f1ab37a9146afc3e2b6ed1b218d24f68c6e56b6d26aaf9d24ddd5e06"
+    },
+    {
+      "id": "sample.proto-calendar.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-calendar.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-calendar.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-calendar.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (45674 bytes)"
+    },
+    {
+      "id": "sample.proto-kanban.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-kanban.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-kanban'"
+    },
+    {
+      "id": "sample.proto-kanban.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-kanban"
+    },
+    {
+      "id": "sample.proto-kanban.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-kanban.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-kanban.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-kanban.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-kanban.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-kanban.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-kanban.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-kanban.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-kanban.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-kanban.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-kanban.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-kanban.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-kanban.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'kanban')"
+    },
+    {
+      "id": "sample.proto-kanban.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-kanban.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-kanban-v1.png')"
+    },
+    {
+      "id": "sample.proto-kanban.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-kanban-v1.png"
+    },
+    {
+      "id": "sample.proto-kanban.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-kanban.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904 actual=fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904"
+    },
+    {
+      "id": "sample.proto-kanban.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-kanban.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-kanban.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-kanban.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (37719 bytes)"
+    },
+    {
+      "id": "sample.proto-report.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-report.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-report'"
+    },
+    {
+      "id": "sample.proto-report.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-report"
+    },
+    {
+      "id": "sample.proto-report.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-report.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-report.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-report.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-report.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-report.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-report.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-report.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-report.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-report.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-report.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-report.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-report.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'report')"
+    },
+    {
+      "id": "sample.proto-report.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-report.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-report-v1.png')"
+    },
+    {
+      "id": "sample.proto-report.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-report-v1.png"
+    },
+    {
+      "id": "sample.proto-report.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-report.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172 actual=2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172"
+    },
+    {
+      "id": "sample.proto-report.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-report.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-report.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-report.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (52401 bytes)"
+    },
+    {
+      "id": "sample.proto-settings.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.proto-settings.id",
+      "passed": true,
+      "detail": "invalid id: 'proto-settings'"
+    },
+    {
+      "id": "sample.proto-settings.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: proto-settings"
+    },
+    {
+      "id": "sample.proto-settings.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.proto-settings.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.proto-settings.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)')"
+    },
+    {
+      "id": "sample.proto-settings.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.proto-settings.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-settings.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'prototype')"
+    },
+    {
+      "id": "sample.proto-settings.kind.sourceType",
+      "passed": true,
+      "detail": "kind(prototype) must equal sourceType(prototype)"
+    },
+    {
+      "id": "sample.proto-settings.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.proto-settings.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.proto-settings.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-settings.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.proto-settings.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.proto-settings.prototypeArchetype",
+      "passed": true,
+      "detail": "prototype archetype must be one of 12 canonical ids (got 'settings')"
+    },
+    {
+      "id": "sample.proto-settings.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.proto-settings.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/proto-settings-v1.png')"
+    },
+    {
+      "id": "sample.proto-settings.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/proto-settings-v1.png"
+    },
+    {
+      "id": "sample.proto-settings.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.proto-settings.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43 actual=aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43"
+    },
+    {
+      "id": "sample.proto-settings.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.proto-settings.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.proto-settings.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.proto-settings.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (31106 bytes)"
+    },
+    {
+      "id": "sample.chart-sales-trend.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.chart-sales-trend.id",
+      "passed": true,
+      "detail": "invalid id: 'chart-sales-trend'"
+    },
+    {
+      "id": "sample.chart-sales-trend.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: chart-sales-trend"
+    },
+    {
+      "id": "sample.chart-sales-trend.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.chart-sales-trend.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.chart-sales-trend.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)')"
+    },
+    {
+      "id": "sample.chart-sales-trend.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.chart-sales-trend.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-sales-trend.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-sales-trend.kind.sourceType",
+      "passed": true,
+      "detail": "kind(chart) must equal sourceType(chart)"
+    },
+    {
+      "id": "sample.chart-sales-trend.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.chart-sales-trend.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.chart-sales-trend.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-sales-trend.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-sales-trend.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.chart-sales-trend.expectedChartTypes",
+      "passed": true,
+      "detail": "chart samples need non-empty expectedChartTypes within 12 chartTypes (got ['line', 'area'])"
+    },
+    {
+      "id": "sample.chart-sales-trend.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.chart-sales-trend.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/chart-sales-trend-v1.png')"
+    },
+    {
+      "id": "sample.chart-sales-trend.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/chart-sales-trend-v1.png"
+    },
+    {
+      "id": "sample.chart-sales-trend.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.chart-sales-trend.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627 actual=d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627"
+    },
+    {
+      "id": "sample.chart-sales-trend.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.chart-sales-trend.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.chart-sales-trend.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.chart-sales-trend.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (62617 bytes)"
+    },
+    {
+      "id": "sample.chart-dept-compare.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.chart-dept-compare.id",
+      "passed": true,
+      "detail": "invalid id: 'chart-dept-compare'"
+    },
+    {
+      "id": "sample.chart-dept-compare.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: chart-dept-compare"
+    },
+    {
+      "id": "sample.chart-dept-compare.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.chart-dept-compare.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.chart-dept-compare.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)')"
+    },
+    {
+      "id": "sample.chart-dept-compare.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.chart-dept-compare.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-dept-compare.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-dept-compare.kind.sourceType",
+      "passed": true,
+      "detail": "kind(chart) must equal sourceType(chart)"
+    },
+    {
+      "id": "sample.chart-dept-compare.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.chart-dept-compare.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.chart-dept-compare.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-dept-compare.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-dept-compare.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.chart-dept-compare.expectedChartTypes",
+      "passed": true,
+      "detail": "chart samples need non-empty expectedChartTypes within 12 chartTypes (got ['bar'])"
+    },
+    {
+      "id": "sample.chart-dept-compare.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.chart-dept-compare.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/chart-dept-compare-v1.png')"
+    },
+    {
+      "id": "sample.chart-dept-compare.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/chart-dept-compare-v1.png"
+    },
+    {
+      "id": "sample.chart-dept-compare.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.chart-dept-compare.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42 actual=ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42"
+    },
+    {
+      "id": "sample.chart-dept-compare.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.chart-dept-compare.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.chart-dept-compare.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.chart-dept-compare.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (44508 bytes)"
+    },
+    {
+      "id": "sample.chart-category-share.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.chart-category-share.id",
+      "passed": true,
+      "detail": "invalid id: 'chart-category-share'"
+    },
+    {
+      "id": "sample.chart-category-share.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: chart-category-share"
+    },
+    {
+      "id": "sample.chart-category-share.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.chart-category-share.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.chart-category-share.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)')"
+    },
+    {
+      "id": "sample.chart-category-share.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.chart-category-share.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-category-share.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-category-share.kind.sourceType",
+      "passed": true,
+      "detail": "kind(chart) must equal sourceType(chart)"
+    },
+    {
+      "id": "sample.chart-category-share.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.chart-category-share.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.chart-category-share.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-category-share.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-category-share.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.chart-category-share.expectedChartTypes",
+      "passed": true,
+      "detail": "chart samples need non-empty expectedChartTypes within 12 chartTypes (got ['pie'])"
+    },
+    {
+      "id": "sample.chart-category-share.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.chart-category-share.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/chart-category-share-v1.png')"
+    },
+    {
+      "id": "sample.chart-category-share.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/chart-category-share-v1.png"
+    },
+    {
+      "id": "sample.chart-category-share.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.chart-category-share.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8 actual=d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8"
+    },
+    {
+      "id": "sample.chart-category-share.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.chart-category-share.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.chart-category-share.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.chart-category-share.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (56590 bytes)"
+    },
+    {
+      "id": "sample.chart-radar-gauge.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.chart-radar-gauge.id",
+      "passed": true,
+      "detail": "invalid id: 'chart-radar-gauge'"
+    },
+    {
+      "id": "sample.chart-radar-gauge.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: chart-radar-gauge"
+    },
+    {
+      "id": "sample.chart-radar-gauge.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.chart-radar-gauge.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.chart-radar-gauge.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)')"
+    },
+    {
+      "id": "sample.chart-radar-gauge.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.chart-radar-gauge.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-radar-gauge.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'chart')"
+    },
+    {
+      "id": "sample.chart-radar-gauge.kind.sourceType",
+      "passed": true,
+      "detail": "kind(chart) must equal sourceType(chart)"
+    },
+    {
+      "id": "sample.chart-radar-gauge.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.chart-radar-gauge.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.chart-radar-gauge.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-radar-gauge.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.chart-radar-gauge.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.chart-radar-gauge.expectedChartTypes",
+      "passed": true,
+      "detail": "chart samples need non-empty expectedChartTypes within 12 chartTypes (got ['radar', 'gauge'])"
+    },
+    {
+      "id": "sample.chart-radar-gauge.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.chart-radar-gauge.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/chart-radar-gauge-v1.png')"
+    },
+    {
+      "id": "sample.chart-radar-gauge.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/chart-radar-gauge-v1.png"
+    },
+    {
+      "id": "sample.chart-radar-gauge.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.chart-radar-gauge.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb actual=28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb"
+    },
+    {
+      "id": "sample.chart-radar-gauge.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.chart-radar-gauge.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.chart-radar-gauge.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.chart-radar-gauge.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (69054 bytes)"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.id",
+      "passed": true,
+      "detail": "invalid id: 'url-httpbin-form-post'"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-httpbin-form-post"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (httpbin 开源项目，公开演示服务；仅作只读评测参考，不转存为产品素材)')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://httpbin.org/forms/post')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-httpbin-form-post-v1.png')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-httpbin-form-post-v1.png"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=aa9d2e5a0b101fcf987e6963efb826ba072dbbe638acbe729b8e686e73820bba actual=aa9d2e5a0b101fcf987e6963efb826ba072dbbe638acbe729b8e686e73820bba"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-httpbin-form-post.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (18718 bytes)"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.id",
+      "passed": true,
+      "detail": "invalid id: 'url-mdn-form-reference'"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-mdn-form-reference"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'CC-BY-SA-2.5 (MDN 文档内容；仅作只读评测参考，截图不用于再分发)')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-mdn-form-reference-v1.png')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-mdn-form-reference-v1.png"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428 actual=5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-mdn-form-reference.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (200896 bytes)"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.id",
+      "passed": true,
+      "detail": "invalid id: 'url-playwright-docs-intro'"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-playwright-docs-intro"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Apache-2.0 (Playwright 文档站点，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://playwright.dev/docs/intro')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-playwright-docs-intro-v1.png')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-playwright-docs-intro-v1.png"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=067734e6591dc39938de7764c93b0a00d912238253ee1c9236a9b0e2845c61a7 actual=067734e6591dc39938de7764c93b0a00d912238253ee1c9236a9b0e2845c61a7"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-playwright-docs-intro.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (108547 bytes)"
+    },
+    {
+      "id": "sample.url-antd-table.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-antd-table.id",
+      "passed": true,
+      "detail": "invalid id: 'url-antd-table'"
+    },
+    {
+      "id": "sample.url-antd-table.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-antd-table"
+    },
+    {
+      "id": "sample.url-antd-table.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-antd-table.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-antd-table.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (Ant Design，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-antd-table.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-antd-table.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-antd-table.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-antd-table.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-antd-table.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-antd-table.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-antd-table.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-antd-table.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-antd-table.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-antd-table.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://ant.design/components/table')"
+    },
+    {
+      "id": "sample.url-antd-table.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-antd-table.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-antd-table.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-antd-table-v1.png')"
+    },
+    {
+      "id": "sample.url-antd-table.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-antd-table-v1.png"
+    },
+    {
+      "id": "sample.url-antd-table.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-antd-table.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=2d5d2067661788becb0ccf2ab85177bb90e75e48a51a5e66ebb40b7a585df341 actual=2d5d2067661788becb0ccf2ab85177bb90e75e48a51a5e66ebb40b7a585df341"
+    },
+    {
+      "id": "sample.url-antd-table.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-antd-table.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-antd-table.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-antd-table.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (87447 bytes)"
+    },
+    {
+      "id": "sample.url-element-plus-form.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-element-plus-form.id",
+      "passed": true,
+      "detail": "invalid id: 'url-element-plus-form'"
+    },
+    {
+      "id": "sample.url-element-plus-form.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-element-plus-form"
+    },
+    {
+      "id": "sample.url-element-plus-form.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-element-plus-form.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-element-plus-form.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (Element Plus，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-element-plus-form.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-element-plus-form.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-element-plus-form.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-element-plus-form.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-element-plus-form.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-element-plus-form.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-element-plus-form.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-element-plus-form.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-element-plus-form.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-element-plus-form.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://element-plus.org/en-US/component/form.html')"
+    },
+    {
+      "id": "sample.url-element-plus-form.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-element-plus-form.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-element-plus-form.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-element-plus-form-v1.png')"
+    },
+    {
+      "id": "sample.url-element-plus-form.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-element-plus-form-v1.png"
+    },
+    {
+      "id": "sample.url-element-plus-form.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-element-plus-form.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=08be5964ec65239055223f59651ae367173ef3871506ccb03fdf636d0c5feeec actual=08be5964ec65239055223f59651ae367173ef3871506ccb03fdf636d0c5feeec"
+    },
+    {
+      "id": "sample.url-element-plus-form.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-element-plus-form.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-element-plus-form.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-element-plus-form.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (143165 bytes)"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.id",
+      "passed": true,
+      "detail": "invalid id: 'url-element-plus-calendar'"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-element-plus-calendar"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (Element Plus，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://element-plus.org/en-US/component/calendar.html')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-element-plus-calendar-v1.png')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-element-plus-calendar-v1.png"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96 actual=296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-element-plus-calendar.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (119561 bytes)"
+    },
+    {
+      "id": "sample.url-echarts-examples.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-echarts-examples.id",
+      "passed": true,
+      "detail": "invalid id: 'url-echarts-examples'"
+    },
+    {
+      "id": "sample.url-echarts-examples.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-echarts-examples"
+    },
+    {
+      "id": "sample.url-echarts-examples.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-echarts-examples.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-echarts-examples.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'Apache-2.0 (Apache ECharts，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-echarts-examples.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-echarts-examples.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-echarts-examples.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-echarts-examples.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-echarts-examples.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-echarts-examples.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-echarts-examples.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-echarts-examples.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-echarts-examples.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-echarts-examples.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://echarts.apache.org/examples/en/index.html')"
+    },
+    {
+      "id": "sample.url-echarts-examples.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-echarts-examples.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-echarts-examples.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-echarts-examples-v1.png')"
+    },
+    {
+      "id": "sample.url-echarts-examples.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-echarts-examples-v1.png"
+    },
+    {
+      "id": "sample.url-echarts-examples.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-echarts-examples.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d actual=979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d"
+    },
+    {
+      "id": "sample.url-echarts-examples.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-echarts-examples.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-echarts-examples.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-echarts-examples.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (329379 bytes)"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.id",
+      "passed": true,
+      "detail": "invalid id: 'url-bootstrap-dashboard'"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-bootstrap-dashboard"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (Bootstrap 代码) / CC-BY-3.0 (文档)，仅作只读评测参考')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://getbootstrap.com/docs/5.3/examples/dashboard/')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-bootstrap-dashboard-v1.png')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-bootstrap-dashboard-v1.png"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030 actual=47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-bootstrap-dashboard.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (65341 bytes)"
+    },
+    {
+      "id": "sample.url-mui-text-field.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-mui-text-field.id",
+      "passed": true,
+      "detail": "invalid id: 'url-mui-text-field'"
+    },
+    {
+      "id": "sample.url-mui-text-field.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-mui-text-field"
+    },
+    {
+      "id": "sample.url-mui-text-field.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-mui-text-field.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-mui-text-field.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (Material UI / MUI 开源项目，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-mui-text-field.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-mui-text-field.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-mui-text-field.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-mui-text-field.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-mui-text-field.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-mui-text-field.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-mui-text-field.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-mui-text-field.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-mui-text-field.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-mui-text-field.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://mui.com/material-ui/react-text-field/')"
+    },
+    {
+      "id": "sample.url-mui-text-field.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-mui-text-field.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-mui-text-field.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-mui-text-field-v1.png')"
+    },
+    {
+      "id": "sample.url-mui-text-field.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-mui-text-field-v1.png"
+    },
+    {
+      "id": "sample.url-mui-text-field.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-mui-text-field.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408 actual=1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408"
+    },
+    {
+      "id": "sample.url-mui-text-field.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-mui-text-field.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-mui-text-field.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-mui-text-field.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (124057 bytes)"
+    },
+    {
+      "id": "sample.url-chakra-table.fields",
+      "passed": true,
+      "detail": "missing fields: []"
+    },
+    {
+      "id": "sample.url-chakra-table.id",
+      "passed": true,
+      "detail": "invalid id: 'url-chakra-table'"
+    },
+    {
+      "id": "sample.url-chakra-table.id.unique",
+      "passed": true,
+      "detail": "duplicate sample id: url-chakra-table"
+    },
+    {
+      "id": "sample.url-chakra-table.name",
+      "passed": true,
+      "detail": "name required"
+    },
+    {
+      "id": "sample.url-chakra-table.source",
+      "passed": true,
+      "detail": "source required"
+    },
+    {
+      "id": "sample.url-chakra-table.license",
+      "passed": true,
+      "detail": "license must be explicit (got 'MIT (Chakra UI 开源项目，仅作只读评测参考)')"
+    },
+    {
+      "id": "sample.url-chakra-table.notes",
+      "passed": true,
+      "detail": "notes required"
+    },
+    {
+      "id": "sample.url-chakra-table.kind",
+      "passed": true,
+      "detail": "kind must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-chakra-table.sourceType",
+      "passed": true,
+      "detail": "sourceType must be in ['chart', 'prototype', 'url'] (got 'url')"
+    },
+    {
+      "id": "sample.url-chakra-table.kind.sourceType",
+      "passed": true,
+      "detail": "kind(url) must equal sourceType(url)"
+    },
+    {
+      "id": "sample.url-chakra-table.archetype",
+      "passed": true,
+      "detail": "archetype required"
+    },
+    {
+      "id": "sample.url-chakra-table.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "sample.url-chakra-table.expectedComponents",
+      "passed": true,
+      "detail": "expectedComponents must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-chakra-table.expectedTexts",
+      "passed": true,
+      "detail": "expectedTexts must be a non-empty string list"
+    },
+    {
+      "id": "sample.url-chakra-table.fixtureRef",
+      "passed": true,
+      "detail": "fixtureRef required"
+    },
+    {
+      "id": "sample.url-chakra-table.sourceUrl",
+      "passed": true,
+      "detail": "url sample requires http(s) sourceUrl (got 'https://chakra-ui.com/docs/components/table')"
+    },
+    {
+      "id": "sample.url-chakra-table.urlLicense",
+      "passed": true,
+      "detail": "url sample requires license/usage note"
+    },
+    {
+      "id": "sample.url-chakra-table.captureStatus",
+      "passed": true,
+      "detail": "captureStatus must be in ['captured', 'pending', 'placeholder'] (got 'captured')"
+    },
+    {
+      "id": "sample.url-chakra-table.assetPath.shape",
+      "passed": true,
+      "detail": "assetPath must be a relative path under assets/ (got 'assets/url-chakra-table-v1.png')"
+    },
+    {
+      "id": "sample.url-chakra-table.assetPath.inside",
+      "passed": true,
+      "detail": "asset escapes assets dir: assets/url-chakra-table-v1.png"
+    },
+    {
+      "id": "sample.url-chakra-table.asset.nonempty",
+      "passed": true,
+      "detail": "asset file is empty"
+    },
+    {
+      "id": "sample.url-chakra-table.asset.sha256",
+      "passed": true,
+      "detail": "sha256 mismatch: index=f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e actual=f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e"
+    },
+    {
+      "id": "sample.url-chakra-table.assetType",
+      "passed": true,
+      "detail": "captured sample must have assetType=screenshot-png (got 'screenshot-png')"
+    },
+    {
+      "id": "sample.url-chakra-table.asset.png",
+      "passed": true,
+      "detail": "captured asset is not a valid PNG"
+    },
+    {
+      "id": "sample.url-chakra-table.asset.dimensions",
+      "passed": true,
+      "detail": "PNG must be 1440x900 (got 1440x900)"
+    },
+    {
+      "id": "sample.url-chakra-table.asset.size",
+      "passed": true,
+      "detail": "captured PNG suspiciously small (146900 bytes)"
+    },
+    {
+      "id": "coverage.12prototypes",
+      "passed": true,
+      "detail": "12/12 archetypes covered by prototype samples"
+    },
+    {
+      "id": "samples.chart>=2",
+      "passed": true,
+      "detail": "chart samples=4 (need >=2, e.g. 4)"
+    },
+    {
+      "id": "samples.url>=4",
+      "passed": true,
+      "detail": "url samples=10 (need >=4, e.g. 8)"
+    },
+    {
+      "id": "samples.pii",
+      "passed": true,
+      "detail": "unmasked personal-sensitive data found: []"
+    },
+    {
+      "id": "fixtures.schemaVersion",
+      "passed": true,
+      "detail": "schemaVersion='studio.visual-fixtures/v1'"
+    },
+    {
+      "id": "fixtures.fixtureSetVersion",
+      "passed": true,
+      "detail": "fixtureSetVersion required"
+    },
+    {
+      "id": "fixtures.fixtureAssignment",
+      "passed": true,
+      "detail": "fixtureAssignment must map prototype/chart/url"
+    },
+    {
+      "id": "fixtures.planRef.sections",
+      "passed": true,
+      "detail": "planRef.metricSections must reference §3.1.1 and §4.9 (got ['§3.1.1', '§4.9', '§3.2'])"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.id",
+      "passed": true,
+      "detail": "id mismatch: 'fx-prototype-1440-light'"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.appliesTo",
+      "passed": true,
+      "detail": "appliesTo=['prototype']"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.deviceScaleFactor",
+      "passed": true,
+      "detail": "deviceScaleFactor must be 1 (got 1)"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.animations",
+      "passed": true,
+      "detail": "animations.mode must be 'disabled' with injectCss"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.reducedMotion",
+      "passed": true,
+      "detail": "reducedMotion must be 'reduce' (got 'reduce')"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.fontPolicy",
+      "passed": true,
+      "detail": "fontPolicy requires strategy/waitExpression/fallbackStack"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.fontPolicy.wait",
+      "passed": true,
+      "detail": "fontPolicy.waitExpression must wait for document.fonts.ready (§4.9)"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.screenshotWait",
+      "passed": true,
+      "detail": "screenshotWait requires conditions incl. document.fonts.ready and navigationTimeoutMs"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.screenshot",
+      "passed": true,
+      "detail": "screenshot must be png, fullPage=false, viewportClip 1440x900"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.sourceRef",
+      "passed": true,
+      "detail": "metrics.sourceRef.sections must include §3.1.1 and §4.9 (got ['§3.1.1', '§4.9', '§3.2'])"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.prototype.componentMappingCoverage",
+      "passed": true,
+      "detail": "expected >=0.85 per §3.1.1 (got {'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '生成的 UI Document 命中参考样本期望组件清单的组件数 / 期望组件总数（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.prototype.textAccuracy",
+      "passed": true,
+      "detail": "expected >=0.95 per §3.1.1 (got {'operator': '>=', 'threshold': 0.95, 'unit': 'ratio', 'definition': '生成页面文本与参考文本（URL 以 DOM textContent 为准、图片以 OCR + VLM 校验为准）的匹配准确率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.prototype.chartRecognition",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'definition': '图表类型与系列识别准确率；对含图表样本（dashboard/report/chart/URL 图表页）必测（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.prototype.blockStructureConsistency",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'definition': '生成页面与参考页的布局区块结构/顺序一致率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.prototype.ssim",
+      "passed": true,
+      "detail": "expected >=0.8 per §3.1.1 (got {'operator': '>=', 'threshold': 0.8, 'unit': 'ratio', 'range': [0, 1], 'definition': '参考图 vs 后端 Playwright 渲染草稿预览截图（1440×900/DPR1/禁动画/字体就绪）的灰度结构相似度 SSIM（§3.1.1、§4.9）'})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.prototype.manualAcceptance",
+      "passed": true,
+      "detail": "expected >=0.85 per §3.1.1 (got {'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '人工验收通过率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-prototype-1440-light.metrics.diffIterations",
+      "passed": true,
+      "detail": "diffIterations must be maxRounds=3 and convergence threshold=0.85 (got {'maxRounds': 3, 'metric': 'convergenceRate', 'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '视觉 diff 迭代 ≤3 轮收敛率（最多 3 轮、收敛或指标不再提升即早停，只产出定点 patch，§3.1.1、§4.9）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.id",
+      "passed": true,
+      "detail": "id mismatch: 'fx-chart-1440-light'"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.appliesTo",
+      "passed": true,
+      "detail": "appliesTo=['chart']"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.deviceScaleFactor",
+      "passed": true,
+      "detail": "deviceScaleFactor must be 1 (got 1)"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.animations",
+      "passed": true,
+      "detail": "animations.mode must be 'disabled' with injectCss"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.reducedMotion",
+      "passed": true,
+      "detail": "reducedMotion must be 'reduce' (got 'reduce')"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.fontPolicy",
+      "passed": true,
+      "detail": "fontPolicy requires strategy/waitExpression/fallbackStack"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.fontPolicy.wait",
+      "passed": true,
+      "detail": "fontPolicy.waitExpression must wait for document.fonts.ready (§4.9)"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.screenshotWait",
+      "passed": true,
+      "detail": "screenshotWait requires conditions incl. document.fonts.ready and navigationTimeoutMs"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.screenshot",
+      "passed": true,
+      "detail": "screenshot must be png, fullPage=false, viewportClip 1440x900"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.sourceRef",
+      "passed": true,
+      "detail": "metrics.sourceRef.sections must include §3.1.1 and §4.9 (got ['§3.1.1', '§4.9', '§3.2'])"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.chart.componentMappingCoverage",
+      "passed": true,
+      "detail": "expected >=0.85 per §3.1.1 (got {'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '生成的 UI Document 命中参考样本期望组件清单的组件数 / 期望组件总数（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.chart.textAccuracy",
+      "passed": true,
+      "detail": "expected >=0.95 per §3.1.1 (got {'operator': '>=', 'threshold': 0.95, 'unit': 'ratio', 'definition': '生成页面文本与参考文本（URL 以 DOM textContent 为准、图片以 OCR + VLM 校验为准）的匹配准确率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.chart.chartRecognition",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'definition': '图表类型与系列识别准确率；对含图表样本（dashboard/report/chart/URL 图表页）必测（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.chart.blockStructureConsistency",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'definition': '生成页面与参考页的布局区块结构/顺序一致率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.chart.ssim",
+      "passed": true,
+      "detail": "expected >=0.8 per §3.1.1 (got {'operator': '>=', 'threshold': 0.8, 'unit': 'ratio', 'range': [0, 1], 'definition': '参考图 vs 后端 Playwright 渲染草稿预览截图（1440×900/DPR1/禁动画/字体就绪）的灰度结构相似度 SSIM（§3.1.1、§4.9）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.chart.manualAcceptance",
+      "passed": true,
+      "detail": "expected >=0.85 per §3.1.1 (got {'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '人工验收通过率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-chart-1440-light.metrics.diffIterations",
+      "passed": true,
+      "detail": "diffIterations must be maxRounds=3 and convergence threshold=0.85 (got {'maxRounds': 3, 'metric': 'convergenceRate', 'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '视觉 diff 迭代 ≤3 轮收敛率（最多 3 轮、收敛或指标不再提升即早停，只产出定点 patch，§3.1.1、§4.9）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.id",
+      "passed": true,
+      "detail": "id mismatch: 'fx-url-1440-light'"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.appliesTo",
+      "passed": true,
+      "detail": "appliesTo=['url']"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.viewport",
+      "passed": true,
+      "detail": "viewport must be 1440x900 (got {'width': 1440, 'height': 900})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.deviceScaleFactor",
+      "passed": true,
+      "detail": "deviceScaleFactor must be 1 (got 1)"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.animations",
+      "passed": true,
+      "detail": "animations.mode must be 'disabled' with injectCss"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.reducedMotion",
+      "passed": true,
+      "detail": "reducedMotion must be 'reduce' (got 'reduce')"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.fontPolicy",
+      "passed": true,
+      "detail": "fontPolicy requires strategy/waitExpression/fallbackStack"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.fontPolicy.wait",
+      "passed": true,
+      "detail": "fontPolicy.waitExpression must wait for document.fonts.ready (§4.9)"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.screenshotWait",
+      "passed": true,
+      "detail": "screenshotWait requires conditions incl. document.fonts.ready and navigationTimeoutMs"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.screenshot",
+      "passed": true,
+      "detail": "screenshot must be png, fullPage=false, viewportClip 1440x900"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.sourceRef",
+      "passed": true,
+      "detail": "metrics.sourceRef.sections must include §3.1.1 and §4.9 (got ['§3.1.1', '§4.9', '§3.2'])"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.componentMappingCoverage",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'definition': '生成的 UI Document 命中参考样本期望组件清单的组件数 / 期望组件总数（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.textAccuracy",
+      "passed": true,
+      "detail": "expected >=0.98 per §3.1.1 (got {'operator': '>=', 'threshold': 0.98, 'unit': 'ratio', 'definition': '生成页面文本与参考文本（URL 以 DOM textContent 为准、图片以 OCR + VLM 校验为准）的匹配准确率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.chartRecognition",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'definition': '图表类型与系列识别准确率；对含图表样本（dashboard/report/chart/URL 图表页）必测（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.blockStructureConsistency",
+      "passed": true,
+      "detail": "expected >=0.92 per §3.1.1 (got {'operator': '>=', 'threshold': 0.92, 'unit': 'ratio', 'definition': '生成页面与参考页的布局区块结构/顺序一致率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.ssim",
+      "passed": true,
+      "detail": "expected >=0.85 per §3.1.1 (got {'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'range': [0, 1], 'definition': '参考图 vs 后端 Playwright 渲染草稿预览截图（1440×900/DPR1/禁动画/字体就绪）的灰度结构相似度 SSIM（§3.1.1、§4.9）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.manualAcceptance",
+      "passed": true,
+      "detail": "expected >=0.85 per §3.1.1 (got {'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '人工验收通过率（§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.url.interactiveElementMapping",
+      "passed": true,
+      "detail": "expected >=0.9 per §3.1.1 (got {'operator': '>=', 'threshold': 0.9, 'unit': 'ratio', 'appliesTo': ['url'], 'definition': '按钮/链接/表单映射为占位事件的比例（URL 输入口径，§3.1.1）'})"
+    },
+    {
+      "id": "fixtures.fx-url-1440-light.metrics.diffIterations",
+      "passed": true,
+      "detail": "diffIterations must be maxRounds=3 and convergence threshold=0.85 (got {'maxRounds': 3, 'metric': 'convergenceRate', 'operator': '>=', 'threshold': 0.85, 'unit': 'ratio', 'definition': '视觉 diff 迭代 ≤3 轮收敛率（最多 3 轮、收敛或指标不再提升即早停，只产出定点 patch，§3.1.1、§4.9）'})"
+    },
+    {
+      "id": "fixtures.referenced_exist",
+      "passed": true,
+      "detail": "unknown fixtureRef(s): []"
+    },
+    {
+      "id": "fixtures.assignment_targets_exist",
+      "passed": true,
+      "detail": "fixtureAssignment targets missing: []"
+    },
+    {
+      "id": "fixtures.complete",
+      "passed": true,
+      "detail": "fixtures completeness check failed"
+    },
+    {
+      "id": "fixtures.assignment.consistent",
+      "passed": true,
+      "detail": "0 sample(s) fixtureRef differ from fixtureAssignment[kind]"
+    },
+    {
+      "id": "index.counts.total",
+      "passed": true,
+      "detail": "index counts.total=26 vs actual=26"
+    },
+    {
+      "id": "index.counts.byKind",
+      "passed": true,
+      "detail": "index counts.byKind mismatch: {'prototype': 12, 'chart': 4, 'url': 10} vs {'prototype': 12, 'chart': 4, 'url': 10}"
+    },
+    {
+      "id": "index.counts.captureStatus",
+      "passed": true,
+      "detail": "index counts.captureStatus mismatch: {'captured': 26} vs {'captured': 26}"
+    },
+    {
+      "id": "index.counts.byArchetype",
+      "passed": true,
+      "detail": "index counts.byArchetype mismatch: {'login': 1, 'workbench': 1, 'dashboard': 2, 'crud-list': 3, 'tree-table': 1, 'detail': 3, 'form': 4, 'approval': 1, 'calendar': 2, 'kanban': 1, 'report': 2, 'settings': 1, 'chart': 4} vs {'login': 1, 'workbench': 1, 'dashboard': 2, 'crud-list': 3, 'tree-table': 1, 'detail': 3, 'form': 4, 'approval': 1, 'calendar': 2, 'kanban': 1, 'report': 2, 'settings': 1, 'chart': 4}"
+    },
+    {
+      "id": "index.coverage.allPrototypeArchetypesCovered",
+      "passed": true,
+      "detail": "index coverage=True, missing=[]"
+    },
+    {
+      "id": "index.coverage.prototypeArchetypeCoverage",
+      "passed": true,
+      "detail": "index coverage.prototypeArchetypeCoverage mismatch"
+    }
+  ],
+  "stats": {
+    "totalSamples": 26,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "byArchetype": {
+      "login": 1,
+      "workbench": 1,
+      "dashboard": 2,
+      "crud-list": 3,
+      "tree-table": 1,
+      "detail": 3,
+      "form": 4,
+      "approval": 1,
+      "calendar": 2,
+      "kanban": 1,
+      "report": 2,
+      "settings": 1,
+      "chart": 4
+    },
+    "bySourceType": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "captureStatus": {
+      "captured": 26
+    },
+    "assetType": {
+      "screenshot-png": 26
+    },
+    "totalAssetBytes": 2097030,
+    "capturedSamples": 26,
+    "nonCapturedSamples": 0,
+    "pendingOrPlaceholderSampleIds": [],
+    "prototypeArchetypeCoverage": {
+      "login": true,
+      "workbench": true,
+      "dashboard": true,
+      "crud-list": true,
+      "tree-table": true,
+      "detail": true,
+      "form": true,
+      "approval": true,
+      "calendar": true,
+      "kanban": true,
+      "report": true,
+      "settings": true
+    },
+    "allPrototypeArchetypesCovered": true,
+    "prototypeSamples": 12,
+    "chartSamples": 4,
+    "urlSamples": 10,
+    "urlSamplesCaptured": 10,
+    "uniqueLicenses": [
+      "Apache-2.0 (Apache ECharts，仅作只读评测参考)",
+      "Apache-2.0 (Playwright 文档站点，仅作只读评测参考)",
+      "CC-BY-SA-2.5 (MDN 文档内容；仅作只读评测参考，截图不用于再分发)",
+      "MIT (Ant Design，仅作只读评测参考)",
+      "MIT (Bootstrap 代码) / CC-BY-3.0 (文档)，仅作只读评测参考",
+      "MIT (Chakra UI 开源项目，仅作只读评测参考)",
+      "MIT (Element Plus，仅作只读评测参考)",
+      "MIT (Material UI / MUI 开源项目，仅作只读评测参考)",
+      "MIT (httpbin 开源项目，公开演示服务；仅作只读评测参考，不转存为产品素材)",
+      "Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)",
+      "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)"
+    ],
+    "fixtureRefsUsed": [
+      "fx-chart-1440-light",
+      "fx-prototype-1440-light",
+      "fx-url-1440-light"
+    ]
+  },
+  "fixtures": {
+    "file": "fixtures.json",
+    "fixtureSetVersion": "1.0.0",
+    "count": 3,
+    "ids": [
+      "fx-chart-1440-light",
+      "fx-prototype-1440-light",
+      "fx-url-1440-light"
+    ],
+    "assignment": {
+      "prototype": "fx-prototype-1440-light",
+      "chart": "fx-chart-1440-light",
+      "url": "fx-url-1440-light"
+    },
+    "complete": true,
+    "checks": [
+      {
+        "fixtureId": "fx-prototype-1440-light",
+        "passed": true
+      },
+      {
+        "fixtureId": "fx-chart-1440-light",
+        "passed": true
+      },
+      {
+        "fixtureId": "fx-url-1440-light",
+        "passed": true
+      }
+    ]
+  }
+}

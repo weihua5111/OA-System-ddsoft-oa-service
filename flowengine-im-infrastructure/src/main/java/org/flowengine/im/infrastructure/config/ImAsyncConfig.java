@@ -65,4 +65,24 @@ public class ImAsyncConfig {
         
         return executor;
     }
+
+    /**
+     * 20261227-chenweihua：事务 Outbox 专用派发线程池。
+     * 为什么不用 imPushExecutor：Outbox 承载审计与群成员未读等关键写入，队列满时必须由调用线程执行，
+     * 绝不允许像 imPushExecutor 那样丢弃任务后靠离线兜底掩盖消息/审计缺口。
+     */
+    @Bean(name = "imOutboxExecutor")
+    public Executor imOutboxExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(8);
+        executor.setMaxPoolSize(32);
+        executor.setQueueCapacity(4000);
+        executor.setKeepAliveSeconds(60);
+        executor.setThreadNamePrefix("im-outbox-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(30);
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.initialize();
+        return executor;
+    }
 }

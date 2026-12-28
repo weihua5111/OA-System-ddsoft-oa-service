@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.image.update input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "id": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "图片ID"
+    },
+    "imageUrl": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "showDescription": {
+      "type": [
+        "boolean",
+        "string"
+      ]
+    },
+    "linkUrl": {
+      "type": "string"
+    },
+    "openMode": {
+      "type": "string",
+      "enum": [
+        "current",
+        "new"
+      ]
+    },
+    "sortOrder": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "enum": [
+        "0",
+        "1",
+        0,
+        1
+      ]
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": true
+}

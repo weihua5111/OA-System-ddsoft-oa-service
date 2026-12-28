@@ -55,7 +55,7 @@ import org.flowengine.web.service.SysRegisterService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URL;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
@@ -379,7 +379,7 @@ public class AuthController {
         if (StringUtils.isNotBlank(referer)) {
             host = referer.split("//")[1].split("/")[0];
         } else {
-            host = new URL(request.getRequestURL().toString()).getHost();
+            host = URI.create(request.getRequestURL().toString()).toURL().getHost();
         }
         List<TenantListVo> list = StreamUtils.filter(voList, vo ->
             StringUtils.equalsIgnoreCase(vo.getDomain(), host));

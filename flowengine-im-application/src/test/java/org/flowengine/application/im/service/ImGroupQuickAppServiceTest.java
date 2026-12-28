@@ -46,13 +46,10 @@ class ImGroupQuickAppServiceTest {
 
     /** 行接口测试替身：镜像 ImGroupQuickAppPO 的手写口径（int isEnabled 读、int/Boolean 双写）。 */
     private static final class TestRow implements ImGroupQuickApp {
-        private Long id;
         private String groupId, quickAppId, appName, appIcon, appUrl, appType, appConfig, createBy, updateBy;
         private Integer displayOrder;
         private Boolean isEnabled;
 
-        public Long getId() { return id; }
-        void setId(Long v) { id = v; }
         public String getGroupId() { return groupId; }
         public void setGroupId(String v) { groupId = v; }
         public String getQuickAppId() { return quickAppId; }
@@ -209,14 +206,13 @@ class ImGroupQuickAppServiceTest {
     void 排序更新跳过非法ID过滤跨群按下标覆写() {
         TestRow inGroup = (TestRow) row("g1", "a", 5, 1);
         TestRow foreign = (TestRow) row("g2", "b", 6, 1);
-        inGroup.setId(1L);
-        foreign.setId(2L);
-        // 服务把 "1"/"2" 都解析进批量 ID 列表（"abc"/"" 被 parseQuickAppId 跳过）
-        when(quickAppRepository.selectBatchIds(List.of(1L, 2L))).thenReturn(List.of(inGroup, foreign));
+        inGroup.setQuickAppId("1");
+        foreign.setQuickAppId("2");
+        when(quickAppRepository.selectBatchIds(List.of("1", "2"))).thenReturn(List.of(inGroup, foreign));
 
         service.updateDisplayOrder("g1", List.of("1", "abc", "", "2"), "u9");
 
-        // "abc"/"" 非法被跳过；id=2 属 g2 被过滤；g1 条目按列表下标(0)覆写
+        // "abc"/"" 非法被跳过；q2 属 g2 被过滤；g1 条目按列表下标(0)覆写
         assertEquals(0, inGroup.getDisplayOrder().intValue());
         assertEquals("u9", inGroup.getUpdateBy());
         assertEquals(6, foreign.getDisplayOrder().intValue());

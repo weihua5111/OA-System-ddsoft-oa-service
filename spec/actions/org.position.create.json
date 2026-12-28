@@ -4,7 +4,7 @@
   "object_type": "Position",
   "display_name": "新增岗位",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:post:add"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-position-create.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,14 +31,15 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行新增岗位，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "在当前租户新增岗位：校验 system:post:add、岗位编码与名称唯一、所属部门存在后写入 sys_post，同一事务写 PostCreated Outbox；L2 需确认",
   "audience": [
     "post_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:post:add"
+    "permission: system:post:add",
+    "confirmation required before execution (requires_confirmation=true)"
   ],
   "effects": [
     "Position state mutated by org.position.create",

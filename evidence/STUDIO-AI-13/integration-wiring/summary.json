@@ -1,0 +1,254 @@
+{
+  "task": "STUDIO-AI-13 integration wiring: ai/context into StudioAiGenerationApplicationService",
+  "status": "completed_with_limitations",
+  "generatedAt": "2026-12-28T01:00:00+08:00",
+  "scope": {
+    "repo": "D:\\dev\\ddsoft-oa-service",
+    "untouched": [
+      "ai/vision/**",
+      "ai/url/**",
+      "ai/patch/**",
+      "ai/session/**",
+      "docs/ai-native/*.md",
+      "spec/features/registry.json",
+      "pom.xml",
+      "package.json"
+    ],
+    "gitWriteOperationsPerformed": false
+  },
+  "filesAdded": [
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationContextWiringTest.java",
+    "evidence/STUDIO-AI-13/integration-wiring/summary.json"
+  ],
+  "filesModified": [
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+      "summary": "optional injection of StudioContextAssembler/PromptVersionRegistry/JsonOutputConstraintAssembler/GenerationCostTracker/CostBudgetGuard/GenerationCache; context assembly into system prompts; prompt metadata in resultSummary.prompt; cost/budget precheck and recording; opt-in generation cache; COST_BUDGET_EXCEEDED error code"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java",
+      "summary": "split patch system prompt into header/footer helpers; added newTargetFormatNote(); existing patchSystemPrompt output unchanged"
+    },
+    {
+      "path": "spec/studio/generation-protocol/v2.json",
+      "summary": "backward-compatible enum addition: COST_BUDGET_EXCEEDED in enums.errorCode (line 53)"
+    },
+    {
+      "path": "spec/studio/edit-protocol/v1.json",
+      "summary": "backward-compatible addition: COST_BUDGET_EXCEEDED description in errorCodes (line 93)"
+    }
+  ],
+  "wiringPoints": [
+    {
+      "id": "context-assembly-into-system-prompt",
+      "requirement": "装配后的上下文进入 system prompt（整页与 patch 差异处理）",
+      "implementation": [
+        "StudioAiGenerationApplicationService.java:140-175 optional field injection + package-private bind methods (constructor signature unchanged)",
+        "StudioAiGenerationApplicationService.java full-page flow: StudioContextAssembler.assemble -> PromptVersionRegistry render of studio.generation.system -> JsonOutputConstraintAssembler.inject once -> GenerationPromptBuilder.newTargetFormatNote() for NEW_PAGE/NEW_PROJECT",
+        "StudioAiGenerationApplicationService.java patch flow: GenerationPromptBuilder.patchSystemRulesHeader() + assembled context segment + patchSystemRulesFooter(); does NOT inject nodes top-level constraint; patch user prompt keeps SessionContextAssembler path",
+        "GenerationPromptBuilder.java:108-160 patchSystemPrompt()/patchSystemRulesHeader()/patchSystemRulesFooter()/newTargetFormatNote()"
+      ],
+      "tests": [
+        "StudioAiGenerationContextWiringTest: versioned context enters system prompt",
+        "StudioAiGenerationContextWiringTest: json constraint injected exactly once",
+        "StudioAiGenerationContextWiringTest: tight budget trims recorded",
+        "StudioAiGenerationContextWiringTest: repair round reuses same systemPrompt",
+        "StudioAiGenerationContextWiringTest: patch rules preserved and nodes constraint not injected",
+        "StudioAiGenerationContextWiringTest: un-wired fallback to static GenerationPromptBuilder.systemPrompt()"
+      ]
+    },
+    {
+      "id": "prompt-metadata",
+      "requirement": "提示词版本/上下文元数据写入 resultSummary.prompt",
+      "implementation": [
+        "StudioAiGenerationApplicationService.java: resultSummary.prompt with revisionTag, templates.{system,user,repair,jsonConstraint} (id/version/shortSha), fallbackStatic, systemPromptSource, systemPromptChars, jsonConstraintInjected, systemTemplateUsed, appliedJsonConstraint, context.{totalChars,estimatedTokens,totalBudgetChars,withinBudget,trims,trimCount}"
+      ],
+      "tests": [
+        "StudioAiGenerationContextWiringTest: prompt metadata assertions"
+      ]
+    },
+    {
+      "id": "cost-and-budget-guard",
+      "requirement": "成本统计与预算守卫（含 COST_BUDGET_EXCEEDED 错误码与契约增量）",
+      "implementation": [
+        "StudioAiGenerationApplicationService.java:105 ERROR_CODES += COST_BUDGET_EXCEEDED",
+        "StudioAiGenerationApplicationService.java:1293-1311 precheckDailyBudget before model call; degrade=true throws GenerationException.Failure(\"COST_BUDGET_EXCEEDED\") without loading page or calling model",
+        "StudioAiGenerationApplicationService.java:1313-1340 evaluateRunBudget via evaluateCombined(daily, promptTokens, completionTokens, estimateCostUsd); WARN/DEGRADED written to resultSummary.budget and warn log",
+        "StudioAiGenerationApplicationService.java:1603+ budgetPayload mapping",
+        "StudioAiGenerationApplicationService.java: recordCostSafely on both success and failure paths (modelKey missing -> skip + log; exceptions swallowed)",
+        "spec/studio/generation-protocol/v2.json:53 enum errorCode COST_BUDGET_EXCEEDED",
+        "spec/studio/edit-protocol/v1.json:93 errorCodes COST_BUDGET_EXCEEDED description"
+      ],
+      "tests": [
+        "StudioAiGenerationContextWiringTest: budget precheck blocks model call / no page load / COST_BUDGET_EXCEEDED / budget fields / failed event cost recording",
+        "StudioAiGenerationContextWiringTest: successful run DEGRADED and cost event",
+        "StudioAiGenerationContextWiringTest: daily WARN does not block",
+        "StudioAiGenerationContextWiringTest: failed run cost event"
+      ]
+    },
+    {
+      "id": "generation-cache",
+      "requirement": "可选生成缓存（默认关闭）",
+      "implementation": [
+        "StudioAiGenerationApplicationService.java:150,168-176 optional GenerationCache binding",
+        "StudioAiGenerationApplicationService.java:1540-1601 cache read on full-page runs only when generationCache.enabled(); cache key dimensions: tenantId, projectId, pageSummary + '|digest:' + sha256(pageContent + selectionJson), prompt, promptVersionTag; cache hit skips initial model call but still runs compileAndValidate + repair rounds; put after successful validated generation; cacheHit written when cache enabled/considered; exceptions ignored",
+        "cache disabled: behavior and resultSummary fields unchanged"
+      ],
+      "tests": [
+        "StudioAiGenerationContextWiringTest: cache disabled behavior unchanged",
+        "StudioAiGenerationContextWiringTest: cache hit skips model but still validates",
+        "StudioAiGenerationContextWiringTest: tenant/project/prompt-version isolation",
+        "StudioAiGenerationContextWiringTest: invalid cached payload enters repair round",
+        "StudioAiGenerationContextWiringTest: cache and budget exceptions degrade safely"
+      ]
+    }
+  ],
+  "validation": {
+    "unitTests": {
+      "command": "mvn -o -f pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=<generation+patch+session+ai.context suites>' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+      "log": "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt4.log",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS",
+      "summary": "Tests run: 173, Failures: 0, Errors: 0, Skipped: 0",
+      "newTestClass": {
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationContextWiringTest",
+        "tag": "local",
+        "testsRun": 13,
+        "failures": 0,
+        "errors": 0
+      },
+      "existingSuites": {
+        "StudioAiGenerationApplicationServiceTest": 14,
+        "StudioAiGenerationMultiTurnTest": 10,
+        "StudioAiGenerationTargetTest": 5,
+        "GenerationProtocolContractTest": 6,
+        "GenerationProtocolOrchestrationTest": 5,
+        "GenerationDataEventsContractTest": 4,
+        "GenerationProtocolValidatorTest": 8,
+        "GenerationOutputParserTest": 3,
+        "GenerationDiffCalculatorTest": 2,
+        "GenerationSseSerializerTest": 4,
+        "StudioAiDraftProtocolTest": 4,
+        "StrictGenerationValidatorProtocolTest": 6,
+        "StrictGenerationValidatorAdapterTest": 6,
+        "ModelGatewayStudioGenerationModelAdapterTest": 4,
+        "StudioPatchParserTest": 9,
+        "StudioPatchEngineTest": 8,
+        "StudioAiSessionApplicationServiceTest": 9,
+        "SessionContextAssemblerTest": 7,
+        "ai.context suites total (BlockRetriever 5, CatalogRetriever 4, CostBudgetGuard 3, GenerationCache 6, GenerationCostTracker 4, PageSummaryBuilder 5, PromptVersionRegistry 6, StudioContextAssembler 6, StudioContextMeasurement 1, VisualBudgetGuard 6)": 46
+      }
+    },
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "log": "evidence/STUDIO-AI-13/integration-wiring/spec-lint.log",
+      "exitCode": 0,
+      "result": "PASS",
+      "note": "run after v2.json/edit-protocol/测试修改"
+    },
+    "failedAttempts": [
+      {
+        "log": "evidence/STUDIO-AI-13/integration-wiring/mvn-tests.log",
+        "copiedTo": "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt1-compile-error.log",
+        "cause": "test source bracket typo at line 178 (\"\"]\") -> testCompile 1 error",
+        "resolution": "fixed test typo"
+      },
+      {
+        "log": "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt2.log",
+        "cause": "two test methods missing 'throws Exception' (summaryJson call at lines 492/545) -> testCompile failure",
+        "resolution": "added throws Exception"
+      },
+      {
+        "log": "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt3.log",
+        "cause": "main compile succeeded (205 sources) but testCompile failed with many 'cannot find symbol' for catalog/context classes; attributed to external concurrent maven run interfering with shared target directory (not a code defect)",
+        "resolution": "re-ran without waiting for external maven; attempt4 passed"
+      }
+    ]
+  },
+  "decisions": [
+    "All new dependencies are optional (@Autowired(required=false) + package-private bind methods); constructor signature via @RequiredArgsConstructor unchanged; un-wired runtime falls back to existing static prompt behavior.",
+    "Full-page versioned system template renders jsonConstraint placeholder as empty when JsonOutputConstraintAssembler is available, then the assembler injects the constraint exactly once; appliedJsonConstraint/jsonConstraintInjected record which path was used.",
+    "Patch mode composes patchSystemRulesHeader() + assembled context + patchSystemRulesFooter(); never reuses full-page studio.generation.system nodes top-level constraint; patch user prompt keeps existing SessionContextAssembler path.",
+    "Daily budget precheck uses GenerationCostTracker.summarizeEvents (tenant-filtered, same-day system-timezone window, bounded in-memory) instead of querying full tenant history on hot path; failures degrade safely without blocking.",
+    "Post-model single-run/combined budget overrun uses degrade-annotation strategy: does not flip an otherwise successful run or roll back draft; writes budget.degrade=true and logs WARN. Only daily precheck degrade fails hard before model call with COST_BUDGET_EXCEEDED.",
+    "Cache pageSummary dimension appends SHA-256 digest of pageContent+selection to page summary text to avoid false hits when trimmed summaries collide; tenant/project/prompt-version isolation relies on GenerationCache and is covered by tests.",
+    "Metadata is stored under resultSummary.prompt (not resultSummary.context) to avoid overwriting patch's existing context (sessionContext) field; context assembly stats nested under prompt.context.",
+    "New targets (NEW_PAGE/NEW_PROJECT) append GenerationPromptBuilder.newTargetFormatNote() when using the versioned system template, preserving batch/module capabilities that the single-page nodes template lacks.",
+    "Did not wait further for external concurrent maven (per parent instruction); attempt3 interference recorded and attempt4 rerun succeeded."
+  ],
+  "limitations": [
+    "VisualBudgetGuard is intentionally not wired into generation orchestration (out of scope for this task); ai/vision/** untouched.",
+    "Generation cache only applies to full-page generation; patch flow never reads or writes cache.",
+    "Daily budget precheck relies on in-memory bounded events via summarizeEvents; multi-instance deployments without shared event storage could underestimate cross-node daily totals.",
+    "Post-model budget overrun is annotate-only (degrade flag + WARN); it does not block or roll back a run that already called the model."
+  ],
+  "notCompleted": [
+    "VisualBudgetGuard wiring (explicitly deferred; not required in acceptance criteria for this task)."
+  ],
+  "residualRisks": [
+    "Prompt template versioning and metadata are snapshot-based; changes to ai/context templates need registry-bump discipline to keep cache keys valid (promptVersionTag included in cache key mitigates).",
+    "If JsonOutputConstraintAssembler and registry templates evolve independently, placeholder handling assumes assembler availability; covered by fallback test when registry/assembler missing.",
+    "Multi-instance daily budget accuracy depends on GenerationCostTracker storage scope; current implementation is process-local/bounded events.",
+    "Concurrent maven builds sharing module target directories can produce spurious testCompile failures; CI should isolate build workspaces."
+  ],
+  "evidencePaths": {
+    "summary": "evidence/STUDIO-AI-13/integration-wiring/summary.json",
+    "unitTests": "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt4.log",
+    "specLint": "evidence/STUDIO-AI-13/integration-wiring/spec-lint.log",
+    "failedAttempts": [
+      "evidence/STUDIO-AI-13/integration-wiring/mvn-tests.log",
+      "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt1-compile-error.log",
+      "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt2.log",
+      "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt3.log"
+    ]
+  },
+  "integratorVerification": {
+    "verdict": "ACCEPTED",
+    "verifiedAt": "2026-12-28T01:16:00+08:00",
+    "verifier": "integrator (root session, independent re-run)",
+    "checks": [
+      {
+        "name": "codeReview",
+        "pass": true,
+        "detail": "StudioAiGenerationApplicationService adds optional @Autowired(required=false) deps (contextAssembler/promptVersionRegistry/jsonOutputConstraintAssembler/costTracker/costBudgetGuard/generationCache) + package-private bind methods; @RequiredArgsConstructor 7-arg constructor unchanged; un-wired path falls back to static prompt; GenerationPromptBuilder split patchSystemRulesHeader/Footer and added newTargetFormatNote while patchSystemPrompt preserves catalog/design prefix."
+      },
+      {
+        "name": "errorCodeContractConsistency",
+        "pass": true,
+        "detail": "StudioAiGenerationApplicationService.ERROR_CODES (26) matches spec/studio/generation-protocol/v2.json enums.errorCode (26) exactly (Compare-Object diff empty); COST_BUDGET_EXCEEDED present in both v2.json and edit-protocol v1.json."
+      },
+      {
+        "name": "independentTargetedTestRerun",
+        "pass": true,
+        "detail": "4-module reactor (-pl studio-domain,studio-infrastructure,studio-application,studio-api) targeted suites: Tests run 173, Failures 0, Errors 0, Skipped 0; BUILD SUCCESS; MVN_EXIT=0. Log: evidence/STUDIO-AI-13/integration-wiring/integrator-recheck.log. New StudioAiGenerationContextWiringTest 13/13."
+      },
+      {
+        "name": "specLint",
+        "pass": true,
+        "detail": "py scripts/ai-native/spec_lint.py PASS exit 0 after v2.json/edit-protocol edits (evidence/STUDIO-AI-13/integration-wiring/spec-lint.log)."
+      },
+      {
+        "name": "junitTag",
+        "pass": true,
+        "detail": "StudioAiGenerationContextWiringTest annotated @Tag(\"local\") with 13 @Test methods (recognized by default surefire groups)."
+      },
+      {
+        "name": "workerAttemptsTruthfullyRecorded",
+        "pass": true,
+        "detail": "attempt1 (test bracket typo), attempt2 (missing throws Exception in two test methods), attempt3 (testCompile cannot-find-symbol caused by external concurrent maven rewriting shared target/classes) recorded separately; attempt4 PASS. Not misclassified as code defects."
+      }
+    ],
+    "residualLimitations": [
+      "VisualBudgetGuard not wired into generation orchestration (explicitly deferred, out of this scope).",
+      "Daily budget precheck uses process-local bounded in-memory events; multi-instance deployments may underestimate cross-node daily totals.",
+      "Post-model single-run/combined budget overrun is annotate-only (summary budget.degrade=true + WARN); does not roll back a succeeded run.",
+      "GenerationCache only covers full-page path; patch path never reads/writes cache.",
+      "No real HTTP + PostgreSQL e2e for resultSummary persistence in this verification; real-model prototype eval exercises the wired path with in-memory repository + local draft stub."
+    ],
+    "evidence": [
+      "evidence/STUDIO-AI-13/integration-wiring/integrator-recheck.log",
+      "evidence/STUDIO-AI-13/integration-wiring/mvn-tests-attempt4.log",
+      "evidence/STUDIO-AI-13/integration-wiring/spec-lint.log"
+    ]
+  }
+}

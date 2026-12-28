@@ -1,0 +1,54 @@
+{
+  "rule": "settings.config.content_size.guard",
+  "version": "1.0.0",
+  "display_name": "配置内容大小上限守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "configContent"
+  ],
+  "condition": "settings.config.save invoked",
+  "consequences": [
+    {
+      "require_non_empty": "configContent"
+    },
+    {
+      "max_length": [
+        "configContent",
+        1048576
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "action": "settings.config.save",
+        "configType": "theme-preference",
+        "configContent": "{\"theme\":\"light\"}"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "action": "settings.config.save",
+        "configType": "theme-preference",
+        "configContent": ""
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

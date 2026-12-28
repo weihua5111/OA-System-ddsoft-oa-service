@@ -1,0 +1,16 @@
+{
+  "event": "StudioReleaseRolledBack",
+  "version": "1.0.0",
+  "producer": "flowengine-studio",
+  "aggregate": "StudioRelease",
+  "aggregate_id_field": "releaseId",
+  "tenant_field": "tenantId",
+  "partition_key": "aggregate_id",
+  "schema": "spec/schema/event/studioreleaserolledback.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit"
+  ],
+  "retention_days": 180
+}

@@ -1,0 +1,223 @@
+{
+  "startedAt": "2026-12-28T05:23:43.512Z",
+  "base": "http://127.0.0.1:9527",
+  "projectId": "2136374347903791105",
+  "targetUrl": "https://www.iana.org",
+  "steps": {
+    "cloneStartedAt": "2026-12-28T05:23:52.515Z",
+    "afterClone": {
+      "url": "http://localhost:9527/studio/editor/2136374347903791105",
+      "currentPage": "",
+      "visualPanel": true,
+      "urlDisabled": false,
+      "urlValidation": "",
+      "urlSubmitBlocked": false,
+      "cloneProgress": true,
+      "cloneStatus": "生成完成",
+      "cloneError": "",
+      "runError": "",
+      "compare": true,
+      "iframeSrc": "/dev-api/studio/ai/vision/preview/<redacted>",
+      "compareUnavailable": "",
+      "sirReview": true,
+      "sirSections": 3,
+      "applyBar": true,
+      "applyDraftId": "草稿 36",
+      "applyUnavailable": "",
+      "applyApplied": "",
+      "applyNotice": "",
+      "hitl": false,
+      "hitlText": "",
+      "receiptStatus": "",
+      "receiptText": "",
+      "visualApplyVisible": true,
+      "visualApplyDisabled": false,
+      "visualRollbackVisible": true
+    },
+    "previewResponses": [
+      {
+        "status": 200,
+        "at": 48848
+      }
+    ],
+    "hitlApply": {
+      "url": "http://localhost:9527/studio/editor/2136374347903791105",
+      "currentPage": "",
+      "visualPanel": true,
+      "urlDisabled": false,
+      "urlValidation": "",
+      "urlSubmitBlocked": false,
+      "cloneProgress": true,
+      "cloneStatus": "生成完成",
+      "cloneError": "",
+      "runError": "",
+      "compare": true,
+      "iframeSrc": "/dev-api/studio/ai/vision/preview/<redacted>",
+      "compareUnavailable": "",
+      "sirReview": true,
+      "sirSections": 3,
+      "applyBar": true,
+      "applyDraftId": "草稿 36",
+      "applyUnavailable": "",
+      "applyApplied": "",
+      "applyNotice": "待人工确认后应用草稿（请在确认卡中确认或拒绝）",
+      "hitl": true,
+      "hitlText": "人工确认 · L2\n确认单 847\n确认码 HITL-bb3bb0ffedcb281c3516\n\n人工确认后把草稿补丁应用到页面，并创建应用前后版本快照（写操作，需审批）\n\n动作 studio.ai.draft.apply\n\n参数 草稿 36\n\n幂等键 ui-studio.ai.draft.apply-1fd1f761-9bc0-44f3-8e28-db2f779c9819\n\n调用单 6473\n\n有效期至 2026-12-29 13:24:34\n\n确认执行\n拒绝",
+      "receiptStatus": "PENDING_CONFIRMATION",
+      "receiptText": "执行回执\nPENDING_CONFIRMATION\n\n动作 studio.ai.draft.apply 需要人工确认（确认单 847，风险 L2）\n\n动作 studio.ai.draft.apply\n\n调用单 6473\n\n确认单 847\n\n确认码 HITL-bb3bb0ffedcb281c3516\n\n幂等键 ui-studio.ai.draft.apply-1fd1f761-9bc0-44f3-8e28-db2f779c9819",
+      "visualApplyVisible": true,
+      "visualApplyDisabled": false,
+      "visualRollbackVisible": true
+    },
+    "applyResult": {
+      "url": "http://localhost:9527/studio/editor/2136374347903791105",
+      "currentPage": "",
+      "visualPanel": true,
+      "urlDisabled": false,
+      "urlValidation": "",
+      "urlSubmitBlocked": false,
+      "cloneProgress": true,
+      "cloneStatus": "生成完成",
+      "cloneError": "",
+      "runError": "",
+      "compare": true,
+      "iframeSrc": "/dev-api/studio/ai/vision/preview/<redacted>",
+      "compareUnavailable": "",
+      "sirReview": true,
+      "sirSections": 3,
+      "applyBar": true,
+      "applyDraftId": "草稿 36",
+      "applyUnavailable": "",
+      "applyApplied": "已应用草稿 36",
+      "applyNotice": "动作 studio.ai.draft.apply 执行成功，调用单 6473",
+      "hitl": false,
+      "hitlText": "",
+      "receiptStatus": "SUCCESS",
+      "receiptText": "执行回执\nSUCCESS\n\n动作 studio.ai.draft.apply 执行成功，调用单 6473\n\n动作 studio.ai.draft.apply\n\n调用单 6473\n\n确认单 847\n\n确认码 HITL-bb3bb0ffedcb281c3516\n\n确认状态 CONFIRMED\n\n事件 StudioAiDraftApplied\n\n幂等键 ui-studio.ai.draft.apply-1fd1f761-9bc0-44f3-8e28-db2f779c9819",
+      "visualApplyVisible": true,
+      "visualApplyDisabled": false,
+      "visualRollbackVisible": true
+    },
+    "appliedAt": "2026-12-28T05:24:36.856Z",
+    "hitlRollback": {
+      "url": "http://localhost:9527/studio/editor/2136374347903791105",
+      "currentPage": "",
+      "visualPanel": true,
+      "urlDisabled": false,
+      "urlValidation": "",
+      "urlSubmitBlocked": false,
+      "cloneProgress": true,
+      "cloneStatus": "生成完成",
+      "cloneError": "",
+      "runError": "",
+      "compare": true,
+      "iframeSrc": "/dev-api/studio/ai/vision/preview/<redacted>",
+      "compareUnavailable": "",
+      "sirReview": true,
+      "sirSections": 3,
+      "applyBar": true,
+      "applyDraftId": "草稿 36",
+      "applyUnavailable": "",
+      "applyApplied": "已应用草稿 36",
+      "applyNotice": "待人工确认后回退草稿",
+      "hitl": true,
+      "hitlText": "人工确认 · L2\n确认单 848\n确认码 HITL-45c9aa527bc2c903d408\n\n把已应用的 AI 草稿回退到应用前版本快照（写操作，需审批）\n\n动作 studio.ai.draft.rollback\n\n参数 草稿 36\n\n幂等键 ui-studio.ai.draft.rollback-4225c79e-1179-440d-972d-84c065f1759a\n\n调用单 6474\n\n有效期至 2026-12-29 13:24:39\n\n确认执行\n拒绝",
+      "receiptStatus": "PENDING_CONFIRMATION",
+      "receiptText": "执行回执\nPENDING_CONFIRMATION\n\n动作 studio.ai.draft.rollback 需要人工确认（确认单 848，风险 L2）\n\n动作 studio.ai.draft.rollback\n\n调用单 6474\n\n确认单 848\n\n确认码 HITL-45c9aa527bc2c903d408\n\n幂等键 ui-studio.ai.draft.rollback-4225c79e-1179-440d-972d-84c065f1759a",
+      "visualApplyVisible": true,
+      "visualApplyDisabled": false,
+      "visualRollbackVisible": true
+    },
+    "rollbackResult": {
+      "url": "http://localhost:9527/studio/editor/2136374347903791105",
+      "currentPage": "",
+      "visualPanel": true,
+      "urlDisabled": false,
+      "urlValidation": "",
+      "urlSubmitBlocked": false,
+      "cloneProgress": true,
+      "cloneStatus": "生成完成",
+      "cloneError": "",
+      "runError": "",
+      "compare": true,
+      "iframeSrc": "/dev-api/studio/ai/vision/preview/<redacted>",
+      "compareUnavailable": "",
+      "sirReview": true,
+      "sirSections": 3,
+      "applyBar": true,
+      "applyDraftId": "草稿 36",
+      "applyUnavailable": "",
+      "applyApplied": "",
+      "applyNotice": "动作 studio.ai.draft.rollback 执行成功，调用单 6474",
+      "hitl": false,
+      "hitlText": "",
+      "receiptStatus": "SUCCESS",
+      "receiptText": "执行回执\nSUCCESS\n\n动作 studio.ai.draft.rollback 执行成功，调用单 6474\n\n动作 studio.ai.draft.rollback\n\n调用单 6474\n\n确认单 848\n\n确认码 HITL-45c9aa527bc2c903d408\n\n确认状态 CONFIRMED\n\n事件 StudioAiDraftReverted\n\n幂等键 ui-studio.ai.draft.rollback-4225c79e-1179-440d-972d-84c065f1759a",
+      "visualApplyVisible": true,
+      "visualApplyDisabled": false,
+      "visualRollbackVisible": true
+    },
+    "rolledBackAt": "2026-12-28T05:24:41.786Z"
+  },
+  "errors": [
+    {
+      "kind": "console",
+      "text": "Refused to display 'http://localhost:9527/' in a frame because it set 'X-Frame-Options' to 'deny'."
+    }
+  ],
+  "network": [],
+  "previewResponses": [
+    {
+      "status": 200,
+      "at": 48848
+    }
+  ],
+  "navigations": [
+    {
+      "at": 994,
+      "url": "http://localhost:9527/studio"
+    },
+    {
+      "at": 2497,
+      "url": "http://localhost:9527/studio"
+    },
+    {
+      "at": 3445,
+      "url": "http://localhost:9527/studio"
+    },
+    {
+      "at": 3684,
+      "url": "http://localhost:9527/studio/editor/2136374347903791105"
+    },
+    {
+      "at": 4744,
+      "url": "http://localhost:9527/studio/editor/2136374347903791105"
+    },
+    {
+      "at": 6529,
+      "url": "http://localhost:9527/studio/editor/2136374347903791105"
+    }
+  ],
+  "loads": [
+    {
+      "at": 2368
+    },
+    {
+      "at": 4630
+    }
+  ],
+  "consoleAll": [
+    {
+      "at": 1051,
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "at": 3709,
+      "type": "debug",
+      "text": "[vite] connecting..."
+    }
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-28T05:24:41.787Z"
+}

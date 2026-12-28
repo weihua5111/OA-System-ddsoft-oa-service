@@ -1,7 +1,7 @@
 {
   "action": "studio.canvas.update",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "更新设计画布",
   "business_definition": "更新画布名称、尺寸或背景（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -17,7 +17,7 @@
   ],
   "effects": [
     "studio_canvas updated by studio.canvas.update",
-    "emit D3StudioSaved"
+    "emit StudioCanvasUpdated"
   ],
   "dry_run": true,
   "audience": [
@@ -39,7 +39,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioCanvasUpdated"
   ],
   "audit": {
     "required": true,

@@ -90,6 +90,13 @@ public class ImGroupRepositoryImpl implements GroupRepository {
     }
 
     @Override
+    public void update(ImGroup group) {
+        // 20261227-chenweihua：更新已存在群必须按主键 UPDATE；原实现复用 save() 走 insert，
+        // 改群名/转让群主/全员禁言均触发 im_group_pkey 唯一约束报错。
+        groupMapper.updateById(ImGroupConverter.toPO(group));
+    }
+
+    @Override
     public void deleteById(String groupId) {
         groupMapper.deleteById(groupId);
         log.debug("群组已删除: groupId={}", groupId);

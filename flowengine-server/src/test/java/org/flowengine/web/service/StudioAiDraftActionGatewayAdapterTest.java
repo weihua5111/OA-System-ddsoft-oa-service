@@ -1,6 +1,7 @@
 package org.flowengine.web.service;
 
 import org.flowengine.system.service.ActionGatewayActionPort;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -17,6 +18,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** Studio AI 草稿 REST 兼容入口到 Action Gateway 的委派验收。 */
+@Tag("local")
 class StudioAiDraftActionGatewayAdapterTest {
 
     @Test
@@ -27,7 +29,7 @@ class StudioAiDraftActionGatewayAdapterTest {
                 .thenReturn(Map.of("status", "SUCCESS", "invocationId", 11L));
         StudioAiDraftActionGatewayAdapter adapter = new StudioAiDraftActionGatewayAdapter(gateway);
 
-        Map<String, Object> outcome = adapter.apply("121", 3, "首页改版", null);
+        Map<String, Object> outcome = adapter.apply("121", 3, "首页改版", null, null);
 
         assertEquals("SUCCESS", outcome.get("status"));
         assertEquals(11L, outcome.get("invocationId"));
@@ -44,15 +46,15 @@ class StudioAiDraftActionGatewayAdapterTest {
         ActionGatewayActionPort gateway = mock(ActionGatewayActionPort.class);
         Map<String, Object> pending = Map.of("status", "PENDING_CONFIRMATION", "hitlId", 77L);
         when(gateway.invoke(eq("studio.ai.draft.rollback"), isNull(), anyMap(), eq("req-rollback"),
-                eq("studio-rest"), eq(false), isNull(), eq(false))).thenReturn(pending);
+                eq("studio-rest"), eq(false), eq("code-77"), eq(false))).thenReturn(pending);
         StudioAiDraftActionGatewayAdapter adapter = new StudioAiDraftActionGatewayAdapter(gateway);
 
-        Map<String, Object> outcome = adapter.rollback("121", "req-rollback");
+        Map<String, Object> outcome = adapter.rollback("121", "req-rollback", "code-77");
 
         assertEquals(pending, outcome);
         ArgumentCaptor<Map<String, Object>> args = ArgumentCaptor.forClass(Map.class);
         verify(gateway).invoke(eq("studio.ai.draft.rollback"), isNull(), args.capture(), eq("req-rollback"),
-                eq("studio-rest"), eq(false), isNull(), eq(false));
+                eq("studio-rest"), eq(false), eq("code-77"), eq(false));
         assertEquals(Map.of("draftId", "121"), args.getValue());
     }
 }

@@ -1,0 +1,733 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 900.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "#f5f7fa",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-1-n2",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 64.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-4-n5",
+    "type" : "avatar",
+    "left" : 1348.0,
+    "top" : 27.0,
+    "width" : 30.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "张",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "张"
+    }
+  }, {
+    "id" : "v-2-n3",
+    "type" : "text",
+    "left" : 24.0,
+    "top" : 28.0,
+    "width" : 140.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "请假审批",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "请假审批"
+    }
+  }, {
+    "id" : "v-3-n4",
+    "type" : "tag",
+    "left" : 1284.0,
+    "top" : 30.0,
+    "width" : 50.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "审批中",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "审批中"
+    }
+  }, {
+    "id" : "v-5-n6",
+    "type" : "text",
+    "left" : 1384.0,
+    "top" : 30.0,
+    "width" : 34.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "张三",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "张三"
+    }
+  }, {
+    "id" : "v-6-n7",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 72.0,
+    "width" : 1392.0,
+    "height" : 112.0,
+    "rotate" : 0.0,
+    "name" : "流程进度",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "流程进度"
+    }
+  }, {
+    "id" : "v-7-n8",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 88.0,
+    "width" : 80.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "流程进度",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "流程进度"
+    }
+  }, {
+    "id" : "v-8-n9",
+    "type" : "steps",
+    "left" : 40.0,
+    "top" : 120.0,
+    "width" : 660.0,
+    "height" : 52.0,
+    "rotate" : 0.0,
+    "name" : "steps 9",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-9-n10",
+    "type" : "text",
+    "left" : 88.0,
+    "top" : 134.0,
+    "width" : 64.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "提交申请",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "提交申请"
+    }
+  }, {
+    "id" : "v-10-n11",
+    "type" : "text",
+    "left" : 286.0,
+    "top" : 134.0,
+    "width" : 64.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "部门审批",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "部门审批"
+    }
+  }, {
+    "id" : "v-11-n12",
+    "type" : "text",
+    "left" : 484.0,
+    "top" : 134.0,
+    "width" : 64.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "人事审批",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "人事审批"
+    }
+  }, {
+    "id" : "v-12-n13",
+    "type" : "text",
+    "left" : 674.0,
+    "top" : 134.0,
+    "width" : 34.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "完成",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "完成"
+    }
+  }, {
+    "id" : "v-33-c0-s1-ta1",
+    "type" : "text",
+    "left" : 446.0,
+    "top" : 136.0,
+    "width" : 11.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "3",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "3"
+    }
+  }, {
+    "id" : "v-34-c0-s1-ta2",
+    "type" : "text",
+    "left" : 646.0,
+    "top" : 136.0,
+    "width" : 11.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "4",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "4"
+    }
+  }, {
+    "id" : "v-13-n14",
+    "type" : "split",
+    "left" : 24.0,
+    "top" : 196.0,
+    "width" : 1392.0,
+    "height" : 376.0,
+    "rotate" : 0.0,
+    "name" : "two-column(split)",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-14-n15",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 196.0,
+    "width" : 688.0,
+    "height" : 376.0,
+    "rotate" : 0.0,
+    "name" : "申请信息",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-13-n14",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "申请信息"
+    }
+  }, {
+    "id" : "v-15-n16",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 212.0,
+    "width" : 80.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "申请信息",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "申请信息"
+    }
+  }, {
+    "id" : "v-16-n17",
+    "type" : "input",
+    "left" : 40.0,
+    "top" : 248.0,
+    "width" : 654.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "申请人",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "申请人",
+      "placeholder" : "申请人"
+    }
+  }, {
+    "id" : "v-17-n18",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 248.0,
+    "width" : 44.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "申请人",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "申请人"
+    }
+  }, {
+    "id" : "v-18-n19",
+    "type" : "input",
+    "left" : 40.0,
+    "top" : 270.0,
+    "width" : 654.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "张三",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "张三",
+      "placeholder" : "张三"
+    }
+  }, {
+    "id" : "v-19-n20",
+    "type" : "select",
+    "left" : 40.0,
+    "top" : 320.0,
+    "width" : 654.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "请假类型",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请假类型",
+      "placeholder" : "请假类型"
+    }
+  }, {
+    "id" : "v-20-n21",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 320.0,
+    "width" : 60.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "请假类型",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "请假类型"
+    }
+  }, {
+    "id" : "v-21-n22",
+    "type" : "select",
+    "left" : 40.0,
+    "top" : 342.0,
+    "width" : 654.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "年假",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "年假",
+      "placeholder" : "年假"
+    }
+  }, {
+    "id" : "v-22-n23",
+    "type" : "date",
+    "left" : 40.0,
+    "top" : 392.0,
+    "width" : 654.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "2026-12-28",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "placeholder" : "2026-12-28"
+    }
+  }, {
+    "id" : "v-23-n24",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 444.0,
+    "width" : 60.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "请假事由",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "请假事由"
+    }
+  }, {
+    "id" : "v-24-n25",
+    "type" : "textarea",
+    "left" : 40.0,
+    "top" : 466.0,
+    "width" : 654.0,
+    "height" : 92.0,
+    "rotate" : 0.0,
+    "name" : "家中有事需处理",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-14-n15",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "家中有事需处理",
+      "placeholder" : "家中有事需处理"
+    }
+  }, {
+    "id" : "v-25-n26",
+    "type" : "card",
+    "left" : 728.0,
+    "top" : 196.0,
+    "width" : 688.0,
+    "height" : 244.0,
+    "rotate" : 0.0,
+    "name" : "审批意见",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-13-n14",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "审批意见"
+    }
+  }, {
+    "id" : "v-26-n27",
+    "type" : "text",
+    "left" : 744.0,
+    "top" : 212.0,
+    "width" : 80.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "审批意见",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-25-n26",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "审批意见"
+    }
+  }, {
+    "id" : "v-27-n28",
+    "type" : "text",
+    "left" : 744.0,
+    "top" : 248.0,
+    "width" : 60.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "审批意见",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-25-n26",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "审批意见"
+    }
+  }, {
+    "id" : "v-28-n29",
+    "type" : "textarea",
+    "left" : 744.0,
+    "top" : 270.0,
+    "width" : 654.0,
+    "height" : 96.0,
+    "rotate" : 0.0,
+    "name" : "请输入审批意见",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-25-n26",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入审批意见",
+      "placeholder" : "请输入审批意见"
+    }
+  }, {
+    "id" : "v-29-n30",
+    "type" : "text",
+    "left" : 744.0,
+    "top" : 404.0,
+    "width" : 120.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "审批人：李经理",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-25-n26",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "审批人：李经理"
+    }
+  }, {
+    "id" : "v-30-n31",
+    "type" : "flex",
+    "left" : 24.0,
+    "top" : 592.0,
+    "width" : 144.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-31-n32",
+    "type" : "button",
+    "left" : 24.0,
+    "top" : 592.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "同意",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-30-n31",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "同意",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-32-n33",
+    "type" : "button",
+    "left" : 100.0,
+    "top" : 592.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "驳回",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-30-n31",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "驳回",
+      "size" : "md"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

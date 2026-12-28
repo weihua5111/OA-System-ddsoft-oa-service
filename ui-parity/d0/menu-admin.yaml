@@ -1,0 +1,67 @@
+suite: menu-admin-parity
+version: "1.0.0"
+feature: MENU-ADMIN
+task: MENU-ADMIN-01
+classic:
+  route: /menu-admin/home
+  component: src/views/_common/menu-admin/Home/index.vue
+cases:
+  - id: parity-type-list
+    classic: POST /fe/sys/menu/getMenuType
+    action: menu.type.list
+    assert: [object_fields_equal, read_only_no_event]
+  - id: parity-type-list-v2
+    classic: POST /fe/sys/menu/v2/getMenuType
+    action: menu.type.list
+    assert: [object_fields_equal, read_only_no_event]
+  - id: parity-node-list
+    classic: GET /fe/sys/menu/getMenuByMenuType
+    action: menu.node.list
+    assert: [object_fields_equal, big_id_to_string, extend_data_merged]
+  - id: parity-node-all
+    classic: GET /fe/sys/menu/getAllMenus
+    action: menu.node.list
+    assert: [object_fields_equal, cache_used]
+  - id: parity-type-save
+    classic: POST /fe/sys/menu/addMenuType
+    action: menu.type.save
+    assert: [object_fields_equal, name_unique, event_present:MenuTypeSaved, confirm_required]
+  - id: parity-type-save-admin
+    classic: POST/PUT /fe/admin/sys/menuType
+    action: menu.type.save
+    assert: [object_fields_equal, name_unique, event_present:MenuTypeSaved, confirm_required]
+  - id: parity-type-copy
+    classic: GET /fe/sys/menu/copyAddMenuType
+    action: menu.type.copy
+    assert: [object_fields_equal, nodes_copied, event_present:MenuTypeCopied, confirm_required]
+  - id: parity-type-set-default
+    classic: PUT /fe/sys/menu/setDefaultMenuType
+    action: menu.type.set-default
+    assert: [object_fields_equal, single_default, event_present:MenuTypeDefaultChanged, confirm_required]
+  - id: parity-type-delete
+    classic: POST /fe/sys/menu/delMenuType
+    action: menu.type.delete
+    assert: [object_fields_equal, soft_delete, event_present:MenuTypeDeleted, human_approval_required]
+  - id: parity-node-save
+    classic: POST /fe/sys/menu/save
+    action: menu.node.save
+    assert: [object_fields_equal, extend_upsert, event_present:MenuNodeSaved, confirm_required]
+  - id: parity-node-save-admin
+    classic: POST/PUT /fe/admin/sys/menu
+    action: menu.node.save
+    assert: [object_fields_equal, unique_checks, event_present:MenuNodeSaved, confirm_required]
+  - id: parity-node-sort
+    classic: POST /fe/sys/menu/updateSort
+    action: menu.node.sort
+    assert: [object_fields_equal, cache_evict, event_present:MenuNodeSortChanged, confirm_required]
+  - id: parity-node-delete
+    classic: POST /fe/sys/menu/delMenu
+    action: menu.node.delete
+    assert: [object_fields_equal, soft_delete, event_present:MenuNodeDeleted, human_approval_required]
+  - id: cross-tenant-menu-denied
+    action: menu.node.list
+    subject: { userId: 2, tenantId: "100001", superAdmin: false }
+    expect: { denied: true, errorCode: MENU_FORBIDDEN, crossTenantRows: 0 }
+  - id: l4-agent-denied
+    action: menu.type.delete
+    expect: { agentAllowed: false, requiresHumanApproval: true }

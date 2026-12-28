@@ -1,0 +1,50 @@
+{
+  "startedAt": "2026-12-28T04:50:06.147Z",
+  "steps": {
+    "panelLoading": {
+      "seen": true,
+      "text": "AI 助手面板加载中，请稍候…"
+    },
+    "panelAfterLoad": {
+      "workbench": true,
+      "panelLoading": false,
+      "panelError": false
+    },
+    "modelError": {
+      "modelError": true,
+      "text": "AI 模型列表加载失败：Request failed with status code 500 重试",
+      "retryModels": true,
+      "modelUnavailable": false,
+      "generateDisabled": true,
+      "attemptsDuringError": 3
+    },
+    "modelReloading": {
+      "modelLoading": true,
+      "text": "正在加载可用 AI 模型…",
+      "modelError": false
+    },
+    "modelsLoaded": {
+      "options": [
+        {
+          "v": "vision-primary-deepseek-v4.1-flash-1214",
+          "t": "aliyun-dashscope / deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1214"
+        },
+        {
+          "v": "dashscope-kernel-20261225085310",
+          "t": "aliyun-dashscope / deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1214"
+        },
+        {
+          "v": "gs02-live-model-20261225100237",
+          "t": "aliyun-dashscope / deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1214"
+        }
+      ],
+      "count": 3,
+      "modelLoading": false,
+      "modelError": false,
+      "modelUnavailable": false
+    }
+  },
+  "errors": [],
+  "ok": true,
+  "finishedAt": "2026-12-28T04:50:22.627Z"
+}

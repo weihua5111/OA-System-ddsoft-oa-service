@@ -1,0 +1,259 @@
+{
+  "task": "STUDIO-BE-02",
+  "base": "<OA_AI_BASE>",
+  "measuredAt": "2026-12-26T22:43:42+08:00",
+  "tag": "1226224342",
+  "paths": [
+    {
+      "kind": "rest",
+      "draftId": "4",
+      "pageId": "8100000000000002321",
+      "requestKey": "studio-rest-apply-1226224342",
+      "rollbackRequestKey": "studio-rest-apply-1226224342-rollback",
+      "cases": [
+        {
+          "name": "rest_apply_pending_hitl",
+          "ok": true,
+          "detail": "http=200 code=500 status=PENDING_CONFIRMATION hitlId=117 confirmCodePresent=True"
+        },
+        {
+          "name": "rest_apply_hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED hitlId=117"
+        },
+        {
+          "name": "rest_apply_success",
+          "ok": true,
+          "detail": "code=200 status=APPLIED events=['StudioAiDraftApplied'] invocationId=3185 revision=2"
+        },
+        {
+          "name": "rest_rollback_pending_hitl",
+          "ok": true,
+          "detail": "code=500 status=PENDING_CONFIRMATION hitlId=118 confirmCodePresent=True"
+        },
+        {
+          "name": "rest_rollback_hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED"
+        },
+        {
+          "name": "rest_rollback_success",
+          "ok": true,
+          "detail": "code=200 status=REVERTED events=['StudioAiDraftReverted'] invocationId=3186 revision=3"
+        }
+      ],
+      "status": "passed",
+      "revisionAfterApply": "2"
+    },
+    {
+      "kind": "action",
+      "draftId": "5",
+      "pageId": "8100000000000002322",
+      "requestKey": "studio-action-apply-1226224342",
+      "rollbackRequestKey": "studio-action-apply-1226224342-rollback",
+      "cases": [
+        {
+          "name": "action_apply_pending_hitl",
+          "ok": true,
+          "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=119 confirmCodePresent=True"
+        },
+        {
+          "name": "action_apply_hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED hitlId=119"
+        },
+        {
+          "name": "action_apply_success",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS events=['StudioAiDraftApplied'] invocationId=3187 revision=2"
+        },
+        {
+          "name": "action_rollback_pending_hitl",
+          "ok": true,
+          "detail": "code=200 status=PENDING_CONFIRMATION hitlId=120 confirmCodePresent=True"
+        },
+        {
+          "name": "action_rollback_hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED"
+        },
+        {
+          "name": "action_rollback_success",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS events=['StudioAiDraftReverted'] invocationId=3188 revision=3"
+        }
+      ],
+      "status": "passed",
+      "revisionAfterApply": "2"
+    }
+  ],
+  "dbChecks": [
+    {
+      "name": "rest_draft_reverted_and_page_restored",
+      "ok": true,
+      "detail": "draft.status=REVERTED page.revision=3 versions=2 nodeRemoved=True"
+    },
+    {
+      "name": "action_draft_reverted_and_page_restored",
+      "ok": true,
+      "detail": "draft.status=REVERTED page.revision=3 versions=2 nodeRemoved=True"
+    },
+    {
+      "name": "four_successful_invocations",
+      "ok": true,
+      "detail": "keys=['studio-rest-apply-1226224342', 'studio-rest-apply-1226224342-rollback', 'studio-action-apply-1226224342', 'studio-action-apply-1226224342-rollback'] rows=[('studio-rest-apply-1226224342', 'studio.ai.draft.apply', 'SUCCESS', 'studio-rest'), ('studio-rest-apply-1226224342-rollback', 'studio.ai.draft.rollback', 'SUCCESS', 'studio-rest'), ('studio-action-apply-1226224342', 'studio.ai.draft.apply', 'SUCCESS', 'ai-assistant'), ('studio-action-apply-1226224342-rollback', 'studio.ai.draft.rollback', 'SUCCESS', 'ai-assistant')]"
+    },
+    {
+      "name": "outbox_eventid_correlationid_match_100pct",
+      "ok": true,
+      "detail": "matched=4/4 uniqueEventIds=4/4"
+    }
+  ],
+  "outbox": {
+    "table": "sys_event_outbox",
+    "total": 4,
+    "matched": 4,
+    "matchRate": 1.0,
+    "events": [
+      {
+        "eventId": "ded4ab36-dddd-40c0-b147-1d59f0f9e7a4",
+        "eventType": "StudioAiDraftApplied",
+        "correlationId": "studio-rest-apply-1226224342",
+        "aggregateType": "StudioAiDraft",
+        "aggregateId": "4",
+        "payloadAction": "studio.ai.draft.apply",
+        "payloadRequestKey": "studio-rest-apply-1226224342",
+        "payloadCaller": "studio-rest",
+        "payloadAgent": false
+      },
+      {
+        "eventId": "3efd8964-6832-4571-b7cc-3e6a8312d20b",
+        "eventType": "StudioAiDraftReverted",
+        "correlationId": "studio-rest-apply-1226224342-rollback",
+        "aggregateType": "StudioAiDraft",
+        "aggregateId": "4",
+        "payloadAction": "studio.ai.draft.rollback",
+        "payloadRequestKey": "studio-rest-apply-1226224342-rollback",
+        "payloadCaller": "studio-rest",
+        "payloadAgent": false
+      },
+      {
+        "eventId": "47c500e9-e311-45e6-9f0e-de9ed591c41d",
+        "eventType": "StudioAiDraftApplied",
+        "correlationId": "studio-action-apply-1226224342",
+        "aggregateType": "StudioAiDraft",
+        "aggregateId": "5",
+        "payloadAction": "studio.ai.draft.apply",
+        "payloadRequestKey": "studio-action-apply-1226224342",
+        "payloadCaller": "ai-assistant",
+        "payloadAgent": false
+      },
+      {
+        "eventId": "aa151d04-bdd6-43cc-92a5-970ef60862db",
+        "eventType": "StudioAiDraftReverted",
+        "correlationId": "studio-action-apply-1226224342-rollback",
+        "aggregateType": "StudioAiDraft",
+        "aggregateId": "5",
+        "payloadAction": "studio.ai.draft.rollback",
+        "payloadRequestKey": "studio-action-apply-1226224342-rollback",
+        "payloadCaller": "ai-assistant",
+        "payloadAgent": false
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "rest_apply_pending_hitl",
+      "ok": true,
+      "detail": "http=200 code=500 status=PENDING_CONFIRMATION hitlId=117 confirmCodePresent=True"
+    },
+    {
+      "name": "rest_apply_hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED hitlId=117"
+    },
+    {
+      "name": "rest_apply_success",
+      "ok": true,
+      "detail": "code=200 status=APPLIED events=['StudioAiDraftApplied'] invocationId=3185 revision=2"
+    },
+    {
+      "name": "rest_rollback_pending_hitl",
+      "ok": true,
+      "detail": "code=500 status=PENDING_CONFIRMATION hitlId=118 confirmCodePresent=True"
+    },
+    {
+      "name": "rest_rollback_hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED"
+    },
+    {
+      "name": "rest_rollback_success",
+      "ok": true,
+      "detail": "code=200 status=REVERTED events=['StudioAiDraftReverted'] invocationId=3186 revision=3"
+    },
+    {
+      "name": "action_apply_pending_hitl",
+      "ok": true,
+      "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=119 confirmCodePresent=True"
+    },
+    {
+      "name": "action_apply_hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED hitlId=119"
+    },
+    {
+      "name": "action_apply_success",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS events=['StudioAiDraftApplied'] invocationId=3187 revision=2"
+    },
+    {
+      "name": "action_rollback_pending_hitl",
+      "ok": true,
+      "detail": "code=200 status=PENDING_CONFIRMATION hitlId=120 confirmCodePresent=True"
+    },
+    {
+      "name": "action_rollback_hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED"
+    },
+    {
+      "name": "action_rollback_success",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS events=['StudioAiDraftReverted'] invocationId=3188 revision=3"
+    },
+    {
+      "name": "rest_draft_reverted_and_page_restored",
+      "ok": true,
+      "detail": "draft.status=REVERTED page.revision=3 versions=2 nodeRemoved=True"
+    },
+    {
+      "name": "action_draft_reverted_and_page_restored",
+      "ok": true,
+      "detail": "draft.status=REVERTED page.revision=3 versions=2 nodeRemoved=True"
+    },
+    {
+      "name": "four_successful_invocations",
+      "ok": true,
+      "detail": "keys=['studio-rest-apply-1226224342', 'studio-rest-apply-1226224342-rollback', 'studio-action-apply-1226224342', 'studio-action-apply-1226224342-rollback'] rows=[('studio-rest-apply-1226224342', 'studio.ai.draft.apply', 'SUCCESS', 'studio-rest'), ('studio-rest-apply-1226224342-rollback', 'studio.ai.draft.rollback', 'SUCCESS', 'studio-rest'), ('studio-action-apply-1226224342', 'studio.ai.draft.apply', 'SUCCESS', 'ai-assistant'), ('studio-action-apply-1226224342-rollback', 'studio.ai.draft.rollback', 'SUCCESS', 'ai-assistant')]"
+    },
+    {
+      "name": "outbox_eventid_correlationid_match_100pct",
+      "ok": true,
+      "detail": "matched=4/4 uniqueEventIds=4/4"
+    }
+  ],
+  "totalCases": 16,
+  "passedCases": 16,
+  "status": "passed",
+  "measurement": "真实 HTTP 调用 Studio REST 兼容入口与 /action/invoke 两条写路径（经 HITL 确认后凭 confirmCode 重放），并对真实 PostgreSQL 校验草稿状态、页面恢复、版本快照、调用单与 sys_event_outbox 的 event_id/correlation_id/payload 匹配",
+  "cleanup": {
+    "sys_action_hitl": 4,
+    "sys_event_outbox": 4,
+    "sys_action_invocation": 4,
+    "studio_version": 4,
+    "studio_ai_draft": 2,
+    "studio_page": 2,
+    "studio_project": 1
+  }
+}

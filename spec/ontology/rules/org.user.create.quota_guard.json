@@ -1,0 +1,116 @@
+{
+  "rule": "org.user.create.quota_guard",
+  "version": "1.0.0",
+  "display_name": "新增用户名额与唯一性守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "tenant.accountBalance",
+    "userName",
+    "phonenumber",
+    "email",
+    "confirmation"
+  ],
+  "condition": "org.user.create invoked",
+  "consequences": [
+    {
+      "require_permission": "system:user:add"
+    },
+    {
+      "require": [
+        "tenant.accountBalance",
+        "confirmation"
+      ]
+    },
+    {
+      "require_non_empty": "userName"
+    }
+  ],
+  "priority": 95,
+  "owner": "org-platform-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:user:add"
+          ]
+        },
+        "tenant": {
+          "accountBalance": true
+        },
+        "userName": "alice",
+        "phonenumber": "13800000001",
+        "email": "a@example.com",
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:user:add"
+          ]
+        },
+        "tenant": {
+          "accountBalance": false
+        },
+        "userName": "alice",
+        "phonenumber": "13800000001",
+        "email": "a@example.com",
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": []
+        },
+        "tenant": {
+          "accountBalance": true
+        },
+        "userName": "alice",
+        "phonenumber": "13800000001",
+        "email": "a@example.com",
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:user:add"
+          ]
+        },
+        "tenant": {
+          "accountBalance": true
+        },
+        "userName": "",
+        "phonenumber": "13800000001",
+        "email": "a@example.com",
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "0.0.0",
+    "strategy": "回退名额守卫规则并重跑规则测试"
+  }
+}

@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioPreferenceApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
@@ -26,6 +28,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioPreferenceController {
 
     private final StudioPreferenceApplicationService studioPreferenceService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /** 读取当前用户全部偏好 */
     @GetMapping("/user")
@@ -36,7 +39,15 @@ public class StudioPreferenceController {
     /** 增量写入当前用户偏好 */
     @PostMapping("/user")
     public R<Void> batchSaveUser(@RequestBody Map<String, String> prefs) {
-        studioPreferenceService.batchSaveUserPreferences(prefs);
+        // 20261227-chenweihua：保存用户偏好统一委派 Action Gateway（studio.preference.user.save），
+        // 与 AI 原生路径共用同一 Policy / 幂等 / HITL / Outbox / 审计链。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("preferences", new LinkedHashMap<>(prefs == null ? Map.of() : prefs));
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.preference.user.save", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 
@@ -67,7 +78,15 @@ public class StudioPreferenceController {
             log.warn("[StudioPreference] 无效的项目ID: {}", projectId);
             return R.fail("项目ID格式错误");
         }
-        studioPreferenceService.batchSaveProjectPreferences(longProjectId, prefs);
+        // 20261227-chenweihua：保存项目偏好统一委派 Action Gateway（studio.preference.project.save）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("projectId", String.valueOf(longProjectId));
+        args.put("preferences", new LinkedHashMap<>(prefs == null ? Map.of() : prefs));
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.preference.project.save", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 }

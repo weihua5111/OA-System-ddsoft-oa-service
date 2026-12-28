@@ -28,7 +28,12 @@
       "given": {
         "subject.permissions": [
           "system:config:edit"
-        ]
+        ],
+        "config": {
+          "sections": [
+            "recent"
+          ]
+        }
       },
       "expect": {
         "allowed": true
@@ -36,7 +41,12 @@
     },
     {
       "given": {
-        "subject.permissions": []
+        "subject.permissions": [],
+        "config": {
+          "sections": [
+            "recent"
+          ]
+        }
       },
       "expect": {
         "allowed": false

@@ -1,0 +1,70 @@
+{
+  "startedAt": "2026-12-27T20:09:31.097Z",
+  "url": "https://www.iana.org",
+  "steps": [
+    {
+      "at": "2026-12-27T20:10:08.157Z",
+      "name": "url-clone-submitted"
+    },
+    {
+      "at": "2026-12-27T20:10:45.779Z",
+      "name": "url-clone-done",
+      "done": true,
+      "state": {
+        "statusText": "生成完成",
+        "runId": "runId 8e864341-10c2-4de3-ba72-9c4516dae725",
+        "degraded": "",
+        "errorCode": "",
+        "errorText": "",
+        "sirMeta": "",
+        "comparePresent": true,
+        "compareText": "并排对比视口1440 · 桌面768 · 平板390 · 手机参考网址https://www.iana.org/https://www.iana.org/ 模式 DOM_PLUS_VLM生成页面视口 1440px · 只读预览 后端本次 run 未返回可渲染预览（无 previewToken / 草稿 HTML），无法在 iframe 中渲染生成页；以下为结构化结果摘要。  状态 SUCCEEDED · 模式 DOM_PLUS_VLM   · 节点 38 Catalog 映射 34/34（覆盖率 100.0%）  SSIM 0.856 → 0.856 · 轮次 0差异高亮 SSIM 0.856 → 0.856 · 已收敛 · threshold-reached· 渲染 playwright后端未返回视觉 diff 轮次（可能未开启预览渲染或渲染失败），不伪造差异高亮。区块级操作共 5 项（来自映射类型 / 未映射元素 / diff 命中节点）frame × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 flex × 3 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 text × 29 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 card × 4 已映射Catalog 映射",
+        "applyUnavailable": "本次克隆 run 未创建草稿（后端仅返回结构化摘要，无 draftId），无法经 studio.ai.draft.apply 应用；不会伪造成功。",
+        "applyDisabled": true,
+        "rollbackDisabled": true
+      }
+    }
+  ],
+  "assertions": {
+    "inputDisabled": false,
+    "invalidValidation": "仅支持 http / https 协议（URL_SCHEME_NOT_ALLOWED）",
+    "validValidation": "",
+    "submitDisabled": false,
+    "cloneDone": true,
+    "cloneState": {
+      "statusText": "生成完成",
+      "runId": "runId 8e864341-10c2-4de3-ba72-9c4516dae725",
+      "degraded": "",
+      "errorCode": "",
+      "errorText": "",
+      "sirMeta": "",
+      "comparePresent": true,
+      "compareText": "并排对比视口1440 · 桌面768 · 平板390 · 手机参考网址https://www.iana.org/https://www.iana.org/ 模式 DOM_PLUS_VLM生成页面视口 1440px · 只读预览 后端本次 run 未返回可渲染预览（无 previewToken / 草稿 HTML），无法在 iframe 中渲染生成页；以下为结构化结果摘要。  状态 SUCCEEDED · 模式 DOM_PLUS_VLM   · 节点 38 Catalog 映射 34/34（覆盖率 100.0%）  SSIM 0.856 → 0.856 · 轮次 0差异高亮 SSIM 0.856 → 0.856 · 已收敛 · threshold-reached· 渲染 playwright后端未返回视觉 diff 轮次（可能未开启预览渲染或渲染失败），不伪造差异高亮。区块级操作共 5 项（来自映射类型 / 未映射元素 / diff 命中节点）frame × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 flex × 3 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 text × 29 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 card × 4 已映射Catalog 映射",
+      "applyUnavailable": "本次克隆 run 未创建草稿（后端仅返回结构化摘要，无 draftId），无法经 studio.ai.draft.apply 应用；不会伪造成功。",
+      "applyDisabled": true,
+      "rollbackDisabled": true
+    }
+  },
+  "requests": [
+    {
+      "at": "2026-12-27T20:09:35.323Z",
+      "method": "GET",
+      "url": "/dev-api/studio/ai/url/config"
+    },
+    {
+      "at": "2026-12-27T20:10:08.156Z",
+      "method": "POST",
+      "url": "/dev-api/studio/ai/url/clone",
+      "body": "{\"url\":\"https://www.iana.org/\",\"generateDraftPreview\":true,\"multiViewport\":true,\"projectId\":\"2136374347903791105\",\"pageId\":\"2136374348373553154\"}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/fe09-url-valid.png",
+    "D:/dev/.tmp-fe-p3/shots/fe09-url-clone-result.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-27T20:10:45.779Z"
+}

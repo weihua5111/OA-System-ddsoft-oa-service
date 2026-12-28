@@ -1,0 +1,15 @@
+{
+  "term": "carousel_style",
+  "version": "1.0.0",
+  "display_name": "轮播样式",
+  "definition": "轮播图展示样式枚举：1-通栏轮播，2-多图网格，3-普通轮播，4-图文网格；样式 2 与 4 使用 gridColumns 指定网格列数",
+  "synonyms": [
+    "展示样式",
+    "轮播类型"
+  ],
+  "metric_refs": [],
+  "related_object_types": [
+    "Carousel"
+  ],
+  "owner": "portal-team"
+}

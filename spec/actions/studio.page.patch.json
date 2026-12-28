@@ -1,7 +1,7 @@
 {
   "action": "studio.page.patch",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "差量保存设计页面",
   "business_definition": "按节点 id 合并页面补丁（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_page content patched by studio.page.patch",
-    "emit D3StudioSaved"
+    "emit StudioPagePatched"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioPagePatched"
   ],
   "audit": {
     "required": true,

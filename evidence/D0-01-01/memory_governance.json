@@ -1,0 +1,61 @@
+{
+  "task": "D0-01-01",
+  "check": "N-07-MEMORY-KNOWLEDGE",
+  "feature": "PLATFORM-TENANT-GOVERNANCE",
+  "status": "passed",
+  "agent": "tenant-governance-assistant",
+  "memory_scope": {
+    "mode": "session_scoped_no_persistent_cross_tenant_memory",
+    "persistent_memory_written": false,
+    "description": "租户治理助手不写入长期对话记忆；会话内仅保留当前 run 的意图/槽位以完成单次动作编排，会话结束即失效",
+    "forbidden_content": [
+      "租户初始管理员密码",
+      "联系人手机号明文",
+      "session token",
+      "跨租户查询结果缓存"
+    ]
+  },
+  "knowledge_scopes": {
+    "tenant-governance-contract": {
+      "source": "spec/ontology/Tenant.json、TenantPackage.json、TenantQuota.json + spec/actions/platform.*.json",
+      "tenant_scoped": false,
+      "content": "对象/动作/事件/策略契约说明"
+    },
+    "tenant-quota-policy": {
+      "source": "spec/policies/platform.*.json + spec/ontology/rules/tenant.*.json",
+      "tenant_scoped": false,
+      "content": "配额取值约束、默认租户保护、切换前置条件"
+    },
+    "tenant-package-catalog": {
+      "source": "sys_tenant_package 只读投影（不落地向量库）",
+      "tenant_scoped": true,
+      "content": "套餐菜单目录，查询结果按调用者权限裁剪"
+    }
+  },
+  "ttl": {
+    "session_memory": "run 结束即清除（0 留存）",
+    "audit_and_outbox_events": "365 天（spec/events/Tenant*.json retention_days=365）",
+    "quota_cache": "由 TenantQuotaUpdated 事件刷新，无独立长期记忆存储",
+    "knowledge_snapshot": "随契约版本发布刷新，不缓存租户业务数据"
+  },
+  "tenantIsolation": {
+    "events": "ai_outbox_event 记录 tenantId（目标租户）+ operatorTenantId（操作者租户），partition_key=tenant:{tenantId}",
+    "reads": "跨租户治理读需 system:tenant:query 且手机号脱敏；Context Envelope 只携带当前租户上下文，不跨租户注入其他租户数据",
+    "writes": "TenantGovernanceActionService 强制超级管理员 + 操作者租户上下文非空（TENANT_CONTEXT_MISSING），跨租户调用经 checkTenantAllowed 限制",
+    "knowledge": "knowledge_scopes 不含租户私有对话内容；tenant-package-catalog 按调用者数据范围裁剪"
+  },
+  "deletionPolicy": {
+    "memory": "会话/运行结束时删除会话态记忆，无持久化删除队列需求",
+    "outboxEvents": "按 retention_days=365 过期清理；审计账本按平台审计保留策略执行",
+    "knowledge": "契约/规则变更随版本发布替换旧快照；不含用户可删除的自由文本知识",
+    "pii": "contactUserName/contactPhone 等 PII 不进入记忆与知识范围，仅按动作产出脱敏展示"
+  },
+  "references": [
+    "spec/agents/tenant-governance-assistant.json (memory_scope/knowledge_scopes)",
+    "spec/events/TenantCreated.json .. TenantQuotaUpdated.json (retention_days=365)",
+    "spec/ontology/Tenant.json (pii flags)",
+    "docs/ai-native/d0-01-01-tenant-quota.md"
+  ],
+  "measurement": "设计声明（attestation）：依据 Agent Manifest memory_scope/knowledge_scopes、事件 retention_days 与对象 PII 标记核对；无自动推导来源，按 N-07 要求人工声明并由评审确认",
+  "timestamp": "2026-12-28T00:22:17+08:00"
+}

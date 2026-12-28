@@ -1,0 +1,1045 @@
+{
+  "taskId": "STUDIO-AI-24-S1",
+  "startedAt": "2026-12-27T15:23:32.253Z",
+  "finishedAt": "2026-12-27T15:23:57.235Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "fixtureRef": "fx-url-1440-light",
+  "executablePath": "C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe",
+  "results": [
+    {
+      "id": "url-mui-text-field",
+      "sourceUrl": "https://mui.com/material-ui/react-text-field/",
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      },
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://mui.com/material-ui/react-text-field/",
+        "title": "React Text Field component - Material UI",
+        "h1": "Text Field",
+        "headings": [
+          "Text Field",
+          "Basic TextField",
+          "Form props",
+          "Controlling the HTML input",
+          "Validation",
+          "Multiline",
+          "Select",
+          "Icons"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T15:23:49.231Z"
+      },
+      "captureError": null,
+      "assetPath": "assets/url-mui-text-field-v1.png",
+      "assetBytes": 124057,
+      "assetSha256": "1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "diagnostics": {
+        "counts": {
+          "h1": 1,
+          "h2": 22,
+          "h3": 8,
+          "input": 93,
+          "textarea": 29,
+          "select": 6,
+          "button": 320,
+          "table": 0,
+          "tr": 0,
+          "th": 0,
+          "td": 0,
+          "nav": 3,
+          "aside": 4,
+          "pre": 21,
+          "code": 128,
+          "a": 229,
+          "img": 3,
+          "svg": 296,
+          "checkbox": 0,
+          "roleTab": 0,
+          "roleNavigation": 0,
+          "ariaHiddenFalseForm": 15
+        },
+        "visibleTexts": [
+          {
+            "tag": "a",
+            "text": "🚀 Material UI and MUI X v9 are out! Check out the announcement blogpost."
+          },
+          {
+            "tag": "button",
+            "text": "Search… Ctrl+K"
+          },
+          {
+            "tag": "button",
+            "text": "Material UI"
+          },
+          {
+            "tag": "button",
+            "text": "v9.6.0"
+          },
+          {
+            "tag": "li",
+            "text": "Getting started"
+          },
+          {
+            "tag": "a",
+            "text": "Getting started"
+          },
+          {
+            "tag": "a",
+            "text": "Components"
+          },
+          {
+            "tag": "li",
+            "text": "All components"
+          },
+          {
+            "tag": "a",
+            "text": "All components"
+          },
+          {
+            "tag": "li",
+            "text": "Autocomplete"
+          },
+          {
+            "tag": "a",
+            "text": "Autocomplete"
+          },
+          {
+            "tag": "li",
+            "text": "Button"
+          },
+          {
+            "tag": "a",
+            "text": "Button"
+          },
+          {
+            "tag": "li",
+            "text": "Button Group"
+          },
+          {
+            "tag": "a",
+            "text": "Button Group"
+          },
+          {
+            "tag": "li",
+            "text": "Checkbox"
+          },
+          {
+            "tag": "a",
+            "text": "Checkbox"
+          },
+          {
+            "tag": "li",
+            "text": "Floating Action Button"
+          },
+          {
+            "tag": "a",
+            "text": "Floating Action Button"
+          },
+          {
+            "tag": "li",
+            "text": "Number Field NEW"
+          },
+          {
+            "tag": "a",
+            "text": "Number Field NEW"
+          },
+          {
+            "tag": "li",
+            "text": "Radio Group"
+          },
+          {
+            "tag": "a",
+            "text": "Radio Group"
+          },
+          {
+            "tag": "li",
+            "text": "Rating"
+          },
+          {
+            "tag": "a",
+            "text": "Rating"
+          },
+          {
+            "tag": "li",
+            "text": "Select"
+          },
+          {
+            "tag": "a",
+            "text": "Select"
+          },
+          {
+            "tag": "li",
+            "text": "Slider"
+          },
+          {
+            "tag": "a",
+            "text": "Slider"
+          },
+          {
+            "tag": "li",
+            "text": "Switch"
+          },
+          {
+            "tag": "a",
+            "text": "Switch"
+          },
+          {
+            "tag": "li",
+            "text": "Text Field"
+          },
+          {
+            "tag": "a",
+            "text": "Text Field"
+          },
+          {
+            "tag": "li",
+            "text": "Transfer List"
+          },
+          {
+            "tag": "a",
+            "text": "Transfer List"
+          },
+          {
+            "tag": "li",
+            "text": "Toggle Button"
+          },
+          {
+            "tag": "a",
+            "text": "Toggle Button"
+          },
+          {
+            "tag": "li",
+            "text": "DATA DISPLAY Avatar Badge Chip Divider Icons Material Icons List Table Tooltip Typography"
+          },
+          {
+            "tag": "li",
+            "text": "Avatar"
+          },
+          {
+            "tag": "a",
+            "text": "Avatar"
+          },
+          {
+            "tag": "li",
+            "text": "Badge"
+          },
+          {
+            "tag": "a",
+            "text": "Badge"
+          },
+          {
+            "tag": "li",
+            "text": "Chip"
+          },
+          {
+            "tag": "a",
+            "text": "Chip"
+          },
+          {
+            "tag": "li",
+            "text": "Divider"
+          },
+          {
+            "tag": "a",
+            "text": "Divider"
+          },
+          {
+            "tag": "li",
+            "text": "Icons"
+          },
+          {
+            "tag": "a",
+            "text": "Icons"
+          },
+          {
+            "tag": "li",
+            "text": "Material Icons"
+          },
+          {
+            "tag": "a",
+            "text": "Material Icons"
+          },
+          {
+            "tag": "li",
+            "text": "List"
+          },
+          {
+            "tag": "a",
+            "text": "List"
+          },
+          {
+            "tag": "li",
+            "text": "Table"
+          },
+          {
+            "tag": "a",
+            "text": "Table"
+          },
+          {
+            "tag": "li",
+            "text": "Tooltip"
+          },
+          {
+            "tag": "a",
+            "text": "Tooltip"
+          },
+          {
+            "tag": "li",
+            "text": "Typography"
+          },
+          {
+            "tag": "a",
+            "text": "Typography"
+          },
+          {
+            "tag": "h1",
+            "text": "Text Field"
+          },
+          {
+            "tag": "a",
+            "text": "Design and Development tips in your inbox. Every weekday."
+          },
+          {
+            "tag": "a",
+            "text": "ads via Carbon"
+          },
+          {
+            "tag": "li",
+            "text": "View as Markdown"
+          },
+          {
+            "tag": "a",
+            "text": "View as Markdown"
+          },
+          {
+            "tag": "li",
+            "text": "Feedback"
+          },
+          {
+            "tag": "a",
+            "text": "Feedback"
+          },
+          {
+            "tag": "li",
+            "text": "Bundle size"
+          },
+          {
+            "tag": "a",
+            "text": "Bundle size"
+          },
+          {
+            "tag": "li",
+            "text": "Source"
+          },
+          {
+            "tag": "a",
+            "text": "Source"
+          },
+          {
+            "tag": "li",
+            "text": "Material Design"
+          },
+          {
+            "tag": "a",
+            "text": "Material Design"
+          },
+          {
+            "tag": "li",
+            "text": "Figma"
+          },
+          {
+            "tag": "a",
+            "text": "Figma"
+          },
+          {
+            "tag": "li",
+            "text": "Sketch"
+          },
+          {
+            "tag": "a",
+            "text": "Sketch"
+          },
+          {
+            "tag": "h2",
+            "text": "Basic TextField"
+          },
+          {
+            "tag": "a",
+            "text": "Basic TextField"
+          },
+          {
+            "tag": "label",
+            "text": "Outlined"
+          },
+          {
+            "tag": "label",
+            "text": "Filled"
+          },
+          {
+            "tag": "label",
+            "text": "Standard"
+          },
+          {
+            "tag": "button",
+            "text": "Edit in Chat"
+          },
+          {
+            "tag": "button",
+            "text": "Expand code"
+          },
+          {
+            "tag": "label",
+            "text": "Edit code"
+          },
+          {
+            "tag": "p",
+            "text": "CONTENTS"
+          },
+          {
+            "tag": "li",
+            "text": "Basic TextField"
+          },
+          {
+            "tag": "li",
+            "text": "Form props"
+          },
+          {
+            "tag": "a",
+            "text": "Form props"
+          },
+          {
+            "tag": "li",
+            "text": "Controlling the HTML input"
+          },
+          {
+            "tag": "a",
+            "text": "Controlling the HTML input"
+          },
+          {
+            "tag": "li",
+            "text": "Validation"
+          },
+          {
+            "tag": "a",
+            "text": "Validation"
+          },
+          {
+            "tag": "li",
+            "text": "Multiline"
+          },
+          {
+            "tag": "a",
+            "text": "Multiline"
+          },
+          {
+            "tag": "li",
+            "text": "Icons Input Adornments"
+          },
+          {
+            "tag": "li",
+            "text": "Input Adornments"
+          },
+          {
+            "tag": "a",
+            "text": "Input Adornments"
+          },
+          {
+            "tag": "li",
+            "text": "Sizes"
+          },
+          {
+            "tag": "a",
+            "text": "Sizes"
+          },
+          {
+            "tag": "li",
+            "text": "Margin"
+          },
+          {
+            "tag": "a",
+            "text": "Margin"
+          },
+          {
+            "tag": "li",
+            "text": "Full width"
+          },
+          {
+            "tag": "a",
+            "text": "Full width"
+          },
+          {
+            "tag": "li",
+            "text": "Uncontrolled vs. Controlled"
+          },
+          {
+            "tag": "a",
+            "text": "Uncontrolled vs. Controlled"
+          },
+          {
+            "tag": "li",
+            "text": "Components"
+          },
+          {
+            "tag": "li",
+            "text": "Inputs"
+          },
+          {
+            "tag": "a",
+            "text": "Inputs"
+          },
+          {
+            "tag": "li",
+            "text": "Color"
+          },
+          {
+            "tag": "a",
+            "text": "Color"
+          },
+          {
+            "tag": "li",
+            "text": "Customization Using the styled API Using the theme style overrides API Autofill styles"
+          },
+          {
+            "tag": "a",
+            "text": "Customization"
+          },
+          {
+            "tag": "li",
+            "text": "Using the styled API"
+          },
+          {
+            "tag": "a",
+            "text": "Using the styled API"
+          },
+          {
+            "tag": "li",
+            "text": "Using the theme style overrides API"
+          },
+          {
+            "tag": "a",
+            "text": "Using the theme style overrides API"
+          },
+          {
+            "tag": "li",
+            "text": "Autofill styles"
+          },
+          {
+            "tag": "a",
+            "text": "Autofill styles"
+          },
+          {
+            "tag": "li",
+            "text": "useFormControl"
+          },
+          {
+            "tag": "a",
+            "text": "useFormControl"
+          },
+          {
+            "tag": "li",
+            "text": "Limitations Shrink Floating label type=\"number\" Helper text"
+          },
+          {
+            "tag": "a",
+            "text": "Limitations"
+          },
+          {
+            "tag": "li",
+            "text": "Shrink"
+          },
+          {
+            "tag": "a",
+            "text": "Shrink"
+          },
+          {
+            "tag": "li",
+            "text": "Floating label"
+          },
+          {
+            "tag": "a",
+            "text": "Floating label"
+          },
+          {
+            "tag": "li",
+            "text": "type=\"number\""
+          },
+          {
+            "tag": "a",
+            "text": "type=\"number\""
+          },
+          {
+            "tag": "li",
+            "text": "Helper text"
+          },
+          {
+            "tag": "a",
+            "text": "Helper text"
+          },
+          {
+            "tag": "h2",
+            "text": "Cookie preferences"
+          },
+          {
+            "tag": "button",
+            "text": "Allow analytics"
+          },
+          {
+            "tag": "button",
+            "text": "Essential only"
+          }
+        ]
+      },
+      "durationMs": 17002
+    },
+    {
+      "id": "url-chakra-table",
+      "sourceUrl": "https://chakra-ui.com/docs/components/table",
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      },
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://chakra-ui.com/docs/components/table",
+        "title": "Table | Chakra UI",
+        "h1": "Table",
+        "headings": [
+          "Table",
+          "Usage",
+          "Examples",
+          "Products",
+          "Props",
+          "Explorer",
+          "Component Anatomy"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T15:23:54.782Z"
+      },
+      "captureError": null,
+      "assetPath": "assets/url-chakra-table-v1.png",
+      "assetBytes": 146900,
+      "assetSha256": "f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "diagnostics": {
+        "counts": {
+          "h1": 1,
+          "h2": 6,
+          "h3": 18,
+          "input": 12,
+          "textarea": 0,
+          "select": 0,
+          "button": 74,
+          "table": 23,
+          "tr": 176,
+          "th": 73,
+          "td": 479,
+          "nav": 4,
+          "aside": 2,
+          "pre": 3,
+          "code": 51,
+          "a": 191,
+          "img": 0,
+          "svg": 70,
+          "checkbox": 12,
+          "roleTab": 36,
+          "roleNavigation": 0,
+          "ariaHiddenFalseForm": 0
+        },
+        "visibleTexts": [
+          {
+            "tag": "p",
+            "text": "Build faster with Premium Chakra UI Components 💎"
+          },
+          {
+            "tag": "a",
+            "text": "Learn more"
+          },
+          {
+            "tag": "a",
+            "text": "Skip to Content"
+          },
+          {
+            "tag": "a",
+            "text": "Docs"
+          },
+          {
+            "tag": "a",
+            "text": "Showcase"
+          },
+          {
+            "tag": "a",
+            "text": "Blog"
+          },
+          {
+            "tag": "a",
+            "text": "Guides"
+          },
+          {
+            "tag": "a",
+            "text": "Sponsor"
+          },
+          {
+            "tag": "button",
+            "text": "3.38.0"
+          },
+          {
+            "tag": "button",
+            "text": "Search... ⌘K"
+          },
+          {
+            "tag": "a",
+            "text": "Get Started"
+          },
+          {
+            "tag": "a",
+            "text": "Components"
+          },
+          {
+            "tag": "a",
+            "text": "Utilities"
+          },
+          {
+            "tag": "a",
+            "text": "Charts"
+          },
+          {
+            "tag": "a",
+            "text": "Styling"
+          },
+          {
+            "tag": "a",
+            "text": "Theming"
+          },
+          {
+            "tag": "a",
+            "text": "Skeleton"
+          },
+          {
+            "tag": "a",
+            "text": "Spinner"
+          },
+          {
+            "tag": "a",
+            "text": "Status"
+          },
+          {
+            "tag": "a",
+            "text": "Toast"
+          },
+          {
+            "tag": "a",
+            "text": "Avatar"
+          },
+          {
+            "tag": "a",
+            "text": "Badge"
+          },
+          {
+            "tag": "a",
+            "text": "Card"
+          },
+          {
+            "tag": "a",
+            "text": "Clipboard"
+          },
+          {
+            "tag": "a",
+            "text": "Image"
+          },
+          {
+            "tag": "a",
+            "text": "Data List"
+          },
+          {
+            "tag": "a",
+            "text": "Icon"
+          },
+          {
+            "tag": "a",
+            "text": "Marquee"
+          },
+          {
+            "tag": "a",
+            "text": "QR Code"
+          },
+          {
+            "tag": "a",
+            "text": "Stat"
+          },
+          {
+            "tag": "a",
+            "text": "Table"
+          },
+          {
+            "tag": "a",
+            "text": "Tag"
+          },
+          {
+            "tag": "a",
+            "text": "Timeline"
+          },
+          {
+            "tag": "a",
+            "text": "LocaleProvider"
+          },
+          {
+            "tag": "a",
+            "text": "FormatNumber"
+          },
+          {
+            "tag": "a",
+            "text": "FormatByte"
+          },
+          {
+            "tag": "a",
+            "text": "Checkmark"
+          },
+          {
+            "tag": "a",
+            "text": "ClientOnly"
+          },
+          {
+            "tag": "h1",
+            "text": "Table"
+          },
+          {
+            "tag": "p",
+            "text": "Used to display data in a tabular format."
+          },
+          {
+            "tag": "a",
+            "text": "Source"
+          },
+          {
+            "tag": "a",
+            "text": "Storybook"
+          },
+          {
+            "tag": "a",
+            "text": "Recipe"
+          },
+          {
+            "tag": "a",
+            "text": "Agent Skills"
+          },
+          {
+            "tag": "button",
+            "text": "Copy Page"
+          },
+          {
+            "tag": "button",
+            "text": "Preview"
+          },
+          {
+            "tag": "button",
+            "text": "Code"
+          },
+          {
+            "tag": "button",
+            "text": "Stackblitz"
+          },
+          {
+            "tag": "th",
+            "text": "Product"
+          },
+          {
+            "tag": "th",
+            "text": "Category"
+          },
+          {
+            "tag": "th",
+            "text": "Price"
+          },
+          {
+            "tag": "td",
+            "text": "Laptop"
+          },
+          {
+            "tag": "td",
+            "text": "Electronics"
+          },
+          {
+            "tag": "td",
+            "text": "999.99"
+          },
+          {
+            "tag": "td",
+            "text": "Coffee Maker"
+          },
+          {
+            "tag": "td",
+            "text": "Home Appliances"
+          },
+          {
+            "tag": "td",
+            "text": "49.99"
+          },
+          {
+            "tag": "td",
+            "text": "Desk Chair"
+          },
+          {
+            "tag": "td",
+            "text": "Furniture"
+          },
+          {
+            "tag": "td",
+            "text": "150"
+          },
+          {
+            "tag": "td",
+            "text": "Smartphone"
+          },
+          {
+            "tag": "td",
+            "text": "799.99"
+          },
+          {
+            "tag": "td",
+            "text": "Headphones"
+          },
+          {
+            "tag": "td",
+            "text": "Accessories"
+          },
+          {
+            "tag": "td",
+            "text": "199.99"
+          },
+          {
+            "tag": "h2",
+            "text": "Usage"
+          },
+          {
+            "tag": "a",
+            "text": "Usage"
+          },
+          {
+            "tag": "p",
+            "text": "On this page"
+          },
+          {
+            "tag": "a",
+            "text": "Examples"
+          },
+          {
+            "tag": "a",
+            "text": "Sizes"
+          },
+          {
+            "tag": "a",
+            "text": "Variants"
+          },
+          {
+            "tag": "a",
+            "text": "Striped"
+          },
+          {
+            "tag": "a",
+            "text": "Caption"
+          },
+          {
+            "tag": "a",
+            "text": "Caption Top"
+          },
+          {
+            "tag": "a",
+            "text": "Column Border"
+          },
+          {
+            "tag": "a",
+            "text": "Overflow"
+          },
+          {
+            "tag": "a",
+            "text": "Sticky Header"
+          },
+          {
+            "tag": "a",
+            "text": "Sticky Column"
+          },
+          {
+            "tag": "a",
+            "text": "Sticky Header and Column"
+          },
+          {
+            "tag": "a",
+            "text": "Highlight on Hover"
+          },
+          {
+            "tag": "a",
+            "text": "Pagination"
+          },
+          {
+            "tag": "a",
+            "text": "Selection"
+          },
+          {
+            "tag": "a",
+            "text": "Action Bar"
+          },
+          {
+            "tag": "a",
+            "text": "Column Group"
+          },
+          {
+            "tag": "a",
+            "text": "Native Mode"
+          },
+          {
+            "tag": "a",
+            "text": "TanStack Table"
+          },
+          {
+            "tag": "a",
+            "text": "Props"
+          },
+          {
+            "tag": "a",
+            "text": "Root"
+          },
+          {
+            "tag": "a",
+            "text": "Explorer"
+          },
+          {
+            "tag": "a",
+            "text": "Edit page on GitHub"
+          }
+        ]
+      },
+      "durationMs": 5522
+    }
+  ]
+}

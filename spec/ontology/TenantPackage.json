@@ -68,7 +68,8 @@
     "TenantPackageSynced"
   ],
   "context_providers": [
-    "platform.package.context.standard"
+    "platform.package.context.standard",
+    "platform.package.menu.context"
   ],
   "relations": [
     {

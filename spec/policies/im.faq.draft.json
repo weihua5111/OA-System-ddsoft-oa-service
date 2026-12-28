@@ -1,0 +1,11 @@
+{
+  "policy": "im.faq.draft",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiFaq"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'portal:layout:query' && !input.blocked",
+  "require": [],
+  "deny_message": "当前用户无权起草 FAQ 答案草稿或输入已被敏感规则拦截",
+  "audit": true
+}

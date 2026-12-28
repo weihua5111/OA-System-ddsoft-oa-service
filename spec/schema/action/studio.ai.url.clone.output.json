@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "runId",
+    "status"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"]
+    },
+    "requestedUrl": {
+      "type": "string"
+    },
+    "finalUrl": {
+      "type": "string"
+    },
+    "modelKey": {
+      "type": ["string", "null"]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["DOM_ONLY", "DOM_PLUS_VLM"]
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "nodeCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mapping": {
+      "type": "object"
+    },
+    "diff": {
+      "type": "object"
+    },
+    "multiViewport": {
+      "type": "object"
+    },
+    "perception": {
+      "type": "object"
+    },
+    "fidelity": {
+      "type": "object"
+    },
+    "fidelityJudge": {
+      "type": "object"
+    },
+    "usage": {
+      "type": "object"
+    },
+    "latencyMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errorCode": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": true
+}

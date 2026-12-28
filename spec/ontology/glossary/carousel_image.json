@@ -1,0 +1,18 @@
+{
+  "term": "carousel_image",
+  "version": "1.0.0",
+  "display_name": "轮播图图片",
+  "definition": "归属某个轮播图的单张图片项，含图片地址、描述、跳转链接、打开方式与排序号，对应 sys_carousel_image 记录",
+  "synonyms": [
+    "轮播图片",
+    "轮播项"
+  ],
+  "metric_refs": [
+    "carousel.image_count"
+  ],
+  "related_object_types": [
+    "CarouselImage",
+    "Carousel"
+  ],
+  "owner": "portal-team"
+}

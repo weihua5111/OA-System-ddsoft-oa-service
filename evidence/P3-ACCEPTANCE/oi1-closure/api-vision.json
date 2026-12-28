@@ -1,0 +1,22 @@
+{
+  "base": "http://127.0.0.1:8083",
+  "at": "2026-12-28T03:41:12.396Z",
+  "pageId": "2136374348373553154",
+  "projectId": "2136374347903791105",
+  "assetId": "2137393338768097282",
+  "runId": "5a04d61f-cfbd-4f41-8d03-89488a03b66a",
+  "draftId": "30",
+  "previewToken": "<redacted:len=32>",
+  "sirSections": 1,
+  "documentPresent": true,
+  "nodeCount": "20",
+  "preview": {
+    "first": 200,
+    "second": 200,
+    "sameHtml": true,
+    "htmlLength": 5637,
+    "csp": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; script-src ",
+    "hasScript": false
+  },
+  "draftError": null
+}

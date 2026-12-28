@@ -1,0 +1,102 @@
+{
+  "task": "STUDIO-BE-05",
+  "kind": "browser_e2e_real_backend",
+  "startedAt": "2026-12-27T05:53:06.873Z",
+  "editorUrl": "http://localhost:9527/studio/editor/2136374347903791105",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [],
+  "assertions": [
+    {
+      "name": "run_completed_without_exception",
+      "pass": false,
+      "detail": "page.waitForSelector: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.studio-app') to be visible\u001b[22m\n\n    at D:\\dev\\.tmp-be05-e2e.cjs:84:16"
+    }
+  ],
+  "screenshots": [
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-error.png"
+  ],
+  "consoleErrors": [
+    "[request] GET /system/loginSettings -> timeout timeout of 10000ms exceeded",
+    "[request] POST /auth/login -> timeout timeout of 10000ms exceeded",
+    "[request] GET /system/loginSettings -> timeout timeout of 10000ms exceeded",
+    "[request] GET /auth/tenant/list -> timeout timeout of 10000ms exceeded",
+    "[request] GET /auth/code -> timeout timeout of 10000ms exceeded",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "[request] GET /system/loginSettings -> 500 Request failed with status code 500",
+    "[request] GET /system/loginSettings -> 500 Request failed with status code 500",
+    "[request] GET /system/loginSettings -> 500 Request failed with status code 500",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "[request] GET /auth/tenant/list -> 500 Request failed with status code 500",
+    "[request] GET /auth/tenant/list -> 500 Request failed with status code 500",
+    "[request] GET /auth/tenant/list -> 500 Request failed with status code 500",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "[request] GET /auth/code -> 500 Request failed with status code 500",
+    "[request] GET /auth/code -> 500 Request failed with status code 500",
+    "[request] GET /auth/code -> 500 Request failed with status code 500"
+  ],
+  "pageErrors": [],
+  "failedResponses": [
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/system/loginSettings",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/auth/tenant/list",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/auth/code",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/system/loginSettings",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/auth/tenant/list",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/auth/code",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/system/loginSettings",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/auth/tenant/list",
+      "method": "GET"
+    },
+    {
+      "status": 500,
+      "url": "http://localhost:9527/dev-api/auth/code",
+      "method": "GET"
+    }
+  ],
+  "checks": {},
+  "error": "page.waitForSelector: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.studio-app') to be visible\u001b[22m\n\n    at D:\\dev\\.tmp-be05-e2e.cjs:84:16",
+  "failed": true,
+  "finishedAt": "2026-12-27T05:55:07.914Z",
+  "consoleErrorCount": 23,
+  "pageErrorCount": 0,
+  "failedResponseCount": 9,
+  "passedAssertions": 0,
+  "totalAssertions": 1,
+  "status": "failed"
+}

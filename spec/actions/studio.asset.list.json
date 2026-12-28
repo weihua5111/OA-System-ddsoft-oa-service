@@ -1,7 +1,7 @@
 {
   "action": "studio.asset.list",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "设计素材列表",
   "business_definition": "查询指定设计项目的素材（校验项目成员权限）",
   "capability_type": "QUERY",

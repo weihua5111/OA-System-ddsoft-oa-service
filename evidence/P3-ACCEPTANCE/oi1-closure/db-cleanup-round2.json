@@ -1,0 +1,291 @@
+{
+  "cleanedAt": "2026-12-28T13:27:18.411978",
+  "projectId": 2136374347903791105,
+  "pageId": 2136374348373553154,
+  "method": "exact-id attribution cleanup (round 2); concurrent-session rows preserved",
+  "baselineReference": {
+    "preRunPage": {
+      "revision": 6,
+      "length": 1066,
+      "sha256": "2dc2dfe4e664e0731c36a9b9eb86a5a3ad575ce6ec2cae25cb613b1957ea0107",
+      "updateTime": "2026-12-28 13:10:09.946174"
+    },
+    "preRunCollabOp": {
+      "count": 48,
+      "maxId": 12539,
+      "maxSeq": 48
+    },
+    "baselineDraft": 1,
+    "baselineGeneration": 0,
+    "baselineVisionAsset": 0,
+    "preExistingVersionKept": 2137337571205693441
+  },
+  "deleted": {
+    "fe_ai_audit_log": 55,
+    "audit_operation_log": 55,
+    "sys_action_hitl": 24,
+    "sys_action_invocation": 31,
+    "sys_event_outbox": 22,
+    "sys_ops_action_event": 4,
+    "sys_model_decision": 6,
+    "sys_model_usage": 6,
+    "studio_ai_draft": 5,
+    "studio_ai_generation": 6,
+    "studio_version": 8,
+    "studio_collab_op": 4,
+    "studio_page_restore": 1,
+    "studio_collab_snapshot_restore": 1
+  },
+  "deletedIds": {
+    "draft": [
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "generation": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "invocation": [
+      5485,
+      5486,
+      5488,
+      5572,
+      5573,
+      5574,
+      5575,
+      5576,
+      5577,
+      5578,
+      5579,
+      5580,
+      5581,
+      5582,
+      5583,
+      5584,
+      5585,
+      5589,
+      5590,
+      5678,
+      5679,
+      5680,
+      5687,
+      5765,
+      5766,
+      6469,
+      6470,
+      6471,
+      6472,
+      6473,
+      6474
+    ],
+    "hitl": [
+      670,
+      671,
+      723,
+      724,
+      725,
+      726,
+      727,
+      728,
+      729,
+      730,
+      731,
+      732,
+      733,
+      734,
+      735,
+      788,
+      789,
+      791,
+      843,
+      844,
+      845,
+      846,
+      847,
+      848
+    ],
+    "outbox": [
+      2250,
+      2251,
+      2252,
+      2253,
+      2254,
+      2255,
+      2256,
+      2257,
+      2258,
+      2259,
+      2262,
+      2263,
+      2264,
+      2267,
+      2268,
+      2269,
+      2270,
+      2271,
+      2272,
+      2273,
+      2274,
+      2275
+    ],
+    "ops": [
+      1647,
+      1648,
+      1649,
+      1838
+    ],
+    "decision": [
+      180,
+      181,
+      182,
+      183,
+      184,
+      185
+    ],
+    "usage": [
+      1425,
+      1426,
+      1427,
+      1428,
+      1429,
+      1618
+    ],
+    "version": [
+      "2137410407609884673",
+      "2137410782517747714",
+      "2137410936788443137",
+      "2137415776268668930",
+      "2137418521755226113",
+      "2137419243544612865",
+      "2137419421022392322",
+      "2137419421450211330"
+    ],
+    "collabOp": [
+      12540,
+      12541,
+      12542,
+      12543
+    ]
+  },
+  "post": {
+    "draft": [
+      "1",
+      "1"
+    ],
+    "generation": [
+      "0",
+      "None"
+    ],
+    "version_global": [
+      "793",
+      "2137337571205693441"
+    ],
+    "version_target_project": [
+      "9",
+      "2137337571205693441"
+    ],
+    "projects": "39",
+    "pages": "246",
+    "vision_asset": "0",
+    "collab_op_target": [
+      "48",
+      "12539",
+      "48"
+    ],
+    "collab_snapshot_target": [
+      "48",
+      "2026-12-28 13:10:04.867501"
+    ],
+    "page": {
+      "revision": 6,
+      "length": 1066,
+      "sha256": "2dc2dfe4e664e0731c36a9b9eb86a5a3ad575ce6ec2cae25cb613b1957ea0107",
+      "update_time": "2026-12-28 13:10:09.946174"
+    },
+    "target_versions": [
+      {
+        "id": "2136374378895503361",
+        "label": "自动保存",
+        "createTime": "2026-12-25 16:11:58.474546"
+      },
+      {
+        "id": "2136374820455051266",
+        "label": "S6双轨验收版本",
+        "createTime": "2026-12-25 16:13:43.788049"
+      },
+      {
+        "id": "2136374916684967938",
+        "label": "恢复前自动存档",
+        "createTime": "2026-12-25 16:14:06.728696"
+      },
+      {
+        "id": "2136382616785383426",
+        "label": "应用前快照 · AI 应用：人工确认",
+        "createTime": "2026-12-25 16:44:42.591174"
+      },
+      {
+        "id": "2136382617171259394",
+        "label": "AI 应用：人工确认",
+        "createTime": "2026-12-25 16:44:42.669916"
+      },
+      {
+        "id": "2136382641980567554",
+        "label": "自动保存",
+        "createTime": "2026-12-25 16:44:48.581023"
+      },
+      {
+        "id": "2136383657874550786",
+        "label": "自动保存",
+        "createTime": "2026-12-25 16:48:50.791267"
+      },
+      {
+        "id": "2137258925329645570",
+        "label": "自动保存",
+        "createTime": "2026-12-28 02:46:50.801458"
+      },
+      {
+        "id": "2137337571205693441",
+        "label": "自动保存",
+        "createTime": "2026-12-28 07:59:21.42887"
+      }
+    ],
+    "collab_snapshot_components": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b"
+    ],
+    "ours_left": {
+      "draft": 0,
+      "generation": 0,
+      "version": 0,
+      "invocation": 0,
+      "hitl": 0,
+      "outbox": 0,
+      "ops": 0,
+      "decision": 0,
+      "usage": 0,
+      "fe_ai_audit_studio_windows": 0,
+      "audit_ours": 0,
+      "collab_op": 0
+    }
+  },
+  "residualOwnedZero": true,
+  "externalPreserved": {
+    "outboxKnowledgeExpiryNotDeleted": [
+      2260,
+      2261,
+      2265,
+      2266
+    ],
+    "preExistingVersionNotDeleted": 2137337571205693441,
+    "note": "并发会话（r3/r3perf/r3smoke 等 classic 调用）在 13:18-13:25 持续写入 sys_action_invocation、sys_model_usage、sys_ops_action_event、audit_operation_log 等表；本轮只删除精确归因于 Studio 验证会话的行，保留并发会话产生的其余行。"
+  },
+  "collabSnapshotUpdateTimeNote": "collab_snapshot.update_time 恢复为 seq=48 末次操作 create_time（原始精确时间戳未预采集）。"
+}

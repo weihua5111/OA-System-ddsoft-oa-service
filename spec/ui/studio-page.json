@@ -1,0 +1,79 @@
+{
+  "uiSchemaId": "studio-page",
+  "version": "1.0.0",
+  "featureId": "STUDIO-PAGE",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "StudioPage",
+    "metrics": ["studio.page.count", "studio.page.recycled_count"],
+    "terms": ["studio_page"]
+  },
+  "fallback": {
+    "classicRoute": "/studio/editor/:projectId",
+    "component": "src/views/studio/editor/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "studio.page.list",
+      "columns": ["id", "projectId", "pageName", "sortOrder", "status", "updatedAt"]
+    },
+    {
+      "type": "DiffPreview",
+      "source": "studio.page.detail",
+      "fields": ["content"]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "studio.page.list",
+        "studio.page.detail",
+        "studio.page.create",
+        "studio.page.update",
+        "studio.version.list",
+        "studio.comment.list",
+        "studio.event.list",
+        "studio.view.get"
+      ]
+    },
+    {
+      "type": "ConfirmCard",
+      "actions": [
+        "studio.page.patch",
+        "studio.page.create",
+        "studio.page.update",
+        "studio.version.create",
+        "studio.version.restore",
+        "studio.comment.add",
+        "studio.comment.update",
+        "studio.comment.delete",
+        "studio.event.save",
+        "studio.view.save"
+      ]
+    },
+    {
+      "type": "StatusChip",
+      "source": "studio.page.detail",
+      "field": "status"
+    }
+  ],
+  "bindings": {
+    "query": "studio.page.list",
+    "detail": "studio.page.detail",
+    "create": "studio.page.create",
+    "patch": "studio.page.patch",
+    "update": "studio.page.update",
+    "versionList": "studio.version.list",
+    "versionCreate": "studio.version.create",
+    "versionRestore": "studio.version.restore",
+    "commentList": "studio.comment.list",
+    "commentAdd": "studio.comment.add",
+    "commentUpdate": "studio.comment.update",
+    "commentDelete": "studio.comment.delete",
+    "eventList": "studio.event.list",
+    "eventSave": "studio.event.save",
+    "viewGet": "studio.view.get",
+    "viewSave": "studio.view.save",
+    "fallback": "/studio/editor/:projectId"
+  }
+}

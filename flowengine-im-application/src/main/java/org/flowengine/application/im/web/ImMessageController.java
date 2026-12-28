@@ -83,8 +83,12 @@ public class ImMessageController {
             }
             MessageDTO result = messageService.sendMessage(command);
             return R.ok(result);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            // 业务拒绝（拒收/禁言/重复请求等）是客户端侧结果，记 WARN 即可，避免按服务端故障记 ERROR
+            log.warn("[Message] 发送消息被拒绝: {}", e.getMessage());
+            return R.fail("发送消息失败: " + e.getMessage());
         } catch (Exception e) {
-            log.error("[Message] 发送消息失败: {}", e.getMessage());
+            log.error("[Message] 发送消息失败: {}", e.getMessage(), e);
             return R.fail("发送消息失败: " + e.getMessage());
         }
     }

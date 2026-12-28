@@ -46,6 +46,12 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- 流程运行层真实 PostgreSQL 集成测试（WorkflowRuntimeRealDbCapabilityTest）需要 JDBC 驱动，仅测试范围 -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

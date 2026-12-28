@@ -1,0 +1,322 @@
+{
+  "task": "STUDIO-AI-09",
+  "taskId": "STUDIO-AI-09",
+  "status": "passed_with_notes",
+  "date": "2026-12-27",
+  "verifiedAt": "2026-12-27T21:15:00+08:00",
+  "worker": "Worker (STUDIO-AI-09 WP1/WP2 后端实现)",
+  "scope": {
+    "plan": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md（STUDIO-AI-09 卡片 / §4.3 / §4.4 / §5.2 / §6.2-6.6）",
+    "inScope": [
+      "WP1：草稿目标类型扩展（PAGE_PATCH / NEW_PAGE / NEW_PROJECT）与 studio.ai.draft.apply 语义扩展",
+      "WP1：NEW_PAGE/NEW_PROJECT 草稿应用同事务创建项目/页面 + 写入 UI Document + 版本快照 + 页面跳转事件（全部复用既有领域服务）",
+      "WP1：批量模块生成（pages + events 输出格式解析/逐页校验/草稿落库）与模板/Block 起点入参（templateId/blockId）",
+      "WP1：studio_ai_draft 迁移 V20270214_03（target_type + project_id/page_id 可空）与幂等回滚 + 真实 PG 事务内验证",
+      "WP2：studio.ai.generation.list / detail / cancel Action 契约四件套（action + policy + input/output schema + 事件契约与 schema + 网关执行扩展 + 能力/ontology 登记）",
+      "测试、spec_lint、evidence 证据"
+    ],
+    "outOfScopeRespected": [
+      "未改 ai/catalog/**、ai/design/**、ai/validation/**、ai/gateway/**、ai/context/**、ai/vision/**、domain/vision/**",
+      "未改 flowengine-modules/flowengine-system/**、flowengine-workai-*/**、pom.xml、docs/ai-native/*.md、既有已应用迁移、spec/studio/generation-protocol/v2.json",
+      "未改既有 OaActionGatewayImpl（新增独立 Bean 实现 ActionExecutorExtension）",
+      "未做任何 git 写操作（commit/stash/checkout/reset/clean）"
+    ]
+  },
+  "deliverables": [
+    {
+      "name": "WP1 领域模型与仓储",
+      "paths": [
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/DraftTargetType.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/DraftPagePlan.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/DraftNavigationEvent.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/model/entity/StudioAiDraft.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/repository/StudioAiDraftRepository.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioAiDraftPO.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiDraftConverter.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiDraftRepositoryImpl.java"
+      ]
+    },
+    {
+      "name": "WP1 草稿应用服务（新建目标 + 批量模块）",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiDraftApplicationService.java"
+      ]
+    },
+    {
+      "name": "WP1 生成编排扩展（目标推导/模块解析/校验/草稿/归属查询）",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunCommand.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationOutputParser.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java"
+      ]
+    },
+    {
+      "name": "WP2 控制器与 Action 网关执行扩展",
+      "paths": [
+        "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java",
+        "flowengine-server/src/main/java/org/flowengine/web/service/StudioAiGenerationActionExtension.java"
+      ]
+    },
+    {
+      "name": "WP2 Action 契约（action/policy/schema/event/ontology/registry）",
+      "paths": [
+        "spec/ontology/StudioAiGeneration.json",
+        "spec/ontology/StudioAiDraft.json",
+        "spec/actions/studio.ai.generation.list.json",
+        "spec/actions/studio.ai.generation.detail.json",
+        "spec/actions/studio.ai.generation.cancel.json",
+        "spec/policies/studio.ai.generation.list.json",
+        "spec/policies/studio.ai.generation.detail.json",
+        "spec/policies/studio.ai.generation.cancel.json",
+        "spec/schema/action/studio.ai.generation.list.input.json",
+        "spec/schema/action/studio.ai.generation.list.output.json",
+        "spec/schema/action/studio.ai.generation.detail.input.json",
+        "spec/schema/action/studio.ai.generation.detail.output.json",
+        "spec/schema/action/studio.ai.generation.cancel.input.json",
+        "spec/schema/action/studio.ai.generation.cancel.output.json",
+        "spec/events/StudioAiGenerationCancelled.json",
+        "spec/schema/event/studioaigenerationcancelled.json",
+        "spec/features/registry.json"
+      ]
+    },
+    {
+      "name": "DDL 迁移与回滚（真实 PG 事务内验证）",
+      "paths": [
+        "script/ddl/postgresql/migrations/V20270214_03__studio_ai_draft_target.sql",
+        "script/ddl/postgresql/rollbacks/V20270214_03__studio_ai_draft_target__down.sql"
+      ]
+    },
+    {
+      "name": "测试",
+      "paths": [
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiTargetDraftApplicationServiceTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationTargetTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationTestSupport.java",
+        "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiGenerationControllerTest.java"
+      ]
+    },
+    {
+      "name": "证据文件",
+      "paths": [
+        "evidence/STUDIO-AI-09/summary.json",
+        "evidence/STUDIO-AI-09/ddl-verify.py",
+        "evidence/STUDIO-AI-09/ddl-verify.log",
+        "evidence/STUDIO-AI-09/mvn-targeted-tests.log",
+        "evidence/STUDIO-AI-09/mvn-studio-tests.log",
+        "evidence/STUDIO-AI-09/mvn-server-compile.log",
+        "evidence/STUDIO-AI-09/spec-lint.log"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "WP1-AC1",
+      "criterion": "草稿支持 NEW_PAGE / NEW_PROJECT 目标类型，应用时同事务创建项目/页面 + 写入 UI Document + 版本快照",
+      "result": "passed",
+      "evidence": [
+        "DraftTargetType（PAGE_PATCH/NEW_PAGE/NEW_PROJECT）+ StudioAiDraft.targetType + 迁移 V20270214_03（target_type varchar(16) NOT NULL DEFAULT 'PAGE_PATCH'，project_id/page_id 允许 NULL）",
+        "StudioAiDraftApplicationService.createTargetDraft：Catalog 归一每页节点为画布节点、校验页面 key/事件引用，落 previewJson（pages/events/startPoint）；不创建项目/页面",
+        "applyOwned 分支 NEW_PROJECT/NEW_PAGE：StudioProjectApplicationService.createOwned（建默认画布+首屏）→ 首屏复用 StudioPageApplicationService.updateOwned 写入文档、其余页 createOwned → 每页 StudioVersionApplicationService.createSnapshotOwned → StudioEventApplicationService.batchSaveOwned 落跳转事件 → markAppliedTarget CAS 回填 projectId/pageId/appliedRevision/appliedVersionId；CAS=0 抛异常整事务回滚",
+        "StudioAiTargetDraftApplicationServiceTest 6 用例：NEW_PROJECT 预览构造、NEW_PAGE 权限与输入校验、NEW_PROJECT 应用（项目/2 页/2 快照/1 导航事件映射 targetId=新建详情页 ID/CAS）、NEW_PAGE 应用、非创建人拒绝与 CAS 回滚、重复应用与无应用前快照回退拒绝"
+      ]
+    },
+    {
+      "id": "WP1-AC2",
+      "criterion": "批量模块生成（列表/详情/表单页并关联跳转事件）与模板/Block 起点",
+      "result": "passed",
+      "evidence": [
+        "GenerationOutputParser 支持 {\"pages\":[{key,name,role,nodes}],\"events\":[{from,nodeId,trigger,to}]}（页数≤20、每页节点≤80、事件≤100，key 唯一、from/to 必须存在，节点图/不安全内容校验逐页执行）；旧 {nodes:[...]} 与 ParseResult 双参构造完全兼容",
+        "StudioAiGenerationApplicationService：逐页 validatorPort.compileAndValidate，失败问题带 pages[i] 前缀汇总进入修复轮（≤2 轮）；NEW_* 草稿 payload targetType 如实输出；createTargetDraft 传 pages/events/templateId/blockId",
+        "GenerationRunCommand 末尾追加 targetType/projectName/projectType/templateId/blockId 并保留 16 参构造；目标推导规则：显式 targetType 优先 > pageId=PAGE_PATCH > intent=CREATE_PROJECT=NEW_PROJECT > projectId=NEW_PAGE > 不落草稿（既有 withoutPageId 用例无回归）",
+        "GenerationPromptBuilder：新建目标提示 pages/events 输出格式、项目名/类型、templateId/blockId 起点素材",
+        "StudioAiGenerationTargetTest 5 用例：NEW_PROJECT 模块生成（2 页+1 跳转事件入 draft）、NEW_PAGE 单页生成、坏页校验失败不落草稿且错误带 pages[1]、非法目标参数不调模型、run 归属查询/取消"
+      ]
+    },
+    {
+      "id": "WP2-AC3",
+      "criterion": "studio.ai.generation.list/detail/cancel Action 四件套 + 网关 + 能力登记",
+      "result": "passed_with_notes",
+      "evidence": [
+        "3 个 action manifest（list/detail 为 QUERY L0，cancel 为 COMMAND L2 requires_confirmation=true）、3 个 policy（condition+audit=true）、6 个 input/output schema、StudioAiGeneration ontology（states/transitions/properties pii-sentinel/context_providers）、事件 StudioAiGenerationCancelled + schema、registry 最小登记（object_types/actions/policies/events）",
+        "StudioAiGenerationActionExtension（flowengine-server 新 Bean 实现 ActionExecutorExtension，未改 OaActionGatewayImpl）承接 3 个 action，委派 StudioAiGenerationApplicationService.listRunsOwned/getRunOwned/cancelOwned（非管理员仅本人 run，越权明确失败）",
+        "StudioAiGenerationController：GET /runs、GET /runs/{runId}、POST /runs/{runId}/cancel 改为经 StudioWriteActionPort 走 Action 网关（与 /action/invoke 共用契约/Policy/幂等/HITL/审计/Outbox），失败如实返回回执；POST /run（SSE v2/v1）仍走应用服务",
+        "StudioAiGenerationControllerTest 7 用例（Action 网关委派与投影、PENDING/FAILED 回执、limit 夹紧、SSE v2/v1、AI_BUSY、非法参数）"
+      ]
+    },
+    {
+      "id": "WP2-AC4",
+      "criterion": "spec_lint PASS（无 error）与真实 DB 验证回滚",
+      "result": "passed",
+      "evidence": [
+        "py scripts/ai-native/spec_lint.py exit=0 PASS：objects=111 actions=362 events=159 policies=282 agents=3 ui=55 features=56（仅既有 WARN，无 error）",
+        "evidence/STUDIO-AI-09/ddl-verify.log：PostgreSQL 18.7 @ 127.0.0.1:5432/postgres 单连接单事务临时 schema，21 项全 PASS（列/默认值/可空/索引/COMMENT/迁移幂等/旧式默认 PAGE_PATCH/NEW_PROJECT NULL 行可插入/NEW_PAGE 可插入/markAppliedTarget CAS 回填/回滚移除列与索引且恢复 NOT NULL 并回填 0/回滚幂等），结尾 ROLLBACK 无 schema 漂移"
+      ]
+    },
+    {
+      "id": "WP2-AC5",
+      "criterion": "测试回归",
+      "result": "passed_with_notes",
+      "evidence": [
+        "定向回归 exit=0 BUILD SUCCESS：application 52（新增 StudioAiTargetDraftApplicationServiceTest 6 + StudioAiGenerationTargetTest 5；既有 AI-08 编排/解析/契约/校验 28 + 草稿 13 全绿），api 19（Controller 7 + RestActionDelegation 12）",
+        "全量四模块回归（mvn-studio-tests.log）：domain 43 / infrastructure 103 通过；application 376 中 8 failures + 1 error 全部位于 org.flowengine.studio.application.ai.context.*（并行任务 AI-13 的禁改域 ai/context/** 既有失败，与本次改动无关）；API 模块因 application 失败未进入测试阶段，已由上述定向回归覆盖本次受影响的 api 测试",
+        "flowengine-server 编译结果见 gates.mvn.serverCompile"
+      ]
+    }
+  ],
+  "gates": {
+    "spec_lint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "counts": {
+        "objects": 111,
+        "actions": 362,
+        "events": 159,
+        "policies": 282,
+        "agents": 3,
+        "ui": 55,
+        "features": 56
+      },
+      "notes": "仅既有 WARN（pending 项与本次无关）；未新增 error",
+      "log": "evidence/STUDIO-AI-09/spec-lint.log"
+    },
+    "ddl": {
+      "command": "py evidence/STUDIO-AI-09/ddl-verify.py",
+      "exitCode": 0,
+      "result": "RESULT: PASS (all DDL checks)",
+      "server": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) @ 127.0.0.1:5432/postgres",
+      "checks": 21,
+      "method": "单连接单事务 + 临时 schema，基线迁移 → V20270214_03 → 校验/幂等/样例数据/CAS 更新 → 回滚 → 回滚幂等，整体 ROLLBACK，共享库无变更",
+      "residual": 0,
+      "log": "evidence/STUDIO-AI-09/ddl-verify.log"
+    },
+    "mvn": {
+      "targeted": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test -Dtest=StudioAiTargetDraftApplicationServiceTest,StudioAiDraftApplicationServiceTest,StudioAiGenerationTargetTest,StudioAiGenerationApplicationServiceTest,GenerationOutputParserTest,GenerationProtocolContractTest,StrictGenerationValidatorAdapterTest,StudioAiGenerationControllerTest,StudioRestActionDelegationTest,StudioAiControllerTest -Dsurefire.failIfNoSpecifiedTests=false",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "applicationTests": 52,
+        "apiTests": 19,
+        "newTests": 11,
+        "breakdown": {
+          "StudioAiTargetDraftApplicationServiceTest": 6,
+          "StudioAiGenerationTargetTest": 5,
+          "StudioAiDraftApplicationServiceTest": 13,
+          "StudioAiGenerationApplicationServiceTest": 14,
+          "GenerationOutputParserTest": 3,
+          "GenerationProtocolContractTest": 5,
+          "StrictGenerationValidatorAdapterTest": 6,
+          "StudioAiGenerationControllerTest": 7,
+          "StudioRestActionDelegationTest": 12
+        },
+        "failures": 0,
+        "errors": 0,
+        "log": "evidence/STUDIO-AI-09/mvn-targeted-tests.log"
+      },
+      "fullStudio": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test",
+        "exitCode": 1,
+        "result": "BUILD FAILURE（仅 org.flowengine.studio.application.ai.context.* 失败：8 failures + 1 error）",
+        "moduleTotals": {
+          "flowengine-studio-domain": 43,
+          "flowengine-studio-infrastructure": 103,
+          "flowengine-studio-application": "376 tests / 8 failures / 1 error（全部在 ai.context.*，属并行任务 AI-13 禁改域）",
+          "flowengine-studio-api": "未执行（application 失败中断）"
+        },
+        "attribution": "失败类和失败断言全部位于 flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/*（CatalogRetrieverTest、GenerationCostTrackerTest、PageSummaryBuilderTest、PromptVersionRegistryTest、StudioContextAssemblerTest、VisualBudgetGuardTest），本次改动未触碰 ai/context/**；本次新增/修改测试均在定向回归中全绿",
+        "log": "evidence/STUDIO-AI-09/mvn-studio-tests.log"
+      },
+      "serverCompile": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-server -am -DskipTests compile",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS（152/152 模块，含 flowengine-server 与 StudioAiGenerationActionExtension）",
+        "failures": 0,
+        "errors": 0,
+        "log": "evidence/STUDIO-AI-09/mvn-server-compile.log"
+      }
+    }
+  },
+  "decisions": [
+    "NEW_PAGE/NEW_PROJECT 应用不生成“应用前快照”：新建对象无应用前状态，rollbackVersionId 置空；沿用既有 rollbackOwned 在缺少快照时明确拒绝（“缺少应用前快照，无法回退”），不在本次新增新建目标的一键回退。",
+    "项目/页面/版本/事件落库全部复用既有领域服务（StudioProjectApplicationService.createOwned、StudioPageApplicationService.createOwned/updateOwned、StudioVersionApplicationService.createSnapshotOwned、StudioEventApplicationService.batchSaveOwned），不新增直接 SQL 写入；所有步骤在 applyOwned 同一事务，CAS 失败抛异常回滚。",
+    "批量模块每页节点在草稿创建时再次经 StudioCatalogValidator 归一为画布 ComponentNode；跳转事件动作 JSON 复用前端既有 navigate 事件动作形状 [{id,type:'navigate',targetId}]，targetId 映射为新建页面 ID。",
+    "生成目标推导保持向后兼容：显式 targetType 优先；无 targetType 时 pageId→PAGE_PATCH、CREATE_PROJECT→NEW_PROJECT、projectId→NEW_PAGE；无 pageId 且无 projectId（既有 withoutPageIdSucceedsWithoutDraft）继续不落草稿。",
+    "server 侧新增独立 Bean StudioAiGenerationActionExtension 实现 ActionExecutorExtension，不修改 OaActionGatewayImpl；list/detail/cancel 控制器入口经 StudioWriteActionPort 委派 Action 网关。",
+    "spec/features/registry.json 仅最小登记（object_types/actions/policies/events），未改既有 gates 声明（自动校验结果不变，仅既有 pending/既有 WARN）。"
+  ],
+  "limitations": [
+    "冻结契约 spec/studio/generation-protocol/v2.json 中 draft 事件 payload 的 targetType enum 仅 ['PAGE_PATCH']；本次生成编排按事实输出 NEW_PAGE/NEW_PROJECT（truthful），未修改冻结文件；建议集成者后续扩展该 enum 或由投影层兼容。既有 PAGE_PATCH 协议契约测试全部通过。",
+    "flowengine-workai-* 属禁止修改域，未做 workai 侧运行时能力（OaWorkspaceCapabilities 等）登记；仅在 spec 侧完成 ontology/action/policy/schema/event/registry 登记。",
+    "旧 StudioAiController.toDraftView 未增加 targetType/projectName 字段（该控制器被并行 worker 修改中，避免冲突未触碰）；草稿实体/详情服务与 apply 输出已含 targetType 与 pages 结果，列表视图可按需由集成者补充。",
+    "新建目标应用不提供一键回退（无应用前快照）；如需回退需走项目/页面/版本既有能力手动处理。",
+    "生成编排 run 记录在 NEW_PROJECT 成功时不回填 projectId/pageId（新建项目在草稿应用阶段才创建），仅 draftId 关联；应用后可经草稿回查 projectId/pageId。",
+    "非管理员 run 列表采用仓储查询后按归属过滤，limit 上限下若混有多用户记录可能少于请求 limit（不泄露他人数据）。",
+    "全量 studio 回归被并行任务 AI-13 在 ai/context/** 的既有失败阻断（8 failures + 1 error），本次未触碰该禁改域；本次受影响测试由定向回归全部覆盖。"
+  ],
+  "notCompleted": [
+    "workai 侧运行时能力登记（禁改域）",
+    "v2.json draft targetType enum 扩展（冻结文件禁改，建议集成者处理）",
+    "新建目标草稿的一键回退语义（当前明确拒绝）"
+  ],
+  "blockers": [],
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-09/summary.json",
+    "evidence/STUDIO-AI-09/ddl-verify.py",
+    "evidence/STUDIO-AI-09/ddl-verify.log",
+    "evidence/STUDIO-AI-09/mvn-targeted-tests.log",
+    "evidence/STUDIO-AI-09/mvn-studio-tests.log",
+    "evidence/STUDIO-AI-09/mvn-server-compile.log",
+    "evidence/STUDIO-AI-09/spec-lint.log"
+  ],
+  "integratorVerification": {
+    "verifiedBy": "root integrator (MCode)",
+    "verifiedAt": "2026-12-27T21:31:00+08:00",
+    "result": "PASS_WITH_LIMITATIONS",
+    "checks": [
+      {
+        "name": "spec_lint",
+        "command": "py scripts/ai-native/spec_lint.py",
+        "exitCode": 0,
+        "result": "PASS objects=111 actions=362 events=159 policies=282 agents=3 ui=55 features=56 (既有 WARN，无 error)",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai09-spec-lint.log"
+      },
+      {
+        "name": "ddl-verify",
+        "command": "py evidence/STUDIO-AI-09/ddl-verify.py",
+        "exitCode": 0,
+        "result": "RESULT: PASS (all DDL checks) 21 项，单连接单事务临时 schema，整体 ROLLBACK，共享库无漂移",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai09-ddl-verify.log"
+      },
+      {
+        "name": "mvn-studio-4modules-full",
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS: flowengine-studio-domain 43 + flowengine-studio-infrastructure 103 + flowengine-studio-application 419 + flowengine-studio-api 57 = 622 tests, 0 failures, 0 errors, 0 skipped",
+        "log": "evidence/P2-ACCEPTANCE/integrator-studio-4modules-r2.log"
+      },
+      {
+        "name": "targeted-after-integrator-fixes",
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=GenerationProtocolContractTest,PromptVersionRegistryTest,StudioAiGenerationTargetTest,StudioAiGenerationControllerTest,StudioRestActionDelegationTest,StudioContextAssemblerTest,StudioAiOutputValidatorTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS: application 36 + api 19，0 failures（含 StudioAiGenerationTargetTest 5、GenerationProtocolContractTest 6、StudioAiGenerationControllerTest 7、StudioRestActionDelegationTest 12）",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai09-ai13-fixes.log"
+      }
+    ],
+    "integratorChanges": [
+      "spec/studio/generation-protocol/v2.json：draft payload targetType enum 由 ['PAGE_PATCH'] 扩展为 ['PAGE_PATCH','NEW_PAGE','NEW_PROJECT'] 并更新 description（关闭 deviation：编排按事实发 NEW_PAGE/NEW_PROJECT 而冻结契约未覆盖）",
+      "GenerationProtocolContractTest：新增 emittedNewTargetDraftEventsConformToContractSchemas，断言 NEW_PAGE / NEW_PROJECT 发出的全部事件（含 draft targetType）符合 v2 契约 schema（该类 5→6 用例）",
+      "StudioAiController.toDraftView：补 targetType（缺省 PAGE_PATCH）；projectId/pageId 为空时输出 null 而非字符串 \"null\"（关闭局限第 3 条）"
+    ],
+    "acceptedDeviations": [
+      "新建目标草稿应用无应用前快照（rollbackVersionId=null），rollbackOwned 缺快照明确拒绝（保留在 limitations）",
+      "workai 运行时能力登记未做（禁改域，仅 spec 侧登记）",
+      "NEW_PROJECT run 成功时不回填 projectId/pageId（草稿应用时才创建，仅 draftId 关联）",
+      "catalog/stat 限制内非管理员 run 列表过滤后可能少于 limit（不泄露他人数据）"
+    ],
+    "limitations": [
+      "applyOwned 的 NEW_PAGE/NEW_PROJECT 新建分支仅由单测（mock 领域服务）覆盖，尚未在真实 PG/事务下端到端执行创建项目/页面/快照/事件（列入 P2 出口门禁真实环境验收项）",
+      "批量模块页面/导航事件与前端跳转绑定未做浏览器 e2e（FE-04/FE-05 范围）"
+    ]
+  }
+}

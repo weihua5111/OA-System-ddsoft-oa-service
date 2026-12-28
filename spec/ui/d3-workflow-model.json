@@ -4,8 +4,8 @@
   "featureId": "D3-WORKFLOW-MODEL",
   "mode": "hybrid",
   "fallback": {
-    "classicRoute": "/d3/workflow-model",
-    "component": "src/views/d3/index.vue"
+    "classicRoute": "/workflow/workflow/definition",
+    "component": "src/views/_business/workflow/workflow/definition/index.vue"
   },
   "components": [
     {"type": "ActionBar", "actions": ["d30101.save", "d30101.publish"]},
@@ -14,6 +14,6 @@
   "bindings": {
     "save": "d30101.save",
     "publish": "d30101.publish",
-    "fallback": "/d3/workflow-model"
+    "fallback": "/workflow/workflow/definition"
   }
 }

@@ -18,6 +18,7 @@
     "emit Outbox event"
   ],
   "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接产生流程仿真/发布状态变更，采用人工审批与状态机幂等控制",
   "audience": [
     "tenant_operator"
   ],
@@ -45,5 +46,6 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": false,
+  "compensation": "runbook:spec/adr/ADR-009-流程域补偿Runbook.md#d30103.act"
 }

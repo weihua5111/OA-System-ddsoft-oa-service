@@ -46,5 +46,10 @@
   "notes": [
     "迁移已直接应用于本地库用于验证；后端下次启动时 Flyway 会再次执行同一幂等 SQL 并记录版本（0 行插入，不报错）",
     "写链路验证通过临时 Node 探针完成，探针脚本已在验证后删除"
-  ]
+  ],
+  "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "method": "真实运行证据复核：8083 真实 HTTP + PostgreSQL 验证 Action Manifest 注册/激活（total 319→320）、本体注册/激活、Agent Mesh 写入，并清理探针复核计数恢复（sys_action_invocation 0 条）；V20270212_03 迁移在实库应用 1 行（重复 0 行幂等）补齐 system:action:invoke 权限码；未改 Java 代码",
+  "gradedAt": "2026-12-26",
+  "gradedBy": "MiniMax Code 基于真实运行证据复核登记"
 }

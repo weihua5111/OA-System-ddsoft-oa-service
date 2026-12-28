@@ -1,0 +1,11 @@
+{
+  "policy": "im.monitoring.remove",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImUser"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'im:monitoring:manage' && actorId != targetUserId",
+  "require": ["hitl.confirmation"],
+  "deny_message": "当前用户无权移除 IM 会话监控或不能操作自己",
+  "audit": true
+}

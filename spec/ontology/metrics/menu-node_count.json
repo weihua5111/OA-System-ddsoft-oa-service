@@ -1,0 +1,55 @@
+{
+  "metric": "menu.node_count",
+  "version": "1.0.0",
+  "display_name": "菜单节点数",
+  "business_definition": "指定菜单类型（type）下未删除（del_flag='0'）的菜单节点（sys_menu）数量，用于菜单套规模与结构统计",
+  "formula": "count(sys_menu where tenant_id = :tenantId and type = :typeId and del_flag = '0')",
+  "grain": [
+    "tenant",
+    "menu_type"
+  ],
+  "dimensions": [
+    "tenantId",
+    "type",
+    "menuType"
+  ],
+  "source": {
+    "object_types": [
+      "MenuNode"
+    ],
+    "service": "menu.node.list"
+  },
+  "exclusions": [
+    "已逻辑删除（del_flag='1'）的菜单节点"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "system-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "type": 2001,
+        "rows": [
+          {
+            "menuId": 1,
+            "type": 2001,
+            "delFlag": "0"
+          },
+          {
+            "menuId": 2,
+            "type": 2001,
+            "delFlag": "1"
+          },
+          {
+            "menuId": 3,
+            "type": 2002,
+            "delFlag": "0"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

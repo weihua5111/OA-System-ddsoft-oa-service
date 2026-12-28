@@ -13,6 +13,10 @@
     "pageName": {
       "type": "string"
     },
+    "canvasId": {
+      "type": "string",
+      "description": "新建页面归属画布ID（前端依赖该返回值）"
+    },
     "created": {
       "type": "boolean"
     }

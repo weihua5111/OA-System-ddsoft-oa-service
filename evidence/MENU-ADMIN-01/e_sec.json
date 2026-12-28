@@ -1,0 +1,115 @@
+{
+  "task": "MENU-ADMIN-01",
+  "check": "E-SEC",
+  "feature": "MENU-ADMIN",
+  "status": "passed",
+  "crossTenantRows": 0,
+  "unauthorizedActionSuccesses": 0,
+  "allowedCases": [
+    {
+      "case": "super_admin_type_list",
+      "action": "menu.type.list",
+      "expected": "SUCCESS（返回 types/count，无事件）",
+      "basis": "MenuAdminActionService.requireReader（LoginHelper 登录 + TenantHelper 租户上下文）+ listMenuTypes"
+    },
+    {
+      "case": "authorized_type_save",
+      "action": "menu.type.save",
+      "expected": "SUCCESS + MenuTypeSaved（L2 需确认）",
+      "basis": "requireWriter(PERM_ADD, PERM_EDIT) + saveMenuType 名称唯一校验 + appendOutbox"
+    },
+    {
+      "case": "authorized_node_sort",
+      "action": "menu.node.sort",
+      "expected": "SUCCESS + MenuNodeSortChanged",
+      "basis": "requireWriter(PERM_EDIT) + sortMenuNode 更新 sys_menu.sort + appendOutbox"
+    },
+    {
+      "case": "admin_controller_node_delete_with_checks",
+      "action": "menu.node.delete (admin path)",
+      "expected": "checkReferences=true 时先校验子节点/角色引用再逻辑删",
+      "basis": "SysMenuController.delete -> menuAdminPort.deleteMenuNode(menuId, true)"
+    }
+  ],
+  "deniedCases": [
+    {
+      "case": "unauthenticated_read",
+      "action": "所有菜单管理动作",
+      "expected": "[MENU_UNAUTHENTICATED] 拒绝",
+      "basis": "MenuAdminActionService.requireReader/requireWriter"
+    },
+    {
+      "case": "non_super_admin_without_permission",
+      "action": "menu.type.save / menu.node.sort",
+      "expected": "[MENU_FORBIDDEN] 拒绝，零写入",
+      "basis": "requireWriter：非 superAdmin 且 menuPermission 不含任一所需权限"
+    },
+    {
+      "case": "missing_system_menu_remove_permission",
+      "action": "menu.type.delete / menu.node.delete",
+      "expected": "[MENU_FORBIDDEN]",
+      "basis": "requireWriter(PERM_REMOVE)"
+    },
+    {
+      "case": "agent_l4_denied",
+      "action": "menu.type.delete / menu.node.delete",
+      "expected": "agent_allowed=false，Agent 不得直接执行，须人工审批",
+      "basis": "spec/actions/menu.type.delete.json + spec/actions/menu.node.delete.json + Agent Manifest denied_actions"
+    },
+    {
+      "case": "policy_condition_denied",
+      "action": "9 个 menu.* 策略",
+      "expected": "ACTION_FORBIDDEN（deny_message=当前用户缺少权限：...）",
+      "basis": "spec/policies/menu.*.json condition 校验登录+租户上下文+权限码，require=[tenant_context]"
+    }
+  ],
+  "crossTenantBoundaries": [
+    {
+      "case": "tenant_context_required",
+      "expected": "租户上下文缺失/为空拒绝",
+      "basis": "requireReader/requireWriter 取 TenantHelper.getTenantIdOrDefault()，写入 auth/tenant 字段与 outbox tenantId"
+    },
+    {
+      "case": "sql_injection_node_query",
+      "expected": "type 走 PreparedStatement 参数化；isShow 非纯数字忽略，不拼接",
+      "basis": "MenuAdminActionService.queryMenuNodes：JdbcTemplate PreparedStatement + isShow.matches('\\\\d+') 守卫"
+    },
+    {
+      "case": "big_id_precision_guard",
+      "expected": "menu_id/parent_id/type 统一转字符串；大数 type 前缀兜底仍限定等值/前缀参数化",
+      "basis": "queryMenuNodes 行映射与 MenuCompatCache.isBigDecimalId 前缀逻辑"
+    },
+    {
+      "case": "copy_permission_tightened",
+      "expected": "menu.type.copy 由原兼容接口仅 @SaCheckLogin 收紧为 system:menu:add|edit",
+      "basis": "requireWriter(PERM_ADD, PERM_EDIT) + spec/actions/menu.type.copy.json permissions"
+    },
+    {
+      "case": "delete_default_guard_note",
+      "expected": "删除为逻辑删除且不自动改默认标记；删除默认菜单类型后由 set-default 显式切换",
+      "basis": "deleteMenuType -> SysMenuTypeService.deleteMenuType(@TableLogic) + snapshot 事件"
+    },
+    {
+      "case": "no_pii_plaintext",
+      "expected": "菜单对象无手机号/身份证等 PII 字段，audit.pii_fields=[]",
+      "basis": "spec/ontology/MenuType.json + MenuNode.json pii 标记"
+    }
+  ],
+  "policyAudit": {
+    "policies": 9,
+    "allAuditTrue": true,
+    "allConditionNonEmpty": true,
+    "allRequireTenantContext": true,
+    "noWildcardDataScope": true
+  },
+  "cases": [
+    "requireReader_rejects_unauthenticated",
+    "requireWriter_requires_super_admin_or_permission",
+    "menu_type_delete_l4_requires_human_approval",
+    "menu_node_delete_admin_check_references",
+    "menu_type_copy_permission_tightened",
+    "query_menu_nodes_parameterized"
+  ],
+  "measurement": "静态安全审计：9 份 Policy + MenuAdminActionService/Extension 与 MenuCompatController/SysMenu*Controller 双重权限校验代码核对 + 9 个 Action Manifest 风险/审批/权限一致性校验；本会话未重跑 JUnit 与 HTTP 越权矩阵（未重启后端服务）。",
+  "timestamp": "2026-12-28T00:42:08+08:00"
+}

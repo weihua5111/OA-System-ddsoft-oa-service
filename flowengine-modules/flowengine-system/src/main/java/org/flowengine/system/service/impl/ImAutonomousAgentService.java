@@ -29,8 +29,8 @@ import java.util.UUID;
 public class ImAutonomousAgentService {
 
     private static final String AGENT = "im-ai-assistant";
-    private static final int MAX_STEPS = 4;
-    private static final int MAX_TOKENS = 900;
+    private static final int MAX_STEPS = 5;
+    private static final int MAX_TOKENS = 1600;
     private static final double TEMPERATURE = 0.2d;
     private static final double MIN_CONFIDENCE = 0.6d;
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -70,6 +70,7 @@ public class ImAutonomousAgentService {
         Integer limit = body.get("limit") == null ? null : Integer.valueOf(String.valueOf(body.get("limit")));
         String correlationId = traceId().isBlank() ? requestKey : traceId();
         boolean draftAllowed = governance.allows("im.reply.draft");
+        boolean simulateModelFailure = Boolean.TRUE.equals(body.get("simulateModelFailure"));
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
@@ -102,7 +103,8 @@ public class ImAutonomousAgentService {
         try {
             StringBuilder conversation = new StringBuilder();
             for (int step = 1; step <= MAX_STEPS; step++) {
-                Map<String, Object> m = invokeModel(prompt, conversation.toString(), correlationId, requestKey);
+                Map<String, Object> m = invokeModel(prompt, conversation.toString(), correlationId, requestKey,
+                        simulateModelFailure);
                 modelMeta = m;
                 if ("live".equals(str(m.get("mode"))) && !Boolean.TRUE.equals(m.get("stub"))
                         && Boolean.TRUE.equals(m.get("measured"))) {
@@ -146,6 +148,12 @@ public class ImAutonomousAgentService {
                 trace.add(stepTrace);
                 conversation.append("\n第 ").append(step).append(" 步工具 ").append(tool)
                         .append(" 返回结果：").append(compact(observation)).append("\n");
+                // 20261226-chenweihua：真实会话正文只进入当轮模型推理上下文供 grounded 摘要/草稿，不写入轨迹留痕。
+                String excerpt = groundingExcerpt(observation);
+                if (!excerpt.isBlank()) {
+                    conversation.append("真实消息摘录（来自 ImMessageApplicationService.getChatHistory）：\n")
+                            .append(excerpt).append("\n");
+                }
             }
             if (finalPayload == null) {
                 throw new IllegalStateException("AGENT_MAX_STEPS_REACHED");
@@ -212,7 +220,7 @@ public class ImAutonomousAgentService {
     }
 
     private Map<String, Object> invokeModel(String systemPrompt, String conversation,
-                                            String correlationId, String requestKey) {
+                                            String correlationId, String requestKey, boolean simulateFailure) {
         String prompt = systemPrompt + "\n" + conversation
                 + "\n请基于已观察的工具事实作出下一步决策或输出最终 JSON。";
         Map<String, Object> body = new LinkedHashMap<>();
@@ -223,7 +231,9 @@ public class ImAutonomousAgentService {
         body.put("maxTokens", MAX_TOKENS);
         body.put("temperature", TEMPERATURE);
         body.put("correlationId", correlationId);
-        body.put("taskId", requestKey);
+        if (simulateFailure) {
+            body.put("simulateFailure", Boolean.TRUE);
+        }
         return modelGateway.invokeForAgent(body);
     }
 
@@ -240,11 +250,13 @@ public class ImAutonomousAgentService {
                 + "3) im.message.todo.extract 参数 {} —— 抽取待办候选（需人工确认，不创建任务）\n"
                 + "4) im.message.sensitive.check 参数 {\"content\":\"待检文本\"} —— 敏感/注入检测\n"
                 + (draftAllowed ? "5) im.reply.draft 参数 {\"content\":\"草稿文本\"} —— 生成人工确认用草稿，绝不自动发送\n" : "")
-                + "输出格式：只输出一个 JSON 对象，不要 markdown、不要解释文字。\n"
+                + "输出格式：只输出一个紧凑 JSON 对象，不要 markdown、长篇分析或示例；thought 控制在 40 字以内。\n"
                 + "调用工具：{\"thought\":\"为什么选这个工具\",\"tool\":\"工具名\",\"args\":{}}\n"
                 + "结束并交付：{\"thought\":\"依据\",\"final\":{\"summary\":\"会话摘要\",\"todos\":[\"待办候选\"],"
                 + "\"draftText\":\"草稿文本或空字符串\",\"confidence\":0.0}}\n"
-                + "要求：先调用至少 1 个事实工具再输出 final；不要输出 im.message.send；摘要与草稿必须基于真实消息事实。";
+                + "要求：先调用 im.conversation.context 获取真实消息正文，再输出 final；尽量 1～2 次工具调用后交付，不要输出 im.message.send；"
+                + "摘要、待办与草稿必须严格基于工具返回的真实消息事实，不得编造。"
+                + "当已基于真实消息事实时 confidence 取 0.75～0.95；仅当事实缺失、越权或存在冲突时才给低于 0.6 的置信度并转人工。";
     }
 
     private Map<String, Object> callTool(String tool, Map<String, Object> args, String sessionId,
@@ -378,6 +390,26 @@ public class ImAutonomousAgentService {
             }
         }
         return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String groundingExcerpt(Map<String, Object> obs) {
+        if (!(obs.get("messages") instanceof List<?> messages)) return "";
+        StringBuilder sb = new StringBuilder();
+        int from = Math.max(0, messages.size() - 6);
+        for (int i = from; i < messages.size(); i++) {
+            if (!(messages.get(i) instanceof Map<?, ?> raw)) continue;
+            Map<String, Object> msg = plainMap(raw);
+            if (Boolean.TRUE.equals(msg.get("isWithdrawn"))) continue;
+            String who = str(msg.get("fromUsername"));
+            if (who == null || who.isBlank()) who = str(msg.get("fromId"));
+            String content = str(msg.get("content"));
+            if (content == null || content.isBlank()) continue;
+            if (sb.length() > 0) sb.append('\n');
+            sb.append('[').append(i + 1).append(']').append(who == null ? "成员" : who).append(": ")
+                    .append(content.length() > 180 ? content.substring(0, 180) : content);
+        }
+        return sb.toString();
     }
 
     private static String compact(Map<String, Object> obs) {

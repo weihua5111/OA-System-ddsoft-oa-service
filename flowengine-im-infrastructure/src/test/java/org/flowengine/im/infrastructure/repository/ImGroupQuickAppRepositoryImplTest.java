@@ -39,9 +39,9 @@ class ImGroupQuickAppRepositoryImplTest {
     @InjectMocks
     private ImGroupQuickAppRepositoryImpl repository;
 
-    private ImGroupQuickAppPO po(Long id, String groupId, String appName) {
+    private ImGroupQuickAppPO po(String quickAppId, String groupId, String appName) {
         ImGroupQuickAppPO po = new ImGroupQuickAppPO();
-        po.setId(id);
+        po.setQuickAppId(quickAppId);
         po.setGroupId(groupId);
         po.setAppName(appName);
         return po;
@@ -56,7 +56,7 @@ class ImGroupQuickAppRepositoryImplTest {
 
     @Test
     void selectEnabledByGroupId同实例透传() {
-        ImGroupQuickAppPO row = po(1L, "g1", "签到");
+        ImGroupQuickAppPO row = po("q1", "g1", "签到");
         when(mapper.selectEnabledByGroupId("g1")).thenReturn(List.of(row));
 
         List<ImGroupQuickApp> apps = repository.selectEnabledByGroupId("g1");
@@ -77,19 +77,19 @@ class ImGroupQuickAppRepositoryImplTest {
     void insert强转同实例委托保留主键回填() {
         ImGroupQuickAppPO app = po(null, "g1", "签到");
         when(mapper.insert(app)).thenAnswer(inv -> {
-            inv.getArgument(0, ImGroupQuickAppPO.class).setId(7L);
+            inv.getArgument(0, ImGroupQuickAppPO.class).setQuickAppId("q7");
             return 1;
         });
 
         int rows = repository.insert(app);
 
         assertEquals(1, rows);
-        assertEquals(7L, app.getId(), "MyBatis-Plus 主键回填语义由同一实例保留");
+        assertEquals("q7", app.getQuickAppId(), "MyBatis-Plus 主键回填语义由同一实例保留");
     }
 
     @Test
     void selectById命中与未命中均为原实例口径() {
-        ImGroupQuickAppPO row = po(3L, "g1", "投票");
+        ImGroupQuickAppPO row = po("q3", "g1", "投票");
         when(mapper.selectById("q1")).thenReturn(row);
         when(mapper.selectById("missing")).thenReturn(null);
 
@@ -99,7 +99,7 @@ class ImGroupQuickAppRepositoryImplTest {
 
     @Test
     void updateById强转同实例委托() {
-        ImGroupQuickAppPO app = po(3L, "g1", "投票");
+        ImGroupQuickAppPO app = po("q3", "g1", "投票");
 
         repository.updateById(app);
 
@@ -118,9 +118,9 @@ class ImGroupQuickAppRepositoryImplTest {
 
     @Test
     void selectBatchIds保持null透传与同实例映射() {
-        List<Long> ids = List.of(1L, 2L);
-        ImGroupQuickAppPO a = po(1L, "g1", "a");
-        ImGroupQuickAppPO b = po(2L, "g1", "b");
+        List<String> ids = List.of("q1", "q2");
+        ImGroupQuickAppPO a = po("q1", "g1", "a");
+        ImGroupQuickAppPO b = po("q2", "g1", "b");
         when(mapper.selectBatchIds(ids)).thenReturn(List.of(a, b));
 
         List<ImGroupQuickApp> rows = repository.selectBatchIds(ids);
@@ -129,6 +129,6 @@ class ImGroupQuickAppRepositoryImplTest {
         assertSame(b, rows.get(1));
 
         when(mapper.selectBatchIds(anyList())).thenReturn(null);
-        assertNull(repository.selectBatchIds(List.of(9L)), "null 由调用方判空，适配器不吞");
+        assertNull(repository.selectBatchIds(List.of("q9")), "null 由调用方判空，适配器不吞");
     }
 }

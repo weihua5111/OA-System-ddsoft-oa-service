@@ -1,0 +1,270 @@
+{
+  "task": "D3-07-02",
+  "status": "passed",
+  "rules": 5,
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "measuredAt": "2026-12-26T22:40:28+08:00",
+  "measurement": "scripts/ai-native/rule_tests_runner.py 真实执行 spec/ontology/rules/*.json 的 tests 样例（逐条 given→expect）",
+  "results": [
+    {
+      "rule": "dataquery.open.enabled_only",
+      "path": "spec/ontology/rules/dataquery.open.enabled_only.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "config": {
+              "status": "1"
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "config": {
+              "status": "0"
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "status",
+                  "1"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "dataquery.open.readonly_sandbox",
+      "path": "spec/ontology/rules/dataquery.open.readonly_sandbox.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "sql": "select 1"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "sql": "delete from t"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_readonly_sql",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "dataquery.open.quota_limit",
+      "path": "spec/ontology/rules/dataquery.open.quota_limit.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "config": {
+              "expireAt": "2099-12-31",
+              "runCount": 1,
+              "maxRunCount": 10
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "config": {
+              "expireAt": "2020-01-01",
+              "runCount": 11,
+              "maxRunCount": 10
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_within_quota_and_validity",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "dataquery.ai.no_permission_bypass",
+      "path": "spec/ontology/rules/dataquery.ai.no_permission_bypass.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "permissions": [
+                "dataquery:manage:list"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "permissions": []
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "dataquery:manage:list"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "dataquery.config.status.guard",
+      "path": "spec/ontology/rules/dataquery.config.status.guard.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "dataquery:manage:edit"
+            ],
+            "status": "1"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [
+              "dataquery:manage:edit"
+            ],
+            "status": "9"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "status",
+                  [
+                    "1",
+                    "0"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

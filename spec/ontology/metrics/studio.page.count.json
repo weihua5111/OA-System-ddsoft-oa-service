@@ -1,0 +1,30 @@
+{
+  "metric": "studio.page.count",
+  "version": "1.0.0",
+  "display_name": "设计页面数",
+  "business_definition": "当前租户指定设计项目下未逻辑删除且不在回收站的设计页面数量（studio_page）",
+  "formula": "count(studio_page where tenant_id = :tenantId and project_id = :projectId and del_flag = '0' and deleted_at is null)",
+  "grain": ["tenant", "project"],
+  "dimensions": ["canvasId"],
+  "source": {
+    "object_types": ["StudioPage"],
+    "service": "studio.page.list"
+  },
+  "exclusions": ["回收站页面（deleted_at 非空）", "已逻辑删除页面（del_flag = '1'）"],
+  "sensitivity": "INTERNAL",
+  "owner": "studio-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "pages": [
+          { "delFlag": "0", "deletedAt": null },
+          { "delFlag": "0", "deletedAt": "2026-12-27 10:00:00" },
+          { "delFlag": "1", "deletedAt": null }
+        ]
+      },
+      "expect": { "count": 1 }
+    },
+    { "given": { "pages": [] }, "expect": { "count": 0 } }
+  ]
+}

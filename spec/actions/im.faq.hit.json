@@ -1,0 +1,34 @@
+{
+  "action": "im.faq.hit",
+  "version": "1.0.0",
+  "object_type": "ImAiFaq",
+  "display_name": "记录 FAQ 采用命中",
+  "business_definition": "将指定 FAQ 条目的采用命中次数加一（租户内），用于推荐回复知识库热度统计；委派既有 ImAiReplyRecommendService.faqHit（COMMAND L1，轻量写）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query",
+    "faq belongs to current tenant"
+  ],
+  "effects": [
+    "im_ai_faq.hit_count + 1",
+    "emit ImAiFaqChanged 到事件 Outbox",
+    "写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "支持 dry-run 预检；真实写入经 Action Gateway 幂等控制并写审计与 Outbox",
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/im.faq.hit.input.json",
+  "output_schema": "spec/schema/action/im.faq.hit.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": ["ImAiFaqChanged"],
+  "audit": {"required": true, "include_diff": false, "pii_fields": []},
+  "agent_allowed": true
+}

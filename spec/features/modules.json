@@ -1,6 +1,6 @@
 {
   "schema": "feature-module-registry/v1",
-  "count": 38,
+  "count": 39,
   "features": [
     {
       "feature_id": "COLLAB-TASK-WORKBENCH",
@@ -51,6 +51,7 @@
         "ai:eval:execute",
         "ai:eval:list",
         "ai:eval:remove",
+        "ai:fde:edit",
         "ai:knowledge:add",
         "ai:knowledge:edit",
         "ai:knowledge:execute",
@@ -75,6 +76,7 @@
         "ai:provider:execute",
         "ai:provider:list",
         "ai:provider:remove",
+        "ai:registry:edit",
         "ai:run:list",
         "ai:skill:add",
         "ai:skill:edit",
@@ -424,11 +426,7 @@
         "community:group:list",
         "community:group:query",
         "community:group:remove",
-        "community:vote:add",
-        "community:vote:edit",
-        "community:vote:list",
-        "community:vote:query",
-        "community:vote:remove"
+        "community:vote:add"
       ],
       "modules": [
         "community"
@@ -782,6 +780,18 @@
       ],
       "modules": [
         "hr"
+      ]
+    },
+    {
+      "feature_id": "MODULE:im",
+      "feature_class": "module_feature_record",
+      "status": "in_progress",
+      "permissions": [
+        "im:monitoring:manage",
+        "im:sensitive:manage"
+      ],
+      "modules": [
+        "im"
       ]
     },
     {
@@ -1897,6 +1907,8 @@
         "system:theme:remove",
         "system:timingMsg:edit",
         "system:timingMsg:remove",
+        "system:user-config:query",
+        "system:user-config:save",
         "system:userScope:edit",
         "system:userScope:list",
         "system:userScope:query",

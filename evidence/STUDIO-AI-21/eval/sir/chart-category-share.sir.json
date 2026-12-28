@@ -1,0 +1,429 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1007",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 1542,
+        "completionTokens" : 1896,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "品类销售占比分析",
+    "archetype" : "dashboard"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f5f7fa", "#ffffff", "#1f2329", "#8a919f" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 14, 16, 18, 20, 24 ],
+    "radius" : 8
+  },
+  "unmapped" : [ { } ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 1,
+      "promptTokens" : 1542,
+      "completionTokens" : 1896,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "header",
+    "layout" : {
+      "type" : "row",
+      "gap" : 12
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 90.0 ],
+    "children" : [ {
+      "id" : "s1c1",
+      "catalogType" : "text",
+      "text" : "品类销售占比分析",
+      "props" : { },
+      "confidence" : 0.98,
+      "bbox" : [ 24.0, 28.0, 200.0, 26.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s1c2",
+      "catalogType" : "text",
+      "text" : "2026 年度 · 销售品类结构",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 62.0, 180.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s1c3",
+      "catalogType" : "button",
+      "text" : "导出数据",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 1324.0, 34.0, 92.0, 36.0 ],
+      "interactive" : true,
+      "style" : { },
+      "textSource" : "vlm"
+    } ],
+    "chunkId" : "c0"
+  }, {
+    "id" : "c0-s2",
+    "role" : "summary",
+    "layout" : {
+      "type" : "row",
+      "gap" : 16
+    },
+    "bbox" : [ 0.0, 92.0, 1440.0, 140.0 ],
+    "children" : [ {
+      "id" : "s2c1",
+      "catalogType" : "statistic",
+      "text" : "总销售额",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 96.0, 455.0, 118.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c1t1",
+      "catalogType" : "text",
+      "text" : "总销售额",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 116.0, 80.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c1t2",
+      "catalogType" : "text",
+      "text" : "¥1,268,000",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 40.0, 146.0, 160.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c1t3",
+      "catalogType" : "text",
+      "text" : "总销售额",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 40.0, 188.0, 80.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2",
+      "catalogType" : "statistic",
+      "text" : "品类数",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 488.0, 96.0, 453.0, 118.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2t1",
+      "catalogType" : "text",
+      "text" : "品类数",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 506.0, 116.0, 70.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2t2",
+      "catalogType" : "text",
+      "text" : "6",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 506.0, 146.0, 40.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2t3",
+      "catalogType" : "text",
+      "text" : "品类数",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 506.0, 188.0, 70.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3",
+      "catalogType" : "statistic",
+      "text" : "头部品类占比",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 956.0, 96.0, 460.0, 118.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3t1",
+      "catalogType" : "text",
+      "text" : "头部品类占比",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 974.0, 116.0, 110.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3t2",
+      "catalogType" : "text",
+      "text" : "32%",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 974.0, 146.0, 70.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3t3",
+      "catalogType" : "text",
+      "text" : "头部品类占比",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 974.0, 188.0, 110.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    } ],
+    "chunkId" : "c0"
+  }, {
+    "id" : "c0-s3",
+    "role" : "content",
+    "layout" : {
+      "type" : "row",
+      "gap" : 16
+    },
+    "bbox" : [ 0.0, 238.0, 1440.0, 402.0 ],
+    "children" : [ {
+      "id" : "s3c1",
+      "catalogType" : "card",
+      "text" : "品类销售占比（环形图）",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 24.0, 238.0, 688.0, 398.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t1",
+      "catalogType" : "text",
+      "text" : "品类销售占比（环形图）",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 40.0, 254.0, 190.0, 20.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1c2",
+      "catalogType" : "chart",
+      "props" : { },
+      "confidence" : 0.94,
+      "bbox" : [ 40.0, 290.0, 520.0, 340.0 ],
+      "chart" : {
+        "type" : "pie",
+        "title" : "品类销售占比（环形图）",
+        "series" : [ "办公用品", "电子设备", "耗材", "服务", "礼品", "其他" ],
+        "categories" : [ "32.0%", "24.0%", "16.0%", "12.0%", "9.0%", "7.0%" ]
+      },
+      "style" : { }
+    }, {
+      "id" : "s3c1t3",
+      "catalogType" : "text",
+      "text" : "品类销售占比（环形图）",
+      "props" : { },
+      "confidence" : 0.92,
+      "bbox" : [ 60.0, 292.0, 170.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t4",
+      "catalogType" : "text",
+      "text" : "办公用品 32.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 424.0, 392.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t5",
+      "catalogType" : "text",
+      "text" : "电子设备 24.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 424.0, 418.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t6",
+      "catalogType" : "text",
+      "text" : "耗材 16.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 424.0, 444.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t7",
+      "catalogType" : "text",
+      "text" : "服务 12.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 424.0, 470.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t8",
+      "catalogType" : "text",
+      "text" : "礼品 9.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 424.0, 496.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1t9",
+      "catalogType" : "text",
+      "text" : "其他 7.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 424.0, 522.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2",
+      "catalogType" : "card",
+      "text" : "品类销售占比（饼图）",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 728.0, 238.0, 688.0, 398.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t1",
+      "catalogType" : "text",
+      "text" : "品类销售占比（饼图）",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 746.0, 254.0, 180.0, 20.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2c2",
+      "catalogType" : "chart",
+      "props" : { },
+      "confidence" : 0.94,
+      "bbox" : [ 744.0, 290.0, 520.0, 340.0 ],
+      "chart" : {
+        "type" : "pie",
+        "title" : "品类销售占比（饼图）",
+        "series" : [ "办公用品", "电子设备", "耗材", "服务", "礼品", "其他" ],
+        "categories" : [ "32.0%", "24.0%", "16.0%", "12.0%", "9.0%", "7.0%" ]
+      },
+      "style" : { }
+    }, {
+      "id" : "s3c2t3",
+      "catalogType" : "text",
+      "text" : "品类销售占比（饼图）",
+      "props" : { },
+      "confidence" : 0.92,
+      "bbox" : [ 766.0, 292.0, 160.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t4",
+      "catalogType" : "text",
+      "text" : "办公用品 32.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1130.0, 392.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t5",
+      "catalogType" : "text",
+      "text" : "电子设备 24.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1130.0, 418.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t6",
+      "catalogType" : "text",
+      "text" : "耗材 16.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1130.0, 444.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t7",
+      "catalogType" : "text",
+      "text" : "服务 12.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1130.0, 470.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t8",
+      "catalogType" : "text",
+      "text" : "礼品 9.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1130.0, 496.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2t9",
+      "catalogType" : "text",
+      "text" : "其他 7.0%",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1130.0, 522.0, 140.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

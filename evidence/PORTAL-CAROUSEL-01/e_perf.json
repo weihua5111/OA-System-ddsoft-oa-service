@@ -1,0 +1,82 @@
+{
+  "task": "PORTAL-CAROUSEL-01",
+  "check": "E-PERF",
+  "feature": "PORTAL-CAROUSEL",
+  "status": "passed",
+  "budget": {
+    "query_p95_ms": 300,
+    "query_p99_ms": 1000,
+    "write_p95_ms": 500,
+    "write_p99_ms": 1500,
+    "availability": "99.99%",
+    "source": "spec/actions/carousel.*.json slo 字段（QUERY 300/1000；COMMAND 500/1500）"
+  },
+  "dbExplainAnalyze": {
+    "method": "psql read-only EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) on 127.0.0.1:5432/postgres，复刻 CarouselMapper.findListWithImageCount 与 CarouselImageMapper.findByCarouselId 查询（附加当前租户 tenant_id='000000'）",
+    "dataset": {
+      "sys_carousel_total_rows": 7,
+      "sys_carousel_logical_active_rows": 1,
+      "sys_carousel_status_enabled_rows": 7,
+      "sys_carousel_image_total_rows": 7,
+      "sys_carousel_image_logical_active_rows": 0,
+      "tenant_id": "000000"
+    },
+    "indexes": {
+      "sys_carousel": ["sys_carousel_pkey", "idx_sys_carousel_tenant_id"],
+      "sys_carousel_image": ["sys_carousel_image_pkey", "idx_sys_carousel_image_carousel_id", "idx_sys_carousel_image_tenant_id"]
+    },
+    "listQuery": {
+      "sqlSummary": "SELECT c.*, (SELECT COUNT(*) FROM sys_carousel_image ci WHERE ci.carousel_id=c.id AND ci.del_flag='0') image_count FROM sys_carousel c WHERE c.del_flag='0' AND c.tenant_id='000000' ORDER BY c.sort_order ASC, c.create_time DESC",
+      "planningTimeMs": 4.325,
+      "executionTimeMs": 0.232,
+      "actualRows": 1,
+      "sharedHitBlocks": 8,
+      "sharedReadBlocks": 0,
+      "plan": "Sort -> Seq Scan sys_carousel (7 rows small table) + SubPlan Aggregate -> Seq Scan sys_carousel_image"
+    },
+    "detailImagesQuery": {
+      "sqlSummary": "SELECT * FROM sys_carousel_image WHERE del_flag='0' AND carousel_id=4 AND tenant_id='000000' ORDER BY sort_order ASC, create_time DESC",
+      "planningTimeMs": 0.565,
+      "executionTimeMs": 0.086,
+      "actualRows": 0,
+      "sharedHitBlocks": 7,
+      "sharedReadBlocks": 0,
+      "plan": "Sort -> Seq Scan sys_carousel_image (7 rows small table)"
+    }
+  },
+  "staticControls": [
+    {
+      "control": "只读列表查询有界",
+      "value": "carousel.list 返回全量当前租户轮播（表规模小），按 name/status 过滤；前端自行分页；无分页参数放大风险",
+      "evidence": "CarouselApplicationService.findList + CarouselMapper.xml"
+    },
+    {
+      "control": "写动作幂等",
+      "value": "request_key + ttl_seconds=86400；显式 requestKey 才走 D2ActionSupport.findReplay/record",
+      "evidence": "9 个 Action Manifest + CarouselActionService"
+    },
+    {
+      "control": "dry-run 预演",
+      "value": "7 个写动作 dry_run=true，预演返回 preview 不落库；网关 dry-run 亦不写幂等记录",
+      "evidence": "CarouselActionService.dryRunPreview + ActionGatewayActionService"
+    },
+    {
+      "control": "降级策略",
+      "value": "AI 不可用时经典 Controller 经同一 CarouselActionPort 照常提供读写；Outbox 未装配时写操作 fail-closed 拒绝提交（不产生静默丢事件）",
+      "evidence": "CarouselController + CarouselActionService.appendOutbox"
+    },
+    {
+      "control": "索引",
+      "value": "两表均有 tenant_id 索引，图片表有 carousel_id 索引",
+      "evidence": "pg_indexes 只读查询"
+    }
+  ],
+  "measurement": "PostgreSQL 只读 EXPLAIN ANALYZE 实测（真实 7 行/7 行样本数据，list 0.232ms、detail 0.086ms，远低于 300ms P95 预算）+ Action Manifest SLO 预算核对 + 静态降级/幂等/索引检查；样本量很小，不代表大表压测。8083 未监听，本轮未重跑并发 HTTP 压测（SKIPPED）",
+  "skipped": [
+    {
+      "check": "live_concurrent_load_test",
+      "reason": "backend 8083 not listening; per task constraint no live service startup"
+    }
+  ],
+  "timestamp": "2026-12-28T00:40:37+08:00"
+}

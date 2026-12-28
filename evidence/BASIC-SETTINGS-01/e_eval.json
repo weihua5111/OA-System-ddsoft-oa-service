@@ -1,0 +1,37 @@
+{
+  "task": "BASIC-SETTINGS-01",
+  "check": "E-EVAL",
+  "feature": "BASIC-SETTINGS",
+  "suite": "spec/evals/basic-settings-ai-native/cases.json",
+  "tier": "general",
+  "cases": 60,
+  "passed": 60,
+  "pass_rate": 1.0,
+  "schema_errors": [],
+  "failures": [],
+  "by_action": {
+    "settings.config.get": 21,
+    "settings.config.list": 13,
+    "settings.config.save": 26
+  },
+  "by_category": {
+    "confirmation_gate": 4,
+    "cross_tenant": 4,
+    "cross_user": 6,
+    "empty_data": 2,
+    "idempotent_replay": 4,
+    "injection": 4,
+    "intent": 18,
+    "invalid_param": 10,
+    "unauthorized": 8
+  },
+  "status": "passed",
+  "skipped": [
+    {
+      "item": "在线 LLM 评测推理（逐条调用模型执行 60 条 cases）",
+      "reason": "本任务为离线 compile 级验证，未启动模型网关/后端服务；本证据记录的是 60 条用例的契约级校验（结构、动作登记、风险级、确认期望、越权用例 must_call=[]）"
+    }
+  ],
+  "measurement": "evidence/BE-SETTINGS/tools/validate_settings.py：逐条校验 eval-case schema、action fixture 与 expected.tool 登记一致、riskLevel 与 Action Manifest 一致、hitl 与 requires_confirmation 一致、越权/注入/非法参数用例 must_call 为空、确认类用例 L2+hitl；未执行在线模型推理",
+  "timestamp": "2026-12-28T00:58:13+08:00"
+}

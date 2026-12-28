@@ -1,0 +1,20 @@
+{
+  "rule": "im.ai.takeover.remind_only",
+  "version": "1.0.0",
+  "display_name": "IM AI 托管规则仅允许 REMIND 提醒",
+  "scope": {"domain": "D2", "org": "*", "effective_from": "2026-12-28"},
+  "kind": "POLICY",
+  "facts": ["action.code", "action.capability_type", "input.action", "system.auto_reply", "system.auto_send"],
+  "condition": "action in ('im.takeover.rule.save','im.takeover.rule.list') -> (input.action == null || input.action == 'REMIND') && autoReply == false && autoSend == false",
+  "consequences": [
+    {"require": ["action == REMIND"]},
+    {"forbid": ["im.message.send", "im.reply.draft", "auto_reply"]}
+  ],
+  "priority": 200,
+  "owner": "d2-workbench-team",
+  "tests": [
+    {"given": {"action": "im.takeover.rule.save", "input": {"action": "REMIND"}}, "expect": {"allowed": true, "auto_send": false}},
+    {"given": {"action": "im.takeover.rule.save", "input": {"action": "AUTO_REPLY"}}, "expect": {"allowed": false, "auto_send": false}}
+  ],
+  "rollback": {"previous_version": "1.0.0", "strategy": "version_switch"}
+}

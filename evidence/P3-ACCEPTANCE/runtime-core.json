@@ -1,0 +1,335 @@
+{
+  "startedAt": "2026-12-27T20:04:37.657Z",
+  "projectId": "2136374347903791105",
+  "steps": [
+    {
+      "at": "2026-12-27T20:04:41.355Z",
+      "name": "open-editor",
+      "baseline": {
+        "count": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "文字内容"
+      }
+    },
+    {
+      "at": "2026-12-27T20:04:42.869Z",
+      "name": "fe05-context-menu",
+      "hasAiModify": true,
+      "menuText": "全选\nCtrl+A\n用 AI 修改\n选择\n排列\n组合\nCtrl+G\n容器化\nCtrl+Alt+G\n打散\nCtrl+Shift+G\n组件\n对齐与分布\n变换\n布尔运算\n路径与蒙版\n复制\nCtrl+C\n剪切\nCtrl+X\n粘贴\nCtrl+V\n粘贴到此处\n复制属性\nCtrl+Alt+C\n粘贴属性\nCtrl+Alt+V\n创建副本\nCtrl+D\n重复上次变换\nCtrl+Shift+D\n删除\nDelete\n图层"
+    },
+    {
+      "at": "2026-12-27T20:04:46.232Z",
+      "name": "generate-clicked"
+    },
+    {
+      "at": "2026-12-27T20:04:54.365Z",
+      "name": "draft-state",
+      "draftReady": true,
+      "genState": {
+        "stageText": "生成完成",
+        "runError": "",
+        "applyAll": true,
+        "applyDisabled": false,
+        "applyPartial": true,
+        "diffText": "差异与确认元素级补丁（patch）新增 1更新 1删除 0 变更后节点 4 · 原有节点 3新增： card_p3_regression_1更新： tx_g2hsj3k6b 全选区块  清空选择 已选 0/2 确认应用（接受全部）  应用所选区块（0/2）  放弃",
+        "highlightCount": 1,
+        "highlightIds": [
+          "tx_g2hsj3k6b"
+        ],
+        "sandboxText": "沙箱预览（只读 · 未保存）草稿预览新增更新删除未变1440×900矩形矩形P3回归标题浅绿色卡片 可逐块应用区块（0/2） text · 文本card · 浅绿色卡片"
+      }
+    },
+    {
+      "at": "2026-12-27T20:04:58.699Z",
+      "name": "applied",
+      "appliedSuccess": true,
+      "afterApply": {
+        "count": 4,
+        "ids": [
+          "card_p3_regression_1",
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "卡片标题卡片描述 | P3回归标题"
+      }
+    },
+    {
+      "at": "2026-12-27T20:05:01.484Z",
+      "name": "rollback-rejected",
+      "rejected": true,
+      "afterReject": {
+        "count": 4,
+        "ids": [
+          "card_p3_regression_1",
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "卡片标题卡片描述 | P3回归标题"
+      }
+    },
+    {
+      "at": "2026-12-27T20:05:05.697Z",
+      "name": "rollback-approved",
+      "rolledBack": true,
+      "afterRollback": {
+        "count": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "文字内容"
+      }
+    },
+    {
+      "at": "2026-12-27T20:05:09.791Z",
+      "name": "reloaded",
+      "afterReload": {
+        "count": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "文字内容"
+      }
+    }
+  ],
+  "assertions": {
+    "baselineCanvas": {
+      "count": 3,
+      "ids": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "text": "文字内容"
+    },
+    "selectionContextMenuHasAiModify": true,
+    "modelOptions": [
+      "aliyun-dashscope / deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1214",
+      "aliyun-dashscope / deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1214",
+      "aliyun-dashscope / deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1214"
+    ],
+    "draftReady": true,
+    "generationState": {
+      "stageText": "生成完成",
+      "runError": "",
+      "applyAll": true,
+      "applyDisabled": false,
+      "applyPartial": true,
+      "diffText": "差异与确认元素级补丁（patch）新增 1更新 1删除 0 变更后节点 4 · 原有节点 3新增： card_p3_regression_1更新： tx_g2hsj3k6b 全选区块  清空选择 已选 0/2 确认应用（接受全部）  应用所选区块（0/2）  放弃",
+      "highlightCount": 1,
+      "highlightIds": [
+        "tx_g2hsj3k6b"
+      ],
+      "sandboxText": "沙箱预览（只读 · 未保存）草稿预览新增更新删除未变1440×900矩形矩形P3回归标题浅绿色卡片 可逐块应用区块（0/2） text · 文本card · 浅绿色卡片"
+    },
+    "hitlShownForApply": true,
+    "hitlCardText": "人工确认 · L2\n确认单 388\n确认码 HITL-b0d13b55154b4fc2a9ac\n\n人工确认后把草稿补丁应用到页面，并创建应用前后版本快照（写操作，需审批）\n\n动作 studio.ai.draft.apply\n\n参数 草稿 28 · revision 12\n\n幂等键 ui-studio.ai.draft.apply-adad3ffe-7e8c-4fcb-985f-c20f2e29c6e6\n\n调用单 3591\n\n有效期至 2026-12-29 04:04:54\n\n确认执行\n拒绝",
+    "appliedSuccess": true,
+    "applyReceiptText": "执行回执\nSUCCESS\n\n动作 studio.ai.draft.apply 执行成功，调用单 3591\n\n动作 studio.ai.draft.apply\n\n调用单 3591\n\n确认单 388\n\n确认码 HITL-b0d13b55154b4fc2a9ac\n\n确认状态 CONFIRMED\n\n事件 StudioAiDraftApplied\n\n幂等键 ui-studio.ai.draft.apply-adad3ffe-7e8c-4fcb-985f-c20f2e29c6e6",
+    "afterApplyCanvas": {
+      "count": 4,
+      "ids": [
+        "card_p3_regression_1",
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "text": "卡片标题卡片描述 | P3回归标题"
+    },
+    "hasRollbackButton": true,
+    "hitlShownForRollback": true,
+    "rollbackRejected": true,
+    "rejectReceiptText": "执行回执\nREJECTED\n\n已拒绝动作 studio.ai.draft.rollback，未产生业务写入\n\n动作 studio.ai.draft.rollback\n\n确认单 389\n\n幂等键 ui-studio.ai.draft.rollback-43ba9e26-ebe6-40eb-afca-5ab25c968d77\n\n可前往传统编辑器（左栏「结构」页签）手动处理或重试；系统不会自动重试写操作，也不伪造成功。\n\n前往传统编辑器",
+    "afterRejectCanvasUnchanged": true,
+    "rollbackSuccess": true,
+    "rollbackReceiptText": "执行回执\nSUCCESS\n\n动作 studio.ai.draft.rollback 执行成功，调用单 3593\n\n动作 studio.ai.draft.rollback\n\n调用单 3593\n\n确认单 390\n\n确认码 HITL-60a7b2b1223f9b3eb5fa\n\n确认状态 CONFIRMED\n\n事件 StudioAiDraftReverted\n\n幂等键 ui-studio.ai.draft.rollback-21106ab3-7123-4a05-a8f2-3800280c880a",
+    "afterRollbackCanvas": {
+      "count": 3,
+      "ids": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "text": "文字内容"
+    },
+    "afterReloadCanvas": {
+      "count": 3,
+      "ids": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "text": "文字内容"
+    },
+    "invokeActions": [
+      "studio.ai.draft.apply",
+      "studio.ai.draft.apply",
+      "studio.ai.draft.rollback",
+      "studio.ai.draft.rollback",
+      "studio.ai.draft.rollback"
+    ],
+    "studioWritesCount": 1,
+    "writePathOnlyActionMesh": true,
+    "flagOffState": {
+      "disabledVisible": true,
+      "workbenchVisible": false,
+      "fallbackBtn": true,
+      "nodes": 3,
+      "afterFallbackDisabledGone": true,
+      "pageErrors": []
+    },
+    "externalPreference429": {
+      "console": [],
+      "http": []
+    },
+    "p3ConsoleErrors": [
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ http://localhost:9527/dev-api/studio/ai/generation/runs?limit=20",
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ http://localhost:9527/dev-api/studio/page/list/2136374347903791105"
+    ],
+    "p3HttpErrors": [
+      "429 GET http://localhost:9527/dev-api/studio/ai/generation/runs?limit=20",
+      "429 GET http://localhost:9527/dev-api/studio/page/list/2136374347903791105"
+    ],
+    "pageErrorsCount": 0
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ http://localhost:9527/dev-api/studio/ai/generation/runs?limit=20",
+    "Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ http://localhost:9527/dev-api/studio/page/list/2136374347903791105"
+  ],
+  "pageErrors": [],
+  "httpErrors": [
+    "429 GET http://localhost:9527/dev-api/studio/ai/generation/runs?limit=20",
+    "429 GET http://localhost:9527/dev-api/studio/page/list/2136374347903791105"
+  ],
+  "requests": {
+    "actionInvoke": [
+      {
+        "at": "2026-12-27T20:04:54.412Z",
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.apply\",\"args\":{\"draftId\":\"28\",\"versionLabel\":\"AI 应用：人工确认\",\"revision\":12},\"requestKey\":\"ui-studio.ai.draft.apply-adad3ffe-7e8c-4fcb-985f-c20f2e29c6e6\"}"
+      },
+      {
+        "at": "2026-12-27T20:04:55.345Z",
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.apply\",\"args\":{\"draftId\":\"28\",\"versionLabel\":\"AI 应用：人工确认\",\"revision\":12},\"requestKey\":\"ui-studio.ai.draft.apply-adad3ffe-7e8c-4fcb-985f-c20f2e29c6e6\",\"confirmCode\":\"HITL-b0d13b55154b4fc2a9ac\"}"
+      },
+      {
+        "at": "2026-12-27T20:04:58.728Z",
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.rollback\",\"args\":{\"draftId\":\"28\"},\"requestKey\":\"ui-studio.ai.draft.rollback-43ba9e26-ebe6-40eb-afca-5ab25c968d77\"}"
+      },
+      {
+        "at": "2026-12-27T20:05:01.533Z",
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.rollback\",\"args\":{\"draftId\":\"28\"},\"requestKey\":\"ui-studio.ai.draft.rollback-21106ab3-7123-4a05-a8f2-3800280c880a\"}"
+      },
+      {
+        "at": "2026-12-27T20:05:02.301Z",
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.rollback\",\"args\":{\"draftId\":\"28\"},\"requestKey\":\"ui-studio.ai.draft.rollback-21106ab3-7123-4a05-a8f2-3800280c880a\",\"confirmCode\":\"HITL-60a7b2b1223f9b3eb5fa\"}"
+      }
+    ],
+    "hitlConfirm": [
+      {
+        "at": "2026-12-27T20:04:55.326Z",
+        "method": "POST",
+        "url": "/dev-api/action/hitl/388/confirm",
+        "body": "{\"decision\":\"APPROVE\",\"dualReview\":false}"
+      },
+      {
+        "at": "2026-12-27T20:04:59.485Z",
+        "method": "POST",
+        "url": "/dev-api/action/hitl/389/confirm",
+        "body": "{\"decision\":\"REJECT\",\"dualReview\":false}"
+      },
+      {
+        "at": "2026-12-27T20:05:02.282Z",
+        "method": "POST",
+        "url": "/dev-api/action/hitl/390/confirm",
+        "body": "{\"decision\":\"APPROVE\",\"dualReview\":false}"
+      }
+    ],
+    "studioWrites": [
+      {
+        "at": "2026-12-27T20:04:43.363Z",
+        "method": "POST",
+        "url": "/dev-api/studio/version",
+        "body": "{\"projectId\":\"2136374347903791105\",\"pageId\":null,\"versionLabel\":\"自动保存\",\"snapshot\":\"[{\\\"id\\\":\\\"2136374348373553154\\\",\\\"components\\\":[{\\\"id\\\":\\\"n_g2hsj3k65\\\",\\\"type\\\":\\\"shapeRect\\\",\\\"left\\\":244,\\\"top\\\":314,\\\"width\\\":140,\\\"height\\\":100,\\\"rotate\\\":0,\\\"name\\\":\\\"矩形\\\",\\\"zIndex\\\":1,\\\"locked\\\":false,\\\"hidden\\\":false,\\\"groupId\\\":null,\\\"parentId\\\":null,\\\"style\\\":{\\\"fill\\\":{\\\"type\\\":\\\"solid\\\",\\\"color\\\":\\\"#dbeafe\\\",\\\"opacity\\\":1},\\\"stroke\\\":{\\\"color\\\":\\\"#2563eb\\\",\\\"width\\\":2}},\\\"radius\\\":0,\\\"opacity\\\":1,\\\"props\\\":{},\\\"transformOriginX\\\":1,\\\"transformOriginY\\\":1},{\\\"id\\\":\\\"n_g2hsj3k69\\\",\\\"type\\\":\\\"shapeRect\\\",\\\"left\\\":168,\\\"top\\\":218,\\\"width\\\":140,\\\"height\\\":100,\\\"rotate\\\":0,\\\"name\\\":\\\"矩形\\\",\\\"zIndex\\\":2,\\\"locked\\\":false,\\\"hidden\\\":false,\\\"groupId\\\":null,\\\"parentId\\\":null,\\\"style\\\":{\\\"fill\\\":{\\\"type\\\":\\\"solid\\\",\\\"color\\\":\\\"#fde68a\\\",\\\"opacity\\\":1},\\\"stroke\\\":{\\\"color\\\":\\\"#2563eb\\\",\\\"width\\\":2}},\\\"radius\\\":0,\\\"opacity\\\":1,\\\"props\\\":{}},{\\\"id\\\":\\\"tx_g2hsj3k6b\\\",\\\"type\\\":\\\"text\\\",\\\"left\\\":61,\\\"top\\\":233,\\\"width\\\":200,\\\"height\\\":32,\\\"rotate\\\":0,\\\"name\\\":\\\"文本\\\",\\\"zIndex\\\":3,\\\"locked\\\":false,\\\"hidden\\\":false,\\\"groupId\\\":null,\\\"parentId\\\":null,\\\"style\\\":{\\\"color\\\":\\\"#111827\\\",\\\"fontSize\\\":16,\\\"textAlign"
+      }
+    ],
+    "generation": [
+      {
+        "at": "2026-12-27T20:04:43.330Z",
+        "method": "GET",
+        "url": "/dev-api/studio/ai/generation/runs?limit=20"
+      },
+      {
+        "at": "2026-12-27T20:04:46.227Z",
+        "method": "POST",
+        "url": "/dev-api/studio/ai/generation/run",
+        "body": "{\"prompt\":\"把当前页面已有节点的文字改为「P3回归标题」，并在其右侧新增一个浅绿色矩形卡片（宽 240，高 120）。\",\"maxOutputTokens\":32768,\"protocol\":\"v2\",\"modelKey\":\"vision-primary-deepseek-v4.1-flash-1214\",\"intent\":\"EDIT_PAGE\",\"targetType\":\"PAGE_PATCH\",\"pageId\":\"2136374348373553154\",\"baseRevision\":12,\"pageContext\":\"{\\\"pageId\\\":\\\"2136374348373553154\\\",\\\"pageName\\\":\\\"页面 1\\\",\\\"nodeCount\\\":3,\\\"nodes\\\":[{\\\"id\\\":\\\"n_g2hsj3k65\\\",\\\"type\\\":\\\"shapeRect\\\",\\\"name\\\":\\\"矩形\\\",\\\"parentId\\\":null,\\\"left\\\":244,\\\"top\\\":314,\\\"width\\\":140,\\\"height\\\":100},{\\\"id\\\":\\\"n_g2hsj3k69\\\",\\\"type\\\":\\\"shapeRect\\\",\\\"name\\\":\\\"矩形\\\",\\\"parentId\\\":null,\\\"left\\\":168,\\\"top\\\":218,\\\"width\\\":140,\\\"height\\\":100},{\\\"id\\\":\\\"tx_g2hsj3k6b\\\",\\\"type\\\":\\\"text\\\",\\\"name\\\":\\\"文本\\\",\\\"parentId\\\":null,\\\"left\\\":61,\\\"top\\\":233,\\\"width\\\":200,\\\"height\\\":32}]}\",\"selectionContext\":\"{\\\"selectedIds\\\":[\\\"n_g2hsj3k65\\\"],\\\"count\\\":1,\\\"nodes\\\":[{\\\"id\\\":\\\"n_g2hsj3k65\\\",\\\"type\\\":\\\"shapeRect\\\",\\\"name\\\":\\\"矩形\\\",\\\"parentId\\\":null,\\\"childCount\\\":0,\\\"bounds\\\":{\\\"left\\\":244,\\\"top\\\":314,\\\"width\\\":140,\\\"height\\\":100}}],\\\"truncated\\\":false,\\\"omittedNodes\\\":0}\",\"projectId\":\"2136374347903791105\"}"
+      },
+      {
+        "at": "2026-12-27T20:04:54.094Z",
+        "method": "GET",
+        "url": "/dev-api/studio/ai/generation/runs?limit=20"
+      },
+      {
+        "at": "2026-12-27T20:05:07.160Z",
+        "method": "GET",
+        "url": "/dev-api/studio/ai/generation/runs?limit=20"
+      },
+      {
+        "at": "2026-12-27T20:05:07.583Z",
+        "method": "GET",
+        "url": "/dev-api/studio/ai/generation/runs?limit=20"
+      }
+    ]
+  },
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/e2e-00-context-menu.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-01-ai-workbench.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-02-draft-preview.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-03-hitl-confirm.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-04-applied.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-05-rollback-rejected.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-06-rolled-back.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-07-reloaded.png",
+    "D:/dev/.tmp-fe-p3/shots/e2e-08-flag-off.png"
+  ],
+  "sseRaw": "event:run_started\ndata:{\"runId\":\"ab4ade8a-2884-4946-bd7d-a5784425ae0d\",\"sessionId\":null,\"intent\":\"EDIT_PAGE\"}\n\nevent:plan\ndata:{\"archetype\":\"page\",\"sections\":[\"header\",\"content\"],\"components\":[\"text\",\"button\",\"rect\"],\"dataNeeds\":[\"content\"],\"assumptions\":[\"生成结果仅保存为草稿，应用仍需人工确认并经受治理 Action 写页面\",\"节点数上限 80，坐标与尺寸必须为正数\",\"多轮编辑按元素 id 输出最小补丁 ops（add/update/remove/move/props/style/layout），禁止整页重写\",\"仅允许修改选区作用域内节点；baseRevision=12\"],\"questions\":[]}\n\nevent:delta\ndata:{\"sectionIndex\":0,\"text\":\"正在生成元素级补丁\"}\n\nevent:section\ndata:{\"sectionIndex\":0,\"nodes\":[{\"id\":\"tx_g2hsj3k6b\",\"type\":\"text\",\"left\":61,\"top\":233,\"width\":200,\"height\":32,\"rotate\":0,\"name\":\"文本\",\"zIndex\":3,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"color\":\"#111827\",\"fontSize\":16,\"textAlign\":\"center\",\"vAlign\":\"middle\"},\"radius\":0,\"opacity\":1,\"props\":{\"text\":\"P3回归标题\"}},{\"id\":\"card_p3_regression_1\",\"type\":\"card\",\"left\":281.0,\"top\":233.0,\"width\":240.0,\"height\":120.0,\"rotate\":0.0,\"name\":\"浅绿色卡片\",\"zIndex\":0,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"fill\":{\"type\":\"solid\",\"color\":\"#E8F5E9\",\"opacity\":1.0}},\"radius\":0.0,\"opacity\":1.0,\"props\":{}}]}\n\nevent:validation\ndata:{\"ok\":true,\"errors\":[]}\n\nevent:diff\ndata:{\"added\":[\"card_p3_regression_1\"],\"updated\":[\"tx_g2hsj3k6b\"],\"removed\":[],\"summary\":{\"added\":1,\"updated\":1,\"removed\":0,\"nodeCount\":4,\"existingNodeCount\":3,\"mode\":\"patch\"}}\n\nevent:draft\ndata:{\"draftId\":28,\"targetType\":\"PAGE_PATCH\",\"baseRevision\":12,\"preview\":{\"pageId\":\"2136374348373553154\",\"projectId\":\"2136374347903791105\",\"baseRevision\":12,\"mode\":\"patch\",\"upserts\":[{\"id\":\"tx_g2hsj3k6b\",\"type\":\"text\",\"left\":61,\"top\":233,\"width\":200,\"height\":32,\"rotate\":0,\"name\":\"文本\",\"zIndex\":3,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"color\":\"#111827\",\"fontSize\":16,\"textAlign\":\"center\",\"vAlign\":\"middle\"},\"radius\":0,\"opacity\":1,\"props\":{\"text\":\"P3回归标题\"}},{\"id\":\"card_p3_regression_1\",\"type\":\"card\",\"left\":281.0,\"top\":233.0,\"width\":240.0,\"height\":120.0,\"rotate\":0.0,\"name\":\"浅绿色卡片\",\"zIndex\":0,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"fill\":{\"type\":\"solid\",\"color\":\"#E8F5E9\",\"opacity\":1.0}},\"radius\":0.0,\"opacity\":1.0,\"props\":{}}],\"deletes\":[],\"changes\":[{\"nodeId\":\"card_p3_regression_1\",\"kind\":\"added\",\"fields\":[]},{\"nodeId\":\"tx_g2hsj3k6b\",\"kind\":\"updated\",\"fields\":[\"props\"]}],\"patches\":[\"props:tx_g2hsj3k6b\",\"add:card_p3_regression_1\"],\"added\":1,\"updated\":1,\"removed\":0,\"nodeCount\":4}}\n\nevent:done\ndata:{\"runId\":\"ab4ade8a-2884-4946-bd7d-a5784425ae0d\",\"status\":\"SUCCEEDED\",\"usage\":{\"promptTokens\":4459,\"completionTokens\":1356,\"latencyMs\":7851}}\n\n",
+  "sseHeaders": {
+    "content-encoding": "gzip",
+    "x-content-type-options": "nosniff",
+    "expires": "0",
+    "date": "Sun, 27 Dec 2026 20:04:46 GMT",
+    "content-type": "application/json;charset=UTF-8",
+    "vary": "origin,access-control-request-method,access-control-request-headers,accept-encoding",
+    "x-frame-options": "DENY",
+    "transfer-encoding": "chunked",
+    "x-span-id": "118db1df",
+    "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+    "pragma": "no-cache",
+    "connection": "close",
+    "access-control-allow-credentials": "true",
+    "x-trace-id": "af17c992b89343228992a2c8526168e2",
+    "access-control-allow-origin": "http://localhost:9527",
+    "x-xss-protection": "0"
+  },
+  "ok": false,
+  "finishedAt": "2026-12-27T20:05:15.350Z"
+}

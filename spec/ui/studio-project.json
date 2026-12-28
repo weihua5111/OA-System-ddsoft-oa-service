@@ -1,0 +1,102 @@
+{
+  "uiSchemaId": "studio-project",
+  "version": "1.0.0",
+  "featureId": "STUDIO-PROJECT",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "StudioProject",
+    "metrics": ["studio.project.count"],
+    "terms": ["studio_project"]
+  },
+  "fallback": {
+    "classicRoute": "/studio/editor/:projectId",
+    "component": "src/views/studio/editor/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "studio.project.list",
+      "columns": ["id", "projectName", "projectType", "status", "updatedAt"]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "studio.project.list",
+        "studio.project.detail",
+        "studio.project.create",
+        "studio.project.update",
+        "studio.canvas.list",
+        "studio.component.list",
+        "studio.template.list",
+        "studio.asset.list"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": ["confirm", "cancel"],
+      "actions": [
+        "studio.project.create",
+        "studio.project.update",
+        "studio.canvas.create",
+        "studio.canvas.update",
+        "studio.canvas.sort",
+        "studio.canvas.delete",
+        "studio.component.create",
+        "studio.component.update",
+        "studio.component.delete",
+        "studio.template.create",
+        "studio.template.delete",
+        "studio.asset.register",
+        "studio.asset.delete",
+        "studio.token.collection.create",
+        "studio.token.collection.update",
+        "studio.token.collection.delete",
+        "studio.variable.save",
+        "studio.preference.user.save",
+        "studio.preference.project.save"
+      ]
+    },
+    {
+      "type": "MemberPanel",
+      "source": "studio.collab.member.list",
+      "fields": ["userId", "role"],
+      "actions": ["studio.collab.member.role", "studio.collab.share"]
+    }
+  ],
+  "bindings": {
+    "query": "studio.project.list",
+    "detail": "studio.project.detail",
+    "create": "studio.project.create",
+    "update": "studio.project.update",
+    "canvasList": "studio.canvas.list",
+    "canvasCreate": "studio.canvas.create",
+    "canvasUpdate": "studio.canvas.update",
+    "canvasSort": "studio.canvas.sort",
+    "canvasDelete": "studio.canvas.delete",
+    "componentList": "studio.component.list",
+    "componentDetail": "studio.component.detail",
+    "componentCreate": "studio.component.create",
+    "componentUpdate": "studio.component.update",
+    "componentDelete": "studio.component.delete",
+    "templateList": "studio.template.list",
+    "templateCreate": "studio.template.create",
+    "templateDelete": "studio.template.delete",
+    "assetList": "studio.asset.list",
+    "assetRegister": "studio.asset.register",
+    "assetDelete": "studio.asset.delete",
+    "tokenCollectionList": "studio.token.collection.list",
+    "tokenCollectionCreate": "studio.token.collection.create",
+    "tokenCollectionUpdate": "studio.token.collection.update",
+    "tokenCollectionDelete": "studio.token.collection.delete",
+    "variableList": "studio.variable.list",
+    "variableSave": "studio.variable.save",
+    "preferenceUserList": "studio.preference.user.list",
+    "preferenceUserSave": "studio.preference.user.save",
+    "preferenceProjectList": "studio.preference.project.list",
+    "preferenceProjectSave": "studio.preference.project.save",
+    "memberList": "studio.collab.member.list",
+    "memberRole": "studio.collab.member.role",
+    "share": "studio.collab.share",
+    "fallback": "/studio/editor/:projectId"
+  }
+}

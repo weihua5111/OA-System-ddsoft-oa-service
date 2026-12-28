@@ -17,6 +17,10 @@
 3. 如实标注覆盖边界：**本门禁只覆盖确定性参考路由器的离线评测**；需要真实模型凭据的
    意图完成率 / 人工接管率 / 检索命中率不在本门禁内，缺凭据时显式记为 NOT-COVERED，
    绝不用离线结果冒充真达标。
+4. STUDIO-AI-14 门禁（`STUDIO_VERIFIERS`）：调用 `eval_studio_ai14.py --verify`，只做
+   Golden Set 静态校验与真实模型评测报告（evidence/STUDIO-AI-14/e_eval.json）核对
+   （suite sha256、模型真实调用记录、阈值未被下调、指标达阈值），不在 CI 内调用真实模型；
+   真实模型重跑由 nightly 工作流 `--live` 执行。
 
 退出码
 ------
@@ -66,16 +70,29 @@ EVALUATORS = [
     },
 ]
 
+# STUDIO-AI-14：Golden Set 静态校验 + 回读真实模型评测报告（e_eval.json）核对
+# suite sha256 / 模型真实调用记录 / 阈值未被下调 / 指标达阈值。
+# CI 无真实模型凭据，不在此处重跑模型；真实模型重跑由 nightly 工作流
+# （eval_studio_ai14.py --live）或本地显式执行，缺凭据时如实记 NOT-RUN。
+STUDIO_VERIFIERS = [
+    {
+        "name": "studio-ai14",
+        "script": "eval_studio_ai14.py",
+        "args": ["--verify"],
+        "coverage": "STUDIO-AI-14 Golden Set（studio-design-assistant 273 条）静态校验 + 真实模型评测报告核对",
+    },
+]
+
 
 def _read_json(path: Path):
     with io.open(str(path), encoding="utf-8") as f:
         return json.load(f)
 
 
-def _run(script: str) -> dict:
+def _run(script: str, args: list[str] | None = None) -> dict:
     """真实重跑一个评测器；返回 {returncode, stdout 尾部}。"""
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS / script)],
+        [sys.executable, str(SCRIPTS / script)] + list(args or []),
         cwd=str(ROOT),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -158,20 +175,31 @@ def main() -> int:
             checks.append(_check_report(task))
 
     missing_env = [k for k in LIVE_MODEL_ENV if not os.environ.get(k)]
+
+    studio_runs = []
+    for sv in STUDIO_VERIFIERS:
+        run = _run(sv["script"], sv.get("args"))
+        studio_runs.append({"verifier": sv["name"], "script": sv["script"],
+                            "args": sv.get("args") or [], "coverage": sv.get("coverage", ""),
+                            **run, "ok": run["returncode"] == 0})
+
     failed = [c for c in checks if not c["ok"]]
     nonzero = [r for r in runs if r["returncode"] != 0]
+    studio_failed = [r for r in studio_runs if not r["ok"]]
 
     summary = {
         "generatedBy": "scripts/ai-native/eval_gate.py",
         "generatedAt": datetime.datetime.now().isoformat(timespec="seconds"),
         "mode": "report-only" if args.report_only else "strict",
-        "coverage": "确定性参考路由器的离线 Golden Set 评测（D8 五切片 + GS-02）",
+        "coverage": "确定性参考路由器的离线 Golden Set 评测（D8 五切片 + GS-02）+ STUDIO-AI-14 Golden Set 静态校验与真实模型评测报告核对",
         "notCovered": NOT_COVERED,
         "liveModelCredentialsMissing": missing_env,
         "liveModelEval": "NOT-COVERED" if missing_env else "CREDENTIALS-PRESENT-BUT-NOT-RUN-BY-THIS-GATE",
         "runs": runs,
         "checks": checks,
         "failedCount": len(failed),
+        "studioEvalGates": studio_runs,
+        "studioFailedCount": len(studio_failed),
     }
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -182,6 +210,11 @@ def main() -> int:
           % (summary["mode"], len(checks), len(failed), len(nonzero)))
     for r in runs:
         print("  run  %-5s %-14s exit=%d" % (r["evaluator"], r["script"], r["returncode"]))
+        for line in r["tail"]:
+            print("       | %s" % line)
+    for r in studio_runs:
+        print("  studio %-11s %-20s exit=%d %s" % (
+            r["verifier"], r["script"], r["returncode"], "PASS" if r["ok"] else "FAIL"))
         for line in r["tail"]:
             print("       | %s" % line)
     for c in checks:
@@ -199,7 +232,7 @@ def main() -> int:
         print("       · 未覆盖：%s" % item)
     print("[eval-gate] written %s" % os.path.relpath(str(OUT_DIR / "eval-gate.json"), str(ROOT)))
 
-    if (failed or nonzero) and not args.report_only:
+    if (failed or nonzero or studio_failed) and not args.report_only:
         return 1
     return 0
 

@@ -1,0 +1,36 @@
+suite: basic-settings-parity
+version: "1.0.0"
+feature: BASIC-SETTINGS
+task: BASIC-SETTINGS-01
+classic:
+  route: /svc/basic
+  component: src/views/_common/basic-settings/index.vue
+cases:
+  - id: parity-config-list
+    classic: GET /system/user-config/{configType}
+    action: settings.config.list
+    assert: [object_fields_equal, read_only_no_event, self_only]
+  - id: parity-config-get
+    classic: GET /system/user-config/{configType}
+    action: settings.config.get
+    assert: [object_fields_equal, read_only_no_event, empty_returns_default_notice, self_only]
+  - id: parity-config-save
+    classic: PUT /system/user-config/{configType}
+    action: settings.config.save
+    assert: [object_fields_equal, event_present:UserConfigSaved, confirm_required, idempotent_replay, self_only]
+  - id: cross-user-config-denied
+    action: settings.config.get
+    subject: { userId: 2, tenantId: "100001", permissions: ["system:user-config:query"] }
+    expect: { denied: true, errorCode: SETTINGS_CROSS_USER_FORBIDDEN, crossUserRows: 0 }
+  - id: cross-tenant-config-denied
+    action: settings.config.list
+    subject: { userId: 1, tenantId: "100001", permissions: ["system:user-config:query"] }
+    resource: { tenantId: "200002" }
+    expect: { denied: true, errorCode: SETTINGS_TENANT_FORBIDDEN, crossTenantRows: 0 }
+  - id: unsupported-config-type-denied
+    action: settings.config.save
+    args: { configType: "unknown-type", configContent: "{}" }
+    expect: { denied: true, errorCode: SETTINGS_CONFIG_TYPE_UNSUPPORTED }
+  - id: l2-save-requires-confirmation
+    action: settings.config.save
+    expect: { agentAllowed: true, risk: L2, requiresConfirmation: true }

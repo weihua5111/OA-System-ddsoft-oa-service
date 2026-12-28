@@ -1,7 +1,7 @@
 {
   "action": "studio.release.detail",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioRelease",
   "display_name": "设计发布/导出详情",
   "business_definition": "查看单条发布/导出记录及页面快照内容",
   "capability_type": "QUERY",

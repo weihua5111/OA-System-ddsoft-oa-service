@@ -1,0 +1,7128 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "URL",
+    "assetId" : "https://element-plus.org/en-US/component/form.html",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "HTML",
+    "sha256" : "552c6906bd6c7a08947a56e9492946cb27933107eee2095f7ec596534c31847c"
+  },
+  "page" : {
+    "title" : "Form | Element Plus",
+    "archetype" : "form"
+  },
+  "tokens" : {
+    "colors" : [ "#606266", "#303133", "#909399", "#ffffff", "#409eff", "#a8abb2", "#f5f7fa", "#f4f4f5" ],
+    "backgroundColor" : "rgb(255, 255, 255)",
+    "fontFamily" : "Inter",
+    "fontSizes" : [ ],
+    "radius" : 0
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "mode" : "DOM_PLUS_VLM",
+    "domPrimary" : true,
+    "source" : "URL",
+    "url" : {
+      "requestedUrl" : "https://element-plus.org/en-US/component/form.html",
+      "finalUrl" : "https://element-plus.org/en-US/component/form.html",
+      "httpStatus" : 200,
+      "contentType" : "text/html; charset=utf-8",
+      "title" : "Form | Element Plus",
+      "engine" : "chromium-headless+playwright",
+      "durationMs" : 8670,
+      "loadTimedOut" : false,
+      "redirectCount" : 0,
+      "redirectChain" : [ "https://element-plus.org/en-US/component/form.html" ],
+      "robots" : {
+        "allowed" : true,
+        "status" : 200,
+        "rule" : "no matching disallow",
+        "note" : null
+      },
+      "screenshotMeta" : {
+        "390" : {
+          "width" : 390,
+          "height" : 900,
+          "bytes" : 55990
+        },
+        "768" : {
+          "width" : 768,
+          "height" : 900,
+          "bytes" : 67940
+        },
+        "1440" : {
+          "width" : 1440,
+          "height" : 900,
+          "bytes" : 143187
+        }
+      },
+      "markers" : {
+        "iframesCount" : 0,
+        "shadowDom" : {
+          "openHosts" : 0,
+          "extractedElements" : 0,
+          "hosts" : [ ]
+        },
+        "hiddenTextsCount" : 1,
+        "duplicateTextsCount" : 12,
+        "canvasesCount" : 0,
+        "svgChartsCount" : 0,
+        "chartImagesCount" : 0,
+        "tableCells" : "0",
+        "pseudoTextsCount" : 11,
+        "forms" : "9",
+        "tables" : "8",
+        "charts" : "0",
+        "images" : "0",
+        "icons" : "24",
+        "links" : "63",
+        "buttons" : "37",
+        "inputs" : "30",
+        "loginPasswordFields" : "2"
+      },
+      "unmappedCount" : 0,
+      "metrics" : {
+        "durationMs" : 8670,
+        "requestCount" : 43,
+        "blockedNonGet" : 2,
+        "blockedHosts" : 0,
+        "blockedSchemes" : 0,
+        "downloadsBlocked" : 0,
+        "popupsClosed" : 0,
+        "dialogsDismissed" : 0,
+        "totalBytes" : 8751849,
+        "subresourceBytes" : 8192698,
+        "mainBytes" : 559151,
+        "blockedRequests" : [ {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://www.google-analytics.com/g/collect",
+          "resourceType" : "fetch"
+        }, {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://www.google.com/g/collect",
+          "resourceType" : "fetch"
+        } ],
+        "blockedFormSubmits" : 0
+      },
+      "warnings" : [ ]
+    },
+    "externalAssetPolicy" : "placeholder-no-hotlink",
+    "markers" : {
+      "iframes" : [ ],
+      "shadowDom" : {
+        "openHosts" : 0,
+        "extractedElements" : 0,
+        "hosts" : [ ]
+      },
+      "hiddenTexts" : [ {
+        "text" : "Skip to content",
+        "tag" : "a",
+        "reason" : "offscreen"
+      } ],
+      "duplicateTexts" : [ {
+        "text" : "ts",
+        "count" : 9
+      }, {
+        "text" : "js",
+        "count" : 9
+      }, {
+        "text" : "copy code",
+        "count" : 9
+      }, {
+        "text" : "view source",
+        "count" : 9
+      }, {
+        "text" : "activity zone",
+        "count" : 8
+      }, {
+        "text" : "activity name",
+        "count" : 6
+      }, {
+        "text" : "activity form",
+        "count" : 6
+      }, {
+        "text" : "tip",
+        "count" : 5
+      }, {
+        "text" : "activity time",
+        "count" : 4
+      }, {
+        "text" : "pick a date",
+        "count" : 4
+      }, {
+        "text" : "reset",
+        "count" : 4
+      }, {
+        "text" : "age",
+        "count" : 4
+      } ],
+      "canvases" : [ ],
+      "svgCharts" : [ ],
+      "chartImages" : [ ],
+      "tableCells" : 0,
+      "pseudoTexts" : [ {
+        "elementId" : "pseudo-1",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 371, 2600, 113, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-2",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 376, 2650, 109, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-3",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 370, 2700, 114, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-4",
+        "tag" : "div",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 380, 2750, 105, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-5",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 356, 2850, 129, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-6",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 378, 2900, 106, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-7",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 392, 2982, 93, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-8",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 377, 3032, 107, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-9",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 380, 4002, 58, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-10",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 356, 4052, 82, 32 ],
+        "parsed" : true
+      }, {
+        "elementId" : "pseudo-11",
+        "tag" : "label",
+        "pseudo" : "::before",
+        "content" : "*",
+        "rect" : [ 356, 4442, 48, 32 ],
+        "parsed" : true
+      } ],
+      "forms" : 9,
+      "tables" : 8,
+      "charts" : 0,
+      "images" : 0,
+      "icons" : 24,
+      "links" : 63,
+      "buttons" : 37,
+      "inputs" : 30,
+      "loginPasswordFields" : 2
+    },
+    "flaggedElements" : [ {
+      "id" : "dom-1",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-2",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-5",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-6",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-7",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-8",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-4",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-9",
+      "flags" : [ "switch" ]
+    }, {
+      "id" : "dom-10",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-11",
+      "flags" : [ "icon-link" ]
+    }, {
+      "id" : "dom-12",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-13",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-15",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-34",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-316",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-317",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-318",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-319",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-16",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-320",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-35",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-36",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-321",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-17",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-322",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-19",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-323",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-20",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-324",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-38",
+      "flags" : [ "card" ]
+    }, {
+      "id" : "dom-325",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-22",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-326",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-327",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-23",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-328",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-41",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-24",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-329",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-25",
+      "flags" : [ "link" ]
+    } ],
+    "layoutTreeSize" : 17,
+    "accessibilityNodeCount" : 3873,
+    "resourceSummary" : [ {
+      "url" : "https://element-plus.org/assets/style.CB1o1fBR.css",
+      "type" : "link",
+      "transferSize" : 587245
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/metadata.f2aa78ad.js",
+      "type" : "script",
+      "transferSize" : 38581
+    }, {
+      "url" : "https://element-plus.org/assets/app.sANFwJCk.js",
+      "type" : "script",
+      "transferSize" : 1649
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/contributors.CzrrAkg1.js",
+      "type" : "other",
+      "transferSize" : 497000
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/framework.2Wr01HfK.js",
+      "type" : "other",
+      "transferSize" : 106656
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/theme.DJBnjYaW.js",
+      "type" : "other",
+      "transferSize" : 1963358
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/vp-component-meta.IiBuEq44.js",
+      "type" : "other",
+      "transferSize" : 218691
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/validation.Cv1MTbUv.js",
+      "type" : "other",
+      "transferSize" : 19276
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_form.md.BOQqkaZN.lean.js",
+      "type" : "other",
+      "transferSize" : 837448
+    }, {
+      "url" : "https://www.googletagmanager.com/gtag/js",
+      "type" : "script",
+      "transferSize" : 0
+    }, {
+      "url" : "https://www.googletagmanager.com/gtag/js",
+      "type" : "script",
+      "transferSize" : 0
+    }, {
+      "url" : "https://element-plus.org/images/jnpfsoft.png",
+      "type" : "img",
+      "transferSize" : 3744
+    }, {
+      "url" : "https://element-plus.org/images/element-plus-logo.svg",
+      "type" : "img",
+      "transferSize" : 3434
+    }, {
+      "url" : "https://element-plus.org/images/CRMEB-l.jpg",
+      "type" : "img",
+      "transferSize" : 50612
+    }, {
+      "url" : "https://element-plus.org/images/unaimytext-l.png",
+      "type" : "img",
+      "transferSize" : 11579
+    }, {
+      "url" : "https://element-plus.org/images/bit-l.png",
+      "type" : "img",
+      "transferSize" : 2056
+    }, {
+      "url" : "https://element-plus.org/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+      "type" : "script",
+      "transferSize" : 1539
+    }, {
+      "url" : "https://fonts.googleapis.com/css",
+      "type" : "link",
+      "transferSize" : 25752
+    }, {
+      "url" : "https://www.google-analytics.com/analytics.js",
+      "type" : "script",
+      "transferSize" : 0
+    }, {
+      "url" : "https://www.googletagmanager.com/gtag/js",
+      "type" : "script",
+      "transferSize" : 0
+    }, {
+      "url" : "https://www.googletagmanager.com/td",
+      "type" : "img",
+      "transferSize" : 0
+    }, {
+      "url" : "https://www.google-analytics.com/g/collect",
+      "type" : "fetch",
+      "transferSize" : 0
+    }, {
+      "url" : "https://www.google.com/g/collect",
+      "type" : "fetch",
+      "transferSize" : 0
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/rolldown-runtime.BLXQ4ufn.js",
+      "type" : "script",
+      "transferSize" : 1079
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/assets.BquTJoDW.js",
+      "type" : "script",
+      "transferSize" : 981
+    }, {
+      "url" : "https://element-plus.org/assets/chunks/nprogress.B9LaY-Iu.js",
+      "type" : "script",
+      "transferSize" : 4478
+    }, {
+      "url" : "https://element-plus.org/images/element-plus-logo-small.svg",
+      "type" : "other",
+      "transferSize" : 1295
+    }, {
+      "url" : "https://api.github.com/search/issues",
+      "type" : "fetch",
+      "transferSize" : 0
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_index.md.DJDS3Amo.js",
+      "type" : "link",
+      "transferSize" : 826
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_guide_design.md.DvvH_i8E.js",
+      "type" : "link",
+      "transferSize" : 3655
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_overview.md.B4YoXEt5.js",
+      "type" : "link",
+      "transferSize" : 1494
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_resource_index.md.BqmEzBkF.js",
+      "type" : "link",
+      "transferSize" : 797
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_button.md.aS4oGyUr.js",
+      "type" : "link",
+      "transferSize" : 430464
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_border.md.deC4HSrs.js",
+      "type" : "link",
+      "transferSize" : 148880
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_color.md.NgTwbTO1.js",
+      "type" : "link",
+      "transferSize" : 3057
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_container.md.CyQ7E24c.js",
+      "type" : "link",
+      "transferSize" : 249091
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_icon.md.Gblgkdhs.js",
+      "type" : "link",
+      "transferSize" : 40965
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_layout.md.CnTchmNM.js",
+      "type" : "link",
+      "transferSize" : 345505
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_link.md.CoBRDnmL.js",
+      "type" : "link",
+      "transferSize" : 85331
+    }, {
+      "url" : "https://element-plus.org/assets/en-US_component_text.md.Bqi12P9P.js",
+      "type" : "link",
+      "transferSize" : 112588
+    } ],
+    "interactiveElements" : 133,
+    "interactiveMapped" : 133,
+    "truncatedElements" : 0,
+    "textSource" : "dom",
+    "vlm" : {
+      "used" : true,
+      "degraded" : false,
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "calls" : 1,
+      "promptTokens" : 1116,
+      "completionTokens" : 299,
+      "chartsAdded" : 0,
+      "note" : "Element Plus 文档站的 Form 组件页，属组件文档与表单示例演示，页面无统计图表，因此 charts 为空。",
+      "errorCode" : null,
+      "unmappedRemoved" : 0,
+      "archetypeUpdated" : false,
+      "semantics" : {
+        "icons" : [ "搜索图标（顶部 Search 入口）", "Ctrl K 快捷键提示", "主题/外观切换图标", "语言切换图标", "GitHub 品牌图标", "Element Plus 标志", "Changelog 时钟图标", "Open issues 提示图标", "下拉选择箭头", "日历/日期选择图标", "时间选择图标", "赞助商 Logo（JNPF、CRMEB）" ],
+        "sections" : [ "顶部导航栏（Logo、版本、搜索、Guide、Component、Resource、Playground）", "左侧组件目录（Overview、Basic 分组及 Button/Color/Layout/Icon 等条目）", "左侧赞助商区块", "主内容区：Form 组件标题、版本与 issue 信息、说明文字", "提示块（TIP：flex 布局替换旧浮动布局）", "Basic Form 示例区（活动名称、活动区域、活动时间、即时配送开关、活动类型多选）", "右侧 CONTENTS 锚点目录（Basic Form、Inline Form、Validation、Form API " ]
+      },
+      "candidateCount" : 0
+    }
+  },
+  "sections" : [ {
+    "id" : "sec-1-header",
+    "role" : "header",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 55.0 ],
+    "children" : [ {
+      "id" : "dom-1",
+      "catalogType" : "pageHeader",
+      "text" : "2.14.10",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 0.0, 1440.0, 55.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-2",
+      "catalogType" : "pageHeader",
+      "text" : "2.14.10",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 0.0, 1376.0, 55.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-4",
+      "catalogType" : "button",
+      "text" : "Search Ctrl K",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 716.0, 9.0, 172.0, 38.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fill" : "rgba(255, 255, 255, 0.8)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "textInsetLeft" : 37.0,
+        "textInsetTop" : 9.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-9",
+      "catalogType" : "switch",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1260.0, 12.0, 40.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 20.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-10",
+      "catalogType" : "button",
+      "text" : "Choose the language that you want",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1324.0, 16.0, 24.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "lineHeight" : 24.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-3",
+      "catalogType" : "text",
+      "text" : "2.14.10",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 168.0, 20.0, 37.0, 15.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 12.0,
+        "fontWeight" : 400,
+        "lineHeight" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-11",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1372.0, 24.0, 24.0, 20.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-2-nav",
+    "role" : "nav",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 896.0, 1.0, 512.0, 986.0 ],
+    "children" : [ {
+      "id" : "dom-5",
+      "catalogType" : "link",
+      "text" : "Guide",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 896.0, 1.0, 63.0, 54.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 52.0,
+        "textInsetLeft" : 12.0,
+        "textInsetTop" : 17.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-6",
+      "catalogType" : "link",
+      "text" : "Component",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 959.0, 1.0, 102.0, 54.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 52.0,
+        "textInsetLeft" : 12.0,
+        "textInsetTop" : 17.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-7",
+      "catalogType" : "link",
+      "text" : "Resource",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1061.0, 1.0, 87.0, 54.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 52.0,
+        "textInsetLeft" : 12.0,
+        "textInsetTop" : 17.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-8",
+      "catalogType" : "link",
+      "text" : "Playground",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1148.0, 1.0, 100.0, 54.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 52.0,
+        "textInsetLeft" : 12.0,
+        "textInsetTop" : 17.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-317",
+      "catalogType" : "menu",
+      "text" : "Basic Form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1208.0, 174.0, 200.0, 813.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-318",
+      "catalogType" : "text",
+      "text" : "CONTENTS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1211.0, 174.0, 194.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 12.0,
+        "fontWeight" : 600,
+        "lineHeight" : 30.0,
+        "textInsetLeft" : 14.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-319",
+      "catalogType" : "link",
+      "text" : "Basic Form",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 204.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-320",
+      "catalogType" : "link",
+      "text" : "Inline Form",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 234.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-321",
+      "catalogType" : "link",
+      "text" : "Alignment",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 264.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-322",
+      "catalogType" : "link",
+      "text" : "Validation",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 294.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-323",
+      "catalogType" : "link",
+      "text" : "Custom Validation Rules",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 324.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-324",
+      "catalogType" : "link",
+      "text" : "Add/Delete Form Item",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 354.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-325",
+      "catalogType" : "link",
+      "text" : "Number Validate",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 384.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-326",
+      "catalogType" : "link",
+      "text" : "Size Control",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 414.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-327",
+      "catalogType" : "link",
+      "text" : "Accessibility",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 444.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-328",
+      "catalogType" : "link",
+      "text" : "Form API",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 474.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-329",
+      "catalogType" : "link",
+      "text" : "Form Attributes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 504.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-330",
+      "catalogType" : "link",
+      "text" : "Form Events",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 534.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-331",
+      "catalogType" : "link",
+      "text" : "Form Slots",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 564.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-332",
+      "catalogType" : "link",
+      "text" : "Form Exposes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 594.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-333",
+      "catalogType" : "link",
+      "text" : "FormItem API",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 624.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-334",
+      "catalogType" : "link",
+      "text" : "FormItem Attributes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 654.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-335",
+      "catalogType" : "link",
+      "text" : "FormItem Slots",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 684.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-336",
+      "catalogType" : "link",
+      "text" : "FormItem Exposes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1239.0, 714.0, 166.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-337",
+      "catalogType" : "link",
+      "text" : "Type Declarations",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 744.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-338",
+      "catalogType" : "link",
+      "text" : "Source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 774.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-339",
+      "catalogType" : "link",
+      "text" : "Contributors",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1225.0, 804.0, 180.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.0,
+        "textInsetTop" : 7.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-340",
+      "catalogType" : "text",
+      "text" : "Sponsored by",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1211.0, 850.0, 194.0, 19.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 11.0,
+        "fontWeight" : 300,
+        "lineHeight" : 18.7,
+        "textInsetTop" : 2.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-341",
+      "catalogType" : "link",
+      "text" : "Become a Sponsor!",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1211.0, 889.0, 194.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.4,
+        "textInsetLeft" : 32.0,
+        "textInsetTop" : 3.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-342",
+      "catalogType" : "link",
+      "text" : "UnAIMyText - Humanize AI Text",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1211.0, 933.0, 95.0, 46.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-343",
+      "catalogType" : "link",
+      "text" : "bit - Share Code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1310.0, 933.0, 95.0, 46.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-3-content",
+    "role" : "content",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 55.0, 266.0, 900.0 ],
+    "children" : [ {
+      "id" : "dom-12",
+      "catalogType" : "menu",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 55.0, 266.0, 900.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-4-aside",
+    "role" : "aside",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 32.0, 103.0, 1408.0, 1271.0 ],
+    "children" : [ {
+      "id" : "dom-13",
+      "catalogType" : "menu",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 103.0, 202.0, 804.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-14",
+      "catalogType" : "text",
+      "text" : "Sponsored by",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 103.0, 202.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-15",
+      "catalogType" : "link",
+      "text" : "JNPF - JNPF 低代码开发平台，让开发变得简单！",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 146.0, 196.0, 60.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-316",
+      "catalogType" : "menu",
+      "text" : "Basic Form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1144.0, 174.0, 296.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-16",
+      "catalogType" : "link",
+      "text" : "CRMEB - 高品质开源商城系统 累计服务40W+开发者",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 214.0, 196.0, 60.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-17",
+      "catalogType" : "menu",
+      "text" : "Overview",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 282.0, 202.0, 625.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-5-main",
+    "role" : "main",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 330.0, 174.0, 814.0, 10289.0 ],
+    "children" : [ {
+      "id" : "dom-34",
+      "catalogType" : "text",
+      "text" : "Form ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 174.0, 814.0, 44.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 35.2,
+        "fontWeight" : 600,
+        "lineHeight" : 44.0,
+        "textInsetTop" : 1.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-35",
+      "catalogType" : "button",
+      "text" : "Changelog",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 251.0, 102.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 12.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-36",
+      "catalogType" : "button",
+      "text" : "Open issues 37",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 431.0, 251.0, 131.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 12.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-37",
+      "catalogType" : "text",
+      "text" : "Form consists of input, radio, select, checkbox and so on. With form, you can collect, verify and submit data.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 291.0, 814.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-38",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 365.0, 814.0, 84.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgba(64, 158, 255, 0.1)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-39",
+      "catalogType" : "text",
+      "text" : "TIP",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 373.0, 777.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-40",
+      "catalogType" : "text",
+      "text" : "The component has been upgraded with a flex layout to replace the old float layout.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 416.0, 777.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-41",
+      "catalogType" : "text",
+      "text" : "Basic Form ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 485.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-42",
+      "catalogType" : "text",
+      "text" : "It includes all kinds of input items, such as input, select, radio and checkbox.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 542.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-43",
+      "catalogType" : "text",
+      "text" : "In each form component, you need a form-item field to be the container of your input item.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 586.0, 814.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-44",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 626.0, 814.0, 545.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-69",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 1142.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-70",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 1142.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-71",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 1143.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-72",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 1143.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-73",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 1143.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-74",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 1143.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-75",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1192.0, 814.0, 197.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgba(64, 158, 255, 0.1)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-76",
+      "catalogType" : "text",
+      "text" : "TIP",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 1200.0, 777.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-77",
+      "catalogType" : "text",
+      "text" : "regulates that",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 1243.0, 777.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-78",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 1243.0, 52.0, 24.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 24.48
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-79",
+      "catalogType" : "text",
+      "text" : "When there is only one single-line text input field in a form, the user agent should accept Enter in that field as a request to submit the form.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 370.0, 1290.0, 754.0, 41.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-80",
+      "catalogType" : "text",
+      "text" : "To prevent this behavior, you can add @submit.prevent on <el-form>.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 1356.0, 777.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-81",
+      "catalogType" : "text",
+      "text" : "Inline Form ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1425.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-82",
+      "catalogType" : "text",
+      "text" : "When the vertical space is limited and the form is relatively simple, you can put it in one line.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1483.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-83",
+      "catalogType" : "text",
+      "text" : "Set the inline attribute to true and the form will be inline.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1526.0, 814.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-84",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1567.0, 814.0, 192.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-94",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 1729.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-95",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 1729.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-96",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 1730.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-97",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 1730.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-98",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 1730.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-99",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 1730.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-100",
+      "catalogType" : "text",
+      "text" : "Alignment ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1795.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-101",
+      "catalogType" : "text",
+      "text" : "Depending on your design, there are several different ways to align your label element.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1853.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-102",
+      "catalogType" : "text",
+      "text" : "You can set label-position of el-form-item separately 2.7.7. If the value is empty, the label-position of el-form is used.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1896.0, 814.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-103",
+      "catalogType" : "text",
+      "text" : "The label-position attribute decides how labels align, it can be top or left. When set to top, labels will be placed at the top of the form field.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 1966.0, 814.0, 49.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-104",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 2031.0, 814.0, 342.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-121",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 2343.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-122",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 2343.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-123",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 2344.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-124",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 2344.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-125",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 2344.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-126",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 2344.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-127",
+      "catalogType" : "text",
+      "text" : "Validation ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 2409.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-128",
+      "catalogType" : "text",
+      "text" : "Form component allows you to verify your data, helping you find and correct errors.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 2467.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-129",
+      "catalogType" : "text",
+      "text" : "Just add the attribute for component, pass validation rules, and set attribute for as a specific key that needs to be validated. See more information at .",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 2510.0, 814.0, 49.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-130",
+      "catalogType" : "text",
+      "text" : "rules",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 416.0, 2511.0, 55.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(245, 247, 250)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-131",
+      "catalogType" : "text",
+      "text" : "Form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 556.0, 2511.0, 47.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(245, 247, 250)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-132",
+      "catalogType" : "text",
+      "text" : "prop",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 886.0, 2511.0, 47.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(245, 247, 250)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-133",
+      "catalogType" : "text",
+      "text" : "FormItem",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1018.0, 2511.0, 78.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(245, 247, 250)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-134",
+      "catalogType" : "link",
+      "text" : "async-validator",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 755.0, 2535.0, 123.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-135",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 2574.0, 814.0, 644.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-166",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 3189.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-167",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 3189.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-168",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 3189.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-169",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 3189.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-170",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 3189.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-171",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 3189.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-172",
+      "catalogType" : "text",
+      "text" : "Custom Validation Rules ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3254.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-173",
+      "catalogType" : "text",
+      "text" : "This example shows how to customize your own validation rules to finish a two-factor password verification.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3312.0, 814.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-174",
+      "catalogType" : "text",
+      "text" : "Here we use status-icon to reflect validation result as an icon.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3383.0, 814.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-175",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3423.0, 814.0, 292.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-185",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 3686.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-186",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 3686.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-187",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 3686.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-188",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 3686.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-189",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 3686.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-190",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 3686.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-191",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3735.0, 814.0, 84.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgba(64, 158, 255, 0.1)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-192",
+      "catalogType" : "text",
+      "text" : "TIP",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 3743.0, 777.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-193",
+      "catalogType" : "text",
+      "text" : "Custom validate callback function must be called. See more advanced usage at .",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 3787.0, 777.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-194",
+      "catalogType" : "link",
+      "text" : "async-validator",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 895.0, 3787.0, 126.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-195",
+      "catalogType" : "text",
+      "text" : "Add/Delete Form Item ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3855.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-196",
+      "catalogType" : "text",
+      "text" : "In addition to passing all validation rules at once on the form component, you can also pass the validation rules or delete rules on a single form field dynamically.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3913.0, 814.0, 48.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-197",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 3976.0, 814.0, 282.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-207",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 4229.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-208",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 4229.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-209",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 4229.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-210",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 4229.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-211",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 4229.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-212",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 4229.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-213",
+      "catalogType" : "text",
+      "text" : "Number Validate ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4294.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-214",
+      "catalogType" : "text",
+      "text" : "Number Validate need a .number modifier added on the input v-model binding，it's used to transform the string value to the number which is provided by Vue.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4352.0, 814.0, 49.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-215",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4417.0, 814.0, 192.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-221",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 4579.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-222",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 4579.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-223",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 4580.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-224",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 4580.0, 16.0, 16.0 ],
+      "icon" : "Edit on GitHub",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-225",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 4580.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-226",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 4580.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-227",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4629.0, 814.0, 109.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgba(64, 158, 255, 0.1)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-228",
+      "catalogType" : "text",
+      "text" : "TIP",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 4637.0, 777.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-229",
+      "catalogType" : "text",
+      "text" : "When an el-form-item is nested in another el-form-item, its label width will be 0. You can set label-width on that el-form-item if needed.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 4680.0, 777.0, 50.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-230",
+      "catalogType" : "text",
+      "text" : "Size Control ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4774.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-231",
+      "catalogType" : "text",
+      "text" : "All components in a Form inherit their size attribute from that Form. Similarly, FormItem also has a size attribute.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4831.0, 814.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-232",
+      "catalogType" : "text",
+      "text" : "Still you can fine tune each component's size if you don't want that component to inherit its size from From or FormItem.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4902.0, 814.0, 49.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-233",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 4966.0, 814.0, 448.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-234",
+      "catalogType" : "text",
+      "text" : "large",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4994.0, 64.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-235",
+      "catalogType" : "text",
+      "text" : "default",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 419.0, 4994.0, 77.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-236",
+      "catalogType" : "text",
+      "text" : "small",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 496.0, 4994.0, 65.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-237",
+      "catalogType" : "text",
+      "text" : "Left",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 573.0, 4994.0, 56.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-238",
+      "catalogType" : "text",
+      "text" : "Right",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 629.0, 4994.0, 64.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-239",
+      "catalogType" : "text",
+      "text" : "Top",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 693.0, 4994.0, 55.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-258",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 5384.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-259",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 5384.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-260",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 5385.0, 16.0, 16.0 ],
+      "icon" : "Edit in Playground",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-261",
+      "catalogType" : "link",
+      "text" : "Edit on GitHub",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 5385.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-262",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 5385.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-263",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 5385.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-264",
+      "catalogType" : "text",
+      "text" : "Accessibility ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 5450.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-265",
+      "catalogType" : "text",
+      "text" : "When only a single input (or related control such as select or checkbox) is inside of a , the form item's label will automatically be attached to that input. However, if multiple inputs are inside of the , the form item will be assigned the role of instead. In this case, it is your responsibility to assign assistive labels to the individual inputs.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 5508.0, 814.0, 109.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-266",
+      "catalogType" : "text",
+      "text" : "el-form-item",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 976.0, 5511.0, 108.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(245, 247, 250)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-268",
+      "catalogType" : "link",
+      "text" : "WAI-ARIA",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 707.0, 5562.0, 95.0, 27.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-269",
+      "catalogType" : "link",
+      "text" : "group",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 859.0, 5562.0, 65.0, 27.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-267",
+      "catalogType" : "text",
+      "text" : "el-form-item",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 5566.0, 108.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(245, 247, 250)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-270",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 5632.0, 814.0, 341.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-280",
+      "catalogType" : "text",
+      "text" : "TS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 5944.0, 18.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-281",
+      "catalogType" : "text",
+      "text" : "JS",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 5944.0, 17.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-282",
+      "catalogType" : "link",
+      "text" : "Edit in Playground",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1015.0, 5944.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-283",
+      "catalogType" : "link",
+      "text" : "Edit on GitHub",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1047.0, 5944.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-284",
+      "catalogType" : "button",
+      "text" : "Copy code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1079.0, 5944.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-285",
+      "catalogType" : "button",
+      "text" : "View source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1111.0, 5944.0, 16.0, 16.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 16.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-286",
+      "catalogType" : "text",
+      "text" : "Form API ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 6009.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-287",
+      "catalogType" : "text",
+      "text" : "Form Attributes ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 6071.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-288",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type | Default model | Data of form component. | object | — | rules | Validation rules of form. | object | — | inline | Whether the form is inline. | boolean | false",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 6098.0, 814.0, 1127.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-289",
+      "catalogType" : "text",
+      "text" : "Form Events ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 7269.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-290",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type validate | triggers after a form item is validated | Function",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 7296.0, 814.0, 89.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-291",
+      "catalogType" : "text",
+      "text" : "Form Slots ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 7430.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-292",
+      "catalogType" : "table",
+      "text" : "Name | Description | Subtags default | customize default content | FormItem",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 7457.0, 814.0, 78.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-293",
+      "catalogType" : "text",
+      "text" : "Form Exposes ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 7580.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-294",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type validate | Validate the whole form. Receives a callback or returns Promise. | Function | validateField | Validate specified fields. | Function | resetFields | Reset specified fields and remove validation result. | Function | scrollToField | Scroll to the specified fields. | Function",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 7607.0, 814.0, 498.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-295",
+      "catalogType" : "text",
+      "text" : "FormItem API ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 8150.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-296",
+      "catalogType" : "text",
+      "text" : "FormItem Attributes ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 8211.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-297",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type | Default prop | A key of model. It could be a path of the property (e.g a.b.0 or ['a', 'b', '0']). In the use of validate and resetFields method, the attribute is required. | string / string[] | — | label | Label text. | string | — | label-position 2.7.7 | Position of item label. If set to 'l",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 8238.0, 814.0, 849.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-298",
+      "catalogType" : "text",
+      "text" : "FormItemRule ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9133.0, 814.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 18.4,
+        "fontWeight" : 600,
+        "lineHeight" : 23.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-299",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type | Default trigger | How the validator is triggered. | enum | —",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9156.0, 814.0, 89.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-300",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9289.0, 814.0, 109.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgba(64, 158, 255, 0.1)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-301",
+      "catalogType" : "text",
+      "text" : "TIP",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 9297.0, 777.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-302",
+      "catalogType" : "text",
+      "text" : "If you don't want to trigger the validator based on input events, set the validate-event attribute as false on the corresponding input type components (<el-input>, <el-radio>, <el-select>, ...).",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 351.0, 9340.0, 777.0, 50.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400,
+        "lineHeight" : 24.48,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-303",
+      "catalogType" : "text",
+      "text" : "FormItem Slots ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9430.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-304",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type default | Content of Form Item. | — | label | Custom content to display on label. | object | error | Custom content to display validation message. | object",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9457.0, 814.0, 177.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-305",
+      "catalogType" : "text",
+      "text" : "FormItem Exposes ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9679.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 21.6,
+        "fontWeight" : 600,
+        "lineHeight" : 27.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-306",
+      "catalogType" : "table",
+      "text" : "Name | Description | Type size | Form item size. | object | validateMessage | Validation message. | object | validateState | Validation state. | object | validate | Validate form item. | Function",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 9706.0, 814.0, 418.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-307",
+      "catalogType" : "text",
+      "text" : "Type Declarations ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10169.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-308",
+      "catalogType" : "text",
+      "text" : "Show declarations",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10227.0, 814.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 18.0,
+        "fontWeight" : 600,
+        "lineHeight" : 25.2,
+        "textInsetLeft" : 19.0,
+        "textInsetTop" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-309",
+      "catalogType" : "text",
+      "text" : "Source ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10304.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-310",
+      "catalogType" : "text",
+      "text" : "• •",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10362.0, 814.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-311",
+      "catalogType" : "link",
+      "text" : "Component",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10362.0, 109.0, 27.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-312",
+      "catalogType" : "link",
+      "text" : "Style",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 457.0, 10362.0, 59.0, 27.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-313",
+      "catalogType" : "link",
+      "text" : "Docs",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 534.0, 10362.0, 59.0, 27.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500,
+        "lineHeight" : 27.2,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-314",
+      "catalogType" : "text",
+      "text" : "Contributors ​",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10425.0, 814.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 26.4,
+        "fontWeight" : 600,
+        "lineHeight" : 33.0
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-6-section",
+    "role" : "section",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 34.0, 282.0, 198.0, 608.0 ],
+    "children" : [ {
+      "id" : "dom-18",
+      "catalogType" : "text",
+      "text" : "Overview",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 282.0, 198.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 24.0,
+        "textInsetTop" : 2.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-19",
+      "catalogType" : "link",
+      "text" : "Overview",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 314.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-20",
+      "catalogType" : "menu",
+      "text" : "Button",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 354.0, 198.0, 536.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-21",
+      "catalogType" : "text",
+      "text" : "Basic",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 378.0, 198.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700,
+        "lineHeight" : 24.0,
+        "textInsetTop" : 2.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-22",
+      "catalogType" : "link",
+      "text" : "Button",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 410.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-23",
+      "catalogType" : "link",
+      "text" : "Border",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 450.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-24",
+      "catalogType" : "link",
+      "text" : "Color",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 490.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-25",
+      "catalogType" : "link",
+      "text" : "Layout Container",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 530.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-26",
+      "catalogType" : "link",
+      "text" : "Icon",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 570.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-27",
+      "catalogType" : "link",
+      "text" : "Layout",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 610.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-28",
+      "catalogType" : "link",
+      "text" : "Link",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 650.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-29",
+      "catalogType" : "link",
+      "text" : "Text 2.3.0",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 690.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-30",
+      "catalogType" : "link",
+      "text" : "Scrollbar",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 730.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-31",
+      "catalogType" : "link",
+      "text" : "Space",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 770.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-32",
+      "catalogType" : "link",
+      "text" : "Splitter 2.10.0",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 810.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-33",
+      "catalogType" : "link",
+      "text" : "Typography",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 34.0, 850.0, 198.0, 40.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.4,
+        "fontWeight" : 500,
+        "lineHeight" : 21.6,
+        "textInsetLeft" : 16.0,
+        "textInsetTop" : 12.0,
+        "overlay" : true
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-7-form",
+    "role" : "form",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 356.0, 652.0, 763.0, 5255.0 ],
+    "children" : [ {
+      "id" : "dom-45",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 652.0, 600.0, 435.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-46",
+      "catalogType" : "text",
+      "text" : "Activity name",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 367.0, 652.0, 102.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-47",
+      "catalogType" : "input",
+      "text" : "Activity name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 480.0, 653.0, 465.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-48",
+      "catalogType" : "text",
+      "text" : "Activity zone",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 372.0, 702.0, 98.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-49",
+      "catalogType" : "select",
+      "text" : "please select your zone",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 469.0, 702.0, 486.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-50",
+      "catalogType" : "text",
+      "text" : "Activity time",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 376.0, 752.0, 94.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-52",
+      "catalogType" : "input",
+      "text" : "Pick a date",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 502.0, 754.0, 179.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-54",
+      "catalogType" : "input",
+      "text" : "Pick a time",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 766.0, 754.0, 179.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-51",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 480.0, 762.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-53",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 744.0, 762.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-55",
+      "catalogType" : "text",
+      "text" : "Instant delivery",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 803.0, 113.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-56",
+      "catalogType" : "switch",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 469.0, 803.0, 40.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 20.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-57",
+      "catalogType" : "text",
+      "text" : "Activity type",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 374.0, 853.0, 95.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-58",
+      "catalogType" : "text",
+      "text" : "Online activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 483.0, 862.0, 115.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-59",
+      "catalogType" : "text",
+      "text" : "Promotion activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 641.0, 862.0, 140.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-60",
+      "catalogType" : "text",
+      "text" : "Offline activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 483.0, 894.0, 116.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-61",
+      "catalogType" : "text",
+      "text" : "Simple brand exposure",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 643.0, 894.0, 162.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-62",
+      "catalogType" : "text",
+      "text" : "Resources",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 388.0, 935.0, 82.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-63",
+      "catalogType" : "text",
+      "text" : "Sponsor",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 483.0, 935.0, 64.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 32.0,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-64",
+      "catalogType" : "text",
+      "text" : "Venue",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 591.0, 935.0, 50.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 32.0,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-65",
+      "catalogType" : "text",
+      "text" : "Activity form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 373.0, 985.0, 96.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-66",
+      "catalogType" : "textarea",
+      "text" : "Activity form",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 469.0, 985.0, 487.0, 52.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-67",
+      "catalogType" : "button",
+      "text" : "Create",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 1055.0, 77.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-68",
+      "catalogType" : "button",
+      "text" : "Cancel",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 444.0, 1055.0, 78.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-85",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 1592.0, 763.0, 100.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-86",
+      "catalogType" : "text",
+      "text" : "Approved by",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 1592.0, 96.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-88",
+      "catalogType" : "text",
+      "text" : "Activity zone",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 704.0, 1592.0, 98.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-89",
+      "catalogType" : "select",
+      "text" : "Activity zone",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 802.0, 1592.0, 220.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-87",
+      "catalogType" : "input",
+      "text" : "Approved by",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 463.0, 1593.0, 176.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-90",
+      "catalogType" : "text",
+      "text" : "Activity time",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 1642.0, 94.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-93",
+      "catalogType" : "button",
+      "text" : "Query",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 701.0, 1642.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-92",
+      "catalogType" : "input",
+      "text" : "Pick a date",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 482.0, 1643.0, 176.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-91",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 460.0, 1651.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-105",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 2056.0, 600.0, 232.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-106",
+      "catalogType" : "text",
+      "text" : "Form Align",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 388.0, 2056.0, 83.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-107",
+      "catalogType" : "text",
+      "text" : "Left",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 471.0, 2057.0, 56.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-108",
+      "catalogType" : "text",
+      "text" : "Right",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 526.0, 2057.0, 64.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-109",
+      "catalogType" : "text",
+      "text" : "Top",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 591.0, 2057.0, 55.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-110",
+      "catalogType" : "text",
+      "text" : "Form Item Align",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 2106.0, 116.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-111",
+      "catalogType" : "text",
+      "text" : "Empty",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 471.0, 2107.0, 73.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-112",
+      "catalogType" : "text",
+      "text" : "Left",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 544.0, 2107.0, 56.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-113",
+      "catalogType" : "text",
+      "text" : "Right",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 600.0, 2107.0, 64.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-114",
+      "catalogType" : "text",
+      "text" : "Top",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 664.0, 2107.0, 55.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-115",
+      "catalogType" : "text",
+      "text" : "Name",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 421.0, 2156.0, 51.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-116",
+      "catalogType" : "input",
+      "text" : "Name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 482.0, 2157.0, 462.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-117",
+      "catalogType" : "text",
+      "text" : "Activity zone",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 374.0, 2206.0, 98.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-118",
+      "catalogType" : "input",
+      "text" : "Activity zone",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 482.0, 2207.0, 462.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-119",
+      "catalogType" : "text",
+      "text" : "Activity form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 375.0, 2256.0, 96.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-120",
+      "catalogType" : "input",
+      "text" : "Activity form",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 482.0, 2257.0, 463.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-136",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 2600.0, 600.0, 534.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-137",
+      "catalogType" : "text",
+      "text" : "Activity name",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 371.0, 2600.0, 113.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-138",
+      "catalogType" : "input",
+      "text" : "Activity name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 495.0, 2601.0, 450.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-139",
+      "catalogType" : "text",
+      "text" : "Activity zone",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 376.0, 2650.0, 109.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-140",
+      "catalogType" : "select",
+      "text" : "Activity zone",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 484.0, 2650.0, 471.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-141",
+      "catalogType" : "text",
+      "text" : "Activity count",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 370.0, 2700.0, 114.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-142",
+      "catalogType" : "select",
+      "text" : "Activity count",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 484.0, 2700.0, 472.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-143",
+      "catalogType" : "text",
+      "text" : "Activity time",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 380.0, 2750.0, 105.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-145",
+      "catalogType" : "input",
+      "text" : "Pick a date",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 517.0, 2751.0, 172.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-147",
+      "catalogType" : "input",
+      "text" : "Pick a time",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 773.0, 2751.0, 172.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-144",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 495.0, 2759.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-146",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 751.0, 2759.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-148",
+      "catalogType" : "text",
+      "text" : "Instant delivery",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 371.0, 2800.0, 113.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-149",
+      "catalogType" : "switch",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 484.0, 2800.0, 40.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 20.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-150",
+      "catalogType" : "text",
+      "text" : "Activity location",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 2850.0, 129.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-151",
+      "catalogType" : "text",
+      "text" : "Home",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 497.0, 2857.0, 39.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-152",
+      "catalogType" : "text",
+      "text" : "Company",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 559.0, 2857.0, 63.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-153",
+      "catalogType" : "text",
+      "text" : "School",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 644.0, 2857.0, 45.0, 17.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-154",
+      "catalogType" : "text",
+      "text" : "Activity type",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 378.0, 2900.0, 106.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-155",
+      "catalogType" : "text",
+      "text" : "Online activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 498.0, 2909.0, 115.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-156",
+      "catalogType" : "text",
+      "text" : "Promotion activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 656.0, 2909.0, 140.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-157",
+      "catalogType" : "text",
+      "text" : "Offline activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 498.0, 2941.0, 116.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-158",
+      "catalogType" : "text",
+      "text" : "Simple brand exposure",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 658.0, 2941.0, 162.0, 14.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 14.0,
+        "textInsetLeft" : 8.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-159",
+      "catalogType" : "text",
+      "text" : "Resources",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 392.0, 2982.0, 93.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-160",
+      "catalogType" : "text",
+      "text" : "Sponsorship",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 498.0, 2982.0, 92.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 32.0,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-161",
+      "catalogType" : "text",
+      "text" : "Venue",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 634.0, 2982.0, 50.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 32.0,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-162",
+      "catalogType" : "text",
+      "text" : "Activity form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 377.0, 3032.0, 107.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-163",
+      "catalogType" : "textarea",
+      "text" : "Activity form",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 484.0, 3032.0, 472.0, 52.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-164",
+      "catalogType" : "button",
+      "text" : "Create",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 3102.0, 77.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-165",
+      "catalogType" : "button",
+      "text" : "Reset",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 444.0, 3102.0, 70.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-176",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 3449.0, 600.0, 182.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-177",
+      "catalogType" : "text",
+      "text" : "Password",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 3449.0, 77.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-178",
+      "catalogType" : "input",
+      "text" : "Password",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 443.0, 3450.0, 501.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-179",
+      "catalogType" : "text",
+      "text" : "Confirm",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 367.0, 3499.0, 65.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-180",
+      "catalogType" : "input",
+      "text" : "Confirm",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 443.0, 3500.0, 502.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-181",
+      "catalogType" : "text",
+      "text" : "Age",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 394.0, 3549.0, 38.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-182",
+      "catalogType" : "input",
+      "text" : "Age",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 443.0, 3550.0, 502.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-183",
+      "catalogType" : "button",
+      "text" : "Submit",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 3599.0, 79.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-184",
+      "catalogType" : "button",
+      "text" : "Reset",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 446.0, 3599.0, 70.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-198",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4002.0, 600.0, 172.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-199",
+      "catalogType" : "text",
+      "text" : "Email",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 380.0, 4002.0, 58.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-200",
+      "catalogType" : "input",
+      "text" : "Email",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 449.0, 4003.0, 496.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-201",
+      "catalogType" : "text",
+      "text" : "Domain0",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4052.0, 82.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-202",
+      "catalogType" : "input",
+      "text" : "Domain0",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 449.0, 4053.0, 496.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-203",
+      "catalogType" : "button",
+      "text" : "Delete",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 438.0, 4092.0, 75.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-204",
+      "catalogType" : "button",
+      "text" : "Submit",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4142.0, 79.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-205",
+      "catalogType" : "button",
+      "text" : "New domain",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 446.0, 4142.0, 115.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-206",
+      "catalogType" : "button",
+      "text" : "Reset",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 574.0, 4142.0, 70.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-216",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4442.0, 600.0, 82.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-217",
+      "catalogType" : "text",
+      "text" : "age",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4442.0, 48.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-218",
+      "catalogType" : "input",
+      "text" : "age",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 414.0, 4443.0, 530.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-219",
+      "catalogType" : "button",
+      "text" : "Submit",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 4492.0, 79.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-220",
+      "catalogType" : "button",
+      "text" : "Reset",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 446.0, 4492.0, 70.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-240",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5046.0, 600.0, 283.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-241",
+      "catalogType" : "text",
+      "text" : "Activity name",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5046.0, 102.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-242",
+      "catalogType" : "input",
+      "text" : "Activity name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 469.0, 5047.0, 476.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-243",
+      "catalogType" : "text",
+      "text" : "Activity zone",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 361.0, 5096.0, 98.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-244",
+      "catalogType" : "select",
+      "text" : "please select your zone",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 458.0, 5096.0, 497.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-245",
+      "catalogType" : "text",
+      "text" : "Activity time",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 5146.0, 94.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-247",
+      "catalogType" : "input",
+      "text" : "Pick a date",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 491.0, 5148.0, 184.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-249",
+      "catalogType" : "input",
+      "text" : "Pick a time",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 756.0, 5148.0, 184.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-246",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 469.0, 5156.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-248",
+      "catalogType" : "icon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 734.0, 5156.0, 14.0, 14.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(168, 171, 178)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-250",
+      "catalogType" : "text",
+      "text" : "Activity type",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 363.0, 5197.0, 95.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-251",
+      "catalogType" : "text",
+      "text" : "Online activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 458.0, 5198.0, 135.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-252",
+      "catalogType" : "text",
+      "text" : "Promotion activities",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 592.0, 5198.0, 160.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-253",
+      "catalogType" : "text",
+      "text" : "Resources",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 377.0, 5247.0, 82.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "right",
+        "lineHeight" : 32.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-254",
+      "catalogType" : "text",
+      "text" : "Sponsor",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 482.0, 5247.0, 64.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 32.0,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-255",
+      "catalogType" : "text",
+      "text" : "Venue",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 616.0, 5247.0, 50.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 32.0,
+        "textInsetLeft" : 8.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-256",
+      "catalogType" : "button",
+      "text" : "Create",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5297.0, 77.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-257",
+      "catalogType" : "button",
+      "text" : "Cancel",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 444.0, 5297.0, 78.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center",
+        "lineHeight" : 14.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-271",
+      "catalogType" : "form",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5658.0, 600.0, 249.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-272",
+      "catalogType" : "text",
+      "text" : "\"Full Name\" label is automatically attached to the input:",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 412.0, 5668.0, 365.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-273",
+      "catalogType" : "text",
+      "text" : "Full Name",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5710.0, 78.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "left",
+        "lineHeight" : 32.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-274",
+      "catalogType" : "input",
+      "text" : "Full Name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 488.0, 5711.0, 456.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-275",
+      "catalogType" : "card",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5760.0, 600.0, 87.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fill" : "rgb(244, 244, 245)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "lineHeight" : 22.4
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-276",
+      "catalogType" : "text",
+      "text" : "\"Your Information\" serves as a label for the group of inputs. You must specify labels on the individal inputs. Placeholders are not replacements for using the \"label\" attribute.",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 412.0, 5768.0, 528.0, 71.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(144, 147, 153)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 23.8,
+        "textInsetTop" : 3.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-277",
+      "catalogType" : "text",
+      "text" : "Your Information",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 5855.0, 122.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "left",
+        "lineHeight" : 32.0,
+        "textInsetTop" : 7.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-278",
+      "catalogType" : "input",
+      "text" : "First Name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 488.0, 5858.0, 191.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-279",
+      "catalogType" : "input",
+      "text" : "Last Name",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 721.0, 5858.0, 191.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "lineHeight" : 30.0
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-8-footer",
+    "role" : "footer",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 330.0, 10661.0, 364.0, 299.0 ],
+    "children" : [ {
+      "id" : "dom-315",
+      "catalogType" : "link",
+      "text" : "Edit this page on GitHub",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10661.0, 181.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(64, 158, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 20.0,
+        "textInsetTop" : 1.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-344",
+      "catalogType" : "text",
+      "text" : "Links",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10787.0, 137.0, 18.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400,
+        "lineHeight" : 18.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-349",
+      "catalogType" : "text",
+      "text" : "Community",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 597.0, 10787.0, 97.0, 18.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 49, 51)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400,
+        "lineHeight" : 18.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-345",
+      "catalogType" : "link",
+      "text" : "China Mirror \uD83C\uDDE8\uD83C\uDDF3",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10820.0, 137.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-350",
+      "catalogType" : "link",
+      "text" : "GitHub",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 597.0, 10820.0, 97.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-346",
+      "catalogType" : "link",
+      "text" : "Changelog",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10848.0, 137.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-351",
+      "catalogType" : "link",
+      "text" : "Discord",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 597.0, 10848.0, 97.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-347",
+      "catalogType" : "link",
+      "text" : "Element UI for Vue 2",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10876.0, 137.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-352",
+      "catalogType" : "link",
+      "text" : "Feedback",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 597.0, 10876.0, 97.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-348",
+      "catalogType" : "link",
+      "text" : "Site Map",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 330.0, 10904.0, 137.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-353",
+      "catalogType" : "link",
+      "text" : "Contribution",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 597.0, 10904.0, 97.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-354",
+      "catalogType" : "link",
+      "text" : "SegmentFault",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 597.0, 10932.0, 97.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 98, 102)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "lineHeight" : 28.0,
+        "textInsetTop" : 5.0
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  } ]
+}

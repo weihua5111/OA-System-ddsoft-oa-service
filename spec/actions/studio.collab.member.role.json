@@ -1,7 +1,7 @@
 {
   "action": "studio.collab.member.role",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioProject",
   "display_name": "修改协作成员角色",
   "business_definition": "修改项目成员协作角色，仅项目所有者/管理员可执行（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -15,8 +15,10 @@
     "project member or admin"
   ],
   "effects": [
-    "studio workspace mutated by studio.collab.member.role"
+    "studio workspace mutated by studio.collab.member.role",
+    "emit StudioMemberRoleChanged"
   ],
+  "compensation": "再次执行 studio.collab.member.role 将成员角色恢复为变更前角色，并写入审计与 Outbox 补偿事件 StudioMemberRoleChanged",
   "dry_run": true,
   "audience": [
     "studio_admin"
@@ -37,7 +39,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioAiApplied"
+    "StudioMemberRoleChanged"
   ],
   "audit": {
     "required": true,

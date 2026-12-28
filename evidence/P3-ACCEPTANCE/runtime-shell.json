@@ -1,0 +1,99 @@
+{
+  "startedAt": "2026-12-27T20:07:23.281Z",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [
+    {
+      "at": "2026-12-27T20:07:27.514Z",
+      "name": "v2Projection",
+      "rootPresent": true,
+      "schemaId": "studio-ai-assistant",
+      "headerText": "Studio AI 助手任务卡契约 studio-ai-assistant v2.0.0打开经典编辑器",
+      "slots": [
+        "StatusChip",
+        "TaskCard",
+        "PlanCard",
+        "ProgressCard",
+        "MetricCards",
+        "DiffCard",
+        "DiffPreview",
+        "HistoryList",
+        "ErrorCard",
+        "ActionBar",
+        "ConfirmCard"
+      ],
+      "degradedVisible": false,
+      "schemaMatches": true,
+      "versionInHeader": true,
+      "slotCount": 11
+    },
+    {
+      "at": "2026-12-27T20:07:28.384Z",
+      "name": "aiOffFallback",
+      "switchExists": true,
+      "offText": "AI 入口已关闭，经典页面可完整办理全部业务。",
+      "classicBtn": "打开经典页面",
+      "stRootPresent": false,
+      "canvasNodes": 3,
+      "fabVisible": true,
+      "switchChecked": "false",
+      "offHintShown": true,
+      "cardsHidden": true,
+      "classicPageUsable": true
+    }
+  ],
+  "assertions": {
+    "editorReady": true,
+    "canvasNodeCountBefore": 3,
+    "v2Projection": {
+      "rootPresent": true,
+      "schemaId": "studio-ai-assistant",
+      "headerText": "Studio AI 助手任务卡契约 studio-ai-assistant v2.0.0打开经典编辑器",
+      "slots": [
+        "StatusChip",
+        "TaskCard",
+        "PlanCard",
+        "ProgressCard",
+        "MetricCards",
+        "DiffCard",
+        "DiffPreview",
+        "HistoryList",
+        "ErrorCard",
+        "ActionBar",
+        "ConfirmCard"
+      ],
+      "degradedVisible": false,
+      "schemaMatches": true,
+      "versionInHeader": true,
+      "slotCount": 11
+    },
+    "aiOffFallback": {
+      "switchExists": true,
+      "offText": "AI 入口已关闭，经典页面可完整办理全部业务。",
+      "classicBtn": "打开经典页面",
+      "stRootPresent": false,
+      "canvasNodes": 3,
+      "fabVisible": true,
+      "switchChecked": "false",
+      "offHintShown": true,
+      "cardsHidden": true,
+      "classicPageUsable": true
+    },
+    "reEnabled": {
+      "stRootPresent": true,
+      "offTextPresent": false,
+      "switchChecked": "true"
+    }
+  },
+  "consoleErrors": [],
+  "externalQuota429": [],
+  "non429ConsoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/fe07-shell-drawer-v2.png",
+    "D:/dev/.tmp-fe-p3/shots/fe07-shell-ai-off.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-27T20:07:29.819Z"
+}

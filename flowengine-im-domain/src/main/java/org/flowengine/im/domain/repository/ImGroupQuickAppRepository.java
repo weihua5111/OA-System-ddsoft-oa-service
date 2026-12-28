@@ -38,6 +38,6 @@ public interface ImGroupQuickAppRepository {
     /** 逐字委托 {@code deleteById}。 */
     int deleteById(String quickAppId);
 
-    /** 逐字委托 {@code selectBatchIds}（null 入参/空集合行为由适配器原样透传）。 */
-    List<ImGroupQuickApp> selectBatchIds(List<Long> ids);
+    /** 20261227-chenweihua：quick_app_id 为 varchar，按字符串主键批量查询。 */
+    List<ImGroupQuickApp> selectBatchIds(List<String> ids);
 }

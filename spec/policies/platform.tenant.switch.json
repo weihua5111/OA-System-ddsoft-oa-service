@@ -8,7 +8,7 @@
   "resources": [
     "Tenant"
   ],
-  "condition": "subject.isSuperAdmin == true && subject.permissions contains 'system:tenant:query' && subject.tenantId != ''",
+  "condition": "subject.isSuperAdmin == true && subject.permissions contains 'system:tenant:edit' && subject.tenantId != ''",
   "require": [
     "tenant_context"
   ],

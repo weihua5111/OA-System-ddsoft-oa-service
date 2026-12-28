@@ -94,6 +94,51 @@ class StudioAiDraftApplicationServiceTest {
     }
 
     @Test
+    void createDraftNormalizesAiStyleIntoCanvasPaintSchema() throws Exception {
+        StudioPage page = page(10L, 5L, 1, null);
+        when(pageService.selectOwned(TENANT, USER, false, 10L)).thenReturn(page);
+        doNothing().when(accessGuard).assertAccessibleOwned(5L, USER, false);
+        // 模型常把 fill/stroke 写成裸颜色字符串；画布只认结构化 Paint，不归一会让节点透明不可见
+        AiGeneratedNode card = new AiGeneratedNode("ai_card", AiNodeType.RECT, null, "AI卡片", 100, 100, 280, 140, 0,
+                Map.of("fill", "#bbf7d0",
+                        "stroke", "#0f172a",
+                        "color", "#111827",
+                        "fontSize", 14,
+                        "shadow", List.of(Map.of("x", 0, "y", 2, "blur", 8, "spread", 0, "color", "#00000022")),
+                        "script", "<script>alert(1)</script>"),
+                Map.of("radius", 12, "opacity", 0.9));
+        AiGeneratedNode gradient = new AiGeneratedNode("ai_grad", AiNodeType.RECT, null, "渐变", 10, 10, 120, 60, 0,
+                Map.of("fill", Map.of("type", "linear", "angle", 90,
+                                "stops", List.of(Map.of("pos", 0, "color", "#ffffff"), Map.of("pos", 1, "color", "#000000"))),
+                        "stroke", Map.of("color", "#333333", "width", 2)),
+                Map.of());
+        AiGeneratedNode unsafeImage = new AiGeneratedNode("ai_img", AiNodeType.IMAGE, null, "图", 10, 10, 120, 60, 0,
+                Map.of("fill", Map.of("type", "image", "url", "javascript:alert(1)", "fit", "cover")), Map.of());
+
+        StudioAiDraft draft = service.createDraft(TENANT, USER, false, 10L, "p1", request(1, "绿色卡片"),
+                result(AiUiGenerationMode.PAGE, card, gradient, unsafeImage));
+
+        JsonNode upserts = JSON.readTree(draft.getPreviewJson()).get("upserts");
+        JsonNode style = upserts.get(0).get("style");
+        assertEquals("solid", style.get("fill").get("type").asText());
+        assertEquals("#bbf7d0", style.get("fill").get("color").asText());
+        assertEquals(1d, style.get("fill").get("opacity").asDouble());
+        assertEquals("#0f172a", style.get("stroke").get("color").asText());
+        assertEquals(1d, style.get("stroke").get("width").asDouble());
+        assertEquals(14, style.get("fontSize").asInt());
+        assertEquals(1, style.get("shadow").size());
+        assertEquals(false, style.has("script"), "契约外样式键必须被丢弃");
+
+        JsonNode gradStyle = upserts.get(1).get("style");
+        assertEquals("linear", gradStyle.get("fill").get("type").asText());
+        assertEquals(2, gradStyle.get("fill").get("stops").size());
+        assertEquals(2d, gradStyle.get("stroke").get("width").asDouble());
+
+        JsonNode imgStyle = upserts.get(2).get("style");
+        assertEquals(false, imgStyle.has("fill"), "javascript: 图片地址必须被拒绝");
+    }
+
+    @Test
     void createDraftInLayoutModeOnlyMergesWithoutDeletes() throws Exception {
         StudioPage page = page(10L, 5L, 8, "{\"nodes\":[" + nodeJson("old", "保留") + "]}");
         when(pageService.selectOwned(TENANT, USER, false, 10L)).thenReturn(page);

@@ -165,6 +165,48 @@ class D3WorkflowSliceAActionExtensionTest {
     }
 
     @Test
+    void sliceSavesAndArgumentEdgeCases() {
+        when(formDesign.save(anyString(), anyString(), anyString(), anyBoolean())).thenReturn(Map.of("ok", 1));
+        when(fieldPerm.save(anyString(), anyString(), anyString(), anyBoolean())).thenReturn(Map.of("ok", 1));
+        when(superForm.save(anyString(), anyString(), anyString(), anyBoolean())).thenReturn(Map.of("ok", 1));
+        when(avueConfig.save(anyString(), anyString(), anyString(), anyBoolean())).thenReturn(Map.of("ok", 1));
+
+        D3WorkflowSliceAActionExtension ext = extension();
+        ext.execute("d30201.save", Map.of("bizKey", "B1", "payloadJson", "{\"a\":1}", "requestKey", "rk-a"), "t1", 1L);
+        verify(formDesign).save("B1", "{\"a\":1}", "rk-a", true);
+
+        ext.execute("d30202.save", Map.of("bizKey", "B2", "payloadJson", "   ",
+                "aiOriginated", "false", "requestKey", "   "), "t1", 1L);
+        ArgumentCaptor<String> blankRk = ArgumentCaptor.forClass(String.class);
+        verify(fieldPerm).save(eq("B2"), eq("{}"), blankRk.capture(), eq(false));
+        assertFalse(blankRk.getValue().isBlank());
+
+        ext.execute("d30301.save", Map.of("bizKey", "B3", "payloadJson", Map.of("k", "v"),
+                "aiOriginated", false, "requestKey", "rk-c"), "t1", 1L);
+        verify(superForm).save("B3", "{\"k\":\"v\"}", "rk-c", false);
+
+        ext.execute("d30401.save", Map.of("bizKey", "B4", "aiOriginated", "true", "requestKey", "rk-d"), "t1", 1L);
+        verify(avueConfig).save("B4", "{}", "rk-d", true);
+
+        assertThrows(IllegalArgumentException.class, () -> ext.execute("d30101.save", null, "t1", 1L));
+        assertThrows(IllegalArgumentException.class,
+                () -> ext.execute("d30101.save", Map.of("modelJson", "{}", "aiOriginated", 123), "t1", 1L));
+        assertThrows(IllegalArgumentException.class,
+                () -> ext.execute("d30101.save", Map.of("modelJson", "{}", "aiOriginated", "maybe"), "t1", 1L));
+        ext.execute("d30101.save", Map.of("modelJson", "{}", "aiOriginated", "  "), "t1", 1L);
+        assertThrows(IllegalArgumentException.class,
+                () -> ext.execute("d30101.publish", Map.of("id", "abc"), "t1", 1L));
+        assertThrows(IllegalArgumentException.class,
+                () -> ext.execute("d30103.save", Map.of("bizKey", "B5", "payloadJson", new Object()), "t1", 1L));
+
+        D3WorkflowSliceAActionExtension nullProviders = new D3WorkflowSliceAActionExtension(
+                null, null, null, null, null, null, null);
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> nullProviders.execute("d30301.save", Map.of("bizKey", "B6"), "t1", 1L));
+        assertTrue(ex.getMessage().contains("d30301.save"));
+    }
+
+    @Test
     void missingPortFailsFastWithoutTouchingOtherPorts() {
         D3WorkflowSliceAActionExtension noPorts = new D3WorkflowSliceAActionExtension(
                 provider(null), provider(null), provider(null), provider(null),

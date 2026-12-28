@@ -1,0 +1,457 @@
+﻿{
+  "counts": {
+    "pre": {
+      "total": 6,
+      "visible": 1
+    },
+    "code": {
+      "total": 32,
+      "visible": 27
+    },
+    ".el-calendar": {
+      "total": 5,
+      "visible": 5
+    },
+    ".el-calendar-table": {
+      "total": 5,
+      "visible": 5
+    },
+    "table": {
+      "total": 8,
+      "visible": 8
+    }
+  },
+  "samples": {
+    "pre": [
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-calendar v-model=\"value\" /> </template> <script lang=\"ts\" setup> "
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-radio-group v-model=\"controllerType\"> <el-radio-button label=\"sel"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-calendar> <template #date-cell=\"{ data }\"> <p :class=\"data.isSele"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-calendar :range=\"[new Date(2019, 2, 4), new Date(2019, 2, 24)]\" /"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-calendar ref=\"calendar\"> <template #header=\"{ date }\"> <span>Cust"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          330,
+          5713,
+          814,
+          85
+        ],
+        "text": "type CalendarDateType = 'prev-month' | 'next-month' | 'prev-year' | 'next-year' "
+      }
+    ],
+    "code": [
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          413,
+          55,
+          22
+        ],
+        "text": "value"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          701,
+          413,
+          55,
+          22
+        ],
+        "text": "value"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1052,
+          413,
+          55,
+          22
+        ],
+        "text": "value"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-calendar v-model=\"value\" /> </template> <script lang=\"ts\" setup> "
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          810,
+          1238,
+          62,
+          22
+        ],
+        "text": "select"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          964,
+          1238,
+          85,
+          22
+        ],
+        "text": "formatter"
+      }
+    ],
+    ".el-calendar": [
+      {
+        "tag": "DIV",
+        "cls": "el-calendar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          502,
+          763,
+          574
+        ],
+        "text": "2026 December Previous Month Today Next Month Sun Mon Tue Wed Thu Fri Sat 29 30 "
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-calendar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          1359,
+          763,
+          574
+        ],
+        "text": "2026 December 2026 12 Today Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 "
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-calendar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          2207,
+          763,
+          574
+        ],
+        "text": "2026 December Previous Month Today Next Month Sun Mon Tue Wed Thu Fri Sat 11-29 "
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-calendar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          3032,
+          763,
+          486
+        ],
+        "text": "2019 March Sun Mon Tue Wed Thu Fri Sat 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 "
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-calendar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          3703,
+          763,
+          597
+        ],
+        "text": "Custom header content 2026 December Previous Year Previous Month Today Next Mont"
+      }
+    ],
+    ".el-calendar-table": [
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          563,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 1"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          1421,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 1"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          2269,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 11-29 11-30 12-01 12-02 12-03 12-04 12-05 12-06 12-0"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table is-range",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          3091,
+          723,
+          391
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          3788,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 1"
+      }
+    ],
+    "table": [
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          563,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 1"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          1421,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 1"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          2269,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 11-29 11-30 12-01 12-02 12-03 12-04 12-05 12-06 12-0"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table is-range",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          3091,
+          723,
+          391
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "el-calendar-table",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          376,
+          3788,
+          723,
+          477
+        ],
+        "text": "Sun Mon Tue Wed Thu Fri Sat 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 1"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          330,
+          4656,
+          814,
+          294
+        ],
+        "text": "Name Description Type Default model-value / v-model binding value Date — range t"
+      }
+    ]
+  },
+  "regexHits": []
+}

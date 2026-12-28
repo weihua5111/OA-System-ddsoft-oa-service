@@ -1,0 +1,10 @@
+{
+  "term": "im_ai_digest",
+  "version": "1.0.0",
+  "display_name": "IM AI 摘要（未读/定时）",
+  "definition": "对当前用户 IM 未读与我未回复会话生成的摘要文本；支持按需即时生成与按订阅时间（runHour）定时落库 im_ai_digest",
+  "synonyms": ["未读摘要", "定时摘要", "IM 摘要"],
+  "metric_refs": ["im.ai.digest.count"],
+  "related_object_types": ["ImAiDigest", "ImAiDigestSub"],
+  "owner": "d2-workbench-team"
+}

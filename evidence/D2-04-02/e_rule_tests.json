@@ -1,0 +1,181 @@
+{
+  "task": "D2-04-02",
+  "status": "passed",
+  "rules": 3,
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "measuredAt": "2026-12-26T22:40:27+08:00",
+  "measurement": "scripts/ai-native/rule_tests_runner.py 真实执行 spec/ontology/rules/*.json 的 tests 样例（逐条 given→expect）",
+  "results": [
+    {
+      "rule": "calendar.event.create.guard",
+      "path": "spec/ontology/rules/calendar.event.create.guard.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "crm:schedule:add"
+            ],
+            "title": "例会",
+            "startTime": "2026-12-26 09:00",
+            "endTime": "2026-12-26 10:00"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [],
+            "title": "例会",
+            "startTime": "2026-12-26 09:00",
+            "endTime": "2026-12-26 10:00"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "crm:schedule:add"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "calendar.event.owner_only_mutation",
+      "path": "spec/ontology/rules/calendar.event.owner_only_mutation.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "userId": "1"
+            },
+            "event": {
+              "ownerId": "1"
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "userId": "1"
+            },
+            "event": {
+              "ownerId": "2"
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_owner",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "calendar.event.participant_visibility",
+      "path": "spec/ontology/rules/calendar.event.participant_visibility.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "userId": "2"
+            },
+            "event": {
+              "ownerId": "1",
+              "collaboratorIds": [
+                "2"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "userId": "3"
+            },
+            "event": {
+              "ownerId": "1",
+              "collaboratorIds": [
+                "2"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_owner_or_collaborator",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

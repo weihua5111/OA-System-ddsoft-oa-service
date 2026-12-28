@@ -1,0 +1,3006 @@
+{
+  "schemaVersion" : "studio.ai.vision.eval/v1",
+  "taskId" : "STUDIO-AI-21",
+  "generatedAt" : "2026-12-27T21:28:12.734271100+08:00",
+  "generator" : "evidence/STUDIO-AI-21/eval/VisionEvalRunner.java",
+  "gateway" : {
+    "capability" : "vision",
+    "endpointCode" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "baseUrl" : "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "apiKeyRef" : "env://WORKAI_AI_API_KEY",
+    "endpointStatus" : "ACTIVE",
+    "backupEndpointActivated" : false,
+    "backupNote" : "vision-backup-qwen3.8-flash 在 DB 中为 GRAY，本次评测不激活；主备切换由单测覆盖"
+  },
+  "ocr" : {
+    "engine" : "external-command-unconfigured",
+    "degraded" : true,
+    "note" : "本机未安装/未配置 PaddleOCR/EasyOCR 命令行，真实降级为 VLM 文本抽取"
+  },
+  "render" : {
+    "mode" : "backend-playwright",
+    "script" : "D:\\dev\\ddsoft-oa-web\\scripts\\studio\\render-draft-preview.mjs",
+    "viewport" : "1440x900@1x",
+    "animationsDisabled" : true,
+    "multiViewportRequested" : true,
+    "javaFallbackEnabled" : true
+  },
+  "samplesRequested" : [ "proto-login", "proto-dashboard", "proto-crud-list", "proto-form", "proto-settings", "chart-sales-trend", "chart-category-share" ],
+  "results" : [ {
+    "sampleId" : "proto-login",
+    "name" : "登录/注册页",
+    "kind" : "prototype",
+    "archetype" : "login",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1001",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "2b902650-4f0f-4069-b3df-6cda3767b2e6",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 15178,
+    "wallMs" : 15244,
+    "nodeCount" : 18,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "proto-login",
+      "kind" : "prototype",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 18,
+      "mappedElements" : 18,
+      "expectedComponentRecall" : 0.875,
+      "missingExpectedComponents" : [ "page-shell" ],
+      "textAccuracy" : 0.9333,
+      "expectedTextCount" : 15,
+      "matchedTextCount" : 14,
+      "missingExpectedTexts" : [ "忘记密码？" ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ ],
+      "actualChartTypes" : [ ],
+      "blockStructureConsistency" : 0.75,
+      "ssim" : 0.9161,
+      "pixelDiffRatio" : 0.0186,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 8,
+        "expectedComponentMatched" : 7,
+        "actualTypeCounts" : {
+          "flex" : 1,
+          "text" : 9,
+          "image" : 2,
+          "card" : 1,
+          "input" : 3,
+          "checkbox" : 1,
+          "button" : 1
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "flex", "text", "image", "card", "input", "checkbox", "button" ],
+        "actualSequence" : [ "card", "flex", "text", "input", "image", "text", "input", "text", "image", "input", "checkbox", "button", "text" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 6.4913
+      }
+    },
+    "judge" : {
+      "kind" : "prototype",
+      "sampleId" : "proto-login",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : false,
+          "actual" : 0.9333,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.75,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.9161,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.9161,
+      "finalSsim" : 0.9161,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 3496
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2339,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 2350
+        },
+        "ssim" : 0.9187,
+        "pixelDiffRatio" : 0.082,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2931,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 2949
+        },
+        "ssim" : 0.9204,
+        "pixelDiffRatio" : 0.0328,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1570,
+          "completionTokens" : 831,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1570,
+      "completionTokens" : 831,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 15178
+    },
+    "mapping" : {
+      "totalElements" : 18,
+      "mappedElements" : 18,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "flex" : 1,
+        "text" : 9,
+        "image" : 2,
+        "card" : 1,
+        "input" : 3,
+        "checkbox" : 1,
+        "button" : 1
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/proto-login.sir.json",
+      "document" : "eval/document/proto-login.document.json",
+      "renderDesktop" : "eval/render/proto-login-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "2b902650-4f0f-4069-b3df-6cda3767b2e6",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1001",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1570,
+      "completionTokens" : 831,
+      "latencyMs" : 15178,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1001",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+        "instructionDigest" : "312fd1b075e74018a609ea15cdb16be86b969ff9da726424d6b61f227a734704",
+        "instructionLength" : 36,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 18,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1570,
+              "completionTokens" : 831,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.9161,
+          "finalSsim" : 0.9161,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2339,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 2350
+            },
+            "ssim" : 0.9187,
+            "pixelDiffRatio" : 0.082,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2931,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 2949
+            },
+            "ssim" : 0.9204,
+            "pixelDiffRatio" : 0.0328,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "proto-login",
+        "kind" : "prototype",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 18,
+        "mappedElements" : 18,
+        "expectedComponentRecall" : 0.875,
+        "missingExpectedComponents" : [ "page-shell" ],
+        "textAccuracy" : 0.9333,
+        "expectedTextCount" : 15,
+        "matchedTextCount" : 14,
+        "missingExpectedTexts" : [ "忘记密码？" ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ ],
+        "actualChartTypes" : [ ],
+        "blockStructureConsistency" : 0.75,
+        "ssim" : 0.9161,
+        "pixelDiffRatio" : 0.0186,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 8,
+          "expectedComponentMatched" : 7,
+          "actualTypeCounts" : {
+            "flex" : 1,
+            "text" : 9,
+            "image" : 2,
+            "card" : 1,
+            "input" : 3,
+            "checkbox" : 1,
+            "button" : 1
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "flex", "text", "image", "card", "input", "checkbox", "button" ],
+          "actualSequence" : [ "card", "flex", "text", "input", "image", "text", "input", "text", "image", "input", "checkbox", "button", "text" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 6.4913
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "textAccuracy", "blockStructureConsistency" ]
+  }, {
+    "sampleId" : "proto-dashboard",
+    "name" : "数据仪表盘",
+    "kind" : "prototype",
+    "archetype" : "dashboard",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1002",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "131e5b7d-ecb6-4e9a-bcb5-5e236059d149",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 18404,
+    "wallMs" : 18413,
+    "nodeCount" : 38,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "proto-dashboard",
+      "kind" : "prototype",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 38,
+      "mappedElements" : 38,
+      "expectedComponentRecall" : 0.6667,
+      "missingExpectedComponents" : [ "page-shell", "row", "select", "grid(2col)" ],
+      "textAccuracy" : 0.6098,
+      "expectedTextCount" : 41,
+      "matchedTextCount" : 25,
+      "missingExpectedTexts" : [ "请选择时间范围", "请输入销售区域", "排名", "客户名称", "华东制造", "¥128,000", "320", "北方能源", "¥96,000", "210", "南方科技", "¥88,500", "180", "西部物流", "¥76,200", "150" ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ "line", "pie" ],
+      "actualChartTypes" : [ "line", "pie" ],
+      "blockStructureConsistency" : 0.5455,
+      "ssim" : 0.8195,
+      "pixelDiffRatio" : 0.058,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 12,
+        "expectedComponentMatched" : 8,
+        "actualTypeCounts" : {
+          "pageHeader" : 1,
+          "text" : 18,
+          "avatar" : 1,
+          "date" : 1,
+          "input" : 1,
+          "button" : 2,
+          "card" : 6,
+          "statistic" : 4,
+          "chart" : 2,
+          "list" : 1,
+          "table" : 1
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "flex", "text", "avatar", "select", "input", "button", "card", "grid", "chart", "table" ],
+        "actualSequence" : [ "pageheader", "avatar", "text", "date", "input", "button", "card", "text", "statistic", "text", "card", "text", "chart", "list", "text", "table" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 9.6655
+      }
+    },
+    "judge" : {
+      "kind" : "prototype",
+      "sampleId" : "proto-dashboard",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : false,
+          "actual" : 0.6098,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.5455,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.8195,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.8195,
+      "finalSsim" : 0.8195,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 2527
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2719,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 2723
+        },
+        "ssim" : 0.7965,
+        "pixelDiffRatio" : 0.0743,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2770,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 2775
+        },
+        "ssim" : 0.7829,
+        "pixelDiffRatio" : 0.0785,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1575,
+          "completionTokens" : 2376,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1575,
+      "completionTokens" : 2376,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 18404
+    },
+    "mapping" : {
+      "totalElements" : 38,
+      "mappedElements" : 38,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "pageHeader" : 1,
+        "text" : 18,
+        "avatar" : 1,
+        "date" : 1,
+        "input" : 1,
+        "button" : 2,
+        "card" : 6,
+        "statistic" : 4,
+        "chart" : 2,
+        "list" : 1,
+        "table" : 1
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/proto-dashboard.sir.json",
+      "document" : "eval/document/proto-dashboard.document.json",
+      "renderDesktop" : "eval/render/proto-dashboard-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "131e5b7d-ecb6-4e9a-bcb5-5e236059d149",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1002",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1575,
+      "completionTokens" : 2376,
+      "latencyMs" : 18404,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1002",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783",
+        "instructionDigest" : "16b424e868bf4b9ded4a47abadb03aaaa2f399ea9527f4a633ff65ffb0413228",
+        "instructionLength" : 40,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 38,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1575,
+              "completionTokens" : 2376,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.8195,
+          "finalSsim" : 0.8195,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2719,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 2723
+            },
+            "ssim" : 0.7965,
+            "pixelDiffRatio" : 0.0743,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2770,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 2775
+            },
+            "ssim" : 0.7829,
+            "pixelDiffRatio" : 0.0785,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "proto-dashboard",
+        "kind" : "prototype",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 38,
+        "mappedElements" : 38,
+        "expectedComponentRecall" : 0.6667,
+        "missingExpectedComponents" : [ "page-shell", "row", "select", "grid(2col)" ],
+        "textAccuracy" : 0.6098,
+        "expectedTextCount" : 41,
+        "matchedTextCount" : 25,
+        "missingExpectedTexts" : [ "请选择时间范围", "请输入销售区域", "排名", "客户名称", "华东制造", "¥128,000", "320", "北方能源", "¥96,000", "210", "南方科技", "¥88,500", "180", "西部物流", "¥76,200", "150" ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ "line", "pie" ],
+        "actualChartTypes" : [ "line", "pie" ],
+        "blockStructureConsistency" : 0.5455,
+        "ssim" : 0.8195,
+        "pixelDiffRatio" : 0.058,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 12,
+          "expectedComponentMatched" : 8,
+          "actualTypeCounts" : {
+            "pageHeader" : 1,
+            "text" : 18,
+            "avatar" : 1,
+            "date" : 1,
+            "input" : 1,
+            "button" : 2,
+            "card" : 6,
+            "statistic" : 4,
+            "chart" : 2,
+            "list" : 1,
+            "table" : 1
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "flex", "text", "avatar", "select", "input", "button", "card", "grid", "chart", "table" ],
+          "actualSequence" : [ "pageheader", "avatar", "text", "date", "input", "button", "card", "text", "statistic", "text", "card", "text", "chart", "list", "text", "table" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 9.6655
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "textAccuracy", "blockStructureConsistency" ]
+  }, {
+    "sampleId" : "proto-crud-list",
+    "name" : "列表管理页（CRUD）",
+    "kind" : "prototype",
+    "archetype" : "crud-list",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1003",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "18e2fbfa-d574-4fa2-b22b-7a04495f5fc6",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 25623,
+    "wallMs" : 25626,
+    "nodeCount" : 46,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "proto-crud-list",
+      "kind" : "prototype",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 46,
+      "mappedElements" : 46,
+      "expectedComponentRecall" : 0.7,
+      "missingExpectedComponents" : [ "page-shell", "row", "card" ],
+      "textAccuracy" : 1.0,
+      "expectedTextCount" : 42,
+      "matchedTextCount" : 42,
+      "missingExpectedTexts" : [ ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ ],
+      "actualChartTypes" : [ ],
+      "blockStructureConsistency" : 0.6,
+      "ssim" : 0.8791,
+      "pixelDiffRatio" : 0.0297,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 10,
+        "expectedComponentMatched" : 7,
+        "actualTypeCounts" : {
+          "text" : 25,
+          "button" : 11,
+          "avatar" : 1,
+          "input" : 1,
+          "select" : 1,
+          "date" : 1,
+          "table" : 1,
+          "tag" : 4,
+          "pagination" : 1
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "flex", "text", "button", "avatar", "input", "select", "date", "card", "table" ],
+        "actualSequence" : [ "button", "avatar", "text", "input", "select", "date", "button", "text", "table", "text", "tag", "button", "text", "tag", "button", "text", "tag", "button", "text", "tag", "button", "text", "pagination", "button", "text" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 9.8585
+      }
+    },
+    "judge" : {
+      "kind" : "prototype",
+      "sampleId" : "proto-crud-list",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.6,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.8791,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.8791,
+      "finalSsim" : 0.8791,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 2996
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2454,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 2458
+        },
+        "ssim" : 0.8529,
+        "pixelDiffRatio" : 0.0403,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 8427,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 8431
+        },
+        "ssim" : 0.8399,
+        "pixelDiffRatio" : 0.0486,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1571,
+          "completionTokens" : 2973,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1571,
+      "completionTokens" : 2973,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 25623
+    },
+    "mapping" : {
+      "totalElements" : 46,
+      "mappedElements" : 46,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "text" : 25,
+        "button" : 11,
+        "avatar" : 1,
+        "input" : 1,
+        "select" : 1,
+        "date" : 1,
+        "table" : 1,
+        "tag" : 4,
+        "pagination" : 1
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/proto-crud-list.sir.json",
+      "document" : "eval/document/proto-crud-list.document.json",
+      "renderDesktop" : "eval/render/proto-crud-list-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "18e2fbfa-d574-4fa2-b22b-7a04495f5fc6",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1003",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1571,
+      "completionTokens" : 2973,
+      "latencyMs" : 25623,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1003",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9",
+        "instructionDigest" : "727741b1ec188cafce24eb97aa727f6f671e2573e50d06af7bcb504912a72f11",
+        "instructionLength" : 35,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 46,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1571,
+              "completionTokens" : 2973,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.8791,
+          "finalSsim" : 0.8791,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2454,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 2458
+            },
+            "ssim" : 0.8529,
+            "pixelDiffRatio" : 0.0403,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 8427,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 8431
+            },
+            "ssim" : 0.8399,
+            "pixelDiffRatio" : 0.0486,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "proto-crud-list",
+        "kind" : "prototype",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 46,
+        "mappedElements" : 46,
+        "expectedComponentRecall" : 0.7,
+        "missingExpectedComponents" : [ "page-shell", "row", "card" ],
+        "textAccuracy" : 1.0,
+        "expectedTextCount" : 42,
+        "matchedTextCount" : 42,
+        "missingExpectedTexts" : [ ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ ],
+        "actualChartTypes" : [ ],
+        "blockStructureConsistency" : 0.6,
+        "ssim" : 0.8791,
+        "pixelDiffRatio" : 0.0297,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 10,
+          "expectedComponentMatched" : 7,
+          "actualTypeCounts" : {
+            "text" : 25,
+            "button" : 11,
+            "avatar" : 1,
+            "input" : 1,
+            "select" : 1,
+            "date" : 1,
+            "table" : 1,
+            "tag" : 4,
+            "pagination" : 1
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "flex", "text", "button", "avatar", "input", "select", "date", "card", "table" ],
+          "actualSequence" : [ "button", "avatar", "text", "input", "select", "date", "button", "text", "table", "text", "tag", "button", "text", "tag", "button", "text", "tag", "button", "text", "tag", "button", "text", "pagination", "button", "text" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 9.8585
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "blockStructureConsistency" ]
+  }, {
+    "sampleId" : "proto-form",
+    "name" : "新建/编辑表单",
+    "kind" : "prototype",
+    "archetype" : "form",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1004",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "f96aa51c-62d1-4bd2-bc8e-5cc0a9d6cf80",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 31528,
+    "wallMs" : 31529,
+    "nodeCount" : 35,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "proto-form",
+      "kind" : "prototype",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 35,
+      "mappedElements" : 35,
+      "expectedComponentRecall" : 0.7273,
+      "missingExpectedComponents" : [ "page-shell", "row", "grid(2col)" ],
+      "textAccuracy" : 1.0,
+      "expectedTextCount" : 30,
+      "matchedTextCount" : 30,
+      "missingExpectedTexts" : [ ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ ],
+      "actualChartTypes" : [ ],
+      "blockStructureConsistency" : 0.6364,
+      "ssim" : 0.8004,
+      "pixelDiffRatio" : 0.0483,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 11,
+        "expectedComponentMatched" : 8,
+        "actualTypeCounts" : {
+          "pageHeader" : 1,
+          "card" : 3,
+          "text" : 15,
+          "input" : 7,
+          "select" : 3,
+          "switch" : 1,
+          "date" : 1,
+          "textarea" : 2,
+          "button" : 2
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "flex", "text", "card", "grid", "input", "select", "date", "switch", "textarea", "button" ],
+        "actualSequence" : [ "pageheader", "card", "text", "input", "text", "select", "text", "input", "select", "card", "text", "date", "text", "switch", "text", "input", "textarea", "card", "text", "input", "text", "input", "textarea", "button" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 4.3589
+      }
+    },
+    "judge" : {
+      "kind" : "prototype",
+      "sampleId" : "proto-form",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.6364,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.8004,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.8004,
+      "finalSsim" : 0.8004,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 11640
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 6256,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 6256
+        },
+        "ssim" : 0.7587,
+        "pixelDiffRatio" : 0.0586,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2837,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 2838
+        },
+        "ssim" : 0.7268,
+        "pixelDiffRatio" : 0.0694,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1573,
+          "completionTokens" : 2500,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1573,
+      "completionTokens" : 2500,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 31528
+    },
+    "mapping" : {
+      "totalElements" : 35,
+      "mappedElements" : 35,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "pageHeader" : 1,
+        "card" : 3,
+        "text" : 15,
+        "input" : 7,
+        "select" : 3,
+        "switch" : 1,
+        "date" : 1,
+        "textarea" : 2,
+        "button" : 2
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/proto-form.sir.json",
+      "document" : "eval/document/proto-form.document.json",
+      "renderDesktop" : "eval/render/proto-form-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "f96aa51c-62d1-4bd2-bc8e-5cc0a9d6cf80",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1004",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1573,
+      "completionTokens" : 2500,
+      "latencyMs" : 31528,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1004",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+        "instructionDigest" : "b6ba434ad16b364857afe2ea0cddc02b237feb900d3d797e390a1429d307bcfb",
+        "instructionLength" : 39,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 35,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1573,
+              "completionTokens" : 2500,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.8004,
+          "finalSsim" : 0.8004,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 6256,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 6256
+            },
+            "ssim" : 0.7587,
+            "pixelDiffRatio" : 0.0586,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2837,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 2838
+            },
+            "ssim" : 0.7268,
+            "pixelDiffRatio" : 0.0694,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "proto-form",
+        "kind" : "prototype",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 35,
+        "mappedElements" : 35,
+        "expectedComponentRecall" : 0.7273,
+        "missingExpectedComponents" : [ "page-shell", "row", "grid(2col)" ],
+        "textAccuracy" : 1.0,
+        "expectedTextCount" : 30,
+        "matchedTextCount" : 30,
+        "missingExpectedTexts" : [ ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ ],
+        "actualChartTypes" : [ ],
+        "blockStructureConsistency" : 0.6364,
+        "ssim" : 0.8004,
+        "pixelDiffRatio" : 0.0483,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 11,
+          "expectedComponentMatched" : 8,
+          "actualTypeCounts" : {
+            "pageHeader" : 1,
+            "card" : 3,
+            "text" : 15,
+            "input" : 7,
+            "select" : 3,
+            "switch" : 1,
+            "date" : 1,
+            "textarea" : 2,
+            "button" : 2
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "flex", "text", "card", "grid", "input", "select", "date", "switch", "textarea", "button" ],
+          "actualSequence" : [ "pageheader", "card", "text", "input", "text", "select", "text", "input", "select", "card", "text", "date", "text", "switch", "text", "input", "textarea", "card", "text", "input", "text", "input", "textarea", "button" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 4.3589
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "blockStructureConsistency" ]
+  }, {
+    "sampleId" : "proto-settings",
+    "name" : "系统设置/个人中心",
+    "kind" : "prototype",
+    "archetype" : "settings",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1005",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "ef11d7c1-0282-4f9c-9562-f76b476262a4",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 30542,
+    "wallMs" : 30544,
+    "nodeCount" : 28,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "proto-settings",
+      "kind" : "prototype",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 28,
+      "mappedElements" : 28,
+      "expectedComponentRecall" : 0.75,
+      "missingExpectedComponents" : [ "page-shell", "card", "grid(2col)" ],
+      "textAccuracy" : 0.7917,
+      "expectedTextCount" : 24,
+      "matchedTextCount" : 19,
+      "missingExpectedTexts" : [ "请输入姓名", "请输入手机号", "请输入邮箱", "请选择部门", "介绍一下自己" ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ ],
+      "actualChartTypes" : [ ],
+      "blockStructureConsistency" : 0.6667,
+      "ssim" : 0.88,
+      "pixelDiffRatio" : 0.0243,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 12,
+        "expectedComponentMatched" : 9,
+        "actualTypeCounts" : {
+          "avatar" : 1,
+          "text" : 9,
+          "tabs" : 1,
+          "divider" : 1,
+          "flex" : 5,
+          "input" : 3,
+          "select" : 1,
+          "textarea" : 1,
+          "button" : 2,
+          "list" : 1,
+          "switch" : 3
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "card", "flex", "avatar", "text", "tabs", "grid", "input", "select", "textarea", "button", "switch" ],
+        "actualSequence" : [ "avatar", "text", "tabs", "divider", "flex", "input", "select", "textarea", "flex", "button", "text", "list", "flex", "text", "switch", "flex", "text", "switch", "flex", "text", "switch" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 9.1123
+      }
+    },
+    "judge" : {
+      "kind" : "prototype",
+      "sampleId" : "proto-settings",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : false,
+          "actual" : 0.7917,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.6667,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.88,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.88,
+      "finalSsim" : 0.88,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 10172
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 4380,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 4381
+        },
+        "ssim" : 0.8605,
+        "pixelDiffRatio" : 0.0329,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 7806,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 7809
+        },
+        "ssim" : 0.8415,
+        "pixelDiffRatio" : 0.0448,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1563,
+          "completionTokens" : 1781,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1563,
+      "completionTokens" : 1781,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 30542
+    },
+    "mapping" : {
+      "totalElements" : 28,
+      "mappedElements" : 28,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "avatar" : 1,
+        "text" : 9,
+        "tabs" : 1,
+        "divider" : 1,
+        "flex" : 5,
+        "input" : 3,
+        "select" : 1,
+        "textarea" : 1,
+        "button" : 2,
+        "list" : 1,
+        "switch" : 3
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/proto-settings.sir.json",
+      "document" : "eval/document/proto-settings.document.json",
+      "renderDesktop" : "eval/render/proto-settings-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "ef11d7c1-0282-4f9c-9562-f76b476262a4",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1005",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1563,
+      "completionTokens" : 1781,
+      "latencyMs" : 30542,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1005",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43",
+        "instructionDigest" : "315597125a0971953d37f24670aacc5eca9dfb2338e8e3b8c1a67028d9b4e7ae",
+        "instructionLength" : 26,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 28,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1563,
+              "completionTokens" : 1781,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.88,
+          "finalSsim" : 0.88,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 4380,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 4381
+            },
+            "ssim" : 0.8605,
+            "pixelDiffRatio" : 0.0329,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 7806,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 7809
+            },
+            "ssim" : 0.8415,
+            "pixelDiffRatio" : 0.0448,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "proto-settings",
+        "kind" : "prototype",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 28,
+        "mappedElements" : 28,
+        "expectedComponentRecall" : 0.75,
+        "missingExpectedComponents" : [ "page-shell", "card", "grid(2col)" ],
+        "textAccuracy" : 0.7917,
+        "expectedTextCount" : 24,
+        "matchedTextCount" : 19,
+        "missingExpectedTexts" : [ "请输入姓名", "请输入手机号", "请输入邮箱", "请选择部门", "介绍一下自己" ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ ],
+        "actualChartTypes" : [ ],
+        "blockStructureConsistency" : 0.6667,
+        "ssim" : 0.88,
+        "pixelDiffRatio" : 0.0243,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 12,
+          "expectedComponentMatched" : 9,
+          "actualTypeCounts" : {
+            "avatar" : 1,
+            "text" : 9,
+            "tabs" : 1,
+            "divider" : 1,
+            "flex" : 5,
+            "input" : 3,
+            "select" : 1,
+            "textarea" : 1,
+            "button" : 2,
+            "list" : 1,
+            "switch" : 3
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "card", "flex", "avatar", "text", "tabs", "grid", "input", "select", "textarea", "button", "switch" ],
+          "actualSequence" : [ "avatar", "text", "tabs", "divider", "flex", "input", "select", "textarea", "flex", "button", "text", "list", "flex", "text", "switch", "flex", "text", "switch", "flex", "text", "switch" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 9.1123
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "textAccuracy", "blockStructureConsistency" ]
+  }, {
+    "sampleId" : "chart-sales-trend",
+    "name" : "折线图与面积图：月度销售趋势",
+    "kind" : "chart",
+    "archetype" : "chart",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1006",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "cc63160f-b1f2-425a-9349-e5355ed3e4a1",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 21199,
+    "wallMs" : 21200,
+    "nodeCount" : 28,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "chart-sales-trend",
+      "kind" : "chart",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 28,
+      "mappedElements" : 28,
+      "expectedComponentRecall" : 0.4444,
+      "missingExpectedComponents" : [ "page-shell", "header", "stats-row", "grid(2col)", "legend" ],
+      "textAccuracy" : 0.9091,
+      "expectedTextCount" : 11,
+      "matchedTextCount" : 10,
+      "missingExpectedTexts" : [ "1月" ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ "line", "area" ],
+      "actualChartTypes" : [ "area", "line" ],
+      "blockStructureConsistency" : 0.25,
+      "ssim" : 0.8458,
+      "pixelDiffRatio" : 0.0482,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 9,
+        "expectedComponentMatched" : 4,
+        "actualTypeCounts" : {
+          "text" : 18,
+          "button" : 1,
+          "statistic" : 4,
+          "card" : 2,
+          "chart" : 2,
+          "alert" : 1
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "pageheader", "stats-row", "grid", "card", "chart", "legend", "button" ],
+        "actualSequence" : [ "text", "button", "text", "statistic", "text", "card", "text", "chart", "text", "chart", "alert" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 7.4721
+      }
+    },
+    "judge" : {
+      "kind" : "chart",
+      "sampleId" : "chart-sales-trend",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : false,
+          "actual" : 0.9091,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.25,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.8458,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.8458,
+      "finalSsim" : 0.8458,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 2970
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2889,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 2892
+        },
+        "ssim" : 0.8257,
+        "pixelDiffRatio" : 0.1196,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 2190,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 2196
+        },
+        "ssim" : 0.8163,
+        "pixelDiffRatio" : 0.144,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1542,
+          "completionTokens" : 2995,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1542,
+      "completionTokens" : 2995,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 21199
+    },
+    "mapping" : {
+      "totalElements" : 28,
+      "mappedElements" : 28,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "text" : 18,
+        "button" : 1,
+        "statistic" : 4,
+        "card" : 2,
+        "chart" : 2,
+        "alert" : 1
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/chart-sales-trend.sir.json",
+      "document" : "eval/document/chart-sales-trend.document.json",
+      "renderDesktop" : "eval/render/chart-sales-trend-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "cc63160f-b1f2-425a-9349-e5355ed3e4a1",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1006",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1542,
+      "completionTokens" : 2995,
+      "latencyMs" : 21199,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1006",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+        "instructionDigest" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "instructionLength" : 0,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 28,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1542,
+              "completionTokens" : 2995,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.8458,
+          "finalSsim" : 0.8458,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2889,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 2892
+            },
+            "ssim" : 0.8257,
+            "pixelDiffRatio" : 0.1196,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 2190,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 2196
+            },
+            "ssim" : 0.8163,
+            "pixelDiffRatio" : 0.144,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "chart-sales-trend",
+        "kind" : "chart",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 28,
+        "mappedElements" : 28,
+        "expectedComponentRecall" : 0.4444,
+        "missingExpectedComponents" : [ "page-shell", "header", "stats-row", "grid(2col)", "legend" ],
+        "textAccuracy" : 0.9091,
+        "expectedTextCount" : 11,
+        "matchedTextCount" : 10,
+        "missingExpectedTexts" : [ "1月" ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ "line", "area" ],
+        "actualChartTypes" : [ "area", "line" ],
+        "blockStructureConsistency" : 0.25,
+        "ssim" : 0.8458,
+        "pixelDiffRatio" : 0.0482,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 9,
+          "expectedComponentMatched" : 4,
+          "actualTypeCounts" : {
+            "text" : 18,
+            "button" : 1,
+            "statistic" : 4,
+            "card" : 2,
+            "chart" : 2,
+            "alert" : 1
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "pageheader", "stats-row", "grid", "card", "chart", "legend", "button" ],
+          "actualSequence" : [ "text", "button", "text", "statistic", "text", "card", "text", "chart", "text", "chart", "alert" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 7.4721
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "textAccuracy", "blockStructureConsistency" ]
+  }, {
+    "sampleId" : "chart-category-share",
+    "name" : "饼图与环形图：品类销售占比",
+    "kind" : "chart",
+    "archetype" : "chart",
+    "thresholds" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "assetId" : "1007",
+    "assetFormat" : "PNG",
+    "assetWidth" : 1440,
+    "assetHeight" : 900,
+    "status" : "SUCCEEDED",
+    "runId" : "6de09698-0b48-4367-9f6a-858ee6ec4737",
+    "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+    "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "latencyMs" : 17254,
+    "wallMs" : 17254,
+    "nodeCount" : 35,
+    "compileRepairRounds" : 0,
+    "compileRepaired" : false,
+    "metrics" : {
+      "sampleId" : "chart-category-share",
+      "kind" : "chart",
+      "componentMappingCoverage" : 1.0,
+      "totalElements" : 35,
+      "mappedElements" : 35,
+      "expectedComponentRecall" : 0.375,
+      "missingExpectedComponents" : [ "page-shell", "header", "stats-row", "grid(2col)", "legend" ],
+      "textAccuracy" : 1.0,
+      "expectedTextCount" : 12,
+      "matchedTextCount" : 12,
+      "missingExpectedTexts" : [ ],
+      "chartRecognition" : 1.0,
+      "expectedChartTypes" : [ "pie" ],
+      "actualChartTypes" : [ "pie" ],
+      "blockStructureConsistency" : 0.25,
+      "ssim" : 0.8551,
+      "pixelDiffRatio" : 0.0964,
+      "diffRounds" : 0,
+      "converged" : true,
+      "stopReason" : "threshold-reached",
+      "renderPlaywrightUsed" : true,
+      "renderMethod" : "playwright",
+      "details" : {
+        "expectedComponentCount" : 8,
+        "expectedComponentMatched" : 3,
+        "actualTypeCounts" : {
+          "text" : 27,
+          "button" : 1,
+          "statistic" : 3,
+          "card" : 2,
+          "chart" : 2
+        },
+        "unmappedCount" : 0,
+        "chartRecall" : 1.0,
+        "chartPrecision" : 1.0,
+        "expectedSequence" : [ "frame", "pageheader", "stats-row", "grid", "card", "chart", "legend", "button" ],
+        "actualSequence" : [ "text", "button", "text", "statistic", "text", "card", "text", "chart", "text" ],
+        "ssimWidth" : 1440,
+        "ssimHeight" : 900,
+        "ssimScaled" : false,
+        "ssimScaleFactor" : 1.0,
+        "meanAbsLumaDiff" : 13.748
+      }
+    },
+    "judge" : {
+      "kind" : "chart",
+      "sampleId" : "chart-category-share",
+      "allPass" : false,
+      "checks" : {
+        "componentMappingCoverage" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.85
+        },
+        "textAccuracy" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.95
+        },
+        "chartRecognition" : {
+          "pass" : true,
+          "actual" : 1.0,
+          "threshold" : 0.9
+        },
+        "blockStructureConsistency" : {
+          "pass" : false,
+          "actual" : 0.25,
+          "threshold" : 0.9
+        },
+        "ssim" : {
+          "pass" : true,
+          "actual" : 0.8551,
+          "threshold" : 0.8
+        },
+        "diffConvergence" : {
+          "pass" : true,
+          "actual" : true,
+          "threshold" : "0.85 (目标：收敛样本占比 ≥ 0.85)"
+        }
+      }
+    },
+    "diff" : {
+      "initialSsim" : 0.8551,
+      "finalSsim" : 0.8551,
+      "rounds" : 0,
+      "converged" : true,
+      "stabilized" : true,
+      "stopReason" : "threshold-reached",
+      "roundRecords" : [ ],
+      "renderMethod" : "playwright",
+      "renderPlaywrightUsed" : true,
+      "renderOk" : true,
+      "renderMetadata" : {
+        "engine" : "chromium-headless+playwright",
+        "animationsDisabled" : true,
+        "script" : "render-draft-preview.mjs",
+        "viewportLabel" : "desktop",
+        "durationMsTotal" : 2624
+      }
+    },
+    "multiViewport" : {
+      "tablet" : {
+        "viewport" : "768x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 3010,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "tablet",
+          "durationMsTotal" : 3012
+        },
+        "ssim" : 0.82,
+        "pixelDiffRatio" : 0.1759,
+        "scaled" : true,
+        "scaleFactor" : 1.875
+      },
+      "mobile" : {
+        "viewport" : "390x900",
+        "dpr" : 1.0,
+        "animationsDisabled" : true,
+        "ok" : true,
+        "method" : "playwright",
+        "playwrightUsed" : true,
+        "durationMs" : 3667,
+        "metadata" : {
+          "engine" : "chromium-headless+playwright",
+          "animationsDisabled" : true,
+          "script" : "render-draft-preview.mjs",
+          "viewportLabel" : "mobile",
+          "durationMsTotal" : 3669
+        },
+        "ssim" : 0.8028,
+        "pixelDiffRatio" : 0.1783,
+        "scaled" : true,
+        "scaleFactor" : 3.6923
+      }
+    },
+    "perception" : {
+      "sir" : {
+        "ocr" : {
+          "engine" : "unavailable",
+          "degraded" : true,
+          "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "blockCount" : 0
+        },
+        "vlm" : {
+          "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+          "model" : "deepseek-v4.1-flash-1214",
+          "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+          "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+          "calls" : 1,
+          "promptTokens" : 1542,
+          "completionTokens" : 1896,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "omniparser" : {
+            "enabled" : false,
+            "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+          }
+        },
+        "warnings" : [ ],
+        "rawImageStored" : false,
+        "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+      },
+      "vlmCalls" : 1,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "ocrEngine" : "unavailable",
+      "ocrDegraded" : true,
+      "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "warnings" : [ ]
+    },
+    "usage" : {
+      "promptTokens" : 1542,
+      "completionTokens" : 1896,
+      "vlmCalls" : 1,
+      "repairCount" : 0,
+      "latencyMs" : 17254
+    },
+    "mapping" : {
+      "totalElements" : 35,
+      "mappedElements" : 35,
+      "mappingCoverage" : 1.0,
+      "typeCounts" : {
+        "text" : 27,
+        "button" : 1,
+        "statistic" : 3,
+        "card" : 2,
+        "chart" : 2
+      },
+      "truncatedTexts" : 0,
+      "unmapped" : [ ]
+    },
+    "artifacts" : {
+      "sir" : "eval/sir/chart-category-share.sir.json",
+      "document" : "eval/document/chart-category-share.document.json",
+      "renderDesktop" : "eval/render/chart-category-share-desktop-playwright.png"
+    },
+    "runRecord" : {
+      "runId" : "6de09698-0b48-4367-9f6a-858ee6ec4737",
+      "intent" : "CLONE_IMAGE",
+      "status" : "SUCCEEDED",
+      "referenceType" : "IMAGE",
+      "referenceRef" : "1007",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "promptTokens" : 1542,
+      "completionTokens" : 1896,
+      "latencyMs" : 17254,
+      "repairCount" : 0,
+      "errorCode" : null,
+      "requestSummary" : {
+        "source" : "image",
+        "assetId" : "1007",
+        "format" : "PNG",
+        "width" : 1440,
+        "height" : 900,
+        "sha256" : "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+        "instructionDigest" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "instructionLength" : 0,
+        "generatePreview" : true,
+        "multiViewport" : true
+      },
+      "resultSummary" : {
+        "nodeCount" : 35,
+        "compileRepairRounds" : 0,
+        "compileRepaired" : false,
+        "perception" : {
+          "sir" : {
+            "ocr" : {
+              "engine" : "unavailable",
+              "degraded" : true,
+              "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+              "blockCount" : 0
+            },
+            "vlm" : {
+              "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+              "model" : "deepseek-v4.1-flash-1214",
+              "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+              "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+              "calls" : 1,
+              "promptTokens" : 1542,
+              "completionTokens" : 1896,
+              "truncationRetries" : 0,
+              "splitCount" : 0,
+              "repairedCount" : 0,
+              "chunkingDegraded" : false,
+              "omniparser" : {
+                "enabled" : false,
+                "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+              }
+            },
+            "warnings" : [ ],
+            "rawImageStored" : false,
+            "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+          },
+          "vlmCalls" : 1,
+          "truncationRetries" : 0,
+          "splitCount" : 0,
+          "repairedCount" : 0,
+          "chunkingDegraded" : false,
+          "ocrEngine" : "unavailable",
+          "ocrDegraded" : true,
+          "ocrNote" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+          "warnings" : [ ]
+        },
+        "diff" : {
+          "initialSsim" : 0.8551,
+          "finalSsim" : 0.8551,
+          "rounds" : 0,
+          "converged" : true,
+          "stabilized" : true,
+          "stopReason" : "threshold-reached",
+          "renderMethod" : "playwright",
+          "renderPlaywrightUsed" : true
+        },
+        "multiViewport" : {
+          "tablet" : {
+            "viewport" : "768x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 3010,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "tablet",
+              "durationMsTotal" : 3012
+            },
+            "ssim" : 0.82,
+            "pixelDiffRatio" : 0.1759,
+            "scaled" : true,
+            "scaleFactor" : 1.875
+          },
+          "mobile" : {
+            "viewport" : "390x900",
+            "dpr" : 1.0,
+            "animationsDisabled" : true,
+            "ok" : true,
+            "method" : "playwright",
+            "playwrightUsed" : true,
+            "durationMs" : 3667,
+            "metadata" : {
+              "engine" : "chromium-headless+playwright",
+              "animationsDisabled" : true,
+              "script" : "render-draft-preview.mjs",
+              "viewportLabel" : "mobile",
+              "durationMsTotal" : 3669
+            },
+            "ssim" : 0.8028,
+            "pixelDiffRatio" : 0.1783,
+            "scaled" : true,
+            "scaleFactor" : 3.6923
+          }
+        }
+      },
+      "fidelity" : {
+        "sampleId" : "chart-category-share",
+        "kind" : "chart",
+        "componentMappingCoverage" : 1.0,
+        "totalElements" : 35,
+        "mappedElements" : 35,
+        "expectedComponentRecall" : 0.375,
+        "missingExpectedComponents" : [ "page-shell", "header", "stats-row", "grid(2col)", "legend" ],
+        "textAccuracy" : 1.0,
+        "expectedTextCount" : 12,
+        "matchedTextCount" : 12,
+        "missingExpectedTexts" : [ ],
+        "chartRecognition" : 1.0,
+        "expectedChartTypes" : [ "pie" ],
+        "actualChartTypes" : [ "pie" ],
+        "blockStructureConsistency" : 0.25,
+        "ssim" : 0.8551,
+        "pixelDiffRatio" : 0.0964,
+        "diffRounds" : 0,
+        "converged" : true,
+        "stopReason" : "threshold-reached",
+        "renderPlaywrightUsed" : true,
+        "renderMethod" : "playwright",
+        "details" : {
+          "expectedComponentCount" : 8,
+          "expectedComponentMatched" : 3,
+          "actualTypeCounts" : {
+            "text" : 27,
+            "button" : 1,
+            "statistic" : 3,
+            "card" : 2,
+            "chart" : 2
+          },
+          "unmappedCount" : 0,
+          "chartRecall" : 1.0,
+          "chartPrecision" : 1.0,
+          "expectedSequence" : [ "frame", "pageheader", "stats-row", "grid", "card", "chart", "legend", "button" ],
+          "actualSequence" : [ "text", "button", "text", "statistic", "text", "card", "text", "chart", "text" ],
+          "ssimWidth" : 1440,
+          "ssimHeight" : 900,
+          "ssimScaled" : false,
+          "ssimScaleFactor" : 1.0,
+          "meanAbsLumaDiff" : 13.748
+        }
+      },
+      "base64Free" : true
+    },
+    "allPass" : false,
+    "failedChecks" : [ "blockStructureConsistency" ]
+  } ],
+  "aggregate" : {
+    "total" : 7,
+    "succeeded" : 7,
+    "failedSamples" : [ ],
+    "allPassCount" : 0,
+    "belowThresholdSamples" : [ "proto-login", "proto-dashboard", "proto-crud-list", "proto-form", "proto-settings", "chart-sales-trend", "chart-category-share" ],
+    "meanComponentMappingCoverage" : 1.0,
+    "meanTextAccuracy" : 0.892,
+    "meanChartRecognition" : 1.0,
+    "meanBlockStructureConsistency" : 0.5284,
+    "meanSsim" : 0.8566,
+    "meanDiffRounds" : 0.0,
+    "convergedCount" : 7,
+    "playwrightRenderCount" : 7,
+    "java2dFallbackCount" : 0,
+    "ocrDegradedCount" : 7,
+    "checkPassCounts" : {
+      "componentMappingCoverage" : {
+        "passed" : 7,
+        "total" : 7
+      },
+      "textAccuracy" : {
+        "passed" : 3,
+        "total" : 7
+      },
+      "chartRecognition" : {
+        "passed" : 7,
+        "total" : 7
+      },
+      "blockStructureConsistency" : {
+        "passed" : 0,
+        "total" : 7
+      },
+      "ssim" : {
+        "passed" : 7,
+        "total" : 7
+      },
+      "diffConvergence" : {
+        "passed" : 7,
+        "total" : 7
+      }
+    }
+  },
+  "thresholdsByKind" : {
+    "prototype" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "chart" : {
+      "componentMappingCoverage" : 0.85,
+      "textAccuracy" : 0.95,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.9,
+      "ssim" : 0.8,
+      "diffConvergence" : 0.85
+    },
+    "url" : {
+      "componentMappingCoverage" : 0.9,
+      "textAccuracy" : 0.98,
+      "chartRecognition" : 0.9,
+      "blockStructureConsistency" : 0.92,
+      "ssim" : 0.85,
+      "diffConvergence" : 0.9
+    }
+  },
+  "metricDefinitions" : {
+    "componentMappingCoverage" : "映射成功到 Catalog 可生成类型的 SIR 元素数 / SIR 元素总数",
+    "expectedComponentRecall" : "期望组件清单命中率（诊断字段，不替代映射覆盖率）",
+    "textAccuracy" : "期望文本召回率（归一化去空白后出现在 SIR/节点文本池）",
+    "chartRecognition" : "期望图表类型与识别图表类型的 F1",
+    "blockStructureConsistency" : "期望组件序列 vs 节点阅读序规范类型的 LCS 一致率",
+    "ssim" : "参考图与最终渲染图灰度 SSIM（8×8 窗口；尺寸不一致先双线性缩放对齐并标注 scaled/scaleFactor）",
+    "diffConvergence" : "finalSsim >= 0.80（SSIM 阈值）即视为收敛；判定要求 converged=true"
+  }
+}

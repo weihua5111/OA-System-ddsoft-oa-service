@@ -1,0 +1,327 @@
+{
+  "test": "D3-workflow-real-test-run",
+  "startedAt": "2026-12-28T11:32:33+08:00",
+  "finishedAt": "2026-12-28T11:37:44+08:00",
+  "overallExit": 0,
+  "phases": [
+    {
+      "name": "system-workflow-tests",
+      "testCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-modules/flowengine-system test-compile jacoco:prepare-agent surefire:test -Dtest=D3SliceAGatewayRemediationTest,D3RealDbIntegrationTest,D3WorkflowRuntimeRemediationTest,D3WorkflowRealDbIntegrationTest,D3WorkflowActionMeshOutboxTest,D3WorkflowModelActionServiceTest,D3WorkflowInstanceActionServiceTest,D3WfAiOrchestrationActionServiceTest,D3ControllerMockMvcTest,D3WorkflowHttpSecurityTest,ActionGatewayActionServiceTest,ActionGatewayActionServiceCoverageTest,ActionGatewayControllerTest,EventBackboneActionServiceTest,EventBackboneActionServiceCoverageTest,D3ActionSupportTest,D3ClassicRestAuditTest,D3SecuritySupportTest,AbstractD3SliceServiceCoverageTest,D3WorkflowIdempotencyConflictTest,ActionGatewayIdempotencyHttpTest,D3WorkflowParityRealDbTest,AiNativeAuditControllerTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false",
+      "testExit": 0,
+      "reportCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-modules/flowengine-system jacoco:report",
+      "reportExit": 0,
+      "finishedAt": "2026-12-28T11:34:12+08:00",
+      "surefire": {
+        "org.flowengine.system.controller.D3ControllerMockMvcTest": {
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml"
+        },
+        "org.flowengine.system.controller.system.ActionGatewayControllerTest": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.system.ActionGatewayControllerTest.xml"
+        },
+        "org.flowengine.system.controller.system.AiNativeAuditControllerTest": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.system.AiNativeAuditControllerTest.xml"
+        },
+        "org.flowengine.system.controller.system.D3WorkflowHttpSecurityTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.system.D3WorkflowHttpSecurityTest.xml"
+        },
+        "org.flowengine.system.service.impl.AbstractD3SliceServiceCoverageTest": {
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.AbstractD3SliceServiceCoverageTest.xml"
+        },
+        "org.flowengine.system.service.impl.ActionGatewayActionServiceCoverageTest": {
+          "tests": 32,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayActionServiceCoverageTest.xml"
+        },
+        "org.flowengine.system.service.impl.ActionGatewayActionServiceTest": {
+          "tests": 30,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayActionServiceTest.xml"
+        },
+        "org.flowengine.system.service.impl.ActionGatewayIdempotencyHttpTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayIdempotencyHttpTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3ActionSupportTest": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3ActionSupportTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3ClassicRestAuditTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3ClassicRestAuditTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3RealDbIntegrationTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3RealDbIntegrationTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3SecuritySupportTest": {
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3SecuritySupportTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3SliceAGatewayRemediationTest": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3SliceAGatewayRemediationTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WfAiOrchestrationActionServiceTest": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WfAiOrchestrationActionServiceTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowIdempotencyConflictTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowIdempotencyConflictTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowInstanceActionServiceTest": {
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowInstanceActionServiceTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowModelActionServiceTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowModelActionServiceTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowParityRealDbTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowParityRealDbTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowRealDbIntegrationTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowRealDbIntegrationTest.xml"
+        },
+        "org.flowengine.system.service.impl.D3WorkflowRuntimeRemediationTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowRuntimeRemediationTest.xml"
+        },
+        "org.flowengine.system.service.impl.EventBackboneActionServiceCoverageTest": {
+          "tests": 28,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.EventBackboneActionServiceCoverageTest.xml"
+        },
+        "org.flowengine.system.service.impl.EventBackboneActionServiceTest": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.EventBackboneActionServiceTest.xml"
+        }
+      }
+    },
+    {
+      "name": "workai-capability-tests",
+      "testCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-workai-infrastructure test-compile jacoco:prepare-agent surefire:test -Dtest=AiKernelCapabilitiesTest,WorkflowCompensationDrillTest,WorkflowRuntimeRealDbCapabilityTest,WorkflowRuntimePerfSmokeTest,OaD3WorkflowSliceACapabilitiesTest,OaCapabilitySupportTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false",
+      "testExit": 0,
+      "reportCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-workai-infrastructure jacoco:report",
+      "reportExit": 0,
+      "finishedAt": "2026-12-28T11:35:30+08:00",
+      "surefire": {
+        "org.flowengine.workai.infrastructure.capability.handlers.AiKernelCapabilitiesTest": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.AiKernelCapabilitiesTest.xml"
+        },
+        "org.flowengine.workai.infrastructure.capability.handlers.OaCapabilitySupportTest": {
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.OaCapabilitySupportTest.xml"
+        },
+        "org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest.xml"
+        },
+        "org.flowengine.workai.infrastructure.capability.handlers.WorkflowCompensationDrillTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowCompensationDrillTest.xml"
+        },
+        "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest.xml"
+        },
+        "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest.xml"
+        }
+      }
+    },
+    {
+      "name": "workflow-api-controller-tests",
+      "testCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-modules/flowengine-system,flowengine-workflow-api test-compile jacoco:prepare-agent surefire:test -Dtest=ProcessInstanceControllerStartAuditTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false",
+      "testExit": 0,
+      "reportCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-workflow-api jacoco:report",
+      "reportExit": 0,
+      "finishedAt": "2026-12-28T11:36:35+08:00",
+      "surefire": {
+        "org.flowengine.workflow.web.controller.ProcessInstanceControllerStartAuditTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-workflow-api/target/surefire-reports/TEST-org.flowengine.workflow.web.controller.ProcessInstanceControllerStartAuditTest.xml"
+        }
+      }
+    },
+    {
+      "name": "server-gateway-workflow-tests",
+      "testCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-modules/flowengine-system,flowengine-workflow-api,flowengine-server test-compile jacoco:prepare-agent surefire:test -Dtest=WorkflowReadActionExtensionTest,OaActionGatewayImplCoverageExtensionTest,WorkflowWriteCrossTenantRealDbTest,WorkflowRuntimeParityRealDbTest,D3WorkflowSliceAActionExtensionTest,StudioActionGatewayTest,OaActionGatewayImplExecuteTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false",
+      "testExit": 0,
+      "reportCommand": "D:\\apache-maven-3.9.14\\bin\\mvn.cmd -f D:\\dev\\ddsoft-oa-service\\pom.xml -o -q -pl flowengine-server jacoco:report",
+      "reportExit": 0,
+      "finishedAt": "2026-12-28T11:37:44+08:00",
+      "surefire": {
+        "org.flowengine.web.parity.WorkflowRuntimeParityRealDbTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.parity.WorkflowRuntimeParityRealDbTest.xml"
+        },
+        "org.flowengine.web.service.D3WorkflowSliceAActionExtensionTest": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.service.D3WorkflowSliceAActionExtensionTest.xml"
+        },
+        "org.flowengine.web.service.OaActionGatewayImplCoverageExtensionTest": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.service.OaActionGatewayImplCoverageExtensionTest.xml"
+        },
+        "org.flowengine.web.service.OaActionGatewayImplExecuteTest": {
+          "tests": 46,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.service.OaActionGatewayImplExecuteTest.xml"
+        },
+        "org.flowengine.web.service.StudioActionGatewayTest": {
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.service.StudioActionGatewayTest.xml"
+        },
+        "org.flowengine.web.service.WorkflowReadActionExtensionTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.service.WorkflowReadActionExtensionTest.xml"
+        },
+        "org.flowengine.web.service.WorkflowWriteCrossTenantRealDbTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "flowengine-server/target/surefire-reports/TEST-org.flowengine.web.service.WorkflowWriteCrossTenantRealDbTest.xml"
+        }
+      }
+    }
+  ],
+  "eLintOk": true,
+  "eLintCounts": {
+    "ontology": 126,
+    "actions": 420,
+    "events": 186,
+    "policies": 343,
+    "agents": 9,
+    "ui": 62,
+    "metrics": 60,
+    "glossary": 72,
+    "rules": 68,
+    "features": 62
+  },
+  "eTestsLogTasks": [
+    "D3-01-01",
+    "D3-01-02",
+    "D3-01-03",
+    "D3-01-04"
+  ],
+  "credentialsRecorded": false
+}

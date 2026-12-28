@@ -1,0 +1,637 @@
+{
+  "task": "STUDIO-BE-05",
+  "kind": "browser_e2e_real_backend",
+  "startedAt": "2026-12-27T06:28:56.001Z",
+  "editorUrl": "http://localhost:9527/studio/editor/2136374347903791105",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [
+    {
+      "at": "2026-12-27T06:29:01.043Z",
+      "name": "open_editor_real_backend",
+      "detail": {
+        "url": "http://localhost:9527/studio/editor/2136374347903791105",
+        "nodeCount": 3,
+        "nodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:02.412Z",
+      "name": "ai_panel_models_loaded",
+      "detail": {
+        "options": [
+          "S6本地Mock · s6-mock"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:04.201Z",
+      "name": "ai_apply_invoke_state",
+      "detail": {
+        "applyState": "confirm"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:05.173Z",
+      "name": "ai_apply_after_confirm",
+      "detail": {
+        "afterApprove": "done:动作 studio.ai.draft.apply 执行成功，调用单 3384"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:07.005Z",
+      "name": "ai_rollback_invoke_state",
+      "detail": {
+        "rbState": "confirm"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:07.920Z",
+      "name": "ai_rollback_after_confirm",
+      "detail": {
+        "rbAfter": "done:动作 studio.ai.draft.rollback 执行成功，调用单 3385"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:13.465Z",
+      "name": "traditional_draw_rect",
+      "detail": {
+        "before": 3,
+        "after": 4,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b",
+          "n_1e8ladb85"
+        ],
+        "drawnRectId": "n_1e8ladb85"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:20.232Z",
+      "name": "traditional_autosave",
+      "detail": {
+        "autosaved": true,
+        "reloadNodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b",
+          "n_1e8ladb85"
+        ],
+        "statusSample": "页面 1 / 1 矩形 · shapeRect 已保存 浅色 深色 Mobile Tablet Desktop 画布 1440 × 900 %"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:20.923Z",
+      "name": "traditional_create_named_version",
+      "detail": {
+        "versionName": "BE05冒烟版本",
+        "feedback": "已保存版本"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:25.703Z",
+      "name": "traditional_restore_named_version",
+      "detail": {
+        "before": 5,
+        "after": 4,
+        "feedback": "已恢复版本"
+      }
+    },
+    {
+      "at": "2026-12-27T06:29:29.428Z",
+      "name": "traditional_preview_tab",
+      "detail": {
+        "previewUrl": "http://localhost:9527/studio/preview/2136374347903791105/2136374348373553154",
+        "frameVisible": true,
+        "nodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b",
+          "n_1e8ladb85",
+          "n_5j2v60hh6"
+        ]
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "editor_loaded_with_baseline_page",
+      "pass": true,
+      "detail": {
+        "count": 3
+      }
+    },
+    {
+      "name": "ai_model_provider_available",
+      "pass": true,
+      "detail": [
+        "S6本地Mock · s6-mock"
+      ]
+    },
+    {
+      "name": "ai_draft_generated_with_preview_node",
+      "pass": true,
+      "detail": {
+        "stageAfterDraft": "草稿已生成，等待确认",
+        "previewText": "预览节点 1\n确认应用到画布\nRECT · AI回归卡片 280×140"
+      }
+    },
+    {
+      "name": "ai_draft_applied_and_canvas_renders_ai_node",
+      "pass": true,
+      "detail": {
+        "aiVisible": true,
+        "nodes": [
+          "ai_s6_card"
+        ],
+        "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3384"
+      }
+    },
+    {
+      "name": "ai_canvas_page_mode_replaces_with_ai_node",
+      "pass": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "name": "ai_rollback_restores_page_without_ai_node",
+      "pass": true,
+      "detail": {
+        "rollbackIds": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "baselineIds": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "name": "traditional_draw_rect_adds_node",
+      "pass": true,
+      "detail": {
+        "before": 3,
+        "after": 4,
+        "drawnRectId": "n_1e8ladb85"
+      }
+    },
+    {
+      "name": "traditional_autosave_completed",
+      "pass": true,
+      "detail": {
+        "savedText": "页面 1 / 1 矩形 · shapeRect 已保存 浅色 深色 Mobile Tablet Desktop 画布 1440 × 900 %",
+        "drawnRectId": "n_1e8ladb85",
+        "persistedIds": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b",
+          "n_1e8ladb85"
+        ]
+      }
+    },
+    {
+      "name": "traditional_create_named_version_visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "traditional_restore_reverts_node_count",
+      "pass": true,
+      "detail": {
+        "expected": 4,
+        "actual": 4,
+        "feedback": "已恢复版本",
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b",
+          "n_1e8ladb85"
+        ]
+      }
+    },
+    {
+      "name": "traditional_preview_tab_renders",
+      "pass": true,
+      "detail": {
+        "previewUrl": "http://localhost:9527/studio/preview/2136374347903791105/2136374348373553154",
+        "frameVisible": true,
+        "nodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b",
+          "n_1e8ladb85",
+          "n_5j2v60hh6"
+        ],
+        "errorState": 0
+      }
+    }
+  ],
+  "screenshots": [
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-00-editor-baseline.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-01-ai-draft-preview.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-02-ai-apply-hitl-confirm.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\ai-apply-canvas.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-03-ai-applied-full.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-04-ai-rollback-hitl-confirm.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\ai-rollback-canvas.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-05-traditional-version-created.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-06-traditional-version-restored.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-07-preview-tab.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedResponses": [],
+  "checks": {
+    "networkLog": [
+      {
+        "t": "06:28:57.862",
+        "m": "POST",
+        "url": "/dev-api/auth/login",
+        "status": 200
+      },
+      {
+        "t": "06:28:57.912",
+        "m": "POST",
+        "url": "/dev-api/auth/refresh/establish",
+        "status": 200
+      },
+      {
+        "t": "06:28:59.397",
+        "m": "POST",
+        "url": "/dev-api/auth/connection-ticket?scope=im",
+        "status": 200
+      },
+      {
+        "t": "06:28:59.415",
+        "m": "POST",
+        "url": "/dev-api/auth/connection-ticket?scope=studio",
+        "status": 200
+      },
+      {
+        "t": "06:28:59.836",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:28:59.987",
+        "m": "PUT",
+        "url": "/dev-api/system/user/settings",
+        "status": 200
+      },
+      {
+        "t": "06:29:02.599",
+        "m": "POST",
+        "url": "/dev-api/studio/ai/generate",
+        "status": 200
+      },
+      {
+        "t": "06:29:02.872",
+        "m": "POST",
+        "url": "/dev-api/studio/version",
+        "status": 200
+      },
+      {
+        "t": "06:29:02.949",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:29:03.419",
+        "m": "POST",
+        "url": "/dev-api/action/invoke",
+        "status": 200
+      },
+      {
+        "t": "06:29:03.535",
+        "m": "POST",
+        "url": "/dev-api/fe/im/devices/register?deviceId=c1c35860-a90f-44b0-947c-116c00cefd50&deviceType=WEB",
+        "status": 200
+      },
+      {
+        "t": "06:29:04.365",
+        "m": "POST",
+        "url": "/dev-api/action/hitl/205/confirm",
+        "status": 200
+      },
+      {
+        "t": "06:29:04.488",
+        "m": "POST",
+        "url": "/dev-api/action/invoke",
+        "status": 200
+      },
+      {
+        "t": "06:29:06.215",
+        "m": "POST",
+        "url": "/dev-api/action/invoke",
+        "status": 200
+      },
+      {
+        "t": "06:29:07.118",
+        "m": "POST",
+        "url": "/dev-api/action/hitl/206/confirm",
+        "status": 200
+      },
+      {
+        "t": "06:29:07.176",
+        "m": "POST",
+        "url": "/dev-api/action/invoke",
+        "status": 200
+      },
+      {
+        "t": "06:29:09.927",
+        "m": "POST",
+        "url": "/dev-api/auth/login",
+        "status": 200
+      },
+      {
+        "t": "06:29:09.944",
+        "m": "POST",
+        "url": "/dev-api/auth/refresh/establish",
+        "status": 200
+      },
+      {
+        "t": "06:29:10.777",
+        "m": "POST",
+        "url": "/dev-api/auth/connection-ticket?scope=studio",
+        "status": 200
+      },
+      {
+        "t": "06:29:10.893",
+        "m": "POST",
+        "url": "/dev-api/auth/connection-ticket?scope=im",
+        "status": 200
+      },
+      {
+        "t": "06:29:11.111",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:29:15.060",
+        "m": "POST",
+        "url": "/dev-api/fe/im/devices/register?deviceId=c1c35860-a90f-44b0-947c-116c00cefd50&deviceType=WEB",
+        "status": 200
+      },
+      {
+        "t": "06:29:16.315",
+        "m": "POST",
+        "url": "/dev-api/auth/login",
+        "status": 200
+      },
+      {
+        "t": "06:29:16.331",
+        "m": "POST",
+        "url": "/dev-api/auth/refresh/establish",
+        "status": 200
+      },
+      {
+        "t": "06:29:18.007",
+        "m": "POST",
+        "url": "/dev-api/auth/connection-ticket?scope=im",
+        "status": 200
+      },
+      {
+        "t": "06:29:18.014",
+        "m": "POST",
+        "url": "/dev-api/auth/connection-ticket?scope=studio",
+        "status": 200
+      },
+      {
+        "t": "06:29:19.146",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:29:20.860",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:29:21.622",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:29:22.117",
+        "m": "POST",
+        "url": "/dev-api/fe/im/devices/register?deviceId=c1c35860-a90f-44b0-947c-116c00cefd50&deviceType=WEB",
+        "status": 200
+      },
+      {
+        "t": "06:29:22.446",
+        "m": "POST",
+        "url": "/dev-api/studio/version",
+        "status": 200
+      },
+      {
+        "t": "06:29:25.631",
+        "m": "POST",
+        "url": "/dev-api/studio/preference/user",
+        "status": 200
+      },
+      {
+        "t": "06:29:25.904",
+        "m": "PUT",
+        "url": "/dev-api/studio/view-session/2136374347903791105/2136374348373553154",
+        "status": 200
+      },
+      {
+        "t": "06:29:27.954",
+        "m": "POST",
+        "url": "/dev-api/studio/version",
+        "status": 200
+      }
+    ],
+    "wsLog": [
+      {
+        "url": "ws://localhost:9527/?token=a_t9Vig34PKX",
+        "sent": {
+          "?": 1
+        },
+        "recv": {
+          "?": 1
+        }
+      },
+      {
+        "url": "ws://localhost:9527/studio/collab?projectId=2136374347903791105&clientId=peer_ksputa2t1&name=%E7%AE%A1%E7%90%86%E5%91%98&ticket=fb0471e52b554a62b5380567a7fa3b6f",
+        "sent": {
+          "op": 2
+        },
+        "recv": {
+          "snapshot": 1,
+          "roster": 1,
+          "op": 2
+        }
+      },
+      {
+        "url": "ws://localhost:9527/?token=a_t9Vig34PKX",
+        "sent": {
+          "?": 1
+        },
+        "recv": {
+          "?": 1
+        }
+      },
+      {
+        "url": "ws://localhost:9527/studio/collab?projectId=2136374347903791105&clientId=peer_1e8ladb81&name=%E7%AE%A1%E7%90%86%E5%91%98&ticket=99fa0735518246a4a3ee37529cd41a9b&sinceSeq=28",
+        "sent": {
+          "op": 3,
+          "presence": 2
+        },
+        "recv": {
+          "snapshot": 1,
+          "roster": 1,
+          "op": 3
+        }
+      },
+      {
+        "url": "ws://localhost:9527/?token=a_t9Vig34PKX",
+        "sent": {
+          "?": 4
+        },
+        "recv": {
+          "?": 4
+        }
+      },
+      {
+        "url": "ws://localhost:9527/studio/collab?projectId=2136374347903791105&clientId=peer_5j2v60hh1&name=%E7%AE%A1%E7%90%86%E5%91%98&ticket=c759bc20561a45a0b909cde10a7b50c5&sinceSeq=31",
+        "sent": {
+          "op": 3,
+          "presence": 1,
+          "flush": 1
+        },
+        "recv": {
+          "snapshot": 1,
+          "roster": 1,
+          "op": 3,
+          "flushAck": 1
+        }
+      }
+    ],
+    "baselineNodes": [
+      {
+        "id": "n_g2hsj3k65",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 98,
+          "h": 70
+        }
+      },
+      {
+        "id": "n_g2hsj3k69",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 98,
+          "h": 70
+        }
+      },
+      {
+        "id": "tx_g2hsj3k6b",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "文字内容",
+        "rect": {
+          "w": 140,
+          "h": 22
+        }
+      }
+    ],
+    "preferenceSyncStatus": 200,
+    "previewText": "预览节点 1\n确认应用到画布\nRECT · AI回归卡片 280×140",
+    "stageAfterGeneration": "草稿已生成，等待确认",
+    "applyStateAfterConfirm": "done:动作 studio.ai.draft.apply 执行成功，调用单 3384",
+    "nodesAfterApply": [
+      {
+        "id": "ai_s6_card",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 280,
+          "h": 140
+        }
+      }
+    ],
+    "aiNodeVisible": true,
+    "aiNodeBox": {
+      "x": 900,
+      "y": 368,
+      "width": 280,
+      "height": 140
+    },
+    "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3384",
+    "rollbackStateAfterConfirm": "done:动作 studio.ai.draft.rollback 执行成功，调用单 3385",
+    "nodesAfterRollbackBeforeReload": [
+      "ai_s6_card"
+    ],
+    "nodesAfterRollback": [
+      {
+        "id": "n_g2hsj3k65",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 98,
+          "h": 70
+        }
+      },
+      {
+        "id": "n_g2hsj3k69",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 98,
+          "h": 70
+        }
+      },
+      {
+        "id": "tx_g2hsj3k6b",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "文字内容",
+        "rect": {
+          "w": 140,
+          "h": 22
+        }
+      }
+    ],
+    "drawnRectId": "n_1e8ladb85",
+    "nodesAfterDrawReload": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b",
+      "n_1e8ladb85"
+    ],
+    "previewUrl": "http://localhost:9527/studio/preview/2136374347903791105/2136374348373553154",
+    "previewFrameVisible": true,
+    "previewNodeIds": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b",
+      "n_1e8ladb85",
+      "n_5j2v60hh6"
+    ],
+    "previewErrorStateCount": 0,
+    "previewBodyText": "文字内容"
+  },
+  "finishedAt": "2026-12-27T06:29:29.428Z",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "failedResponseCount": 0,
+  "passedAssertions": 11,
+  "totalAssertions": 11,
+  "status": "passed"
+}

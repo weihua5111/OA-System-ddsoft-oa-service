@@ -1,0 +1,3305 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "URL",
+    "assetId" : "https://chakra-ui.com/docs/components/table",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "HTML",
+    "sha256" : "8d537f2aee00a1f63db7397b3dcadceec72d9b4b596c03526a8e059d452f7409"
+  },
+  "page" : {
+    "title" : "Table | Chakra UI",
+    "archetype" : "detail"
+  },
+  "tokens" : {
+    "colors" : [ "#09090b", "#52525b", "#ffffff", "#27272a", "#f4f4f5", "#1e1e1e", "#d4d4d4", "#fafafa", "#92310a", "#e4e4e7", "#000000", "#ccfbf1" ],
+    "fontFamily" : "Wix Madefor Text",
+    "fontSizes" : [ ],
+    "radius" : 0
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "mode" : "DOM_PLUS_VLM",
+    "domPrimary" : true,
+    "source" : "URL",
+    "url" : {
+      "requestedUrl" : "https://chakra-ui.com/docs/components/table",
+      "finalUrl" : "https://chakra-ui.com/docs/components/table",
+      "httpStatus" : 200,
+      "contentType" : "text/html; charset=utf-8",
+      "title" : "Table | Chakra UI",
+      "engine" : "chromium-headless+playwright",
+      "durationMs" : 17679,
+      "loadTimedOut" : false,
+      "redirectCount" : 0,
+      "redirectChain" : [ "https://chakra-ui.com/docs/components/table" ],
+      "robots" : {
+        "allowed" : true,
+        "status" : 200,
+        "rule" : "no matching disallow",
+        "note" : null
+      },
+      "screenshotMeta" : {
+        "390" : {
+          "width" : 390,
+          "height" : 900,
+          "bytes" : 59148
+        },
+        "768" : {
+          "width" : 768,
+          "height" : 900,
+          "bytes" : 96573
+        },
+        "1440" : {
+          "width" : 1440,
+          "height" : 900,
+          "bytes" : 146900
+        }
+      },
+      "markers" : {
+        "iframesCount" : 0,
+        "shadowDom" : {
+          "openHosts" : 1,
+          "extractedElements" : 1,
+          "hosts" : [ {
+            "tag" : "next-route-announcer",
+            "id" : "",
+            "cls" : ""
+          } ]
+        },
+        "hiddenTextsCount" : 8,
+        "duplicateTextsCount" : 12,
+        "canvasesCount" : 0,
+        "svgChartsCount" : 0,
+        "chartImagesCount" : 0,
+        "pseudoTextsCount" : 0,
+        "forms" : "0",
+        "tables" : "16",
+        "charts" : "0",
+        "images" : "0",
+        "icons" : "2",
+        "links" : "81",
+        "buttons" : "69",
+        "inputs" : "0",
+        "loginPasswordFields" : "0"
+      },
+      "unmappedCount" : 0,
+      "metrics" : {
+        "durationMs" : 17679,
+        "requestCount" : 164,
+        "blockedNonGet" : 0,
+        "blockedHosts" : 0,
+        "blockedSchemes" : 0,
+        "downloadsBlocked" : 0,
+        "popupsClosed" : 0,
+        "dialogsDismissed" : 0,
+        "totalBytes" : 28000507,
+        "subresourceBytes" : 26976518,
+        "mainBytes" : 1023989,
+        "blockedRequests" : [ ],
+        "blockedFormSubmits" : 0
+      },
+      "warnings" : [ "elements truncated to 180 (dropped 148)" ]
+    },
+    "externalAssetPolicy" : "placeholder-no-hotlink",
+    "markers" : {
+      "iframes" : [ ],
+      "shadowDom" : {
+        "openHosts" : 1,
+        "extractedElements" : 1,
+        "hosts" : [ {
+          "tag" : "next-route-announcer",
+          "id" : null,
+          "cls" : null
+        } ]
+      },
+      "hiddenTexts" : [ {
+        "text" : "Skip to Content",
+        "tag" : "a",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Disclosure",
+        "tag" : "div",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Accordion",
+        "tag" : "a",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Breadcrumb",
+        "tag" : "a",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Carousel",
+        "tag" : "a",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Collapsible",
+        "tag" : "a",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Pagination",
+        "tag" : "a",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Steps",
+        "tag" : "a",
+        "reason" : "offscreen"
+      } ],
+      "duplicateTexts" : [ {
+        "text" : "preview",
+        "count" : 54
+      }, {
+        "text" : "code",
+        "count" : 18
+      }, {
+        "text" : "stackblitz",
+        "count" : 18
+      }, {
+        "text" : "product | category | price laptop | electronics | 999.99 | c",
+        "count" : 13
+      }, {
+        "text" : "usage",
+        "count" : 4
+      }, {
+        "text" : "table",
+        "count" : 3
+      }, {
+        "text" : "striped",
+        "count" : 3
+      }, {
+        "text" : "caption",
+        "count" : 3
+      }, {
+        "text" : "tanstack table",
+        "count" : 3
+      }, {
+        "text" : "root",
+        "count" : 3
+      }, {
+        "text" : "utilities",
+        "count" : 2
+      }, {
+        "text" : "examples",
+        "count" : 2
+      } ],
+      "canvases" : [ ],
+      "svgCharts" : [ ],
+      "chartImages" : [ ],
+      "pseudoTexts" : [ ],
+      "forms" : 0,
+      "tables" : 16,
+      "charts" : 0,
+      "images" : 0,
+      "icons" : 2,
+      "links" : 81,
+      "buttons" : 69,
+      "inputs" : 0,
+      "loginPasswordFields" : 0
+    },
+    "flaggedElements" : [ {
+      "id" : "dom-27",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-2",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-28",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-3",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-4",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-9",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-10",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-11",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-12",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-13",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-5",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-6",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-7",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-8",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-29",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-30",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-14",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-15",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-16",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-17",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-18",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-19",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-20",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-300",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-301",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-61",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-69",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-70",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-32",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-303",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-33",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-304",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-34",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-305",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-63",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-64",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-65",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-35",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-306",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-36",
+      "flags" : [ "link" ]
+    } ],
+    "layoutTreeSize" : 10,
+    "accessibilityNodeCount" : 3598,
+    "resourceSummary" : [ {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/0553134dbd737030-s.p.16fxmf6tjc-6-.woff2",
+      "type" : "link",
+      "transferSize" : 20620
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/5f7025a340c0f0da-s.p.3w8xekxek_6pc.woff2",
+      "type" : "link",
+      "transferSize" : 48560
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/GeistVF-s.p.40fv_8nktjm_5.woff",
+      "type" : "link",
+      "transferSize" : 66568
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/GeistMonoVF-s.p.0kq4e1146y5_w.woff",
+      "type" : "link",
+      "transferSize" : 68164
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/cb4b92673aedbbad-s.p.0jgzmitmnoe6_.woff2",
+      "type" : "link",
+      "transferSize" : 20484
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/c5f006ccf96c15fe-s.p.3l4zvto3p0stf.woff2",
+      "type" : "link",
+      "transferSize" : 37820
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/media/c0680f1bdb3a2e90-s.p.1ay-qk1u8nydy.woff2",
+      "type" : "link",
+      "transferSize" : 32528
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/38je745_1vffy.js",
+      "type" : "link",
+      "transferSize" : 14754
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/25xjou3whuctl.css",
+      "type" : "link",
+      "transferSize" : 36095
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2xtgf-7lxzm90.js",
+      "type" : "script",
+      "transferSize" : 26327
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/turbopack-2wermtckgezei.js",
+      "type" : "script",
+      "transferSize" : 12076
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/17k-u00ci7ry3.js",
+      "type" : "script",
+      "transferSize" : 26649
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/0ylpwr-wrue0v.js",
+      "type" : "script",
+      "transferSize" : 25917
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/1fb318ed1c1od.js",
+      "type" : "script",
+      "transferSize" : 166551
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/1n60vdfa_b4c4.js",
+      "type" : "script",
+      "transferSize" : 228781
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/0pbvoonca_vef.js",
+      "type" : "script",
+      "transferSize" : 26148
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/34_xi9meos26f.js",
+      "type" : "script",
+      "transferSize" : 30592
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/16p-al-ks-jt9.js",
+      "type" : "script",
+      "transferSize" : 27138
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/1f7qgnee-bys-.js",
+      "type" : "script",
+      "transferSize" : 29477
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/0_qc2sqd5d638.js",
+      "type" : "script",
+      "transferSize" : 58536
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/20v8jwk85um76.js",
+      "type" : "script",
+      "transferSize" : 224137
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/1e_mrui4cdjv0.js",
+      "type" : "script",
+      "transferSize" : 24563
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/41e5zs1j0_m_x.js",
+      "type" : "script",
+      "transferSize" : 32713
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2d6h5d54859yh.js",
+      "type" : "script",
+      "transferSize" : 29280
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/3l6jai1lkorzk.js",
+      "type" : "script",
+      "transferSize" : 36463
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2txfws5apax61.js",
+      "type" : "script",
+      "transferSize" : 34763
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2_mg2zvpze0jb.js",
+      "type" : "script",
+      "transferSize" : 7700031
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/0v1j7mo2su9o1.js",
+      "type" : "script",
+      "transferSize" : 7474
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/39_wlgfosun55.js",
+      "type" : "script",
+      "transferSize" : 22122
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/3bio92dtfh15g.js",
+      "type" : "script",
+      "transferSize" : 25664
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/0qsv4gmc5ixbe.js",
+      "type" : "script",
+      "transferSize" : 39558
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2mpbf-ryckrsp.js",
+      "type" : "script",
+      "transferSize" : 24950
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/4128l09kk0e84.js",
+      "type" : "script",
+      "transferSize" : 26853
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/3aqdajfwsy9ic.js",
+      "type" : "script",
+      "transferSize" : 23787
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/037purlj4fh9d.js",
+      "type" : "script",
+      "transferSize" : 28939
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2x2aoqz18ckqo.js",
+      "type" : "script",
+      "transferSize" : 29122
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/239uqnlx3eck-.js",
+      "type" : "script",
+      "transferSize" : 30277
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/2u4rg_7siz9sp.js",
+      "type" : "script",
+      "transferSize" : 31729
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/3t6bd13x5-225.js",
+      "type" : "script",
+      "transferSize" : 64219
+    }, {
+      "url" : "https://chakra-ui.com/_next/static/immutable/chunks/28uk53ikpev-b.js",
+      "type" : "script",
+      "transferSize" : 25066
+    } ],
+    "interactiveElements" : 72,
+    "interactiveMapped" : 72,
+    "truncatedElements" : 148,
+    "textSource" : "dom",
+    "vlm" : {
+      "used" : true,
+      "degraded" : false,
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "calls" : 1,
+      "promptTokens" : 1116,
+      "completionTokens" : 376,
+      "chartsAdded" : 0,
+      "note" : "Chakra UI Table 组件文档页，主区域展示产品表格示例，左右分别为组件导航和本页目录，无图表数据。",
+      "errorCode" : null,
+      "unmappedRemoved" : 0,
+      "archetypeUpdated" : true,
+      "semantics" : {
+        "icons" : [ "GitHub 图标：源码/仓库外链", "Storybook 图标：Storybook 外链", "Recipe 图标：示例配方外链", "红色爱心：Sponsor 赞助", "放大镜：搜索", "月亮：主题切换", "闪电：Stackblitz 在线运行", "复制图标：复制页面内容", "双向箭头：外部页面跳转", "GitHub 图标：编辑此页" ],
+        "sections" : [ "顶部推广横幅", "主导航栏", "组件分类侧边栏", "文档标题与简介区", "预览/代码标签与示例表格", "右侧本页目录", "Usage 用法说明区", "底部编辑页面入口" ]
+      },
+      "candidateCount" : 0
+    }
+  },
+  "sections" : [ {
+    "id" : "sec-1-aside",
+    "role" : "aside",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 20.0, 1.0, 1388.0, 943.0 ],
+    "children" : [ {
+      "id" : "dom-27",
+      "catalogType" : "link",
+      "text" : "Skeleton",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-28",
+      "catalogType" : "link",
+      "text" : "Spinner",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 35.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-29",
+      "catalogType" : "link",
+      "text" : "Status",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 69.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-30",
+      "catalogType" : "link",
+      "text" : "Toast",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 103.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-20",
+      "catalogType" : "menu",
+      "text" : "Overview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 148.0, 256.0, 796.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-300",
+      "catalogType" : "menu",
+      "text" : "Usage",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1152.0, 148.0, 256.0, 796.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-31",
+      "catalogType" : "text",
+      "text" : "Data Display",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 160.0, 236.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-32",
+      "catalogType" : "link",
+      "text" : "Avatar",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 189.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-33",
+      "catalogType" : "link",
+      "text" : "Badge",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 223.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-34",
+      "catalogType" : "link",
+      "text" : "Card",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 257.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-35",
+      "catalogType" : "link",
+      "text" : "Clipboard",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 291.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-36",
+      "catalogType" : "link",
+      "text" : "Image",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 325.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-37",
+      "catalogType" : "link",
+      "text" : "Data List",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 359.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-38",
+      "catalogType" : "link",
+      "text" : "Icon",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 393.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-39",
+      "catalogType" : "link",
+      "text" : "Marquee",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 427.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-40",
+      "catalogType" : "link",
+      "text" : "QR Code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 461.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-41",
+      "catalogType" : "link",
+      "text" : "Stat",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 495.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-42",
+      "catalogType" : "link",
+      "text" : "Table",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 529.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(12, 93, 86)",
+        "fill" : "rgb(204, 251, 241)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-43",
+      "catalogType" : "link",
+      "text" : "Tag",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 563.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-44",
+      "catalogType" : "link",
+      "text" : "Timeline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 597.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-45",
+      "catalogType" : "text",
+      "text" : "Internationalization",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 654.0, 236.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-46",
+      "catalogType" : "link",
+      "text" : "LocaleProvider",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 683.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-47",
+      "catalogType" : "link",
+      "text" : "FormatNumber",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 717.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-48",
+      "catalogType" : "link",
+      "text" : "FormatByte",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 751.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-49",
+      "catalogType" : "text",
+      "text" : "Utilities",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 808.0, 236.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-50",
+      "catalogType" : "link",
+      "text" : "Checkmark",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 837.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-325",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 859.0, 173.0, 63.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-51",
+      "catalogType" : "link",
+      "text" : "ClientOnly",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 871.0, 236.0, 33.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-326",
+      "catalogType" : "link",
+      "text" : "Edit page on GitHub",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 876.0, 173.0, 19.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-2-content",
+    "role" : "content",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 484.0, 8.0, 472.0, 28.0 ],
+    "children" : [ {
+      "id" : "dom-2",
+      "catalogType" : "link",
+      "text" : "Learn more",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 857.0, 8.0, 99.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(255, 255, 255, 0.92)",
+        "fill" : "rgba(0, 0, 0, 0.16)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-1",
+      "catalogType" : "text",
+      "text" : "Build faster with Premium Chakra UI Components \uD83D\uDC8E",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 484.0, 12.0, 349.0, 20.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-3-header",
+    "role" : "header",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 44.0, 1440.0, 104.0 ],
+    "children" : [ {
+      "id" : "dom-3",
+      "catalogType" : "pageHeader",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 44.0, 1440.0, 104.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-4",
+      "catalogType" : "link",
+      "text" : "Chakra UI, Back to homepage",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 58.0, 128.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-9",
+      "catalogType" : "link",
+      "text" : "Sponsor",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 853.0, 58.0, 110.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-10",
+      "catalogType" : "button",
+      "text" : "3.38.0",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 971.0, 58.0, 85.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-11",
+      "catalogType" : "button",
+      "text" : "Search... ⌘K",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1064.0, 58.0, 256.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fill" : "rgb(244, 244, 245)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-12",
+      "catalogType" : "link",
+      "text" : "github link",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1328.0, 58.0, 36.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-13",
+      "catalogType" : "button",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1372.0, 58.0, 36.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-5",
+      "catalogType" : "link",
+      "text" : "Docs",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 192.0, 66.0, 33.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-6",
+      "catalogType" : "link",
+      "text" : "Showcase",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 257.0, 66.0, 67.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-7",
+      "catalogType" : "link",
+      "text" : "Blog",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 356.0, 66.0, 30.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-8",
+      "catalogType" : "link",
+      "text" : "Guides",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 418.0, 66.0, 46.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-4-nav",
+    "role" : "nav",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 32.0, 108.0, 1318.0, 8877.0 ],
+    "children" : [ {
+      "id" : "dom-14",
+      "catalogType" : "link",
+      "text" : "Get Started",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 108.0, 76.0, 39.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-15",
+      "catalogType" : "link",
+      "text" : "Components",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 132.0, 108.0, 86.0, 39.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-16",
+      "catalogType" : "link",
+      "text" : "Utilities",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 242.0, 108.0, 50.0, 39.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-17",
+      "catalogType" : "link",
+      "text" : "Charts",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 315.0, 108.0, 43.0, 39.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-18",
+      "catalogType" : "link",
+      "text" : "Styling",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 383.0, 108.0, 46.0, 39.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-19",
+      "catalogType" : "link",
+      "text" : "Theming",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 453.0, 108.0, 58.0, 39.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-301",
+      "catalogType" : "menu",
+      "text" : "Usage",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 180.0, 190.0, 663.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-302",
+      "catalogType" : "text",
+      "text" : "On this page",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 180.0, 190.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-303",
+      "catalogType" : "link",
+      "text" : "Usage",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 213.0, 190.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-304",
+      "catalogType" : "link",
+      "text" : "Examples",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 242.0, 190.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-305",
+      "catalogType" : "link",
+      "text" : "Sizes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 271.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-306",
+      "catalogType" : "link",
+      "text" : "Variants",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 300.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-307",
+      "catalogType" : "link",
+      "text" : "Striped",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 329.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-308",
+      "catalogType" : "link",
+      "text" : "Caption",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 358.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-309",
+      "catalogType" : "link",
+      "text" : "Caption Top",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 387.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-310",
+      "catalogType" : "link",
+      "text" : "Column Border",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 416.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-311",
+      "catalogType" : "link",
+      "text" : "Overflow",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 445.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-312",
+      "catalogType" : "link",
+      "text" : "Sticky Header",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 474.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-313",
+      "catalogType" : "link",
+      "text" : "Sticky Column",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 503.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-314",
+      "catalogType" : "link",
+      "text" : "Sticky Header and Column",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 532.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-315",
+      "catalogType" : "link",
+      "text" : "Highlight on Hover",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 561.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-316",
+      "catalogType" : "link",
+      "text" : "Pagination",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 590.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-317",
+      "catalogType" : "link",
+      "text" : "Selection",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 619.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-318",
+      "catalogType" : "link",
+      "text" : "Action Bar",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 648.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-319",
+      "catalogType" : "link",
+      "text" : "Column Group",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 677.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-320",
+      "catalogType" : "link",
+      "text" : "Native Mode",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 706.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-321",
+      "catalogType" : "link",
+      "text" : "TanStack Table",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 735.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-322",
+      "catalogType" : "link",
+      "text" : "Props",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 764.0, 190.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-323",
+      "catalogType" : "link",
+      "text" : "Root",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1176.0, 793.0, 174.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-324",
+      "catalogType" : "link",
+      "text" : "Explorer",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 822.0, 190.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-213",
+      "catalogType" : "pagination",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 8949.0, 698.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-5-main",
+    "role" : "main",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 324.0, 188.0, 1042.0, 13577.0 ],
+    "children" : [ {
+      "id" : "dom-61",
+      "catalogType" : "text",
+      "text" : "Table",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 188.0, 780.0, 38.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 30.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-69",
+      "catalogType" : "button",
+      "text" : "Copy Page",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 945.0, 188.0, 125.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fill" : "rgb(244, 244, 245)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-70",
+      "catalogType" : "button",
+      "text" : "More Markdown options",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1068.0, 188.0, 36.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fill" : "rgb(244, 244, 245)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-62",
+      "catalogType" : "text",
+      "text" : "Used to display data in a tabular format.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 242.0, 780.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-63",
+      "catalogType" : "link",
+      "text" : "Source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 282.0, 91.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-64",
+      "catalogType" : "link",
+      "text" : "Storybook",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 439.0, 282.0, 114.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-65",
+      "catalogType" : "link",
+      "text" : "Recipe",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 576.0, 282.0, 89.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-66",
+      "catalogType" : "text",
+      "text" : "AI Tip",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 332.0, 339.0, 45.0, 20.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(234, 88, 12)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-67",
+      "catalogType" : "text",
+      "text" : "Want to skip the docs? Use our",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 339.0, 295.0, 20.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(146, 49, 10)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-68",
+      "catalogType" : "link",
+      "text" : "Agent Skills",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 590.0, 339.0, 79.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(146, 49, 10)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-71",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 407.0, 780.0, 356.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-72",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 407.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-73",
+      "catalogType" : "button",
+      "text" : "Preview",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 407.0, 76.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fill" : "rgb(244, 244, 245)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-74",
+      "catalogType" : "button",
+      "text" : "Code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 400.0, 407.0, 60.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-75",
+      "catalogType" : "button",
+      "text" : "Stackblitz",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 984.0, 407.0, 120.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(39, 39, 42)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-76",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 459.0, 780.0, 304.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-77",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 500.0, 698.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-78",
+      "catalogType" : "text",
+      "text" : "Usage",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 827.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 20.8,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-79",
+      "catalogType" : "codeBlock",
+      "text" : "import { Table } from \"@chakra-ui/react\"",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 882.0, 780.0, 76.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(212, 212, 212)",
+        "fill" : "rgb(30, 30, 30)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-80",
+      "catalogType" : "button",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1054.0, 894.0, 36.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(228, 228, 231)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-81",
+      "catalogType" : "codeBlock",
+      "text" : "<Table.Root> <Table.Caption /> <Table.Header> <Table.Row> <Table.ColumnHeader /> </Table.Row> </Table.Header> <Table.Body> <Table.Row> <Table.Cell /> </Table.Row> </Table.Body> <Table.Footer> <Table.Row> <Table.Cell /> </Table.Row> </Table.Footer> </Table.Root>",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 983.0, 780.0, 382.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(212, 212, 212)",
+        "fill" : "rgb(30, 30, 30)",
+        "fontSize" : 14.4,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-83",
+      "catalogType" : "text",
+      "text" : "Examples",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 1398.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 20.8,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-84",
+      "catalogType" : "text",
+      "text" : "Sizes",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 1456.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-85",
+      "catalogType" : "text",
+      "text" : "Use the prop to change the size of the table.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 1492.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-87",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 1552.0, 780.0, 1000.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-88",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 1552.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-93",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 1645.0, 698.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-94",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 1907.0, 698.0, 270.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-95",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 2217.0, 698.0, 294.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-96",
+      "catalogType" : "text",
+      "text" : "Variants",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 2616.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-97",
+      "catalogType" : "text",
+      "text" : "Use the prop to change the appearance of the table.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 2661.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-99",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 2721.0, 780.0, 617.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-100",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 2721.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-105",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 2814.0, 698.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-106",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 3076.0, 698.0, 221.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-107",
+      "catalogType" : "text",
+      "text" : "Striped",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 3402.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-108",
+      "catalogType" : "text",
+      "text" : "Use the prop to add zebra-stripes to the table.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 3447.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-110",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 3507.0, 780.0, 356.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-111",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 3507.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-116",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 3600.0, 698.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-117",
+      "catalogType" : "text",
+      "text" : "Caption",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 3927.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-118",
+      "catalogType" : "text",
+      "text" : "Use the component to add a caption to the table.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 3972.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-120",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 4032.0, 780.0, 372.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-121",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 4032.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-126",
+      "catalogType" : "table",
+      "text" : "Product inventory and pricing information Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 4125.0, 698.0, 238.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-127",
+      "catalogType" : "text",
+      "text" : "Caption Top",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 4468.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-128",
+      "catalogType" : "text",
+      "text" : "Use the prop on to position the caption at the top of the table.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 4512.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-131",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 4572.0, 780.0, 372.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-132",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 4572.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-137",
+      "catalogType" : "table",
+      "text" : "Product inventory and pricing information Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 4665.0, 698.0, 238.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-138",
+      "catalogType" : "text",
+      "text" : "Column Border",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5008.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-139",
+      "catalogType" : "text",
+      "text" : "Use the prop to add borders between columns.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5053.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-141",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5113.0, 780.0, 356.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-142",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5113.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-147",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 5206.0, 698.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-148",
+      "catalogType" : "text",
+      "text" : "Overflow",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5533.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-149",
+      "catalogType" : "text",
+      "text" : "Render the component to enable horizontal scrolling.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5578.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-151",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5638.0, 780.0, 357.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-152",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 5638.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-158",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 366.0, 5732.0, 1000.0, 221.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-159",
+      "catalogType" : "text",
+      "text" : "Sticky Header",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6059.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-160",
+      "catalogType" : "text",
+      "text" : "Use the prop to make the table header sticky.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6104.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-162",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6164.0, 780.0, 294.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-163",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6164.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-169",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 366.0, 6258.0, 696.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-170",
+      "catalogType" : "text",
+      "text" : "Sticky Column",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6522.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-171",
+      "catalogType" : "text",
+      "text" : "Here's an example what uses attributes to make table columns sticky during horizontal scrolling.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6567.0, 780.0, 56.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-173",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6655.0, 780.0, 358.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-174",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 6655.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-180",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 366.0, 6749.0, 760.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-181",
+      "catalogType" : "text",
+      "text" : "Sticky Header and Column",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 7077.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-182",
+      "catalogType" : "text",
+      "text" : "Combine with attributes to create a table with both a sticky header and sticky columns. When using both features together, ensure the header row has a higher z-index to keep sticky column headers visible.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 7121.0, 780.0, 84.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-185",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 7237.0, 780.0, 634.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-186",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 7237.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-192",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Headphones | Electronics | 834.12 | Desk Chair | Furniture | 245.88 | Microwave | Home Appliances | 379.26 | Backpack | Accessories | 112.47",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 366.0, 7331.0, 760.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-193",
+      "catalogType" : "text",
+      "text" : "Highlight on Hover",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 7935.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-194",
+      "catalogType" : "text",
+      "text" : "Use the prop to highlight rows on hover.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 7980.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-196",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 8040.0, 780.0, 356.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-197",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 8040.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-202",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 8133.0, 698.0, 222.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-203",
+      "catalogType" : "text",
+      "text" : "Pagination",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 8460.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-204",
+      "catalogType" : "text",
+      "text" : "Here's an example of how to compose a table with pagination.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 8505.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-205",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 8565.0, 780.0, 461.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-206",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 8565.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-211",
+      "catalogType" : "text",
+      "text" : "Products",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 8658.0, 698.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-212",
+      "catalogType" : "table",
+      "text" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furniture | 150 | Smartphone | Electronics | 799.99",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 365.0, 8708.0, 698.0, 221.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-221",
+      "catalogType" : "text",
+      "text" : "Selection",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9090.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-222",
+      "catalogType" : "text",
+      "text" : "Here's an example of how to add row selection with checkboxes to your table.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9135.0, 780.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 82, 91)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-223",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9195.0, 780.0, 404.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-224",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9195.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-229",
+      "catalogType" : "text",
+      "text" : "Action Bar",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9663.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-231",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9796.0, 780.0, 404.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-232",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 9796.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-237",
+      "catalogType" : "text",
+      "text" : "Column Group",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 10264.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-246",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 10433.0, 780.0, 355.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-247",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 10433.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-252",
+      "catalogType" : "text",
+      "text" : "Native Mode",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 10852.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-261",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 11050.0, 780.0, 356.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-262",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 11050.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-267",
+      "catalogType" : "text",
+      "text" : "TanStack Table",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 11470.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-270",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 11575.0, 780.0, 355.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-271",
+      "catalogType" : "tabs",
+      "text" : "Preview",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 11575.0, 780.0, 36.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-276",
+      "catalogType" : "text",
+      "text" : "Props",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 11994.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 20.8,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-277",
+      "catalogType" : "text",
+      "text" : "Root",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 12052.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 19.2,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-279",
+      "catalogType" : "text",
+      "text" : "Explorer",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 324.0, 12962.0, 780.0, 29.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 20.8,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-284",
+      "catalogType" : "text",
+      "text" : "Component Anatomy",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 865.0, 13101.0, 218.0, 20.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(9, 9, 11)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-297",
+      "catalogType" : "codeBlock",
+      "text" : "import { tableAnatomy } from \"@chakra-ui/react/anatomy\"; import { defineSlotRecipe } from \"@chakra-ui/react\"; export const tableSlotRecipe = defineSlotRecipe({ slots: tableAnatomy.keys() });",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 325.0, 13613.0, 778.0, 152.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(212, 212, 212)",
+        "fill" : "rgb(30, 30, 30)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  } ]
+}

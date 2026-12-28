@@ -1,0 +1,209 @@
+{
+  "task": "D5-03-03",
+  "status": "passed",
+  "rules": 4,
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "measuredAt": "2026-12-26T22:40:28+08:00",
+  "measurement": "scripts/ai-native/rule_tests_runner.py 真实执行 spec/ontology/rules/*.json 的 tests 样例（逐条 given→expect）",
+  "results": [
+    {
+      "rule": "okr.dashboard.ai_no_score_change",
+      "path": "spec/ontology/rules/okr.dashboard.ai_no_score_change.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "agent": {
+              "scoreWrite": false
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "agent": {
+              "scoreWrite": true
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "forbid_agent_score_write",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "okr.dashboard.read_scope",
+      "path": "spec/ontology/rules/okr.dashboard.read_scope.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "okr:goal:list"
+            ]
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": []
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "okr:goal:list"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "d5.okr.score.finalize.require_confirmation",
+      "path": "spec/ontology/rules/d5.okr.score.finalize.require_confirmation.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "hitl.approval": true,
+            "score.value": 0.8
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "hitl.approval": false,
+            "score.value": 0.8
+          },
+          "expect": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED"
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": [
+                  "hitl.approval"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "d5.okr.align.no_cycle",
+      "path": "spec/ontology/rules/d5.okr.align.no_cycle.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "relation.sourceId": 1,
+            "relation.targetId": 2
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "relation.sourceId": 1,
+            "relation.targetId": 1
+          },
+          "expect": {
+            "allowed": false,
+            "code": "D5_OKR_ALIGN_CYCLE"
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_OKR_ALIGN_CYCLE",
+            "failedConsequences": [
+              {
+                "consequence": "require_acyclic",
+                "arg": [
+                  "relation.sourceId",
+                  "relation.targetId"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

@@ -109,12 +109,12 @@
   "allD3Tests": {
     "executed": true,
     "reason": null,
-    "tests": 99,
+    "tests": 157,
     "failures": 0,
     "skipped": 0,
     "mockMvcTests": 11,
     "mockMvcFailures": 0,
-    "grandTotal": 110
+    "grandTotal": 168
   },
   "httpMockMvc": {
     "executed": true,
@@ -133,6 +133,8 @@
       {
         "task": "D3-01-03",
         "route": "/d3/wf-ai-orch",
+        "frontendRoute": "/ai/workflow",
+        "frontendComponent": "src/views/_business/ai/workflow/index.vue",
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -152,6 +154,8 @@
       {
         "task": "D3-02-01",
         "route": "/d3/form-design",
+        "frontendRoute": "/d3/form-design",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -171,6 +175,8 @@
       {
         "task": "D3-02-02",
         "route": "/d3/form-perm",
+        "frontendRoute": "/d3/form-perm",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -190,6 +196,8 @@
       {
         "task": "D3-03-01",
         "route": "/d3/superform",
+        "frontendRoute": "/d3/superform",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -209,6 +217,8 @@
       {
         "task": "D3-04-01",
         "route": "/d3/avue-config",
+        "frontendRoute": "/d3/avue-config",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -228,6 +238,8 @@
       {
         "task": "D3-05-01",
         "route": "/d3/studio-project",
+        "frontendRoute": "/d3/studio-project",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -247,6 +259,8 @@
       {
         "task": "D3-05-02",
         "route": "/d3/studio-ai",
+        "frontendRoute": "/d3/studio-ai",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -266,6 +280,8 @@
       {
         "task": "D3-06-01",
         "route": "/d3/teable-app",
+        "frontendRoute": "/d3/teable-app",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -285,6 +301,8 @@
       {
         "task": "D3-07-01",
         "route": "/d3/query-def",
+        "frontendRoute": "/d3/query-def",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -304,6 +322,8 @@
       {
         "task": "D3-08-01",
         "route": "/d3/office-doc",
+        "frontendRoute": "/d3/office-doc",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,
@@ -323,6 +343,8 @@
       {
         "task": "D3-09-01",
         "route": "/d3/desktop-sync",
+        "frontendRoute": "/d3/desktop-sync",
+        "frontendComponent": null,
         "routeMatch": true,
         "permissionsPresent": true,
         "endpointsPresent": true,

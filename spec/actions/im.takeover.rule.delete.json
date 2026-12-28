@@ -1,0 +1,35 @@
+{
+  "action": "im.takeover.rule.delete",
+  "version": "1.0.0",
+  "object_type": "ImAiTakeoverRule",
+  "display_name": "删除 IM 托管关键词规则",
+  "business_definition": "删除当前用户本人的托管关键词规则；委派既有 ImAiWorkspaceService.ruleDelete，仅允许操作本人记录（COMMAND L2，需确认单）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query",
+    "rule owned by current user",
+    "confirmation approved by current user (hitl)"
+  ],
+  "effects": [
+    "删除 im_ai_takeover_rule 记录",
+    "emit ImAiTakeoverRuleChanged 到事件 Outbox",
+    "写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "支持 dry-run 预检；真实写入经 Action Gateway 确认后落库并写审计与 Outbox",
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.takeover.rule.delete.input.json",
+  "output_schema": "spec/schema/action/im.takeover.rule.delete.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": ["ImAiTakeoverRuleChanged"],
+  "audit": {"required": true, "include_diff": true, "pii_fields": []},
+  "agent_allowed": true
+}

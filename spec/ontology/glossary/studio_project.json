@@ -1,0 +1,10 @@
+{
+  "term": "studio_project",
+  "version": "1.0.0",
+  "display_name": "Studio 设计项目",
+  "definition": "Studio 设计项目的容器记录（studio_project），租户隔离（tenant_id）；一个项目下包含多个设计页面（studio_page）与发布/导出记录（studio_release）。del_flag = '0' 为有效项目，status 取 '0' 正常 / '1' 停用，project_type 统一为 design（设计/原型/白板已融合）",
+  "synonyms": ["设计项目", "Studio 项目"],
+  "metric_refs": ["studio.project.count"],
+  "related_object_types": ["StudioProject"],
+  "owner": "studio-team"
+}

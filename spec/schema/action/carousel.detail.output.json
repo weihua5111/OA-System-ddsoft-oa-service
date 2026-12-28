@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.detail output schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "item": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "dataReady": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": "string"
+    },
+    "sourceRefs": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataReady",
+    "sourceRefs"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "configType": {
+      "type": "string",
+      "description": "配置类型（白名单内）",
+      "enum": [
+        "account",
+        "contextmenu",
+        "float",
+        "im",
+        "notification",
+        "site",
+        "workbench",
+        "theme-preference",
+        "tab-session",
+        "split-screen",
+        "shortcut",
+        "security-config",
+        "browser-basic",
+        "browser-tabbar",
+        "browser-contextmenu",
+        "browser-float",
+        "browser-blacklist-whitelist",
+        "browser-access-monitoring",
+        "app-ui-state",
+        "eula"
+      ]
+    }
+  },
+  "required": [
+    "configType"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,89 @@
+# Legacy REST / Agent action parity cases for IM-AI-NATIVE-4.0 (IM AI workspace).
+# classic = 传统 REST 端点（ImAiWorkspaceController /im/ai-native/*）；agentAction = Action Mesh 注册动作。
+suite: d2-im-ai-workspace
+version: "1.0.0"
+cases:
+  - id: parity-unread-aggregate
+    classic: "GET /im/ai-native/unread/aggregate"
+    agentAction: im.unread.aggregate
+    assert: [tenant_scoped, field_equal, no_business_write, audit_present]
+  - id: parity-todo-list
+    classic: "GET /im/ai-native/todos/persisted"
+    agentAction: im.todo.list
+    assert: [tenant_scoped, owner_scoped, field_equal, audit_present]
+  - id: parity-digest-generate
+    classic: "POST /im/ai-native/digest"
+    agentAction: im.digest.generate
+    assert: [tenant_scoped, field_equal, no_business_write, audit_present]
+  - id: parity-digest-sub-get
+    classic: "GET /im/ai-native/digest/sub"
+    agentAction: im.digest.sub.get
+    assert: [tenant_scoped, owner_scoped, field_equal, audit_present]
+  - id: parity-digest-history
+    classic: "GET /im/ai-native/digest/history"
+    agentAction: im.digest.history
+    assert: [tenant_scoped, owner_scoped, field_equal, audit_present]
+  - id: parity-takeover-rule-list
+    classic: "GET /im/ai-native/takeover/rules"
+    agentAction: im.takeover.rule.list
+    assert: [tenant_scoped, owner_scoped, field_equal, audit_present]
+  - id: parity-ai-audit-list
+    classic: "GET /im/ai-native/audit/list"
+    agentAction: im.ai.audit.list
+    assert: [tenant_scoped, owner_scoped, field_equal, audit_present]
+  - id: parity-faq-list
+    classic: "GET /im/ai-native/faq/list"
+    agentAction: im.faq.list
+    assert: [tenant_scoped, field_equal, audit_present]
+  - id: parity-reply-recommend
+    classic: "GET /im/ai-native/recommend-reply"
+    agentAction: im.reply.recommend
+    assert: [tenant_scoped, field_equal, no_business_write, audit_present]
+  - id: parity-faq-draft
+    classic: "POST /im/ai-native/faq/ai-draft"
+    agentAction: im.faq.draft
+    assert: [tenant_scoped, field_equal, no_business_write, audit_present]
+  - id: parity-faq-hit
+    classic: "POST /im/ai-native/faq/hit"
+    agentAction: im.faq.hit
+    assert: [tenant_scoped, idempotent_request_key, outbox_event_ImAiFaqChanged, audit_present]
+  - id: parity-digest-check
+    classic: "POST /im/ai-native/digest/check"
+    agentAction: im.digest.check
+    assert: [tenant_scoped, idempotent_request_key, outbox_event_ImAiDigestChanged, audit_present]
+  - id: parity-todo-persist
+    classic: "POST /im/ai-native/todos/persist"
+    agentAction: im.todo.persist
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiTodoChanged, audit_present]
+  - id: parity-todo-complete
+    classic: "POST /im/ai-native/todos/complete"
+    agentAction: im.todo.complete
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiTodoChanged, audit_present]
+  - id: parity-todo-remove
+    classic: "POST /im/ai-native/todos/remove"
+    agentAction: im.todo.remove
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiTodoChanged, audit_present]
+  - id: parity-todo-schedule
+    classic: "POST /im/ai-native/todos/to-schedule"
+    agentAction: im.todo.schedule
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiTodoChanged, audit_present]
+  - id: parity-digest-sub-save
+    classic: "POST /im/ai-native/digest/sub/save"
+    agentAction: im.digest.sub.save
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiDigestSubChanged, audit_present]
+  - id: parity-takeover-rule-save
+    classic: "POST /im/ai-native/takeover/rules/save"
+    agentAction: im.takeover.rule.save
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiTakeoverRuleChanged, audit_present]
+  - id: parity-takeover-rule-delete
+    classic: "POST /im/ai-native/takeover/rules/delete"
+    agentAction: im.takeover.rule.delete
+    assert: [tenant_scoped, owner_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiTakeoverRuleChanged, audit_present]
+  - id: parity-faq-save
+    classic: "POST /im/ai-native/faq/save"
+    agentAction: im.faq.save
+    assert: [tenant_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiFaqChanged, audit_present]
+  - id: parity-faq-delete
+    classic: "POST /im/ai-native/faq/delete"
+    agentAction: im.faq.delete
+    assert: [tenant_scoped, idempotent_request_key, hitl_confirmation, outbox_event_ImAiFaqChanged, audit_present]

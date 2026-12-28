@@ -1,0 +1,616 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1004",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2068,
+        "completionTokens" : 2675,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 1190,
+        "textAuditItems" : 44,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "订单管理",
+    "archetype" : "list"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f5f7fa", "#ffffff", "#1f2329", "#8c8c8c" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 14, 16, 20 ],
+    "radius" : 6
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3586,
+      "completionTokens" : 3865,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 0.0, 1440.0, 72.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "订单管理",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 24.0, 30.0, 120.0, 30.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "button",
+          "text" : "新建订单",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 1244.0, 25.0, 88.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "avatar",
+          "text" : "张",
+          "props" : { },
+          "confidence" : 0.9,
+          "bbox" : [ 1350.0, 27.0, 26.0, 26.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n6",
+          "catalogType" : "text",
+          "text" : "张三",
+          "props" : { },
+          "confidence" : 0.93,
+          "bbox" : [ 1382.0, 30.0, 34.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n7",
+        "catalogType" : "card",
+        "text" : "查询区",
+        "props" : { },
+        "bbox" : [ 24.0, 77.0, 1392.0, 84.0 ],
+        "style" : { },
+        "textSource" : "vlm",
+        "children" : [ {
+          "id" : "n8",
+          "catalogType" : "row",
+          "props" : { },
+          "bbox" : [ 40.0, 93.0, 1210.0, 56.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n9",
+            "catalogType" : "stack",
+            "props" : { },
+            "bbox" : [ 40.0, 93.0, 240.0, 56.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n10",
+              "catalogType" : "text",
+              "text" : "关键字",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 40.0, 93.0, 60.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n11",
+              "catalogType" : "input",
+              "text" : "订单号 / 客户名称",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 40.0, 118.0, 240.0, 32.0 ],
+              "interactive" : true,
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n12",
+            "catalogType" : "stack",
+            "props" : { },
+            "bbox" : [ 292.0, 93.0, 176.0, 56.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n13",
+              "catalogType" : "text",
+              "text" : "订单状态",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 292.0, 93.0, 80.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n14",
+              "catalogType" : "select",
+              "text" : "请选择订单状态",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 292.0, 118.0, 176.0, 32.0 ],
+              "interactive" : true,
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n15",
+            "catalogType" : "date",
+            "text" : "下单日期",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 484.0, 115.0, 88.0, 32.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n16",
+            "catalogType" : "button",
+            "text" : "查询",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 584.0, 115.0, 58.0, 32.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17",
+            "catalogType" : "button",
+            "text" : "重置",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 658.0, 115.0, 58.0, 32.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      }, {
+        "id" : "n18",
+        "catalogType" : "row",
+        "props" : { },
+        "bbox" : [ 24.0, 180.0, 340.0, 32.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n19",
+          "catalogType" : "button",
+          "text" : "批量导出",
+          "props" : { },
+          "confidence" : 0.94,
+          "bbox" : [ 24.0, 180.0, 84.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n20",
+          "catalogType" : "button",
+          "text" : "批量删除",
+          "props" : { },
+          "confidence" : 0.94,
+          "bbox" : [ 124.0, 180.0, 84.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n21",
+          "catalogType" : "text",
+          "text" : "已选 2 项",
+          "props" : { },
+          "confidence" : 0.93,
+          "bbox" : [ 226.0, 187.0, 62.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n22",
+        "catalogType" : "card",
+        "text" : "订单列表",
+        "props" : { },
+        "bbox" : [ 24.0, 232.0, 1392.0, 435.0 ],
+        "style" : { },
+        "textSource" : "vlm",
+        "children" : [ {
+          "id" : "n23",
+          "catalogType" : "text",
+          "text" : "订单列表",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 40.0, 250.0, 88.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n24",
+          "catalogType" : "table",
+          "text" : "订单列表",
+          "props" : { },
+          "confidence" : 0.94,
+          "bbox" : [ 40.0, 284.0, 1360.0, 316.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n25",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 40.0, 284.0, 1360.0, 32.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n26",
+              "catalogType" : "text",
+              "text" : "订单号",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 46.0, 292.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n27",
+              "catalogType" : "text",
+              "text" : "客户名称",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 378.0, 292.0, 64.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n28",
+              "catalogType" : "text",
+              "text" : "金额",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 703.0, 292.0, 36.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n29",
+              "catalogType" : "text",
+              "text" : "状态",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 896.0, 292.0, 36.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n30",
+              "catalogType" : "text",
+              "text" : "操作",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 1079.0, 292.0, 36.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n31",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 40.0, 316.0, 1360.0, 40.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n32",
+              "catalogType" : "text",
+              "text" : "SO-20261227-001",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 46.0, 330.0, 132.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n33",
+              "catalogType" : "text",
+              "text" : "华东制造",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 378.0, 330.0, 64.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n34",
+              "catalogType" : "text",
+              "text" : "¥12,800",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 703.0, 330.0, 60.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n35",
+              "catalogType" : "tag",
+              "text" : "已发货",
+              "props" : { },
+              "confidence" : 0.92,
+              "bbox" : [ 896.0, 330.0, 44.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n36",
+              "catalogType" : "text",
+              "text" : "查看 / 编辑",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 1079.0, 330.0, 80.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n37",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 40.0, 356.0, 1360.0, 40.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n38",
+              "catalogType" : "text",
+              "text" : "SO-20261226-018",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 46.0, 370.0, 132.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n39",
+              "catalogType" : "text",
+              "text" : "北方能源",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 378.0, 370.0, 64.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n40",
+              "catalogType" : "text",
+              "text" : "¥8,600",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 703.0, 370.0, 56.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n41",
+              "catalogType" : "tag",
+              "text" : "待发货",
+              "props" : { },
+              "confidence" : 0.92,
+              "bbox" : [ 896.0, 370.0, 44.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n42",
+              "catalogType" : "text",
+              "text" : "查看 / 编辑",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 1079.0, 370.0, 80.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n43",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 40.0, 396.0, 1360.0, 40.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n44",
+              "catalogType" : "text",
+              "text" : "SO-20261226-009",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 46.0, 410.0, 132.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n45",
+              "catalogType" : "text",
+              "text" : "南方科技",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 378.0, 410.0, 64.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n46",
+              "catalogType" : "text",
+              "text" : "¥23,400",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 703.0, 410.0, 64.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n47",
+              "catalogType" : "tag",
+              "text" : "已完成",
+              "props" : { },
+              "confidence" : 0.92,
+              "bbox" : [ 896.0, 410.0, 44.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n48",
+              "catalogType" : "text",
+              "text" : "查看",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 1079.0, 410.0, 36.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n49",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 40.0, 436.0, 1360.0, 40.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n50",
+              "catalogType" : "text",
+              "text" : "SO-20261225-032",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 46.0, 450.0, 132.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n51",
+              "catalogType" : "text",
+              "text" : "西部物流",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 378.0, 450.0, 64.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n52",
+              "catalogType" : "text",
+              "text" : "¥5,200",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 703.0, 450.0, 56.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n53",
+              "catalogType" : "tag",
+              "text" : "已取消",
+              "props" : { },
+              "confidence" : 0.92,
+              "bbox" : [ 896.0, 450.0, 44.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n54",
+              "catalogType" : "text",
+              "text" : "查看",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 1079.0, 450.0, 36.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n55",
+          "catalogType" : "pagination",
+          "props" : { },
+          "bbox" : [ 40.0, 614.0, 1360.0, 36.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n56",
+            "catalogType" : "text",
+            "text" : "共 128 条记录",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 40.0, 621.0, 90.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n57",
+            "catalogType" : "button",
+            "text" : "上一页",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 1188.0, 616.0, 72.0, 32.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n58",
+            "catalogType" : "text",
+            "text" : "1 / 13",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 1272.0, 621.0, 42.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n59",
+            "catalogType" : "button",
+            "text" : "下一页",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 1328.0, 616.0, 72.0, 32.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

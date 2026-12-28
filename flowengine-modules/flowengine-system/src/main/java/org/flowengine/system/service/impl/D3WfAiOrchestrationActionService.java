@@ -37,6 +37,17 @@ public class D3WfAiOrchestrationActionService extends AbstractD3SliceService<D3W
     }
 
     @Override
+    protected String actEventName(String action) {
+        if ("simulate".equals(action)) {
+            return "D3WfAiSimulated";
+        }
+        if ("publish".equals(action)) {
+            return "D3WfAiPublished";
+        }
+        return action;
+    }
+
+    @Override
     protected boolean requiresConfirmation(String action) {
         return java.util.Set.of("publish").contains(action);
     }

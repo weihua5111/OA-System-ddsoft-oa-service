@@ -1,0 +1,569 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1007",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2070,
+        "completionTokens" : 2766,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 1780,
+        "textAuditItems" : 31,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "员工入职登记表",
+    "archetype" : "form"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f5f5f5", "#ffffff", "#1f1f1f", "#8c8c8c", "#d9d9d9" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 20, 22 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3588,
+      "completionTokens" : 4546,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 0.0, 1440.0, 68.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "员工入职登记表",
+          "props" : { },
+          "confidence" : 0.98,
+          "bbox" : [ 24.0, 28.0, 150.0, 28.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n4",
+        "catalogType" : "stack",
+        "props" : { },
+        "bbox" : [ 24.0, 68.0, 1392.0, 712.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n5",
+          "catalogType" : "card",
+          "text" : "一、基本信息",
+          "props" : { },
+          "bbox" : [ 24.0, 68.0, 1392.0, 278.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n6",
+            "catalogType" : "text",
+            "text" : "一、基本信息",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 40.0, 84.0, 140.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n7",
+            "catalogType" : "grid",
+            "props" : {
+              "columns" : 2
+            },
+            "bbox" : [ 40.0, 118.0, 1360.0, 224.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n8",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 118.0, 672.0, 92.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n9",
+                "catalogType" : "text",
+                "text" : "姓名",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 122.0, 40.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n10",
+                "catalogType" : "input",
+                "text" : "请输入姓名（必填）",
+                "props" : { },
+                "confidence" : 0.96,
+                "bbox" : [ 40.0, 140.0, 672.0, 42.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n11",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 118.0, 674.0, 92.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n12",
+                "catalogType" : "text",
+                "text" : "手机号",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 726.0, 122.0, 52.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n13",
+                "catalogType" : "input",
+                "text" : "请输入手机号（必填）",
+                "props" : { },
+                "confidence" : 0.96,
+                "bbox" : [ 726.0, 140.0, 674.0, 42.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n14",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 194.0, 672.0, 60.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n15",
+                "catalogType" : "text",
+                "text" : "部门",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 194.0, 40.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n16",
+                "catalogType" : "select",
+                "text" : "请选择部门",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 40.0, 210.0, 672.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n17",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 196.0, 674.0, 60.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n18",
+                "catalogType" : "date",
+                "text" : "选择入职日期",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 726.0, 196.0, 674.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n19",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 266.0, 672.0, 60.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n20",
+                "catalogType" : "text",
+                "text" : "岗位",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 266.0, 40.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n21",
+                "catalogType" : "input",
+                "text" : "请输入岗位",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 40.0, 282.0, 672.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n22",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 266.0, 674.0, 60.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n23",
+                "catalogType" : "text",
+                "text" : "用工性质",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 726.0, 266.0, 64.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n24",
+                "catalogType" : "select",
+                "text" : "请选择用工性质",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 726.0, 282.0, 674.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            } ]
+          } ]
+        }, {
+          "id" : "n25",
+          "catalogType" : "card",
+          "text" : "二、合同与试用期",
+          "props" : { },
+          "bbox" : [ 24.0, 360.0, 1392.0, 208.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n26",
+            "catalogType" : "text",
+            "text" : "二、合同与试用期",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 40.0, 376.0, 170.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n27",
+            "catalogType" : "grid",
+            "props" : {
+              "columns" : 2
+            },
+            "bbox" : [ 40.0, 406.0, 1360.0, 144.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n28",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 406.0, 672.0, 40.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n29",
+                "catalogType" : "text",
+                "text" : "是否有试用期",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 420.0, 110.0, 20.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n30",
+                "catalogType" : "switch",
+                "text" : "是否有试用期",
+                "props" : { },
+                "confidence" : 0.93,
+                "bbox" : [ 672.0, 414.0, 48.0, 26.0 ],
+                "interactive" : true,
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n31",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 406.0, 674.0, 40.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n32",
+                "catalogType" : "date",
+                "text" : "试用期开始日期",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 726.0, 408.0, 674.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n33",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 462.0, 672.0, 60.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n34",
+                "catalogType" : "text",
+                "text" : "试用期时长",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 462.0, 72.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n35",
+                "catalogType" : "input",
+                "text" : "如 3 个月",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 40.0, 478.0, 672.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n36",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 462.0, 674.0, 88.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n37",
+                "catalogType" : "text",
+                "text" : "备注",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 726.0, 462.0, 40.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n38",
+                "catalogType" : "textarea",
+                "text" : "请输入备注",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 726.0, 478.0, 674.0, 72.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            } ]
+          } ]
+        }, {
+          "id" : "n39",
+          "catalogType" : "card",
+          "text" : "三、紧急联系人",
+          "props" : { },
+          "bbox" : [ 24.0, 584.0, 1392.0, 216.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n40",
+            "catalogType" : "text",
+            "text" : "三、紧急联系人",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 40.0, 598.0, 140.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n41",
+            "catalogType" : "grid",
+            "props" : {
+              "columns" : 2
+            },
+            "bbox" : [ 40.0, 634.0, 1360.0, 152.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n42",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 634.0, 672.0, 92.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n43",
+                "catalogType" : "text",
+                "text" : "姓名",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 642.0, 40.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n44",
+                "catalogType" : "input",
+                "text" : "请输入紧急联系人姓名",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 40.0, 658.0, 672.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n45",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 634.0, 674.0, 92.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n46",
+                "catalogType" : "text",
+                "text" : "关系",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 726.0, 642.0, 40.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n47",
+                "catalogType" : "input",
+                "text" : "如 配偶 / 父母",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 726.0, 658.0, 674.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n48",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 40.0, 708.0, 672.0, 78.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n49",
+                "catalogType" : "text",
+                "text" : "联系电话",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 40.0, 708.0, 64.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n50",
+                "catalogType" : "input",
+                "text" : "请输入联系电话",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 40.0, 724.0, 672.0, 40.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n51",
+              "catalogType" : "stack",
+              "props" : { },
+              "bbox" : [ 726.0, 708.0, 674.0, 78.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n52",
+                "catalogType" : "text",
+                "text" : "联系地址",
+                "props" : { },
+                "confidence" : 0.97,
+                "bbox" : [ 726.0, 708.0, 64.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n53",
+                "catalogType" : "textarea",
+                "text" : "请输入联系地址",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 726.0, 724.0, 674.0, 68.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            } ]
+          } ]
+        } ]
+      }, {
+        "id" : "n54",
+        "catalogType" : "row",
+        "props" : { },
+        "bbox" : [ 1270.0, 832.0, 140.0, 50.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n55",
+          "catalogType" : "button",
+          "text" : "取消",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 1276.0, 838.0, 60.0, 38.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n56",
+          "catalogType" : "button",
+          "text" : "提交",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 1352.0, 838.0, 52.0, 38.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

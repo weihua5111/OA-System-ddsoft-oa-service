@@ -1,0 +1,222 @@
+{
+  "status": "passed",
+  "errors": [],
+  "objectTypes": [
+    "D3WorkflowInstance",
+    "AgentOsTask"
+  ],
+  "actions": [
+    "workflow.todo.list",
+    "workflow.done.list",
+    "workflow.initiated.list",
+    "workflow.inst.detail",
+    "workflow.instance.start",
+    "workflow.task.approve",
+    "workflow.task.reject",
+    "workflow.task.transfer",
+    "workflow.instance.withdraw",
+    "workflow.ai.step"
+  ],
+  "readCapabilities": [
+    "workflow.initiated.list",
+    "workflow.inst.detail",
+    "workflow.todo.list",
+    "workflow.done.list"
+  ],
+  "writeCapabilities": [
+    "startDispatch",
+    "approveDispatch",
+    "rejectDispatch",
+    "withdrawDispatch",
+    "transferDispatch"
+  ],
+  "argumentGuards": [
+    "start requires procId|procKey",
+    "start requires title",
+    "approve requires taskId",
+    "reject rejects blank taskId",
+    "withdraw requires instId",
+    "transfer requires numeric targetUserId",
+    "variables must be object with <=50 keys"
+  ],
+  "sideEffects": {
+    "write": 5,
+    "read": 2
+  },
+  "assertions": {
+    "readScope": {
+      "initiatedStarterVisible": true,
+      "initiatedOtherHidden": true,
+      "todoOwnVisible": true,
+      "todoDoneExcluded": true,
+      "todoOtherHidden": true,
+      "doneOwnVisible": true,
+      "doneTodoExcluded": true,
+      "detailParticipantAllowed": true
+    },
+    "crossTenantReadIsolation": {
+      "crossTenantInitiatedHidden": true,
+      "crossTenantTodoHidden": true,
+      "crossTenantDoneHidden": true,
+      "crossTenantDetailRejected": "流程实例不存在：IT-WF-284a22cc-FX",
+      "crossTenantStepHidden": true,
+      "crossTenantOpinionHidden": true
+    },
+    "writeGatewayMissingFailClosed": "流程写操作网关未装配，请确认部署在 server 模块",
+    "meshActionsEvents": [
+      {
+        "action": "workflow.task.approve",
+        "risk": "L3",
+        "expectedEvent": "D3WorkflowInstanceApproved",
+        "outboxEventType": "D3WorkflowInstanceApproved",
+        "envelopeComplete": true
+      },
+      {
+        "action": "workflow.task.reject",
+        "risk": "L3",
+        "expectedEvent": "D3WorkflowInstanceRejected",
+        "outboxEventType": "D3WorkflowInstanceRejected",
+        "envelopeComplete": true
+      },
+      {
+        "action": "workflow.task.transfer",
+        "risk": "L3",
+        "expectedEvent": "D3WorkflowInstanceTransferred",
+        "outboxEventType": "D3WorkflowInstanceTransferred",
+        "envelopeComplete": true
+      },
+      {
+        "action": "workflow.instance.withdraw",
+        "risk": "L3",
+        "expectedEvent": "D3WorkflowInstanceWithdrawn",
+        "outboxEventType": "D3WorkflowInstanceWithdrawn",
+        "envelopeComplete": true
+      }
+    ],
+    "capabilityBranches": {
+      "statusBranches": true,
+      "approvalBranches": true,
+      "limitBranches": true,
+      "emptyNoticeOk": true,
+      "detailMissingRejected": "流程实例不存在：IT-WF-3b37b4b9-NOPE",
+      "transactionRolledBack": true
+    },
+    "workflowAiStep": {
+      "action": "workflow.ai.step",
+      "status": "SUCCESS",
+      "taskId": 218,
+      "taskCountInTx": 1,
+      "declaredEvents": []
+    }
+  },
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-04-read-capabilities.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-write-capabilities.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-action-mesh-outbox.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-action-mesh-outbox-actions.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-perf-smoke.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-capability-branches.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-compensation-drill.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-write-cross-tenant.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-http-security.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-security.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-concurrency-same-key.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-dry-run.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-fault-injection.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-audit-trace.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-ai-step-outbox.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-http-perf.json",
+    "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-parity.json"
+  ],
+  "surefire": {
+    "WorkflowRuntimeRealDbCapabilityTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowCapabilityBranchesAndEmptySemanticsAgainstRealPostgres",
+        "workflowReadCapabilitiesAgainstRealPostgres",
+        "workflowWriteCapabilitiesValidateArgsAndDispatchToGateway"
+      ],
+      "ok": true
+    },
+    "D3WorkflowActionMeshOutboxTest": {
+      "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest.xml",
+      "class": "org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowApproveRejectTransferWithdrawPublishDeclaredOutboxEvents",
+        "workflowInstanceStartConfirmAndPublishOutboxThroughActionGateway"
+      ],
+      "ok": true
+    },
+    "WorkflowRuntimePerfSmokeTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowReadCapabilitiesPerfSmokeOnRealPostgres"
+      ],
+      "ok": true
+    },
+    "OaD3WorkflowSliceACapabilitiesTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "allFifteenBeansRegisterUniqueWriteCapabilitiesMatchingContractCodes",
+        "allFifteenHandlersDelegateThroughGatewayWithEmptyArgsFallback",
+        "executeDelegatesWithActionCodeAndKernelRequestKey",
+        "missingGatewayFailsFast"
+      ],
+      "ok": true
+    },
+    "D3ControllerMockMvcTest": {
+      "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml",
+      "class": "org.flowengine.system.controller.D3ControllerMockMvcTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[10]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[11]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[1]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[2]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[3]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[4]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[5]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[6]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[7]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[8]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[9]"
+      ],
+      "ok": true
+    }
+  },
+  "executed": true,
+  "executionKind": "real-runtime-evidence",
+  "runtimeVerified": true,
+  "method": "真实 PostgreSQL 能力测试（读能力真实 SQL、写能力参数校验+网关分派、分支覆盖）+ Action Mesh 真实 PG 链路（确认单→审批→执行→事件）+ workflow.ai.step 实测 + surefire 报告",
+  "unverifiedScopes": [
+    "Outbox Relay 投递与消费者幂等未在本任务实测（平台级 D1-04-01 负责）",
+    "Action Mesh 测试的执行器为确定性桩：真实 OaActionGatewayImpl 位于 flowengine-server 模块，未在本测试链路装配"
+  ],
+  "task": "D3-01-04",
+  "check": "E_CONTRACT",
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:54+08:00"
+}

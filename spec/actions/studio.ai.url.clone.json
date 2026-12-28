@@ -1,0 +1,52 @@
+{
+  "action": "studio.ai.url.clone",
+  "version": "1.0.0",
+  "object_type": "StudioAiGeneration",
+  "display_name": "URL 抓取并复刻为低代码页面",
+  "business_definition": "对公网 http/https 页面执行受控只读抓取（仅 GET、不代填凭据、不提交表单、遵守 robots.txt 与 SSRF 防护），抽取 DOM/样式/布局并编译为同款 UI Document；VLM 语义补充不可用时真实降级 DOM_ONLY 并标注；创建 StudioAiGeneration run 记录（intent=CLONE_URL, referenceType=URL），不落库页面/草稿/版本",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "tenant URL clone enabled (flowengine.studio.ai.url.enabled + disabled-tenants)",
+    "url scheme is http or https and passes SSRF/domain/port validation (private/loopback/link-local/metadata addresses always blocked unless operator-configured internal allowlist; metadata never allowed)",
+    "robots.txt permits fetching and target returns readable HTML (no auth required, no attachment download)"
+  ],
+  "effects": [
+    "create StudioAiGeneration run record (intent=CLONE_URL, referenceType=URL, referenceRef=sanitized url)",
+    "read-only outbound GET fetch of target URL via isolated headless browser subprocess (non-GET requests aborted and counted)",
+    "compile SIR to UI Document v2 in memory; no page/draft/version persisted",
+    "external images/icons not hotlinked (placeholder-no-hotlink)"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "无独立预演模式；受控抓取只读、产物仅内存返回与 run 摘要记录",
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.ai.url.clone.input.json",
+  "output_schema": "spec/schema/action/studio.ai.url.clone.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 60
+  },
+  "slo": {
+    "p95_ms": 60000,
+    "p99_ms": 120000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

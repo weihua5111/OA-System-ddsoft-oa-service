@@ -1,0 +1,401 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1008",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2062,
+        "completionTokens" : 1839,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 693,
+        "textAuditItems" : 25,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "请假审批",
+    "archetype" : "detail"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f5f7fa", "#ffffff", "#e8eaed", "#1f2329", "#646a73" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 14, 16, 20 ],
+    "radius" : 6
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3580,
+      "completionTokens" : 2532,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "row",
+        "props" : { },
+        "bbox" : [ 24.0, 20.0, 1392.0, 44.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "请假审批",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 24.0, 28.0, 84.0, 26.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "tag",
+          "text" : "审批中",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 1282.0, 32.0, 48.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "avatar",
+          "text" : "张",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 1344.0, 24.0, 32.0, 32.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n6",
+          "catalogType" : "text",
+          "text" : "张三",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 1386.0, 32.0, 32.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n7",
+        "catalogType" : "card",
+        "props" : { },
+        "bbox" : [ 24.0, 72.0, 1392.0, 110.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n8",
+          "catalogType" : "text",
+          "text" : "流程进度",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 38.0, 94.0, 60.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n9",
+          "catalogType" : "steps",
+          "props" : { },
+          "bbox" : [ 38.0, 124.0, 700.0, 38.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n10",
+            "catalogType" : "text",
+            "text" : "提交申请",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 78.0, 133.0, 56.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n11",
+            "catalogType" : "text",
+            "text" : "部门审批",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 272.0, 133.0, 56.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n12",
+            "catalogType" : "text",
+            "text" : "人事审批",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 468.0, 133.0, 60.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n13",
+            "catalogType" : "text",
+            "text" : "3",
+            "props" : { },
+            "confidence" : 0.9,
+            "bbox" : [ 448.0, 133.0, 12.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14",
+            "catalogType" : "text",
+            "text" : "4",
+            "props" : { },
+            "confidence" : 0.9,
+            "bbox" : [ 643.0, 133.0, 12.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n15",
+            "catalogType" : "text",
+            "text" : "完成",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 664.0, 133.0, 30.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      }, {
+        "id" : "n16",
+        "catalogType" : "two-column",
+        "props" : { },
+        "bbox" : [ 24.0, 196.0, 1392.0, 374.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n17",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 24.0, 196.0, 688.0, 374.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n18",
+            "catalogType" : "text",
+            "text" : "申请信息",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 38.0, 218.0, 60.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n19",
+            "catalogType" : "stack",
+            "props" : { },
+            "bbox" : [ 38.0, 246.0, 656.0, 318.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n20",
+              "catalogType" : "text",
+              "text" : "申请人",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 38.0, 250.0, 42.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n21",
+              "catalogType" : "input",
+              "text" : "张三",
+              "props" : {
+                "readonly" : true
+              },
+              "confidence" : 0.95,
+              "bbox" : [ 38.0, 272.0, 656.0, 36.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n22",
+              "catalogType" : "text",
+              "text" : "请假类型",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 38.0, 320.0, 56.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n23",
+              "catalogType" : "input",
+              "text" : "年假",
+              "props" : {
+                "readonly" : true
+              },
+              "confidence" : 0.95,
+              "bbox" : [ 38.0, 342.0, 656.0, 36.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n24",
+              "catalogType" : "date",
+              "text" : "2026-12-28",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 38.0, 392.0, 656.0, 36.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n25",
+              "catalogType" : "text",
+              "text" : "请假事由",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 38.0, 440.0, 56.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n26",
+              "catalogType" : "textarea",
+              "text" : "家中有事需处理",
+              "props" : {
+                "readonly" : true
+              },
+              "confidence" : 0.95,
+              "bbox" : [ 38.0, 462.0, 656.0, 98.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n27",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 728.0, 196.0, 688.0, 246.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n28",
+            "catalogType" : "text",
+            "text" : "审批意见",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 742.0, 218.0, 60.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n29",
+            "catalogType" : "stack",
+            "props" : { },
+            "bbox" : [ 742.0, 246.0, 656.0, 178.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n30",
+              "catalogType" : "text",
+              "text" : "审批意见",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 742.0, 250.0, 56.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n31",
+              "catalogType" : "textarea",
+              "text" : "请输入审批意见",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 742.0, 272.0, 656.0, 100.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n32",
+              "catalogType" : "text",
+              "text" : "审批人：李经理",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 742.0, 404.0, 112.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        } ]
+      }, {
+        "id" : "n33",
+        "catalogType" : "row",
+        "props" : { },
+        "bbox" : [ 24.0, 594.0, 140.0, 36.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n34",
+          "catalogType" : "button",
+          "text" : "同意",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 24.0, 594.0, 58.0, 36.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n35",
+          "catalogType" : "button",
+          "text" : "驳回",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 98.0, 594.0, 58.0, 36.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

@@ -1,7 +1,7 @@
 {
   "action": "studio.view.get",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioPage",
   "display_name": "读取设计视口",
   "business_definition": "读取当前员工在指定页面的视口位置与缩放（默认 0,0,1）",
   "capability_type": "QUERY",

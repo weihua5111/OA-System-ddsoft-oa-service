@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "minimum": 1,
+      "description": "待办ID，必填（运行期允许数字或数字字符串：平台响应数字统一字符串化，便于 AI 串联回传）",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "startAt": {
+      "type": "string",
+      "description": "日程开始时间（yyyy-MM-dd HH:mm:ss），可空"
+    },
+    "endAt": {
+      "type": "string",
+      "description": "日程结束时间（yyyy-MM-dd HH:mm:ss），可空"
+    }
+  },
+  "additionalProperties": false
+}

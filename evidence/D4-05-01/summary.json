@@ -1,0 +1,56 @@
+{
+  "task": "D4-05-01",
+  "status": "passed",
+  "verifiedAt": "2026-12-26T22:51:56+08:00",
+  "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-26",
+  "gradedBy": "MiniMax Code 基于真实运行证据复核登记",
+  "method": "真实运行证据复核（临时实例 + 真实 PostgreSQL）：6 个已入网伙伴 Action 真实调用——4 个 L0 QUERY 与 2 个 L3 COMMAND（partner.admission.review、partner.info.status.transit 经 POST /action/invoke 首次待确认 → 库不变 → POST /action/hitl/{id}/confirm APPROVE → 凭 confirmCode 重放 SUCCESS → 同 requestKey 幂等重放不重复写库/事件）；经典 REST 4 个读端点与 Action 同参结果逐项比对一致（E-PARITY）；安全边界 11/11（未登录/伪造令牌 401、agent=true 写拒绝、Schema 缺必填/非法枚举拒绝、非超管探针用户跨伙伴读/写被 PartnerScopeGuard 拒绝且库不变、scope=all 对非超管降级 mine）；真实 PG 校验准入状态、伙伴状态与角色启停、fe_partner_change_log、sys_action_invocation（失败如实记 FAILED）、sys_event_outbox 业务事件+网关事件（event_id 唯一、correlation_id=requestKey、payload 匹配 4/4）；并发读冒烟 4 并发 × 10 次 partner.info.list，0 错误，p95=53.97ms（阈值 1500ms）；既有 Golden Set 200 条确定性 reference router 评测 200/200（hitl 24/24、越权动作 0、契约错误 0）；探针行（伙伴/准入/流水/探针用户+角色/调用单/确认单/Outbox）取证后已全部清理。范围边界：本次覆盖已入网 PARTNER-INFO（伙伴主档/准入/状态治理）6 个 Action 与 2 个 ObjectType；认证、渠道、佣金、黑名单、变更对象化等经典页面未入 Action Mesh，不在本次实测范围。",
+  "executedChecks": [
+    {
+      "check": "partner-e2e",
+      "command": "py scripts/ai-native/e2e_partner_ai_native.py --base <OA_AI_BASE> --write",
+      "result": "E2E 25/25 用例通过（6 个 Action：4 读 + 2 L3 写经 HITL 确认重放；真实 PG 校验状态/角色/变更流水/调用单/Outbox）"
+    },
+    {
+      "check": "partner-parity",
+      "command": "py scripts/ai-native/e2e_partner_ai_native.py --base <OA_AI_BASE> --write",
+      "result": "E-PARITY 4/4 一致（经典 REST /partner/info/list|/{id}|/stats、/partner/admission/list 与 Action 同参结果）"
+    },
+    {
+      "check": "partner-security",
+      "command": "py scripts/ai-native/e2e_partner_ai_native.py --base <OA_AI_BASE> --write",
+      "result": "E-SEC 11/11 通过（未登录/伪造令牌 401、agent 写拒绝、Schema 拒绝、跨伙伴读写拒绝且库不变、scope=all 降级 mine）"
+    },
+    {
+      "check": "partner-trace",
+      "command": "py scripts/ai-native/e2e_partner_ai_native.py --base <OA_AI_BASE> --write",
+      "result": "E-TRACE 4/4 写请求匹配（业务事件 payload.body.requestKey + 网关事件 correlation_id=requestKey，event_id 唯一）"
+    },
+    {
+      "check": "partner-perf",
+      "command": "py scripts/ai-native/e2e_partner_ai_native.py --base <OA_AI_BASE> --write",
+      "result": "E-PERF 并发读冒烟：4 并发 × 10 次 partner.info.list，0 错误，p50=41.33ms p95=53.97ms p99=58.8ms（阈值 p95≤1500ms）"
+    },
+    {
+      "check": "partner-eval",
+      "command": "py scripts/ai-native/eval_partner.py",
+      "result": "E-EVAL Golden Set 200 条确定性 reference router 评测 200/200（passRate 1.0，hitl 24/24，越权动作 0，契约错误 0）"
+    }
+  ],
+  "evidenceFiles": [
+    "evidence/D4-05-01/e_e2e.json",
+    "evidence/D4-05-01/e_parity.json",
+    "evidence/D4-05-01/e_sec.json",
+    "evidence/D4-05-01/e_trace.json",
+    "evidence/D4-05-01/e_perf.json",
+    "evidence/D4-05-01/e_eval.json",
+    "evidence/D4-05-01/e_partner_runtime.json"
+  ],
+  "scopeNote": "已入网 PARTNER-INFO 切片（伙伴档案、准入审核、状态治理）6 个 Action / 2 个 ObjectType；认证、渠道、佣金、黑名单、变更对象化等经典页面未入 Action Mesh，不在本次实测范围；伙伴工作台/列表/审批等经典页面保留未改动。",
+  "gaps": [
+    "PARTNER-INFO 仅覆盖伙伴档案/准入/状态治理 6 个 Action；认证、渠道、佣金、黑名单、变更对象化与 AI 佣金核对未入 Action Mesh",
+    "经典 REST 写接口（POST /partner/info/status、/partner/admission/review）与 Action 共用同一领域服务，但经典入口不经过 Action Gateway 的 HITL/Outbox 包装；HITL 与幂等重放为 Action 路径特性"
+  ]
+}

@@ -449,6 +449,10 @@ def run_fault_injections(args, token: str, run_tag: str) -> tuple[list[dict], di
         integrity = {k: integrity_src.get(k)
                      for k in ("dataLoss", "duplicateWrites", "consistencyViolations")}
         timeout_exceeded = sum(1 for o in observations if o.get("http") in (0, 408))
+        # 20261227-chenweihua：降级观测以探针真实降级响应为准；db/queue 等探针看不出降级时，
+        # 采用后端挂载点真实上报到 /ops/fault-injection 状态的观测（未上报则保持 False，不伪造）
+        snap_degraded = _pick_bool(snapshots, "degradeActivated")
+        degrade_activated = degraded_n > 0 or snap_degraded is True
         degrade_rate = round(1.0 - (silent / total), 6) if total else None
         if degrade_rate is not None and silent == 0:
             degrade_rate = 1.0
@@ -461,7 +465,7 @@ def run_fault_injections(args, token: str, run_tag: str) -> tuple[list[dict], di
             "injectedAt": iso_at(injected_ts),
             "recoveredAt": iso_at(deactivate_ts + recovery_sec),
             "durationSec": round(deactivate_ts - injected_ts, 3),
-            "degradeActivated": degraded_n > 0,
+            "degradeActivated": degrade_activated,
             "silentFailure": silent,
             "degradePath": degrade_path,
             "traditionalFallbackUsable": traditional_usable,

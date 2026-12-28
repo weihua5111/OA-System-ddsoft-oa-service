@@ -1,28 +1,135 @@
 {
   "uiSchemaId": "studio-ai-assistant",
-  "version": "1.0.0",
-  "featureId": "D3-STUDIO-AI",
+  "version": "2.0.0",
+  "featureId": "STUDIO-AI-ASSISTANT",
   "mode": "hybrid",
   "semanticRefs": {
     "objectType": "StudioAiDraft",
-    "metrics": ["studio.ai.draft.pending_count"],
-    "terms": ["studio_ai_draft"]
+    "metrics": [
+      "studio.ai.draft.pending_count",
+      "studio.project.count",
+      "studio.page.count",
+      "studio.page.recycled_count",
+      "studio.release.count",
+      "studio.release.active_count"
+    ],
+    "terms": [
+      "studio_ai_draft",
+      "studio_project",
+      "studio_page",
+      "studio_release"
+    ]
   },
   "fallback": {
     "classicRoute": "/studio/editor/:projectId",
     "component": "src/views/studio/editor/index.vue"
   },
   "components": [
-    { "type": "TaskCard", "source": "studio.ai.draft.detail", "fields": ["draftId", "pageId", "status", "baseRevision"] },
-    { "type": "DiffPreview", "source": "studio.ai.draft.detail", "fields": ["preview"] },
-    { "type": "ActionBar", "actions": ["studio.ai.draft.apply", "studio.ai.draft.rollback", "studio.page.patch"] },
-    { "type": "ConfirmCard", "actions": ["studio.ai.draft.apply", "studio.ai.draft.rollback", "studio.page.patch"] }
+    {
+      "type": "TaskCard",
+      "source": "studio.ai.draft.detail",
+      "fields": ["draftId", "pageId", "status", "baseRevision", "appliedRevision", "rollbackVersionId"],
+      "actions": ["studio.ai.draft.detail"]
+    },
+    {
+      "type": "PlanCard",
+      "source": "studio.ai.draft.detail",
+      "fields": ["archetype", "sections", "components", "dataNeeds", "assumptions", "questions"],
+      "actions": ["studio.ai.draft.detail", "studio.ai.draft.apply"]
+    },
+    {
+      "type": "ProgressCard",
+      "source": "studio.ai.draft.detail",
+      "fields": ["stage", "steps", "status"],
+      "actions": ["studio.ai.draft.detail"]
+    },
+    {
+      "type": "DiffCard",
+      "source": "studio.ai.draft.detail",
+      "fields": ["added", "updated", "removed", "summary"],
+      "actions": ["studio.ai.draft.detail", "studio.ai.draft.apply", "studio.ai.draft.rollback"]
+    },
+    {
+      "type": "DiffPreview",
+      "source": "studio.ai.draft.detail",
+      "fields": ["preview"],
+      "actions": ["studio.ai.draft.detail"]
+    },
+    {
+      "type": "MetricCards",
+      "source": "studio.ai.draft.list",
+      "bindings": ["pendingCount"],
+      "metrics": ["studio.ai.draft.pending_count"],
+      "actions": ["studio.ai.draft.list"]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply",
+        "studio.ai.draft.rollback",
+        "studio.page.patch",
+        "studio.page.create",
+        "studio.page.update"
+      ]
+    },
+    {
+      "type": "ConfirmCard",
+      "actions": [
+        "studio.ai.draft.apply",
+        "studio.ai.draft.rollback",
+        "studio.page.patch",
+        "studio.page.create",
+        "studio.page.update",
+        "studio.version.create",
+        "studio.release.create"
+      ]
+    },
+    {
+      "type": "StatusChip",
+      "source": "studio.ai.draft.detail",
+      "field": "status",
+      "values": ["DRAFT", "APPLIED", "REVERTED"],
+      "actions": ["studio.ai.draft.detail"]
+    },
+    {
+      "type": "ErrorCard",
+      "source": "studio.ai.draft.detail",
+      "fields": ["code", "message", "retryable", "manualPath", "retryAction"],
+      "actions": ["studio.ai.draft.list", "studio.ai.draft.detail"],
+      "fallbackRoute": "/studio/editor/:projectId"
+    },
+    {
+      "type": "HistoryList",
+      "source": "studio.ai.draft.list",
+      "fields": ["items", "status", "durationMs", "tokens", "failureReason", "retryable", "retryAction"],
+      "actions": ["studio.ai.draft.list", "studio.ai.draft.detail", "studio.ai.draft.apply"]
+    }
   ],
   "bindings": {
+    "listDrafts": "studio.ai.draft.list",
+    "detailDraft": "studio.ai.draft.detail",
     "apply": "studio.ai.draft.apply",
     "rollback": "studio.ai.draft.rollback",
     "updateCopy": "studio.page.patch",
-    "listDrafts": "studio.ai.draft.list",
+    "createPage": "studio.page.create",
+    "savePage": "studio.page.update",
+    "createVersion": "studio.version.create",
+    "restoreVersion": "studio.version.restore",
+    "createRelease": "studio.release.create",
+    "rollbackRelease": "studio.release.rollback",
+    "addComment": "studio.comment.add",
+    "updateComment": "studio.comment.update",
+    "deleteComment": "studio.comment.delete",
+    "saveEvent": "studio.event.save",
+    "saveView": "studio.view.save",
+    "saveVariable": "studio.variable.save",
+    "saveUserPreference": "studio.preference.user.save",
+    "saveProjectPreference": "studio.preference.project.save",
+    "listProjects": "studio.project.list",
+    "listPages": "studio.page.list",
+    "listReleases": "studio.release.list",
     "fallback": "/studio/editor/:projectId"
   }
 }

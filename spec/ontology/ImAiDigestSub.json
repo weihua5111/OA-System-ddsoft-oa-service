@@ -1,0 +1,31 @@
+{
+  "object_type": "ImAiDigestSub",
+  "version": "1.0.0",
+  "display_name": "IM AI 定时摘要订阅配置",
+  "module": "flowengine-system",
+  "table": "im_ai_digest_sub",
+  "primary_key": "userId",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "userId", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "enabled", "type": "integer", "required": true, "pii": false, "sensitive": false, "values": ["0", "1"]},
+    {"name": "runHour", "type": "integer", "required": true, "pii": false, "sensitive": false},
+    {"name": "lastRunDate", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "updatedAt", "type": "string", "required": true, "pii": false, "sensitive": false}
+  ],
+  "states": ["DISABLED", "ENABLED"],
+  "transitions": [
+    {"from": "DISABLED", "to": "ENABLED", "action": "im.digest.sub.save"},
+    {"from": "ENABLED", "to": "DISABLED", "action": "im.digest.sub.save"}
+  ],
+  "actions": [
+    "im.digest.sub.get",
+    "im.digest.sub.save"
+  ],
+  "events": ["ImAiDigestSubChanged"],
+  "context_providers": ["im.digest.sub.get"],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

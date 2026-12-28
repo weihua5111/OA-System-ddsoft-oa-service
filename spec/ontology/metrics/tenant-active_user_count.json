@@ -1,0 +1,49 @@
+{
+  "metric": "tenant.active_user_count",
+  "version": "1.0.0",
+  "display_name": "租户启用用户数",
+  "business_definition": "指定租户下状态正常且未删除的账号数量，用于配额用量展示与 maxUsers 名额对比",
+  "formula": "count(sys_user where tenant_id = :tenantId and status = '0' and coalesce(del_flag,'0') = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "tenantId"
+  ],
+  "source": {
+    "object_types": [
+      "TenantQuota"
+    ],
+    "service": "platform.quota.get"
+  },
+  "exclusions": [
+    "已删除账号",
+    "停用账号"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "users": [
+          {
+            "status": "0",
+            "delFlag": "0"
+          },
+          {
+            "status": "1",
+            "delFlag": "0"
+          },
+          {
+            "status": "0",
+            "delFlag": "2"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

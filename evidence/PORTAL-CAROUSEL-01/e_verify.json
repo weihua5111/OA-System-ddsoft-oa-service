@@ -1,0 +1,14 @@
+{
+  "task": "PORTAL-CAROUSEL-01",
+  "status": "passed",
+  "commit": "fd98802901009c1a3715365cc9cad3e492986f6e",
+  "verifiedAt": "2026-12-28T09:01:50+08:00",
+  "checks": [
+    {
+      "name": "portal-carousel-01-contract-evidence",
+      "ok": true,
+      "output": "spec_lint ok counts={'ontology': 126, 'actions': 420, 'events': 186, 'policies': 343, 'agents': 9, 'ui': 62, 'metrics': 60, 'glossary': 72, 'rules': 68, 'features': 62}; record gates=16/16; actions=9; goldenSetCases=242 (min 200); evidence 5/5 checked; impl+controller delegation checked; frontend config+component checked"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

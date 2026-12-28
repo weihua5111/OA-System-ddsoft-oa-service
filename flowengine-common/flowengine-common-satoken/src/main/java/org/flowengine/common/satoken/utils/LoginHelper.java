@@ -612,6 +612,23 @@ public class LoginHelper {
     }
 
     /**
+     * 20261227-chenweihua：检查当前用户是否持有指定权限码。
+     * <p>与 {@code @SaCheckPermission} 同源（SaPermissionImpl + 超管 *:*:* 兼容覆写），
+     * 无登录上下文时返回 false，不让权限判定因上下文缺失而放宽。</p>
+     */
+    public static boolean hasPermission(String permission) {
+        if (permission == null || permission.isBlank()) {
+            return false;
+        }
+        try {
+            return StpUtil.hasPermission(permission);
+        } catch (Exception e) {
+            log.warn("[LoginHelper] 权限判定失败: permission={}, err={}", permission, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * 检查当前用户是否已登录
      *
      * @return 结果

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "sourceRefs",
+    "dataReady"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "query": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "faqCandidates": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "knowledgeCandidates": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "dataReady": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

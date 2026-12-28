@@ -122,10 +122,10 @@ class ImSyncRecordRepositoryImplTest {
     }
 
     @Test
-    void deleteByUserIdAndDeviceId_字符串userId原样透传() {
-        when(mapper.deleteByUserIdAndDeviceId("101", "dev-1")).thenReturn(2);
+    void deleteByUserIdAndDeviceId_字符串userId转bigint透传() {
+        when(mapper.deleteByUserIdAndDeviceId(101L, "dev-1")).thenReturn(2);
         repository.deleteByUserIdAndDeviceId("101", "dev-1");
-        verify(mapper).deleteByUserIdAndDeviceId("101", "dev-1");
+        verify(mapper).deleteByUserIdAndDeviceId(101L, "dev-1");
     }
 
     @Test

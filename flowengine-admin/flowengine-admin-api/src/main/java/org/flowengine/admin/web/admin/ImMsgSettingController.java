@@ -6,10 +6,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.IMSettings;
 import org.flowengine.admin.infrastructure.business.mapper.IMSettingsMapper;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,7 +26,6 @@ import java.util.List;
  * 由前端按 {@code configType} 区分使用。
  *
  */
-@Slf4j
 @RestController("feImMsgSettingController")
 @RequiredArgsConstructor
 @RequestMapping("/admin/imMsgSetting")
@@ -45,14 +44,8 @@ public class ImMsgSettingController {
     public R<List<IMSettings>> getImMsgSettingByUserId(
             @Parameter(description = "用户ID（预留参数，当前配置为全局维度，不参与过滤）")
             @RequestParam(required = false) String userId) {
-        try {
-            // 全局配置：直接返回所有启用项，前端按 configType 区分使用（小助手/开场白/快捷回复/输入提示）
-            List<IMSettings> list = imSettingsMapper.selectEnabled();
-            return R.ok(list);
-        } catch (Exception e) {
-            log.error("[IMSettings] 获取 IM 设置失败: {}", e.getMessage());
-            return R.fail("获取 IM 设置失败: " + e.getMessage());
-        }
+        // 全局配置：直接返回所有启用项，前端按 configType 区分使用（小助手/开场白/快捷回复/输入提示）
+        return R.ok(imSettingsMapper.selectEnabled());
     }
 
     /**
@@ -63,25 +56,37 @@ public class ImMsgSettingController {
     @PostMapping("/saveImMsgSetting")
     @Operation(summary = "保存IM设置", description = "新增或更新一条 IM 设置配置项")
     public R<Void> saveImMsgSetting(@RequestBody IMSettings settings) {
-        try {
-            if (settings == null) {
-                return R.fail("保存失败：参数为空");
-            }
-            if (settings.getId() == null) {
-                // 新增：默认启用，createBy/updateBy/createTime 由 MetaObjectHandler 自动填充
-                if (settings.getIsEnabled() == null) {
-                    settings.setIsEnabled(IMSettings.ENABLED);
-                }
-                imSettingsMapper.insert(settings);
-            } else {
-                // 更新：updateBy/updateTime 由 MetaObjectHandler 自动填充
-                imSettingsMapper.updateById(settings);
-            }
-            return R.ok("success");
-        } catch (Exception e) {
-            log.error("[IMSettings] 保存 IM 设置失败: {}", e.getMessage());
-            return R.fail("保存 IM 设置失败: " + e.getMessage());
+        if (settings == null) {
+            throw new ServiceException("保存失败：参数为空");
         }
+        // 20261227-chenweihua：sys_im_settings.config_type / config_name 为 NOT NULL 且无默认值，
+        // 新增必须补齐；is_enabled 是 character(1)，前端布尔值需归一化为 '1'/'0'。
+        settings.setIsEnabled(normalizeEnabled(settings.getIsEnabled()));
+        if (settings.getId() == null) {
+            if (settings.getConfigType() == null || settings.getConfigType().isBlank()) {
+                settings.setConfigType(IMSettings.CONFIG_TYPE_ASSISTANT);
+            }
+            if (settings.getConfigName() == null || settings.getConfigName().isBlank()) {
+                settings.setConfigName("IM消息设置");
+            }
+            imSettingsMapper.insert(settings);
+        } else {
+            imSettingsMapper.updateById(settings);
+        }
+        return R.ok();
+    }
+
+    private String normalizeEnabled(String value) {
+        if (value == null || value.isBlank()) {
+            return IMSettings.ENABLED;
+        }
+        if ("true".equalsIgnoreCase(value) || "1".equals(value)) {
+            return IMSettings.ENABLED;
+        }
+        if ("false".equalsIgnoreCase(value) || "0".equals(value)) {
+            return IMSettings.DISABLED;
+        }
+        throw new ServiceException("is_enabled 仅支持 1/0 或 true/false");
     }
 
     /**
@@ -93,15 +98,10 @@ public class ImMsgSettingController {
     @Operation(summary = "删除IM设置", description = "按 id 逻辑删除一条 IM 设置配置项")
     public R<Void> deleteById(
             @Parameter(description = "配置项ID") @RequestParam Long id) {
-        try {
-            if (id == null) {
-                return R.fail("删除失败：参数 id 为空");
-            }
-            imSettingsMapper.deleteById(id);
-            return R.ok("success");
-        } catch (Exception e) {
-            log.error("[IMSettings] 删除 IM 设置失败: {}", e.getMessage());
-            return R.fail("删除 IM 设置失败: " + e.getMessage());
+        if (id == null) {
+            throw new ServiceException("删除失败：参数 id 为空");
         }
+        imSettingsMapper.deleteById(id);
+        return R.ok();
     }
 }

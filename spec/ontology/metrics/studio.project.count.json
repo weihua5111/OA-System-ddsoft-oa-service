@@ -1,0 +1,21 @@
+{
+  "metric": "studio.project.count",
+  "version": "1.0.0",
+  "display_name": "设计项目数",
+  "business_definition": "当前租户未逻辑删除的 Studio 设计项目数量（studio_project）",
+  "formula": "count(studio_project where tenant_id = :tenantId and del_flag = '0')",
+  "grain": ["tenant"],
+  "dimensions": ["projectType", "starred"],
+  "source": {
+    "object_types": ["StudioProject"],
+    "service": "studio.project.list"
+  },
+  "exclusions": ["已逻辑删除项目（del_flag = '1'）"],
+  "sensitivity": "INTERNAL",
+  "owner": "studio-team",
+  "authoritative": true,
+  "test_cases": [
+    { "given": { "projects": [{ "delFlag": "0" }, { "delFlag": "0" }, { "delFlag": "1" }] }, "expect": { "count": 2 } },
+    { "given": { "projects": [] }, "expect": { "count": 0 } }
+  ]
+}

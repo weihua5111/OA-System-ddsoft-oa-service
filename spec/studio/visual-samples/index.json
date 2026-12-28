@@ -1,0 +1,2463 @@
+{
+  "schemaVersion": "studio.visual-samples/v1",
+  "sampleSetVersion": "1.0.0",
+  "generatedAt": "2026-12-27T15:24:13.701Z",
+  "taskId": "STUDIO-AI-24",
+  "planRef": {
+    "doc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+    "card": "§5 STUDIO-AI-24 视觉参考样本集与评测夹具（P2 前置，AI-21/22/23 共用）",
+    "metricSections": [
+      "§3.1.1",
+      "§4.9",
+      "§3.2"
+    ]
+  },
+  "generator": "scripts/ai-native/visual-samples/build_visual_samples.mjs",
+  "validator": "scripts/ai-native/visual-samples/validate_visual_samples.py",
+  "fixturesRef": "fixtures.json",
+  "defaultFixtureId": "fx-prototype-1440-light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "canonicalArchetypes": [
+    "login",
+    "workbench",
+    "dashboard",
+    "crud-list",
+    "tree-table",
+    "detail",
+    "form",
+    "approval",
+    "calendar",
+    "kanban",
+    "report",
+    "settings"
+  ],
+  "chartTypes": [
+    "line",
+    "bar",
+    "pie",
+    "area",
+    "scatter",
+    "radar",
+    "gauge",
+    "funnel",
+    "heatmap",
+    "treemap",
+    "sankey",
+    "graph"
+  ],
+  "counts": {
+    "total": 26,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "byArchetype": {
+      "login": 1,
+      "workbench": 1,
+      "dashboard": 2,
+      "crud-list": 3,
+      "tree-table": 1,
+      "detail": 3,
+      "form": 4,
+      "approval": 1,
+      "calendar": 2,
+      "kanban": 1,
+      "report": 2,
+      "settings": 1,
+      "chart": 4
+    },
+    "bySourceType": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "captureStatus": {
+      "captured": 26
+    },
+    "assetType": {
+      "screenshot-png": 26
+    },
+    "totalAssetBytes": 2097030
+  },
+  "coverage": {
+    "prototypeArchetypeCoverage": {
+      "login": true,
+      "workbench": true,
+      "dashboard": true,
+      "crud-list": true,
+      "tree-table": true,
+      "detail": true,
+      "form": true,
+      "approval": true,
+      "calendar": true,
+      "kanban": true,
+      "report": true,
+      "settings": true
+    },
+    "allPrototypeArchetypesCovered": true,
+    "prototypeSamples": 12,
+    "chartSamples": 4,
+    "urlSamples": 10,
+    "capturedSamples": 26,
+    "nonCapturedSamples": 0
+  },
+  "samples": [
+    {
+      "id": "proto-login",
+      "name": "登录/注册页",
+      "kind": "prototype",
+      "archetype": "login",
+      "prototypeId": "login",
+      "prototypeIndex": 1,
+      "instruction": "生成一个企业 OA 登录页，左侧品牌插画，右侧账号密码+验证码，记住密码",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildLoginPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成一个企业 OA 登录页，左侧品牌插画，右侧账号密码+验证码，记住密码）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "image",
+        "card",
+        "input",
+        "checkbox",
+        "button"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 3,
+        "stack": 1,
+        "text": 4,
+        "image": 2,
+        "card": 1,
+        "input": 3,
+        "checkbox": 1,
+        "button": 1
+      },
+      "expectedTexts": [
+        "企业 OA 协同平台",
+        "高效协同 · 安全可信 · 移动办公",
+        "品牌插画",
+        "欢迎登录",
+        "请输入账号信息",
+        "账号",
+        "请输入账号",
+        "密码",
+        "请输入密码",
+        "验证码",
+        "请输入验证码",
+        "记住密码",
+        "登录",
+        "忘记密码？",
+        "注册账号"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 1/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成一个企业 OA 登录页，左侧品牌插画，右侧账号密码+验证码，记住密码",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-login-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 34269,
+      "assetSha256": "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:54.268Z",
+      "captureEvidence": {
+        "title": "登录/注册页",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:54.261Z"
+      }
+    },
+    {
+      "id": "proto-workbench",
+      "name": "门户首页/工作台",
+      "kind": "prototype",
+      "archetype": "workbench",
+      "prototypeId": "workbench",
+      "prototypeIndex": 2,
+      "instruction": "生成一个员工工作台，顶部问候语+4 张统计卡+待办列表+快捷入口+通知公告",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildWorkbenchPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成一个员工工作台，顶部问候语+4 张统计卡+待办列表+快捷入口+通知公告）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "avatar",
+        "card",
+        "two-column(split)",
+        "table",
+        "grid(4col)",
+        "button",
+        "timeline"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 2,
+        "stack": 4,
+        "text": 14,
+        "avatar": 1,
+        "card": 8,
+        "two-column(split)": 1,
+        "table": 1,
+        "grid(4col)": 1,
+        "button": 4,
+        "timeline": 1
+      },
+      "expectedTexts": [
+        "下午好，欢迎回来",
+        "2026-12-27 星期日 · 待办 6 项",
+        "张",
+        "张三",
+        "今日待办",
+        "6",
+        "我的发起",
+        "18",
+        "待我审批",
+        "4",
+        "本月完成",
+        "32",
+        "待办任务",
+        "事项",
+        "类型",
+        "截止时间",
+        "状态",
+        "采购申请审批",
+        "审批",
+        "今天 18:00",
+        "待处理",
+        "月度报销单",
+        "财务",
+        "明天 12:00",
+        "处理中",
+        "合同用印申请",
+        "行政",
+        "12-29",
+        "员工入职登记",
+        "人事",
+        "12-30",
+        "已读",
+        "快捷入口",
+        "发起审批",
+        "请假申请",
+        "报销申请",
+        "会议室预约",
+        "通知公告",
+        "09:00",
+        "关于元旦放假安排的通知",
+        "11:30",
+        "四季度绩效考核启动",
+        "18:00",
+        "办公区网络升级公告",
+        "今日日程",
+        "10:00 项目周会 · 3 号会议室",
+        "14:00 客户回访 · 线上会议",
+        "16:30 需求评审 · 5 号会议室"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 2/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成一个员工工作台，顶部问候语+4 张统计卡+待办列表+快捷入口+通知公告",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-workbench-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 53915,
+      "assetSha256": "18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:54.661Z",
+      "captureEvidence": {
+        "title": "门户首页/工作台",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:54.654Z"
+      }
+    },
+    {
+      "id": "proto-dashboard",
+      "name": "数据仪表盘",
+      "kind": "prototype",
+      "archetype": "dashboard",
+      "prototypeId": "dashboard",
+      "prototypeIndex": 3,
+      "instruction": "生成销售仪表盘：4 个 KPI、折线趋势图、饼图占比、Top10 表格、筛选条件",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildDashboardPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成销售仪表盘：4 个 KPI、折线趋势图、饼图占比、Top10 表格、筛选条件）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [
+        "line",
+        "pie"
+      ],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "avatar",
+        "select",
+        "input",
+        "button",
+        "card",
+        "grid(2col)",
+        "chart(line)",
+        "chart(pie)",
+        "table"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 3,
+        "stack": 1,
+        "text": 11,
+        "avatar": 1,
+        "select": 1,
+        "input": 1,
+        "button": 2,
+        "card": 7,
+        "grid(2col)": 1,
+        "chart(line)": 1,
+        "chart(pie)": 1,
+        "table": 1
+      },
+      "expectedTexts": [
+        "销售数据仪表盘",
+        "数据更新时间 2026-12-27 09:00",
+        "张",
+        "张三",
+        "时间范围",
+        "请选择时间范围",
+        "销售区域",
+        "请输入销售区域",
+        "查询",
+        "重置",
+        "销售额",
+        "¥1,268,000",
+        "订单数",
+        "3,420",
+        "客单价",
+        "¥370",
+        "同比增长",
+        "+12.5%",
+        "销售趋势",
+        "月度销售趋势",
+        "品类占比",
+        "品类销售占比",
+        "Top10 销售明细",
+        "排名",
+        "客户名称",
+        "1",
+        "华东制造",
+        "¥128,000",
+        "320",
+        "2",
+        "北方能源",
+        "¥96,000",
+        "210",
+        "3",
+        "南方科技",
+        "¥88,500",
+        "180",
+        "4",
+        "西部物流",
+        "¥76,200",
+        "150"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 3/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成销售仪表盘：4 个 KPI、折线趋势图、饼图占比、Top10 表格、筛选条件",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-dashboard-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 68657,
+      "assetSha256": "33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:55.076Z",
+      "captureEvidence": {
+        "title": "数据仪表盘",
+        "scrollHeight": 997,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:55.067Z"
+      }
+    },
+    {
+      "id": "proto-crud-list",
+      "name": "列表管理页（CRUD）",
+      "kind": "prototype",
+      "archetype": "crud-list",
+      "prototypeId": "crud-list",
+      "prototypeIndex": 4,
+      "instruction": "生成订单管理列表页：查询区+表格（含状态标签、操作列）+分页+批量操作",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildCrudListPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成订单管理列表页：查询区+表格（含状态标签、操作列）+分页+批量操作）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "button",
+        "avatar",
+        "input",
+        "select",
+        "date",
+        "card",
+        "table"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 4,
+        "stack": 1,
+        "text": 5,
+        "button": 7,
+        "avatar": 1,
+        "input": 1,
+        "select": 1,
+        "date": 1,
+        "card": 1,
+        "table": 1
+      },
+      "expectedTexts": [
+        "订单管理",
+        "新建订单",
+        "张",
+        "张三",
+        "关键字",
+        "订单号 / 客户名称",
+        "订单状态",
+        "请选择订单状态",
+        "下单日期",
+        "查询",
+        "重置",
+        "批量导出",
+        "批量删除",
+        "已选 2 项",
+        "订单列表",
+        "订单号",
+        "客户名称",
+        "金额",
+        "状态",
+        "操作",
+        "SO-20261227-001",
+        "华东制造",
+        "¥12,800",
+        "已发货",
+        "查看 / 编辑",
+        "SO-20261226-018",
+        "北方能源",
+        "¥8,600",
+        "待发货",
+        "SO-20261226-009",
+        "南方科技",
+        "¥23,400",
+        "已完成",
+        "查看",
+        "SO-20261225-032",
+        "西部物流",
+        "¥5,200",
+        "已取消",
+        "共 128 条记录",
+        "上一页",
+        "1 / 13",
+        "下一页"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 4/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成订单管理列表页：查询区+表格（含状态标签、操作列）+分页+批量操作",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-crud-list-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 39462,
+      "assetSha256": "aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:55.540Z",
+      "captureEvidence": {
+        "title": "列表管理页（CRUD）",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:55.533Z"
+      }
+    },
+    {
+      "id": "proto-tree-table",
+      "name": "树表/层级管理",
+      "kind": "prototype",
+      "archetype": "tree-table",
+      "prototypeId": "tree-table",
+      "prototypeIndex": 5,
+      "instruction": "生成部门管理：左侧部门树，右侧表格，支持搜索过滤",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildTreeTablePrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成部门管理：左侧部门树，右侧表格，支持搜索过滤）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "button",
+        "avatar",
+        "two-column(split)",
+        "card",
+        "input",
+        "tree",
+        "table"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 2,
+        "stack": 3,
+        "text": 2,
+        "button": 3,
+        "avatar": 1,
+        "two-column(split)": 1,
+        "card": 2,
+        "input": 2,
+        "tree": 1,
+        "table": 1
+      },
+      "expectedTexts": [
+        "部门管理",
+        "新增部门",
+        "张",
+        "张三",
+        "组织架构",
+        "部门名称",
+        "搜索部门",
+        "总部",
+        "研发中心",
+        "财务部",
+        "人力资源部",
+        "关键字",
+        "请输入部门名称",
+        "查询",
+        "重置",
+        "部门列表",
+        "负责人",
+        "人数",
+        "操作",
+        "王经理",
+        "48",
+        "编辑 / 删除",
+        "产品部",
+        "李经理",
+        "16",
+        "赵经理",
+        "8",
+        "钱经理",
+        "6"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 5/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成部门管理：左侧部门树，右侧表格，支持搜索过滤",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-tree-table-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 36106,
+      "assetSha256": "e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:55.973Z",
+      "captureEvidence": {
+        "title": "树表/层级管理",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:55.965Z"
+      }
+    },
+    {
+      "id": "proto-detail",
+      "name": "详情页",
+      "kind": "prototype",
+      "archetype": "detail",
+      "prototypeId": "detail",
+      "prototypeIndex": 6,
+      "instruction": "生成客户详情页：基本信息描述+联系人表格+跟进记录时间线+操作按钮",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildDetailPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成客户详情页：基本信息描述+联系人表格+跟进记录时间线+操作按钮）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "button",
+        "avatar",
+        "grid(2col)",
+        "card",
+        "timeline",
+        "table"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 2,
+        "stack": 1,
+        "text": 8,
+        "button": 4,
+        "avatar": 1,
+        "grid(2col)": 2,
+        "card": 4,
+        "timeline": 2,
+        "table": 1
+      },
+      "expectedTexts": [
+        "客户详情",
+        "编辑",
+        "返回",
+        "张",
+        "张三",
+        "基本信息",
+        "客户名称：华东制造",
+        "联系人：李经理",
+        "联系电话：138****0000",
+        "所属行业：制造业",
+        "客户等级：A 级",
+        "创建时间：2026-10-12",
+        "跟进概况",
+        "2026-10-12",
+        "首次拜访",
+        "2026-11-03",
+        "方案确认",
+        "2026-12-20",
+        "合同签署",
+        "联系人",
+        "姓名",
+        "职务",
+        "电话",
+        "邮箱",
+        "李经理",
+        "采购总监",
+        "138****0000",
+        "li@example.com",
+        "周主管",
+        "设备主管",
+        "139****1111",
+        "zhou@example.com",
+        "跟进记录",
+        "合同签署完成",
+        "技术方案确认",
+        "首次拜访客户",
+        "添加联系人",
+        "新建跟进"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 6/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成客户详情页：基本信息描述+联系人表格+跟进记录时间线+操作按钮",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-detail-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 47502,
+      "assetSha256": "582433e6ccd3eadd7264527e3030cb893bbcbf0d17b5fe376c526d0ab1210e56",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:56.331Z",
+      "captureEvidence": {
+        "title": "详情页",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:56.327Z"
+      }
+    },
+    {
+      "id": "proto-form",
+      "name": "新建/编辑表单",
+      "kind": "prototype",
+      "archetype": "form",
+      "prototypeId": "form",
+      "prototypeIndex": 7,
+      "instruction": "生成员工入职登记表单：3 分组，必填校验，选择“是否有试用期”后显示试用期字段",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildFormPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成员工入职登记表单：3 分组，必填校验，选择“是否有试用期”后显示试用期字段）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "card",
+        "grid(2col)",
+        "input",
+        "select",
+        "date",
+        "switch",
+        "textarea",
+        "button"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 2,
+        "stack": 1,
+        "text": 1,
+        "card": 3,
+        "grid(2col)": 3,
+        "input": 7,
+        "select": 2,
+        "date": 2,
+        "switch": 1,
+        "textarea": 2,
+        "button": 2
+      },
+      "expectedTexts": [
+        "员工入职登记表",
+        "一、基本信息",
+        "姓名",
+        "请输入姓名（必填）",
+        "手机号",
+        "请输入手机号（必填）",
+        "部门",
+        "请选择部门",
+        "选择入职日期",
+        "岗位",
+        "请输入岗位",
+        "用工性质",
+        "请选择用工性质",
+        "二、合同与试用期",
+        "是否有试用期",
+        "试用期开始日期",
+        "试用期时长",
+        "如 3 个月",
+        "备注",
+        "请输入备注",
+        "三、紧急联系人",
+        "请输入紧急联系人姓名",
+        "关系",
+        "如 配偶 / 父母",
+        "联系电话",
+        "请输入联系电话",
+        "联系地址",
+        "请输入联系地址",
+        "取消",
+        "提交"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 7/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成员工入职登记表单：3 分组，必填校验，选择“是否有试用期”后显示试用期字段",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-form-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 41318,
+      "assetSha256": "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:56.704Z",
+      "captureEvidence": {
+        "title": "新建/编辑表单",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:56.699Z"
+      }
+    },
+    {
+      "id": "proto-approval",
+      "name": "审批/流程页",
+      "kind": "prototype",
+      "archetype": "approval",
+      "prototypeId": "approval",
+      "prototypeIndex": 8,
+      "instruction": "生成请假审批页：流程进度、表单只读、同意/驳回弹窗",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildApprovalPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成请假审批页：流程进度、表单只读、同意/驳回弹窗）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "tag",
+        "avatar",
+        "card",
+        "steps",
+        "grid(2col)",
+        "input",
+        "date",
+        "textarea",
+        "button"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 2,
+        "stack": 3,
+        "text": 3,
+        "tag": 1,
+        "avatar": 1,
+        "card": 3,
+        "steps": 1,
+        "grid(2col)": 1,
+        "input": 2,
+        "date": 1,
+        "textarea": 2,
+        "button": 2
+      },
+      "expectedTexts": [
+        "请假审批",
+        "审批中",
+        "张",
+        "张三",
+        "流程进度",
+        "提交申请",
+        "部门审批",
+        "人事审批",
+        "完成",
+        "申请信息",
+        "申请人",
+        "请假类型",
+        "年假",
+        "开始日期",
+        "2026-12-28",
+        "请假事由",
+        "家中有事需处理",
+        "审批意见",
+        "请输入审批意见",
+        "审批人：李经理",
+        "同意",
+        "驳回"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 8/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成请假审批页：流程进度、表单只读、同意/驳回弹窗",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-approval-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 32121,
+      "assetSha256": "3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:57.099Z",
+      "captureEvidence": {
+        "title": "审批/流程页",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:57.094Z"
+      }
+    },
+    {
+      "id": "proto-calendar",
+      "name": "日历/排班/会议",
+      "kind": "prototype",
+      "archetype": "calendar",
+      "prototypeId": "calendar",
+      "prototypeIndex": 9,
+      "instruction": "生成会议室预约页：月历视图 + 今日预约列表 + 预约表单",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildCalendarPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成会议室预约页：月历视图 + 今日预约列表 + 预约表单）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "button",
+        "avatar",
+        "two-column(split)",
+        "card",
+        "widget:biz-calendar",
+        "table",
+        "input",
+        "select",
+        "date"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 1,
+        "stack": 3,
+        "text": 2,
+        "button": 2,
+        "avatar": 1,
+        "two-column(split)": 1,
+        "card": 3,
+        "widget:biz-calendar": 1,
+        "table": 1,
+        "input": 1,
+        "select": 1,
+        "date": 1
+      },
+      "expectedTexts": [
+        "会议室预约",
+        "新建预约",
+        "张",
+        "张三",
+        "预约日历",
+        "今日预约",
+        "时间",
+        "会议室",
+        "主题",
+        "09:00",
+        "3 号会议室",
+        "项目周会",
+        "14:00",
+        "5 号会议室",
+        "需求评审",
+        "16:00",
+        "2 号会议室",
+        "客户回访",
+        "快速预约",
+        "会议主题",
+        "请输入主题",
+        "请选择会议室",
+        "选择日期",
+        "提交预约"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 9/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成会议室预约页：月历视图 + 今日预约列表 + 预约表单",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-calendar-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 45674,
+      "assetSha256": "4c756629f1ab37a9146afc3e2b6ed1b218d24f68c6e56b6d26aaf9d24ddd5e06",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:57.489Z",
+      "captureEvidence": {
+        "title": "日历/排班/会议",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:57.483Z"
+      }
+    },
+    {
+      "id": "proto-kanban",
+      "name": "看板/任务板",
+      "kind": "prototype",
+      "archetype": "kanban",
+      "prototypeId": "kanban",
+      "prototypeIndex": 10,
+      "instruction": "生成项目看板：三列拖拽看板 + 任务卡片 + 筛选",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildKanbanPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成项目看板：三列拖拽看板 + 任务卡片 + 筛选）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "button",
+        "avatar",
+        "input",
+        "select",
+        "card",
+        "tag"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 10,
+        "stack": 1,
+        "text": 9,
+        "button": 2,
+        "avatar": 1,
+        "input": 1,
+        "select": 1,
+        "card": 10,
+        "tag": 7
+      },
+      "expectedTexts": [
+        "项目看板",
+        "新建任务",
+        "张",
+        "张三",
+        "关键字",
+        "搜索任务",
+        "负责人",
+        "请选择负责人",
+        "筛选",
+        "待处理",
+        "需求评审",
+        "高优先级",
+        "负责人：王五",
+        "接口联调",
+        "中优先级",
+        "负责人：李四",
+        "原型确认",
+        "低优先级",
+        "负责人：张三",
+        "进行中",
+        "页面开发",
+        "负责人：赵六",
+        "组件测试",
+        "负责人：孙七",
+        "已完成",
+        "技术选型",
+        "数据库设计"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 10/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成项目看板：三列拖拽看板 + 任务卡片 + 筛选",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-kanban-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 37719,
+      "assetSha256": "fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:57.872Z",
+      "captureEvidence": {
+        "title": "看板/任务板",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:57.866Z"
+      }
+    },
+    {
+      "id": "proto-report",
+      "name": "报表/统计分析",
+      "kind": "prototype",
+      "archetype": "report",
+      "prototypeId": "report",
+      "prototypeIndex": 11,
+      "instruction": "生成考勤统计报表：筛选栏、汇总卡、柱状图、明细表、导出按钮",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildReportPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成考勤统计报表：筛选栏、汇总卡、柱状图、明细表、导出按钮）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [
+        "bar",
+        "line"
+      ],
+      "expectedComponents": [
+        "page-shell",
+        "row",
+        "stack",
+        "text",
+        "button",
+        "avatar",
+        "select",
+        "date",
+        "card",
+        "grid(2col)",
+        "chart(bar)",
+        "chart(line)",
+        "table"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "row": 3,
+        "stack": 1,
+        "text": 10,
+        "button": 3,
+        "avatar": 1,
+        "select": 2,
+        "date": 1,
+        "card": 7,
+        "grid(2col)": 1,
+        "chart(bar)": 1,
+        "chart(line)": 1,
+        "table": 1
+      },
+      "expectedTexts": [
+        "考勤统计报表",
+        "导出报表",
+        "张",
+        "张三",
+        "统计月份",
+        "请选择月份",
+        "部门",
+        "请选择部门",
+        "开始日期",
+        "查询",
+        "重置",
+        "出勤率",
+        "96.5%",
+        "迟到次数",
+        "12",
+        "请假人次",
+        "28",
+        "加班时长",
+        "156h",
+        "部门出勤对比",
+        "月度趋势",
+        "月度出勤趋势",
+        "考勤明细",
+        "姓名",
+        "应出勤",
+        "实出勤",
+        "请假",
+        "研发中心",
+        "22",
+        "0",
+        "李四",
+        "21",
+        "1",
+        "王五",
+        "产品部",
+        "20",
+        "2"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 11/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成考勤统计报表：筛选栏、汇总卡、柱状图、明细表、导出按钮",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-report-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 52401,
+      "assetSha256": "2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:58.269Z",
+      "captureEvidence": {
+        "title": "报表/统计分析",
+        "scrollHeight": 936,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:58.265Z"
+      }
+    },
+    {
+      "id": "proto-settings",
+      "name": "系统设置/个人中心",
+      "kind": "prototype",
+      "archetype": "settings",
+      "prototypeId": "settings",
+      "prototypeIndex": 12,
+      "instruction": "生成个人中心：头像、资料编辑表单、安全设置、通知设置",
+      "sourceType": "prototype",
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts#buildSettingsPrototype（STUDIO-AI-04 页面原型 DSL，demo: 生成个人中心：头像、资料编辑表单、安全设置、通知设置）",
+      "license": "Project-owned (ddsoft-oa-web 自有原型 DSL 渲染)",
+      "expectedChartTypes": [],
+      "expectedComponents": [
+        "page-shell",
+        "card",
+        "row",
+        "avatar",
+        "stack",
+        "text",
+        "tabs",
+        "grid(2col)",
+        "input",
+        "select",
+        "textarea",
+        "button",
+        "switch"
+      ],
+      "componentCounts": {
+        "page-shell": 1,
+        "card": 2,
+        "row": 5,
+        "avatar": 1,
+        "stack": 2,
+        "text": 5,
+        "tabs": 1,
+        "grid(2col)": 1,
+        "input": 3,
+        "select": 1,
+        "textarea": 1,
+        "button": 2,
+        "switch": 3
+      },
+      "expectedTexts": [
+        "张",
+        "张三",
+        "产品研发部 · 产品经理",
+        "资料编辑",
+        "安全设置",
+        "通知设置",
+        "姓名",
+        "请输入姓名",
+        "手机号",
+        "请输入手机号",
+        "邮箱",
+        "请输入邮箱",
+        "部门",
+        "请选择部门",
+        "个人简介",
+        "介绍一下自己",
+        "保存",
+        "取消",
+        "邮件通知",
+        "邮件通知开关",
+        "短信通知",
+        "短信通知开关",
+        "系统消息",
+        "系统消息开关"
+      ],
+      "fixtureRef": "fx-prototype-1440-light",
+      "notes": "第 12/12 类页面原型；由 Layout DSL 经确定性 HTML 渲染器生成参考截图（1440×900/DPR1）。指令：生成个人中心：头像、资料编辑表单、安全设置、通知设置",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/proto-settings-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 31106,
+      "assetSha256": "aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:58.648Z",
+      "captureEvidence": {
+        "title": "系统设置/个人中心",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:58.644Z"
+      }
+    },
+    {
+      "id": "chart-sales-trend",
+      "name": "折线图与面积图：月度销售趋势",
+      "kind": "chart",
+      "archetype": "chart",
+      "sourceType": "chart",
+      "source": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-sales-trend（自有图表参考页，内联 SVG）",
+      "license": "Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)",
+      "expectedChartTypes": [
+        "line",
+        "area"
+      ],
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "stats-row",
+        "grid(2col)",
+        "card",
+        "chart(area)",
+        "chart(line)",
+        "legend",
+        "button"
+      ],
+      "expectedTexts": [
+        "销售趋势分析",
+        "年度销售额",
+        "目标完成率",
+        "同比增长",
+        "峰值月份",
+        "销售额趋势（面积图）",
+        "销售额与目标额（折线图）",
+        "销售额",
+        "目标额",
+        "1月",
+        "12月"
+      ],
+      "fixtureRef": "fx-chart-1440-light",
+      "notes": "自有图表参考页：双图表卡（面积图 + 双系列折线图），用于含图表页面复刻与图表识别评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/chart-sales-trend-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 62617,
+      "assetSha256": "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:59.063Z",
+      "captureEvidence": {
+        "title": "折线图与面积图：月度销售趋势",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:59.059Z"
+      }
+    },
+    {
+      "id": "chart-dept-compare",
+      "name": "柱状图：部门出勤对比",
+      "kind": "chart",
+      "archetype": "chart",
+      "sourceType": "chart",
+      "source": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-dept-compare（自有图表参考页，内联 SVG）",
+      "license": "Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)",
+      "expectedChartTypes": [
+        "bar"
+      ],
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "stats-row",
+        "card",
+        "chart(bar)",
+        "legend",
+        "table",
+        "button"
+      ],
+      "expectedTexts": [
+        "部门出勤对比分析",
+        "应出勤人次",
+        "实出勤人次",
+        "出勤率",
+        "迟到次数",
+        "部门出勤对比",
+        "部门出勤对比（分组柱状图）",
+        "应出勤",
+        "实出勤",
+        "研发中心",
+        "产品部",
+        "财务部",
+        "人力资源部",
+        "行政部",
+        "市场部",
+        "部门明细"
+      ],
+      "fixtureRef": "fx-chart-1440-light",
+      "notes": "自有图表参考页：分组柱状图 + 明细表格，用于图表识别与表格/统计卡组合评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/chart-dept-compare-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 44508,
+      "assetSha256": "ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:59.456Z",
+      "captureEvidence": {
+        "title": "柱状图：部门出勤对比",
+        "scrollHeight": 970,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:59.452Z"
+      }
+    },
+    {
+      "id": "chart-category-share",
+      "name": "饼图与环形图：品类销售占比",
+      "kind": "chart",
+      "archetype": "chart",
+      "sourceType": "chart",
+      "source": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-category-share（自有图表参考页，内联 SVG）",
+      "license": "Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)",
+      "expectedChartTypes": [
+        "pie"
+      ],
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "stats-row",
+        "grid(2col)",
+        "card",
+        "chart(pie)",
+        "legend",
+        "button"
+      ],
+      "expectedTexts": [
+        "品类销售占比分析",
+        "总销售额",
+        "品类数",
+        "头部品类占比",
+        "品类销售占比（环形图）",
+        "品类销售占比（饼图）",
+        "办公用品",
+        "电子设备",
+        "耗材",
+        "服务",
+        "礼品",
+        "其他"
+      ],
+      "fixtureRef": "fx-chart-1440-light",
+      "notes": "自有图表参考页：环形图 + 饼图双卡，用于饼图/环形图识别与图例文本评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/chart-category-share-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 56590,
+      "assetSha256": "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:21:59.825Z",
+      "captureEvidence": {
+        "title": "饼图与环形图：品类销售占比",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:59.820Z"
+      }
+    },
+    {
+      "id": "chart-radar-gauge",
+      "name": "雷达图与仪表盘：项目健康度",
+      "kind": "chart",
+      "archetype": "chart",
+      "sourceType": "chart",
+      "source": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-radar-gauge（自有图表参考页，内联 SVG）",
+      "license": "Project-owned (ddsoft-oa-service 仓库脚本生成，无第三方素材)",
+      "expectedChartTypes": [
+        "radar",
+        "gauge"
+      ],
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "grid(2col)",
+        "card",
+        "chart(radar)",
+        "chart(gauge)",
+        "legend",
+        "stats-row",
+        "button"
+      ],
+      "expectedTexts": [
+        "项目健康度评估",
+        "能力维度评估（雷达图）",
+        "整体完成度（仪表盘）",
+        "进度",
+        "质量",
+        "成本",
+        "风险",
+        "协作",
+        "交付",
+        "当前项目",
+        "基准线",
+        "完成率",
+        "76.5%"
+      ],
+      "fixtureRef": "fx-chart-1440-light",
+      "notes": "自有图表参考页：雷达图（双系列）+ 仪表盘，用于雷达/仪表识别与多图表组合评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "assetPath": "assets/chart-radar-gauge-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 69054,
+      "assetSha256": "28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:22:00.230Z",
+      "captureEvidence": {
+        "title": "雷达图与仪表盘：项目健康度",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:22:00.226Z"
+      }
+    },
+    {
+      "id": "url-httpbin-form-post",
+      "name": "HttpBin 表单页（公开测试服务）",
+      "kind": "url",
+      "archetype": "form",
+      "sourceType": "url",
+      "source": "HttpBin 公开表单示例页：https://httpbin.org/forms/post",
+      "sourceUrl": "https://httpbin.org/forms/post",
+      "license": "MIT (httpbin 开源项目，公开演示服务；仅作只读评测参考，不转存为产品素材)",
+      "licenseUrl": "https://github.com/postmanlabs/httpbin/blob/master/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "form",
+        "input",
+        "textarea",
+        "radio",
+        "checkbox",
+        "button"
+      ],
+      "expectedTexts": [
+        "Customer name",
+        "Telephone",
+        "E-mail address",
+        "Pizza Size",
+        "Pizza Toppings",
+        "Submit order"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "公开测试表单页：覆盖文本框/单选/复选/下拉/提交按钮，用于 URL→表单页复刻评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-httpbin-form-post-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 18718,
+      "assetSha256": "aa9d2e5a0b101fcf987e6963efb826ba072dbbe638acbe729b8e686e73820bba",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:22:03.658Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://httpbin.org/forms/post",
+        "title": "",
+        "h1": "",
+        "headings": [],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:03.653Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      },
+      "expectationErrata": {
+        "date": "2026-12-28",
+        "taskId": "STUDIO-AI-24",
+        "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+        "basis": "直接查看受管参考截图（spec/studio/visual-samples/assets/*-v1.png）确认原期望与参考页实际不符；阈值/公式/资产未改",
+        "changes": [
+          {
+            "field": "expectedComponents",
+            "original": [
+              "page-shell",
+              "form",
+              "input",
+              "textarea",
+              "radio",
+              "checkbox",
+              "select",
+              "button"
+            ],
+            "corrected": [
+              "page-shell",
+              "form",
+              "input",
+              "textarea",
+              "radio",
+              "checkbox",
+              "button"
+            ],
+            "reason": "参考页无原生 select 下拉框：3 个文本输入框 + 单选组 Pizza Size + 复选组 Pizza Toppings + 时间输入 + textarea + 按钮",
+            "referenceScreenshotBasis": "url-httpbin-form-post-v1.png：Customer name / Telephone / E-mail address / Pizza Size(Small·Medium·Large) / Pizza Toppings(Bacon·Extra Cheese·Onion·Mushroom) / Preferred delivery time / Delivery instructions / Submit order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-mdn-form-reference",
+      "name": "MDN <form> 元素参考页",
+      "kind": "url",
+      "archetype": "detail",
+      "sourceType": "url",
+      "source": "MDN Web Docs：https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+      "sourceUrl": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form",
+      "license": "CC-BY-SA-2.5 (MDN 文档内容；仅作只读评测参考，截图不用于再分发)",
+      "licenseUrl": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/toc",
+        "heading",
+        "text",
+        "code-block",
+        "table",
+        "link"
+      ],
+      "expectedTexts": [
+        "<form>",
+        "Try it",
+        "Attributes",
+        "Examples",
+        "Browser compatibility"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "文档详情页：左侧导航 + 正文文档 + 代码块/表格；仅内部评测用途，保留 MDN 署名与许可说明。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-mdn-form-reference-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 200896,
+      "assetSha256": "5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:22:20.643Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+        "title": "<form> HTML form element - HTML | MDN",
+        "h1": "<form> HTML form element",
+        "headings": [
+          "<form> HTML form element",
+          "In this article",
+          "Try it",
+          "Attributes",
+          "Examples",
+          "Technical summary",
+          "Specifications",
+          "Browser compatibility"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:20.636Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    },
+    {
+      "id": "url-playwright-docs-intro",
+      "name": "Playwright 文档 Introduction 页",
+      "kind": "url",
+      "archetype": "detail",
+      "sourceType": "url",
+      "source": "Playwright 官方文档：https://playwright.dev/docs/intro",
+      "sourceUrl": "https://playwright.dev/docs/intro",
+      "license": "Apache-2.0 (Playwright 文档站点，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/microsoft/playwright/blob/main/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/toc",
+        "heading",
+        "text",
+        "code-block",
+        "link",
+        "button"
+      ],
+      "expectedTexts": [
+        "Playwright",
+        "Installation",
+        "Docs",
+        "Getting started"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "技术文档门户页：顶部导航 + 左侧目录 + 正文；仅内部评测用途。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-playwright-docs-intro-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 108547,
+      "assetSha256": "067734e6591dc39938de7764c93b0a00d912238253ee1c9236a9b0e2845c61a7",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:22:27.766Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://playwright.dev/docs/intro",
+        "title": "Installation | Playwright",
+        "h1": "Installation",
+        "headings": [
+          "Installation",
+          "Introduction​",
+          "Installing Playwright​",
+          "What's Installed​",
+          "Running the Example Test​",
+          "HTML Test Reports​",
+          "Running the Example Test in UI Mode​",
+          "Updating Playwright​"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:27.762Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      },
+      "expectationErrata": {
+        "date": "2026-12-28",
+        "taskId": "STUDIO-AI-24",
+        "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+        "basis": "直接查看受管参考截图（spec/studio/visual-samples/assets/*-v1.png）确认原期望与参考页实际不符；阈值/公式/资产未改",
+        "changes": [
+          {
+            "field": "expectedTexts",
+            "original": [
+              "Playwright",
+              "Installation",
+              "Documentation",
+              "Getting started"
+            ],
+            "corrected": [
+              "Playwright",
+              "Installation",
+              "Docs",
+              "Getting started"
+            ],
+            "reason": "参考截图顶部导航为 Docs（无 Documentation；R2 SIR 检索 Documentation=0 次）",
+            "referenceScreenshotBasis": "url-playwright-docs-intro-v1.png：顶部导航 Playwright / Docs / MCP / CLI / API"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-antd-table",
+      "name": "Ant Design Table 组件文档页",
+      "kind": "url",
+      "archetype": "crud-list",
+      "sourceType": "url",
+      "source": "Ant Design 文档：https://ant.design/components/table/",
+      "sourceUrl": "https://ant.design/components/table",
+      "license": "MIT (Ant Design，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/ant-design/ant-design/blob/master/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "heading",
+        "table",
+        "button",
+        "pagination",
+        "link"
+      ],
+      "expectedTexts": [
+        "Table",
+        "Basic Usage",
+        "API"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "组件库文档页（表格示例密集）：用于 URL→列表/表格页复刻评测；页面较大，只截首屏 1440×900。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-antd-table-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 87447,
+      "assetSha256": "2d5d2067661788becb0ccf2ab85177bb90e75e48a51a5e66ebb40b7a585df341",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:22:46.759Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://ant.design/components/table",
+        "title": "Table - Ant Design",
+        "h1": "Ant Design",
+        "headings": [
+          "Ant Design",
+          "Table",
+          "When To Use",
+          "How To Use",
+          "Promotion",
+          "Examples",
+          "API",
+          "Using in TypeScript"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:46.738Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      },
+      "expectationErrata": {
+        "date": "2026-12-28",
+        "taskId": "STUDIO-AI-24",
+        "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+        "basis": "直接查看受管参考截图（spec/studio/visual-samples/assets/*-v1.png）确认原期望与参考页实际不符；阈值/公式/资产未改",
+        "changes": [
+          {
+            "field": "expectedComponents",
+            "original": [
+              "page-shell",
+              "header",
+              "sidebar/nav",
+              "heading",
+              "table",
+              "tabs",
+              "button",
+              "pagination",
+              "link"
+            ],
+            "corrected": [
+              "page-shell",
+              "header",
+              "sidebar/nav",
+              "heading",
+              "table",
+              "button",
+              "pagination",
+              "link"
+            ],
+            "reason": "参考页无 tabs 页签控件：顶部为导航菜单 Design / Development / Components / Blog / Resources + 左侧菜单栏",
+            "referenceScreenshotBasis": "url-antd-table-v1.png：顶部导航 Design / Development / Components / Blog / Resources；左侧菜单 Components Overview / General / Layout / Navigation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-element-plus-form",
+      "name": "Element Plus Form 组件文档页",
+      "kind": "url",
+      "archetype": "form",
+      "sourceType": "url",
+      "source": "Element Plus 文档：https://element-plus.org/en-US/component/form.html",
+      "sourceUrl": "https://element-plus.org/en-US/component/form.html",
+      "license": "MIT (Element Plus，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/element-plus/element-plus/blob/dev/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "heading",
+        "form",
+        "input",
+        "select",
+        "switch",
+        "button",
+        "code-block"
+      ],
+      "expectedTexts": [
+        "Form",
+        "Basic Form",
+        "API"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "组件库文档页（表单示例密集）：用于 URL→表单页复刻评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-element-plus-form-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 143165,
+      "assetSha256": "08be5964ec65239055223f59651ae367173ef3871506ccb03fdf636d0c5feeec",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:23:35.318Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://element-plus.org/en-US/component/form.html",
+        "title": "Form | Element Plus",
+        "h1": "Form ​",
+        "headings": [
+          "Form ​",
+          "Basic Form ​",
+          "Inline Form ​",
+          "Alignment ​",
+          "Validation ​",
+          "Custom Validation Rules ​",
+          "Add/Delete Form Item ​",
+          "Number Validate ​"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": true,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:23:35.308Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      },
+      "expectationErrata": {
+        "date": "2026-12-28",
+        "taskId": "STUDIO-AI-24",
+        "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+        "basis": "直接查看受管参考截图（spec/studio/visual-samples/assets/*-v1.png）确认原期望与参考页实际不符；阈值/公式/资产未改",
+        "changes": [
+          {
+            "field": "expectedTexts",
+            "original": [
+              "Form",
+              "Basic usage",
+              "API"
+            ],
+            "corrected": [
+              "Form",
+              "Basic Form",
+              "API"
+            ],
+            "reason": "参考页正文一级小节标题为 Basic Form，右侧 CONTENTS 亦为 Basic Form（无 Basic usage）",
+            "referenceScreenshotBasis": "url-element-plus-form-v1.png：标题 Form，小节 Basic Form，TOC Basic Form"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-element-plus-calendar",
+      "name": "Element Plus Calendar 组件文档页",
+      "kind": "url",
+      "archetype": "calendar",
+      "sourceType": "url",
+      "source": "Element Plus 文档：https://element-plus.org/en-US/component/calendar.html",
+      "sourceUrl": "https://element-plus.org/en-US/component/calendar.html",
+      "license": "MIT (Element Plus，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/element-plus/element-plus/blob/dev/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "heading",
+        "biz-calendar/calendar",
+        "button",
+        "code-block"
+      ],
+      "expectedTexts": [
+        "Calendar",
+        "Basic",
+        "API"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "组件库文档页（日历示例）：用于 URL→日历页复刻评测。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-element-plus-calendar-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 119561,
+      "assetSha256": "296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:24:20.188Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://element-plus.org/en-US/component/calendar.html",
+        "title": "Calendar | Element Plus",
+        "h1": "Calendar ​",
+        "headings": [
+          "Calendar ​",
+          "Basic ​",
+          "Controller Type 2.13.1 ​",
+          "Custom Content ​",
+          "Range ​",
+          "Customize header ​",
+          "Localization ​",
+          "API ​"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": true,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:24:20.179Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      },
+      "expectationErrata": {
+        "date": "2026-12-28",
+        "taskId": "STUDIO-AI-24",
+        "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+        "basis": "直接查看受管参考截图（spec/studio/visual-samples/assets/*-v1.png）确认原期望与参考页实际不符；阈值/公式/资产未改",
+        "changes": [
+          {
+            "field": "expectedTexts",
+            "original": [
+              "Calendar",
+              "Basic usage",
+              "API"
+            ],
+            "corrected": [
+              "Calendar",
+              "Basic",
+              "API"
+            ],
+            "reason": "参考页正文一级小节标题为 Basic，右侧 CONTENTS 亦为 Basic（无 Basic usage）",
+            "referenceScreenshotBasis": "url-element-plus-calendar-v1.png：标题 Calendar，小节 Basic，TOC Basic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-echarts-examples",
+      "name": "Apache ECharts 示例画廊页",
+      "kind": "url",
+      "archetype": "report",
+      "sourceType": "url",
+      "source": "Apache ECharts 示例页：https://echarts.apache.org/examples/en/index.html",
+      "sourceUrl": "https://echarts.apache.org/examples/en/index.html",
+      "license": "Apache-2.0 (Apache ECharts，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/apache/echarts/blob/master/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "grid",
+        "card",
+        "chart(canvas)",
+        "link"
+      ],
+      "expectedTexts": [
+        "Examples",
+        "Line",
+        "Bar",
+        "Pie"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "图表画廊页（canvas 图表列表）：用于 URL→图表页/报表页复刻评测，canvas 图表在 SIR 中需显式标记（见 §4.9）。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-echarts-examples-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 329379,
+      "assetSha256": "979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:24:23.527Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://echarts.apache.org/examples/en/index.html",
+        "title": "Examples - Apache ECharts",
+        "h1": "",
+        "headings": [],
+        "robots": {
+          "allowed": true,
+          "status": 404,
+          "rule": null,
+          "note": "robots.txt unavailable -> allow"
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:24:23.522Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 404,
+        "rule": null,
+        "note": "robots.txt unavailable -> allow"
+      }
+    },
+    {
+      "id": "url-bootstrap-dashboard",
+      "name": "Bootstrap Dashboard 示例页",
+      "kind": "url",
+      "archetype": "dashboard",
+      "sourceType": "url",
+      "source": "Bootstrap 示例页：https://getbootstrap.com/docs/5.3/examples/dashboard/",
+      "sourceUrl": "https://getbootstrap.com/docs/5.3/examples/dashboard/",
+      "license": "MIT (Bootstrap 代码) / CC-BY-3.0 (文档)，仅作只读评测参考",
+      "licenseUrl": "https://github.com/twbs/bootstrap/blob/main/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "sidebar/nav",
+        "header",
+        "stats-row",
+        "card",
+        "chart(canvas/svg)",
+        "table",
+        "link"
+      ],
+      "expectedTexts": [
+        "Dashboard",
+        "Share",
+        "Export",
+        "This week"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "后台仪表盘示例页：侧栏 + 顶栏 + 统计卡 + 图表 + 表格，是 URL 复刻的高价值样本；仅内部评测用途。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [
+        "line"
+      ],
+      "assetPath": "assets/url-bootstrap-dashboard-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 65341,
+      "assetSha256": "47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T12:24:28.065Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://getbootstrap.com/docs/5.3/examples/dashboard/",
+        "title": "Dashboard Template · Bootstrap v5.3",
+        "h1": "Dashboard",
+        "headings": [
+          "Dashboard",
+          "Section title"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:24:28.059Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      },
+      "expectationErrata": {
+        "date": "2026-12-28",
+        "taskId": "STUDIO-AI-24",
+        "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+        "basis": "直接查看受管参考截图（spec/studio/visual-samples/assets/*-v1.png）确认原期望与参考页实际不符；阈值/公式/资产未改",
+        "changes": [
+          {
+            "field": "expectedTexts",
+            "original": [
+              "Dashboard",
+              "Overview",
+              "Weekly",
+              "Monthly"
+            ],
+            "corrected": [
+              "Dashboard",
+              "Share",
+              "Export",
+              "This week"
+            ],
+            "reason": "参考页无 Overview/Weekly/Monthly；可见文字为 Dashboard、Share、Export、This week（顶部操作区）",
+            "referenceScreenshotBasis": "url-bootstrap-dashboard-v1.png：标题 Dashboard，右上按钮 Share / Export / This week，侧栏 Orders/Products/..."
+          },
+          {
+            "field": "expectedChartTypes",
+            "original": [],
+            "corrected": [
+              "line"
+            ],
+            "reason": "参考截图主区明确为折线图（7 点折线，x 轴 Sunday…Saturday，y 轴 12,000–26,000）；原 expectedChartTypes 为空数组",
+            "referenceScreenshotBasis": "url-bootstrap-dashboard-v1.png：主区蓝色折线图"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-mui-text-field",
+      "name": "MUI TextField 组件文档页",
+      "kind": "url",
+      "archetype": "form",
+      "sourceType": "url",
+      "source": "Material UI 文档：https://mui.com/material-ui/react-text-field/",
+      "sourceUrl": "https://mui.com/material-ui/react-text-field/",
+      "license": "MIT (Material UI / MUI 开源项目，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/mui/material-ui/blob/master/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "sidebar/toc",
+        "heading",
+        "text",
+        "input",
+        "button",
+        "code-block",
+        "link"
+      ],
+      "expectedTexts": [
+        "Text Field",
+        "Basic TextField",
+        "Outlined",
+        "Filled",
+        "Standard",
+        "CONTENTS"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "组件库文档页（输入/表单控件示例密集，首屏可见 Outlined/Filled/Standard 输入框与代码块）：用于 URL→表单页复刻评测；仅内部评测用途。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-mui-text-field-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 124057,
+      "assetSha256": "1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T15:23:49.231Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://mui.com/material-ui/react-text-field/",
+        "title": "React Text Field component - Material UI",
+        "h1": "Text Field",
+        "headings": [
+          "Text Field",
+          "Basic TextField",
+          "Form props",
+          "Controlling the HTML input",
+          "Validation",
+          "Multiline",
+          "Select",
+          "Icons"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T15:23:49.231Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      }
+    },
+    {
+      "id": "url-chakra-table",
+      "name": "Chakra UI Table 组件文档页",
+      "kind": "url",
+      "archetype": "crud-list",
+      "sourceType": "url",
+      "source": "Chakra UI 文档：https://chakra-ui.com/docs/components/table",
+      "sourceUrl": "https://chakra-ui.com/docs/components/table",
+      "license": "MIT (Chakra UI 开源项目，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/chakra-ui/chakra-ui/blob/main/LICENSE",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "sidebar/toc",
+        "heading",
+        "text",
+        "table",
+        "button",
+        "code-block",
+        "link"
+      ],
+      "expectedTexts": [
+        "Table",
+        "Used to display data in a tabular format.",
+        "Product",
+        "Category",
+        "Price",
+        "Laptop",
+        "Preview"
+      ],
+      "fixtureRef": "fx-url-1440-light",
+      "notes": "组件库文档页（表格示例在首屏可见，含 Product/Category/Price 数据行）：用于 URL→列表/表格页复刻评测；仅内部评测用途。",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedChartTypes": [],
+      "assetPath": "assets/url-chakra-table-v1.png",
+      "assetType": "screenshot-png",
+      "assetVersion": "v1",
+      "assetBytes": 146900,
+      "assetSha256": "f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureStatus": "captured",
+      "capturedAt": "2026-12-27T15:23:54.782Z",
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://chakra-ui.com/docs/components/table",
+        "title": "Table | Chakra UI",
+        "h1": "Table",
+        "headings": [
+          "Table",
+          "Usage",
+          "Examples",
+          "Products",
+          "Props",
+          "Explorer",
+          "Component Anatomy"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T15:23:54.782Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      }
+    }
+  ],
+  "errata": [
+    {
+      "date": "2026-12-28",
+      "taskId": "STUDIO-AI-24",
+      "kind": "url-expectation-corrective-errata",
+      "approvalBasis": "用户 2026-12-28 指令「全部全自动完成不要停下来问我」——授权集成者按有证据勘误自动执行；原值保留在 samples[*].expectationErrata.changes",
+      "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+      "scope": "仅期望清单（expectedTexts / expectedComponents / expectedChartTypes）；阈值 / 公式 / 夹具 / 样本资产不变",
+      "sampleCount": 6
+    }
+  ]
+}

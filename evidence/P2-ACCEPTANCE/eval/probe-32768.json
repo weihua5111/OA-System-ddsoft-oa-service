@@ -1,0 +1,233 @@
+{
+  "schemaVersion" : "studio.ai.generation-prototypes.eval/v1",
+  "taskId" : "P2-ACCEPTANCE",
+  "status" : "COMPLETED",
+  "generatedAt" : "2026-12-28T01:18:17.078521900+08:00",
+  "generator" : "evidence/P2-ACCEPTANCE/eval/GenerationPrototypeEvalRunner.java",
+  "gateway" : {
+    "capability" : "chat",
+    "endpointCode" : "chat-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "baseUrl" : "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "apiKeyRef" : "env://WORKAI_AI_API_KEY",
+    "endpointStatus" : "ACTIVE",
+    "note" : "单个 ACTIVE chat 端点，经真实 ModelGatewayStudioGenerationModelAdapter/WorkAiModelGatewayAdapter/OpenAiCompatibleLlmGateway；密钥不打印不落盘"
+  },
+  "prototypeSet" : {
+    "source" : "规划文档 §3.1 12 类页面原型示例指令",
+    "tenantId" : "000000",
+    "testProjectId" : 990001,
+    "targetType" : "NEW_PAGE",
+    "maxOutputTokensRequested" : 32768,
+    "onlyFilter" : "p07-form,p10-kanban",
+    "persistenceMode" : "in-memory repository + local draft stub（不写 DB / 不走 Action Gateway）"
+  },
+  "prototypes" : [ {
+    "id" : "p07-form",
+    "name" : "新建/编辑表单",
+    "prompt" : "生成员工入职登记表单：3 分组，必填校验，选择‘是否有试用期’后显示试用期字段",
+    "runId" : "772cde36-ed6e-4eaf-b4de-7fca169436a7",
+    "passed" : true,
+    "status" : "SUCCEEDED",
+    "errorCode" : null,
+    "draftId" : 9001,
+    "repairCount" : 1,
+    "modelCalls" : 2,
+    "durationMs" : 56504,
+    "promptTokens" : 13179,
+    "completionTokens" : 12156,
+    "nodeCount" : 30,
+    "pageCount" : 1,
+    "events" : [ "run_started", "plan", "delta", "validation", "repair", "delta", "section", "validation", "diff", "draft", "done" ],
+    "promptMeta" : {
+      "systemPromptSource" : "versioned+context",
+      "contextTotalChars" : 8995,
+      "contextWithinBudget" : true,
+      "jsonConstraintInjected" : true,
+      "templates" : {
+        "system" : {
+          "id" : "studio.generation.system",
+          "version" : "v1",
+          "shortSha" : "53b301e5"
+        },
+        "user" : {
+          "id" : "studio.generation.user",
+          "version" : "v1",
+          "shortSha" : "830af8ad"
+        },
+        "repair" : {
+          "id" : "studio.generation.repair",
+          "version" : "v1",
+          "shortSha" : "e35a6f7d"
+        },
+        "jsonConstraint" : {
+          "id" : "studio.generation.json-constraint",
+          "version" : "v1",
+          "shortSha" : "d238614f"
+        }
+      }
+    },
+    "budget" : null,
+    "passedChecks" : 12,
+    "totalChecks" : 12,
+    "checks" : [ {
+      "name" : "runExecuted",
+      "pass" : true,
+      "detail" : "run returned"
+    }, {
+      "name" : "runSucceeded",
+      "pass" : true,
+      "detail" : "status=SUCCEEDED errorCode=null"
+    }, {
+      "name" : "draftCreatedForPreview",
+      "pass" : true,
+      "detail" : "draftId=9001"
+    }, {
+      "name" : "draftPreviewValid",
+      "pass" : true,
+      "detail" : "pages=1 nodes=30"
+    }, {
+      "name" : "validationPassed",
+      "pass" : true,
+      "detail" : "nodeCount=30 pageCount=1"
+    }, {
+      "name" : "repairWithinLimit",
+      "pass" : true,
+      "detail" : "repairCount=1"
+    }, {
+      "name" : "sseEventOrderV2",
+      "pass" : true,
+      "detail" : "events=[run_started, plan, delta, validation, repair, delta, section, validation, diff, draft, done]"
+    }, {
+      "name" : "contextWiringActive",
+      "pass" : true,
+      "detail" : "versioned+context"
+    }, {
+      "name" : "promptVersionedTemplate",
+      "pass" : true,
+      "detail" : "system=studio.generation.system"
+    }, {
+      "name" : "jsonConstraintInjected",
+      "pass" : true,
+      "detail" : "jsonConstraintInjected=true"
+    }, {
+      "name" : "modelCallRecorded",
+      "pass" : true,
+      "detail" : "modelCalls=2"
+    }, {
+      "name" : "tokensTracked",
+      "pass" : true,
+      "detail" : "promptTokens=13179 completionTokens=12156"
+    } ]
+  }, {
+    "id" : "p10-kanban",
+    "name" : "看板/任务板",
+    "prompt" : "生成项目看板：三列拖拽看板 + 任务卡片 + 筛选",
+    "runId" : "9cb8619a-75f9-4d60-8770-0b00fc4d767c",
+    "passed" : true,
+    "status" : "SUCCEEDED",
+    "errorCode" : null,
+    "draftId" : 9002,
+    "repairCount" : 1,
+    "modelCalls" : 2,
+    "durationMs" : 136724,
+    "promptTokens" : 15283,
+    "completionTokens" : 33000,
+    "nodeCount" : 77,
+    "pageCount" : 2,
+    "events" : [ "run_started", "plan", "delta", "validation", "repair", "delta", "section", "validation", "diff", "draft", "done" ],
+    "promptMeta" : {
+      "systemPromptSource" : "versioned+context",
+      "contextTotalChars" : 8780,
+      "contextWithinBudget" : true,
+      "jsonConstraintInjected" : true,
+      "templates" : {
+        "system" : {
+          "id" : "studio.generation.system",
+          "version" : "v1",
+          "shortSha" : "53b301e5"
+        },
+        "user" : {
+          "id" : "studio.generation.user",
+          "version" : "v1",
+          "shortSha" : "830af8ad"
+        },
+        "repair" : {
+          "id" : "studio.generation.repair",
+          "version" : "v1",
+          "shortSha" : "e35a6f7d"
+        },
+        "jsonConstraint" : {
+          "id" : "studio.generation.json-constraint",
+          "version" : "v1",
+          "shortSha" : "d238614f"
+        }
+      }
+    },
+    "budget" : null,
+    "passedChecks" : 12,
+    "totalChecks" : 12,
+    "checks" : [ {
+      "name" : "runExecuted",
+      "pass" : true,
+      "detail" : "run returned"
+    }, {
+      "name" : "runSucceeded",
+      "pass" : true,
+      "detail" : "status=SUCCEEDED errorCode=null"
+    }, {
+      "name" : "draftCreatedForPreview",
+      "pass" : true,
+      "detail" : "draftId=9002"
+    }, {
+      "name" : "draftPreviewValid",
+      "pass" : true,
+      "detail" : "pages=2 nodes=77"
+    }, {
+      "name" : "validationPassed",
+      "pass" : true,
+      "detail" : "nodeCount=77 pageCount=2"
+    }, {
+      "name" : "repairWithinLimit",
+      "pass" : true,
+      "detail" : "repairCount=1"
+    }, {
+      "name" : "sseEventOrderV2",
+      "pass" : true,
+      "detail" : "events=[run_started, plan, delta, validation, repair, delta, section, validation, diff, draft, done]"
+    }, {
+      "name" : "contextWiringActive",
+      "pass" : true,
+      "detail" : "versioned+context"
+    }, {
+      "name" : "promptVersionedTemplate",
+      "pass" : true,
+      "detail" : "system=studio.generation.system"
+    }, {
+      "name" : "jsonConstraintInjected",
+      "pass" : true,
+      "detail" : "jsonConstraintInjected=true"
+    }, {
+      "name" : "modelCallRecorded",
+      "pass" : true,
+      "detail" : "modelCalls=2"
+    }, {
+      "name" : "tokensTracked",
+      "pass" : true,
+      "detail" : "promptTokens=15283 completionTokens=33000"
+    } ]
+  } ],
+  "aggregate" : {
+    "totalPrototypes" : 2,
+    "passedPrototypes" : 2,
+    "failedPrototypes" : [ ],
+    "totalChecks" : 24,
+    "passedChecks" : 24,
+    "allChecksPassed" : true,
+    "modelCalls" : 4,
+    "promptTokens" : 28462,
+    "completionTokens" : 45156,
+    "totalRepairRounds" : 2
+  },
+  "limitations" : [ "草稿服务与仓储为本地替身（返回 DRAFT 草稿与 previewJson；未写 studio_ai_draft / studio_project / studio_page 表、未走 Action Gateway apply）", "未对运行中的 Spring 服务做真实 HTTP + PostgreSQL 端到端（评测使用内存仓储，DB 计数前后核对由 P2 集成者在真实库单独执行）", "12 条指令为规划文档 §3.1 的示例指令（每类 1 条，非 Golden Set 全量 ≥200 条）；真实模型输出受温度 0.2 与上游影响", "仓库测试集禁止真实 LLM 调用，本 runner 仅作为 evidence 目录下的离线评测入口，不进入 maven 测试" ]
+}

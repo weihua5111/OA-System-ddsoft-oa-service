@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.image.sort output schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "carouselId": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "imageCount": {
+      "type": "integer"
+    },
+    "sorted": {
+      "type": "boolean"
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "projectionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "sorted"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,174 @@
+{
+  "startedAt": "2026-12-27T19:47:07.230Z",
+  "projectId": "2136374347903791105",
+  "steps": [
+    {
+      "at": "2026-12-27T19:47:12.688Z",
+      "name": "theme-toggle",
+      "t0": {
+        "theme": "dark",
+        "bg": "rgb(30, 30, 30)",
+        "workbenchBg": "rgba(0, 0, 0, 0)"
+      },
+      "t1": {
+        "theme": "light",
+        "bg": "rgb(255, 255, 255)",
+        "workbenchBg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "at": "2026-12-27T19:47:16.287Z",
+      "name": "fe05-generate-clicked"
+    },
+    {
+      "at": "2026-12-27T19:47:18.358Z",
+      "name": "fe05-draft-state",
+      "draftReady": true,
+      "genState": {
+        "stageText": "生成完成",
+        "runError": "",
+        "applyAll": true,
+        "applyDisabled": false,
+        "diffText": "差异与确认元素级补丁（patch）新增 0更新 1删除 0 变更后节点 3 · 原有节点 3更新： tx_g2hsj3k6b 全选区块  清空选择 已选 0/1 确认应用（接受全部）  应用所选区块（0/1）  放弃",
+        "highlightCount": 1,
+        "highlightIds": [
+          "tx_g2hsj3k6b"
+        ],
+        "sandboxText": "沙箱预览（只读 · 未保存）草稿预览新增更新删除未变1440×900矩形矩形选区修改成功 可逐块应用区块（0/1） text · 文本"
+      }
+    },
+    {
+      "at": "2026-12-27T19:47:24.260Z",
+      "name": "fe05-applied",
+      "appliedSuccess": true,
+      "afterApply": {
+        "count": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "选区修改成功"
+      }
+    },
+    {
+      "at": "2026-12-27T19:47:28.103Z",
+      "name": "fe05-rolled-back",
+      "rolledBack": true,
+      "afterRollback": {
+        "count": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "text": "文字内容"
+      }
+    }
+  ],
+  "assertions": {
+    "themeInitial": {
+      "theme": "dark",
+      "bg": "rgb(30, 30, 30)",
+      "workbenchBg": "rgba(0, 0, 0, 0)"
+    },
+    "themeAfterToggle": {
+      "theme": "light",
+      "bg": "rgb(255, 255, 255)",
+      "workbenchBg": "rgba(0, 0, 0, 0)"
+    },
+    "themeActuallyChanged": true,
+    "themeRestored": true,
+    "entryHiddenWithoutSelection": true,
+    "selectionEntryVisible": true,
+    "selectionEntryAria": "用 AI 修改选中节点",
+    "entryFocusable": true,
+    "promptFocusedAfterSelectionRequest": false,
+    "draftReady": true,
+    "generationState": {
+      "stageText": "生成完成",
+      "runError": "",
+      "applyAll": true,
+      "applyDisabled": false,
+      "diffText": "差异与确认元素级补丁（patch）新增 0更新 1删除 0 变更后节点 3 · 原有节点 3更新： tx_g2hsj3k6b 全选区块  清空选择 已选 0/1 确认应用（接受全部）  应用所选区块（0/1）  放弃",
+      "highlightCount": 1,
+      "highlightIds": [
+        "tx_g2hsj3k6b"
+      ],
+      "sandboxText": "沙箱预览（只读 · 未保存）草稿预览新增更新删除未变1440×900矩形矩形选区修改成功 可逐块应用区块（0/1） text · 文本"
+    },
+    "hitlShownForApply": true,
+    "appliedSuccess": true,
+    "afterApplyCanvas": {
+      "count": 3,
+      "ids": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "text": "选区修改成功"
+    },
+    "hitlShownForRollback": true,
+    "rollbackSuccess": true,
+    "afterRollbackCanvas": {
+      "count": 3,
+      "ids": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "text": "文字内容"
+    },
+    "invokeActions": [
+      "studio.ai.draft.apply",
+      "studio.ai.draft.apply",
+      "studio.ai.draft.rollback",
+      "studio.ai.draft.rollback"
+    ],
+    "externalPreference429": {
+      "console": [],
+      "http": []
+    },
+    "p3ConsoleErrors": [],
+    "p3HttpErrors": [],
+    "pageErrorsCount": 0
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "requests": {
+    "actionInvoke": [
+      {
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.apply\",\"args\":{\"draftId\":\"27\",\"versionLabel\":\"AI 应用：人工确认\",\"revision\":10},\"requestKey\":\"ui-studio.ai.draft.apply-9dd52cca-9473-47d5-a2bd-4303c5418dea\"}"
+      },
+      {
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.apply\",\"args\":{\"draftId\":\"27\",\"versionLabel\":\"AI 应用：人工确认\",\"revision\":10},\"requestKey\":\"ui-studio.ai.draft.apply-9dd52cca-9473-47d5-a2bd-4303c5418dea\",\"confirmCode\":\"HITL-0e2c83d1f4d24ea6f189\"}"
+      },
+      {
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.rollback\",\"args\":{\"draftId\":\"27\"},\"requestKey\":\"ui-studio.ai.draft.rollback-639d183f-5041-4880-9417-3ff3826385d8\"}"
+      },
+      {
+        "method": "POST",
+        "url": "/dev-api/action/invoke",
+        "body": "{\"caller\":\"classic\",\"action\":\"studio.ai.draft.rollback\",\"args\":{\"draftId\":\"27\"},\"requestKey\":\"ui-studio.ai.draft.rollback-639d183f-5041-4880-9417-3ff3826385d8\",\"confirmCode\":\"HITL-589ffa57ce53038b1109\"}"
+      }
+    ]
+  },
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/theme-workbench-dark.png",
+    "D:/dev/.tmp-fe-p3/shots/theme-workbench-light.png",
+    "D:/dev/.tmp-fe-p3/shots/fe05-selection-entry.png",
+    "D:/dev/.tmp-fe-p3/shots/fe05-draft-dark.png",
+    "D:/dev/.tmp-fe-p3/shots/fe05-draft-light.png",
+    "D:/dev/.tmp-fe-p3/shots/fe05-applied.png",
+    "D:/dev/.tmp-fe-p3/shots/fe05-rolled-back.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-27T19:47:28.103Z"
+}

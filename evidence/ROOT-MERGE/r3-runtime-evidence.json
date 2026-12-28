@@ -1,0 +1,1803 @@
+{
+  "startedAt": "2026-12-28T13:20:58+08:00",
+  "base": "http://127.0.0.1:8083",
+  "runTag": "1228132058",
+  "runHex": "5946b6",
+  "adminLogin": "ok",
+  "manifest": {
+    "http": 200,
+    "total": "420",
+    "expectedIntents": 69,
+    "missing": [],
+    "sample": {
+      "app.list": {
+        "action": "app.list",
+        "version": "1.0.0",
+        "object_type": "App",
+        "display_name": "查询应用目录",
+        "business_definition": "按应用名称/分类/显示状态筛选查询全局应用目录 fe_app（与 /sys/form/app/list 同源，委派 AppService.findList），只读无副作用",
+        "capability_type": "QUERY",
+        "risk": "L0",
+        "requires_confirmation": false,
+        "requires_human_approval": false,
+        "preconditions": [
+          "tenant context present",
+          "subject authenticated",
+          "permission: sys:app:edit"
+        ],
+        "effects": [
+          "read-only, no state mutation"
+        ],
+        "dry_run": false,
+        "dry_run_reason": "只读查询无副作用，无需预演",
+        "audience": [
+          "app_admin"
+        ],
+        "permissions": [
+          "sys:app:edit"
+        ],
+        "data_scope": "global_catalog",
+        "input_schema": "spec/schema/action/app.list.input.json",
+        "output_schema": "spec/schema/action/app.list.output.json",
+        "idempotency": {
+          "strategy": "none",
+          "ttl_seconds": "300"
+        },
+        "slo": {
+          "p95_ms": "300",
+          "p99_ms": "1000",
+          "availability": "99.99%"
+        },
+        "events": [],
+        "audit": {
+          "required": true,
+          "include_diff": false,
+          "pii_fields": []
+        },
+        "agent_allowed": true
+      },
+      "settings.config.save": {
+        "action": "settings.config.save",
+        "version": "1.0.0",
+        "object_type": "UserConfig",
+        "display_name": "保存当前用户个人配置项",
+        "business_definition": "按配置类型（configType，白名单内）整份覆盖保存当前登录用户自己的基础设置配置项到 system_user_config，仅允许操作本人配置（禁止指定 userId），内容不超过 1MB；幂等键 requestKey，同事务写 Outbox 事件 UserConfigSaved（payload 只记录内容摘要与长度，不落配置原文）",
+        "capability_type": "COMMAND",
+        "risk": "L2",
+        "requires_confirmation": true,
+        "requires_human_approval": false,
+        "preconditions": [
+          "tenant context present",
+          "subject authenticated",
+          "self-only: resource.userId == subject.userId",
+          "permission: system:user-config:save"
+        ],
+        "effects": [
+          "UserConfig state mutated by settings.config.save",
+          "emit UserConfigSaved"
+        ],
+        "dry_run": true,
+        "dry_run_reason": "写操作支持 dry-run 预演，不落库不写 Outbox",
+        "audience": [
+          "end_user"
+        ],
+        "permissions": [
+          "system:user-config:save"
+        ],
+        "data_scope": "tenant_and_self",
+        "input_schema": "spec/schema/action/settings.config.save.input.json",
+        "output_schema": "spec/schema/action/settings.config.save.output.json",
+        "idempotency": {
+          "strategy": "request_key",
+          "ttl_seconds": "86400"
+        },
+        "slo": {
+          "p95_ms": "500",
+          "p99_ms": "1500",
+          "availability": "99.99%"
+        },
+        "events": [
+          "UserConfigSaved"
+        ],
+        "audit": {
+          "required": true,
+          "include_diff": true,
+          "pii_fields": [
+            "configContent"
+          ]
+        },
+        "agent_allowed": true
+      },
+      "org.user.search": {
+        "action": "org.user.search",
+        "version": "1.0.0",
+        "object_type": "User",
+        "display_name": "查询员工",
+        "business_definition": "按姓名、账号或手机号在通讯录中查找员工（返回用户ID、姓名、部门与脱敏手机号）",
+        "capability_type": "QUERY",
+        "risk": "L0",
+        "requires_confirmation": false,
+        "requires_human_approval": false,
+        "preconditions": [
+          "tenant context present",
+          "subject authenticated",
+          "permission: system:user:list"
+        ],
+        "effects": [
+          "read-only, no state mutation"
+        ],
+        "dry_run": false,
+        "audience": [
+          "org_admin"
+        ],
+        "permissions": [
+          "system:user:list"
+        ],
+        "data_scope": "tenant",
+        "input_schema": "spec/schema/action/org.user.search.input.json",
+        "output_schema": "spec/schema/action/org.user.search.output.json",
+        "idempotency": {
+          "strategy": "none",
+          "ttl_seconds": "300"
+        },
+        "slo": {
+          "p95_ms": "300",
+          "p99_ms": "1000",
+          "availability": "99.99%"
+        },
+        "events": [],
+        "audit": {
+          "required": true,
+          "include_diff": false,
+          "pii_fields": []
+        },
+        "agent_allowed": true,
+        "dry_run_reason": "只读查询无副作用，无需预演"
+      },
+      "org.dept.list": {
+        "action": "org.dept.list",
+        "version": "1.0.0",
+        "object_type": "Dept",
+        "display_name": "查询部门",
+        "business_definition": "查询当前租户的组织部门列表（部门ID、上级部门、名称、编码、负责人）",
+        "capability_type": "QUERY",
+        "risk": "L0",
+        "requires_confirmation": false,
+        "requires_human_approval": false,
+        "preconditions": [
+          "tenant context present",
+          "subject authenticated",
+          "permission: system:dept:list"
+        ],
+        "effects": [
+          "read-only, no state mutation"
+        ],
+        "dry_run": false,
+        "audience": [
+          "org_admin"
+        ],
+        "permissions": [
+          "system:dept:list"
+        ],
+        "data_scope": "tenant",
+        "input_schema": "spec/schema/action/org.dept.list.input.json",
+        "output_schema": "spec/schema/action/org.dept.list.output.json",
+        "idempotency": {
+          "strategy": "none",
+          "ttl_seconds": "300"
+        },
+        "slo": {
+          "p95_ms": "300",
+          "p99_ms": "1000",
+          "availability": "99.99%"
+        },
+        "events": [],
+        "audit": {
+          "required": true,
+          "include_diff": false,
+          "pii_fields": []
+        },
+        "agent_allowed": true,
+        "dry_run_reason": "只读查询无副作用，无需预演"
+      },
+      "menu.node.save": {
+        "action": "menu.node.save",
+        "version": "1.0.0",
+        "object_type": "MenuNode",
+        "display_name": "保存菜单节点",
+        "business_definition": "新增（menuId/id 为空）或修改既有菜单节点：写 sys_menu 主字段（menuName/parentId/type/sort/path/component/perms/isFrame/isCache/menuType/visible/status/icon/href/isShow 等）并 upsert sys_menu_extend 扩展行（ext_data 合并 popup/badge/verify 等扩展字段）；控制器侧保留菜单名称/权限标识唯一性与父子节点合法性校验并失效菜单缓存；同事务向 ai_outbox_event 追加 MenuNodeSaved 事件（含 oldTypeId/typeId 供跨菜单套缓存失效）；领域层写权限校验 system:menu:add 或 system:menu:edit。",
+        "capability_type": "COMMAND",
+        "preconditions": [
+          "tenant context present",
+          "subject authenticated",
+          "permission: system:menu:add or system:menu:edit",
+          "menuName/name 非空",
+          "menuName 同级唯一、perms 全局唯一（admin 控制器路径）",
+          "更新时 menuId 对应节点存在"
+        ],
+        "effects": [
+          "MenuNode state mutated by menu.node.save",
+          "sys_menu_extend row upserted",
+          "emit MenuNodeSaved"
+        ],
+        "dry_run": true,
+        "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+        "audience": [
+          "business_admin",
+          "system_admin"
+        ],
+        "risk": "L2",
+        "requires_confirmation": true,
+        "requires_human_approval": false,
+        "permissions": [
+          "system:menu:add",
+          "system:menu:edit"
+        ],
+        "data_scope": "tenant_and_visible_scope",
+        "input_schema": "spec/schema/action/menu.node.save.input.json",
+        "output_schema": "spec/schema/action/menu.node.save.output.json",
+        "idempotency": {
+          "strategy": "request_key",
+          "ttl_seconds": "86400"
+        },
+        "slo": {
+          "p95_ms": "500",
+          "p99_ms": "1500",
+          "availability": "99.99%"
+        },
+        "events": [
+          "MenuNodeSaved"
+        ],
+        "audit": {
+          "required": true,
+          "include_diff": true,
+          "pii_fields": []
+        },
+        "agent_allowed": true
+      }
+    }
+  },
+  "dbMigration": {
+    "flywayTop": [
+      {
+        "version": "20270216.03",
+        "description": "admin modules permissions",
+        "success": true,
+        "installed_on": "2026-12-28T11:35:21.605721"
+      },
+      {
+        "version": "20270216.02",
+        "description": "im ai workspace permissions",
+        "success": true,
+        "installed_on": "2026-12-28T08:40:13.923049"
+      },
+      {
+        "version": "20270216.01",
+        "description": "im ai workspace",
+        "success": true,
+        "installed_on": "2026-12-28T02:44:29.567308"
+      },
+      {
+        "version": "20270215.01",
+        "description": "im session seq",
+        "success": true,
+        "installed_on": "2026-12-28T02:44:29.540325"
+      }
+    ],
+    "newMenuRows": [
+      {
+        "menu_id": 1992000000000009201,
+        "perms": "sys:app:add"
+      },
+      {
+        "menu_id": 1992000000000009202,
+        "perms": "sys:app:edit"
+      },
+      {
+        "menu_id": 1992000000000009203,
+        "perms": "sys:app:remove"
+      },
+      {
+        "menu_id": 1992000000000009204,
+        "perms": "sys:appClassify:add"
+      },
+      {
+        "menu_id": 1992000000000009205,
+        "perms": "sys:appClassify:remove"
+      },
+      {
+        "menu_id": 1992000000000009206,
+        "perms": "system:user-config:query"
+      },
+      {
+        "menu_id": 1992000000000009207,
+        "perms": "system:user-config:save"
+      }
+    ],
+    "roleMenuGrants": [
+      {
+        "role_id": 1,
+        "role_key": "superadmin",
+        "cnt": 7
+      },
+      {
+        "role_id": 3,
+        "role_key": "test1",
+        "cnt": 7
+      },
+      {
+        "role_id": 4,
+        "role_key": "test2",
+        "cnt": 7
+      },
+      {
+        "role_id": 5,
+        "role_key": "fde_team",
+        "cnt": 7
+      }
+    ]
+  },
+  "probes": {
+    "role3Probe": {
+      "userName": "r3probe_5946b6",
+      "userId": 2137418512271904770,
+      "created": true,
+      "loginOk": true,
+      "roles": [
+        {
+          "role_id": 3,
+          "role_key": "test1"
+        }
+      ]
+    },
+    "rolelessProbe": {
+      "userName": "r3nr_5946b6",
+      "userId": 2137418513370812418,
+      "created": true,
+      "loginOk": true
+    },
+    "admin": {
+      "note": "admin 登录成功，token 不落盘"
+    }
+  },
+  "nonSuperAdmin": [
+    {
+      "name": "role3_app_list_allowed",
+      "action": "app.list",
+      "expected": "success",
+      "http": 200,
+      "code": 200,
+      "status": "SUCCESS",
+      "gatewayCode": null,
+      "passed": true
+    },
+    {
+      "name": "role3_settings_list_allowed",
+      "action": "settings.config.list",
+      "expected": "success",
+      "http": 200,
+      "code": 200,
+      "status": "SUCCESS",
+      "gatewayCode": null,
+      "passed": true
+    },
+    {
+      "name": "role3_settings_get_allowed",
+      "action": "settings.config.get",
+      "expected": "success",
+      "http": 200,
+      "code": 200,
+      "status": "SUCCESS",
+      "gatewayCode": null,
+      "passed": true
+    },
+    {
+      "name": "role3_org_user_search_allowed",
+      "action": "org.user.search",
+      "expected": "success",
+      "http": 200,
+      "code": 200,
+      "status": "SUCCESS",
+      "gatewayCode": null,
+      "passed": true
+    },
+    {
+      "name": "role3_org_dept_list_allowed",
+      "action": "org.dept.list",
+      "expected": "success",
+      "http": 200,
+      "code": 200,
+      "status": "SUCCESS",
+      "gatewayCode": null,
+      "passed": true
+    },
+    {
+      "name": "role3_settings_save_pending_then_reject",
+      "action": "settings.config.save",
+      "expected": "pending",
+      "http": 200,
+      "code": 200,
+      "status": "PENDING_CONFIRMATION",
+      "gatewayCode": null,
+      "passed": true,
+      "hitlId": "790",
+      "rejectState": "REJECTED",
+      "rejectHttp": 200
+    },
+    {
+      "name": "roleless_app_list_denied",
+      "action": "app.list",
+      "expected": "denied",
+      "http": 403,
+      "code": 403,
+      "status": null,
+      "gatewayCode": null,
+      "passed": true
+    },
+    {
+      "name": "roleless_settings_list_denied",
+      "action": "settings.config.list",
+      "expected": "denied",
+      "http": 403,
+      "code": 403,
+      "status": null,
+      "gatewayCode": null,
+      "passed": true
+    }
+  ],
+  "multiPermissionAnyOf": {
+    "roleCreate": {
+      "http": 200,
+      "code": 200,
+      "roleId": 2137418520098476033,
+      "menuIds": {
+        "system:menu:edit": 1015,
+        "system:action:invoke": 1992000000000009001
+      }
+    },
+    "probeCreated": true,
+    "menuNodeSaveAsSecondPermOnly": {
+      "http": 200,
+      "code": 200,
+      "status": "PENDING_CONFIRMATION",
+      "gatewayCode": null,
+      "passed": true
+    },
+    "rejectState": "REJECTED",
+    "menuNodeSaveAsRolelessDenied": {
+      "http": 403,
+      "code": 403,
+      "status": null,
+      "gatewayCode": null,
+      "passed": true
+    },
+    "userCleanup": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功"
+    },
+    "roleCleanup": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功"
+    }
+  },
+  "readClosure": {
+    "total": 21,
+    "passed": 21,
+    "records": [
+      {
+        "action": "app.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 69.882,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 28,
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "pageNum",
+          "pageSize",
+          "sourceRefs",
+          "success"
+        ]
+      },
+      {
+        "action": "app.classify.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 42.753,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 9,
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "sourceRefs",
+          "success"
+        ]
+      },
+      {
+        "action": "app.detail",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 49.916,
+        "passed": true,
+        "rowKey": null,
+        "rowCount": null,
+        "resultKeys": [
+          "dataReady",
+          "item",
+          "notice",
+          "sourceRefs",
+          "success"
+        ]
+      },
+      {
+        "action": "org.user.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 40.344,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 5,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "org.user.detail",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 44.518,
+        "passed": true,
+        "rowKey": null,
+        "rowCount": null,
+        "resultKeys": [
+          "deptId",
+          "deptName",
+          "nickName",
+          "phone",
+          "status",
+          "userId",
+          "userName"
+        ]
+      },
+      {
+        "action": "org.user.search",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 32.875,
+        "passed": true,
+        "rowKey": "users",
+        "rowCount": 1,
+        "resultKeys": [
+          "count",
+          "users"
+        ]
+      },
+      {
+        "action": "org.user.role.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 33.354,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 1,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "org.dept.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 33.437,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 5,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "org.tree.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 34.528,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 1,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "org.dept.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 36.782,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 5,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "platform.tenant.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 37.504,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 1,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "platform.quota.get",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 74.369,
+        "passed": true,
+        "rowKey": null,
+        "rowCount": null,
+        "resultKeys": [
+          "maxStorageMb",
+          "maxUsers",
+          "monthlyAiTokens",
+          "persisted",
+          "rateLimitPerMinute",
+          "tenantId",
+          "updateTime"
+        ]
+      },
+      {
+        "action": "org.position.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 57.97,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 4,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "org.post.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 36.306,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 4,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "menu.type.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 81.478,
+        "passed": true,
+        "rowKey": "types",
+        "rowCount": 6,
+        "resultKeys": [
+          "count",
+          "types"
+        ]
+      },
+      {
+        "action": "menu.node.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 388.576,
+        "passed": true,
+        "rowKey": "menuList",
+        "rowCount": 1778,
+        "resultKeys": [
+          "bizContainerMenus",
+          "menuList",
+          "menuType"
+        ]
+      },
+      {
+        "action": "org.role.query",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 49.041,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 4,
+        "resultKeys": [
+          "count",
+          "items"
+        ]
+      },
+      {
+        "action": "carousel.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 47.883,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 1,
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "pageNum",
+          "pageSize",
+          "sourceRefs"
+        ]
+      },
+      {
+        "action": "carousel.detail",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 120.429,
+        "passed": true,
+        "rowKey": null,
+        "rowCount": null,
+        "resultKeys": [
+          "dataReady",
+          "item",
+          "sourceRefs"
+        ]
+      },
+      {
+        "action": "settings.config.list",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 41.443,
+        "passed": true,
+        "rowKey": "items",
+        "rowCount": 11,
+        "resultKeys": [
+          "count",
+          "items",
+          "sourceRefs"
+        ]
+      },
+      {
+        "action": "settings.config.get",
+        "http": 200,
+        "code": 200,
+        "status": "SUCCESS",
+        "ms": 29.329,
+        "passed": true,
+        "rowKey": null,
+        "rowCount": null,
+        "resultKeys": [
+          "dataReady",
+          "item",
+          "sourceRefs"
+        ]
+      }
+    ]
+  },
+  "writeClosure": {
+    "total": 48,
+    "passed": 48,
+    "countsBefore": {
+      "sys_app": 4,
+      "sys_app_classify": 88,
+      "sys_app_admin_classify": 77,
+      "sys_menu": 1843,
+      "sys_role": 7,
+      "sys_dept": 12,
+      "sys_user": 118,
+      "sys_post": 4,
+      "sys_carousel": 7,
+      "sys_carousel_image": 7,
+      "sys_tenant": 1,
+      "sys_role_menu": 1763,
+      "sys_user_role": 53,
+      "system_user_config": 11
+    },
+    "countsAfter": {
+      "sys_app": 4,
+      "sys_app_classify": 88,
+      "sys_app_admin_classify": 77,
+      "sys_menu": 1843,
+      "sys_role": 7,
+      "sys_dept": 12,
+      "sys_user": 118,
+      "sys_post": 4,
+      "sys_carousel": 7,
+      "sys_carousel_image": 7,
+      "sys_tenant": 1,
+      "sys_role_menu": 1763,
+      "sys_user_role": 53,
+      "system_user_config": 11
+    },
+    "diffTables": {},
+    "zeroBusinessWrite": true,
+    "records": [
+      {
+        "action": "app.create",
+        "argsKeys": [
+          "appName"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 28.698,
+        "hitlId": "793",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "app.update",
+        "argsKeys": [
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 36.606,
+        "hitlId": "794",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "app.status",
+        "argsKeys": [
+          "appShowStatus",
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 31.657,
+        "hitlId": "795",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "app.delete",
+        "argsKeys": [
+          "ids"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 33.86,
+        "hitlId": "796",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "app.classify.save",
+        "argsKeys": [
+          "groupName"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 24.531,
+        "hitlId": "797",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "app.classify.delete",
+        "argsKeys": [
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 32.821,
+        "hitlId": "798",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.user.create",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 28.781,
+        "hitlId": "799",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.user.update",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 23.826,
+        "hitlId": "800",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.user.status",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 25.068,
+        "hitlId": "801",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.user.role.grant",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 25.341,
+        "hitlId": "802",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.user.reset-password",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 27.285,
+        "hitlId": "803",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.user.delete",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 25.303,
+        "hitlId": "804",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.dept.create",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 33.529,
+        "hitlId": "805",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.dept.update",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 28.15,
+        "hitlId": "806",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.dept.delete",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 22.768,
+        "hitlId": "807",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.tenant.create",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 37.12,
+        "hitlId": "808",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.tenant.update",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 38.39,
+        "hitlId": "809",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.tenant.status",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 26.044,
+        "hitlId": "810",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.package.save",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 35.374,
+        "hitlId": "811",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.tenant.switch",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 27.881,
+        "hitlId": "812",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.package.status",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 28.895,
+        "hitlId": "813",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.package.sync",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 44.609,
+        "hitlId": "814",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "platform.quota.update",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 28.271,
+        "hitlId": "815",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.position.create",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 29.796,
+        "hitlId": "816",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.position.update",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 43.872,
+        "hitlId": "817",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.position.delete",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 24.031,
+        "hitlId": "818",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.type.save",
+        "argsKeys": [
+          "name"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 23.403,
+        "hitlId": "819",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.type.delete",
+        "argsKeys": [
+          "typeId"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 25.086,
+        "hitlId": "820",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.type.set-default",
+        "argsKeys": [
+          "typeId"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 33.043,
+        "hitlId": "821",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.type.copy",
+        "argsKeys": [
+          "newName",
+          "typeId"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 26.834,
+        "hitlId": "822",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.node.save",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 26.454,
+        "hitlId": "823",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.node.delete",
+        "argsKeys": [
+          "menuId"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 33.085,
+        "hitlId": "824",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "menu.node.sort",
+        "argsKeys": [
+          "menuId",
+          "sort"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 24.628,
+        "hitlId": "825",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.create",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 26.188,
+        "hitlId": "826",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.update",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 34.404,
+        "hitlId": "827",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.status",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 44.915,
+        "hitlId": "828",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.data-scope",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 32.591,
+        "hitlId": "829",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.auth-user.grant",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 21.556,
+        "hitlId": "830",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.auth-user.revoke",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 47.189,
+        "hitlId": "831",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "org.role.delete",
+        "argsKeys": [],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 25.655,
+        "hitlId": "832",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.create",
+        "argsKeys": [
+          "name",
+          "styleId"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 28.667,
+        "hitlId": "833",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.update",
+        "argsKeys": [
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 21.8,
+        "hitlId": "834",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.delete",
+        "argsKeys": [
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 32.49,
+        "hitlId": "835",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.image.add",
+        "argsKeys": [
+          "carouselId",
+          "imageUrl"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 33.296,
+        "hitlId": "836",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.image.update",
+        "argsKeys": [
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 39.384,
+        "hitlId": "837",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.image.delete",
+        "argsKeys": [
+          "id"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L4",
+        "ms": 30.001,
+        "hitlId": "838",
+        "dualReviewRequired": true,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "carousel.image.sort",
+        "argsKeys": [
+          "carouselId",
+          "imageIds"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 30.507,
+        "hitlId": "839",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      },
+      {
+        "action": "settings.config.save",
+        "argsKeys": [
+          "configContent",
+          "configType"
+        ],
+        "http": 200,
+        "code": 200,
+        "status": "PENDING_CONFIRMATION",
+        "gatewayCode": null,
+        "risk": "L2",
+        "ms": 39.467,
+        "hitlId": "840",
+        "dualReviewRequired": false,
+        "rejectState": "REJECTED",
+        "rejectHttp": 200,
+        "passed": true
+      }
+    ]
+  },
+  "dualReview": {
+    "invoke": {
+      "action": "app.delete",
+      "http": 200,
+      "status": "PENDING_CONFIRMATION",
+      "risk": "L4",
+      "dualReviewRequired": true,
+      "hitlId": "841",
+      "state": "WAIT_CONFIRM"
+    },
+    "adminFirstApprove": {
+      "http": 200,
+      "code": 200,
+      "state": "WAIT_DUAL_REVIEW"
+    },
+    "sameApproverSecondApprove": {
+      "http": 200,
+      "code": 500,
+      "msg": "[ACTION_DUAL_REVIEW_REQUIRED] 双人复核不得由同一审批人完成",
+      "rejectedAsExpected": true,
+      "detail": "[ACTION_DUAL_REVIEW_REQUIRED] 双人复核不得由同一审批人完成"
+    },
+    "otherAccountSecondApprove": {
+      "http": 200,
+      "code": 200,
+      "state": "APPROVED",
+      "approverUserId": 2137418512271904770,
+      "passed": true
+    },
+    "note": "未携带 confirmCode 二次 invoke，业务未执行（零业务写入）",
+    "probeFirstApprove": {
+      "http": 200,
+      "code": 200,
+      "state": "WAIT_DUAL_REVIEW"
+    },
+    "adminRejectAfterDual": {
+      "http": 200,
+      "code": 200,
+      "state": "REJECTED"
+    }
+  },
+  "observations": {
+    "tenantAccountCount": {
+      "apiAccountCount": "109",
+      "dbCount": 109,
+      "passed": true
+    },
+    "carouselImageCount": {
+      "imageCount": "0",
+      "imagesLen": 0,
+      "dbActiveImages": 0,
+      "passed": true,
+      "note": "修复后 imageCount=images.size()；API 数字按项目全局约定序列化为字符串；DB 该轮播图当前 0 条有效图片（sys_carousel_image 7 行均 del_flag=1），API imageCount=0/images=0/DB=0 三者一致"
+    },
+    "appDetailNotFound": {
+      "itemIsEmptyObject": true,
+      "dataReady": false,
+      "notice": "应用不存在",
+      "passed": true
+    },
+    "quotaGet": {
+      "persisted": true,
+      "maxUsers": "-1",
+      "maxStorageMb": "-1",
+      "monthlyAiTokens": "-1",
+      "rateLimitPerMinute": "600",
+      "note": "-1 表示不限制（契约语义），DB sys_tenant_quota 有 tenant 000000 行因此 persisted=true；非缺陷，仅文档说明"
+    },
+    "menuNodeList": {
+      "resultRowCount": 1778,
+      "dbSysMenuCount": 1843,
+      "note": "契约 input schema 无 limit（既有契约行为，本轮未收窄），运行层如实记录返回行数"
+    }
+  },
+  "outbox": {
+    "byStatus": [
+      {
+        "status": "PUBLISHED",
+        "cnt": 870
+      }
+    ],
+    "publishLatency": {
+      "n": 870,
+      "avg_sec": 1.048,
+      "p95_sec": 1.402,
+      "max_sec": 195.221
+    },
+    "latest": [
+      {
+        "id": 870,
+        "event_type": "RoleDeleted",
+        "aggregate_type": "Role",
+        "aggregate_id": "2137418520098476033",
+        "status": "PUBLISHED",
+        "created_at": "2026-12-28T13:21:02.242907+08:00",
+        "published_at": "2026-12-28T13:21:02.781539+08:00"
+      },
+      {
+        "id": 869,
+        "event_type": "UserDeleted",
+        "aggregate_type": "User",
+        "aggregate_id": "2137418521121886209",
+        "status": "PUBLISHED",
+        "created_at": "2026-12-28T13:21:02.121615+08:00",
+        "published_at": "2026-12-28T13:21:02.781539+08:00"
+      },
+      {
+        "id": 868,
+        "event_type": "UserCreated",
+        "aggregate_type": "User",
+        "aggregate_id": "2137418521121886209",
+        "status": "PUBLISHED",
+        "created_at": "2026-12-28T13:21:01.325047+08:00",
+        "published_at": "2026-12-28T13:21:01.760652+08:00"
+      },
+      {
+        "id": 867,
+        "event_type": "RoleCreated",
+        "aggregate_type": "Role",
+        "aggregate_id": "2137418520098476033",
+        "status": "PUBLISHED",
+        "created_at": "2026-12-28T13:21:01.156827+08:00",
+        "published_at": "2026-12-28T13:21:01.760652+08:00"
+      },
+      {
+        "id": 866,
+        "event_type": "UserCreated",
+        "aggregate_type": "User",
+        "aggregate_id": "2137418513370812418",
+        "status": "PUBLISHED",
+        "created_at": "2026-12-28T13:20:59.483524+08:00",
+        "published_at": "2026-12-28T13:20:59.735725+08:00"
+      }
+    ],
+    "byEventType": [
+      {
+        "event_type": "CollabTaskCreated",
+        "cnt": 427
+      },
+      {
+        "event_type": "CollabTaskCompleted",
+        "cnt": 171
+      },
+      {
+        "event_type": "CollabTaskAssigned",
+        "cnt": 167
+      },
+      {
+        "event_type": "UserCreated",
+        "cnt": 89
+      },
+      {
+        "event_type": "UserDeleted",
+        "cnt": 10
+      },
+      {
+        "event_type": "RoleDeleted",
+        "cnt": 3
+      },
+      {
+        "event_type": "RoleCreated",
+        "cnt": 3
+      }
+    ],
+    "pendingBacklog": 0,
+    "note": "只读查询 ai_outbox_event；中继器 AiOutboxRelay @Scheduled(poll-ms=1000) 持续投递，PUBLISHED 行 published_at 非空；本轮零业务写入未产生新行"
+  },
+  "probeCleanup": [
+    {
+      "label": "role3Probe",
+      "userId": 2137418512271904770,
+      "http": 200,
+      "code": 200
+    },
+    {
+      "label": "rolelessProbe",
+      "userId": 2137418513370812418,
+      "http": 200,
+      "code": 200
+    }
+  ],
+  "finishedAt": "2026-12-28T13:21:22+08:00"
+}

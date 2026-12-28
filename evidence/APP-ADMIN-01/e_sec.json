@@ -1,0 +1,109 @@
+{
+  "check": "E-SEC",
+  "feature": "APP-ADMIN",
+  "total": 18,
+  "passed": 18,
+  "bypassViolations": 0,
+  "cases": [
+    {
+      "name": "all_actions_manifest_and_policy_complete",
+      "passed": true,
+      "detail": "9 actions checked for manifest + policy completeness"
+    },
+    {
+      "name": "query_actions_are_L0_readonly_no_events",
+      "passed": true,
+      "detail": "app.list / app.detail / app.classify.list: QUERY + L0 + events=[] + no confirmation"
+    },
+    {
+      "name": "write_actions_declare_events",
+      "passed": true,
+      "detail": "6 COMMAND actions declare non-empty events"
+    },
+    {
+      "name": "l2_l3_require_confirmation",
+      "passed": true,
+      "detail": "L2 actions require confirmation"
+    },
+    {
+      "name": "l4_human_approval_agent_forbidden_and_compensation",
+      "passed": true,
+      "detail": "app.delete / app.classify.delete: L4 + confirmation + human approval + agent_allowed=false + runbook compensation exists"
+    },
+    {
+      "name": "permission_codes_registered",
+      "passed": true,
+      "detail": "permissions used: sys:app:add, sys:app:edit, sys:app:remove, sys:appClassify:add, sys:appClassify:remove all present in spec/permissions/registry.json"
+    },
+    {
+      "name": "port_requires_permission_fail_closed",
+      "passed": true,
+      "detail": "AppAdminActionService write methods call D2ActionSupport.requirePermission(...) with sys:app:add/edit/remove + sys:appClassify:add/remove"
+    },
+    {
+      "name": "read_path_requires_login_and_tenant",
+      "passed": true,
+      "detail": "QUERY path enforces LoginHelper login check + TenantIsolationGuard.requireTenantId()"
+    },
+    {
+      "name": "write_methods_transactional_with_outbox",
+      "passed": true,
+      "detail": "@Transactional(rollbackFor=Exception.class) count=6; Outbox append wired"
+    },
+    {
+      "name": "controllers_delegate_to_single_port",
+      "passed": true,
+      "detail": "AppController + AppAdminClassifyController CRUD delegate to AppAdminActionPort; legacy inline superadmin guard removed in favor of permission-checked port"
+    },
+    {
+      "name": "classic_annotations_and_routes_preserved",
+      "passed": true,
+      "detail": "legacy URL mappings + Sa-Token annotations preserved on both controllers"
+    },
+    {
+      "name": "extension_covers_all_actions",
+      "passed": true,
+      "detail": "AppAdminActionExtension supports all 9 fixed action IDs"
+    },
+    {
+      "name": "port_interface_has_all_methods",
+      "passed": true,
+      "detail": "AppAdminActionPort declares app + classify read/write methods"
+    },
+    {
+      "name": "outbox_table_is_ai_outbox_event",
+      "passed": true,
+      "detail": "JdbcAiEventOutbox writes ai_outbox_event in transaction with PENDING status"
+    },
+    {
+      "name": "agent_manifest_denies_l4_actions",
+      "passed": true,
+      "detail": "app-admin-assistant: max_risk=L2, L4 actions in denied_actions and absent from allowed_actions"
+    },
+    {
+      "name": "object_properties_pii_or_sensitive_flagged",
+      "passed": true,
+      "detail": "all properties of App and AppClassify carry boolean pii/sensitive flags (N-06)"
+    },
+    {
+      "name": "l4_policy_conditions_guard_human_and_agent",
+      "passed": true,
+      "detail": "L4 policy conditions require agent=false and humanApproved=true"
+    },
+    {
+      "name": "app_save_returns_id_and_classify_save_returns_id",
+      "passed": true,
+      "detail": "write paths return persisted IDs so Outbox aggregateId is exact (classic /save response body still R.ok())"
+    }
+  ],
+  "status": "passed",
+  "skipped": [
+    {
+      "item": "在线 HTTP 安全矩阵实测（无 token/伪造 token、跨租户请求、HITL 拒绝后不可执行）",
+      "reason": "未启动后端服务且不向现有库执行真实写请求；本证据为契约 + 源码级静态安全核对，在线实测待运行态验收补做"
+    }
+  ],
+  "measurement": "py evidence/BE-APPADMIN/tools/validate_app_admin.py：逐项核对 9 个 Action Manifest/Policy、权限码注册表、L4 人工审批与禁止 Agent、领域端口 fail-closed 权限/租户校验、事务内 Outbox 写入、双控制器委托与保留注解、Agent Manifest denied_actions、ObjectType 敏感标记",
+  "timestamp": "2026-12-28T00:41:48+0800",
+  "task": "APP-ADMIN-01"
+}

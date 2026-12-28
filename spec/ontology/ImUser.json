@@ -1,0 +1,30 @@
+{
+  "object_type": "ImUser",
+  "version": "1.0.0",
+  "display_name": "IM 用户（会话监控对象）",
+  "module": "flowengine-im",
+  "table": "sys_user",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "userId", "type": "string", "required": true, "pii": true, "sensitive": false },
+    { "name": "userName", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "avatar", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false }
+  ],
+  "states": ["ACTIVE"],
+  "transitions": [],
+  "actions": [
+    "im.monitoring.add",
+    "im.monitoring.remove"
+  ],
+  "events": [
+    "ImMonitoringAdded",
+    "ImMonitoringRemoved"
+  ],
+  "context_providers": ["tenant.context"],
+  "relations": [],
+  "owner": "im-team"
+}

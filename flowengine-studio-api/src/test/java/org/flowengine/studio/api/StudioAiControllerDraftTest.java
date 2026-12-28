@@ -73,7 +73,7 @@ class StudioAiControllerDraftTest {
 
     @Test
     void applyAndRollbackDelegateToActionGatewayAndProjectReceipt() {
-        when(draftActionPort.apply("121", 3, "首页改版", "req-1")).thenReturn(Map.of(
+        when(draftActionPort.apply("121", 3, "首页改版", "req-1", null)).thenReturn(Map.of(
                 "status", "SUCCESS",
                 "invocationId", 91L,
                 "eventsPublished", List.of("StudioAiDraftApplied"),
@@ -85,19 +85,38 @@ class StudioAiControllerDraftTest {
         assertEquals(91L, applied.getData().get("invocationId"));
         assertEquals(List.of("StudioAiDraftApplied"), applied.getData().get("eventsPublished"));
 
-        when(draftActionPort.rollback("121", null)).thenReturn(Map.of(
+        when(draftActionPort.rollback("121", null, null)).thenReturn(Map.of(
                 "status", "SUCCESS",
                 "invocationId", 92L,
                 "eventsPublished", List.of("StudioAiDraftReverted"),
                 "result", Map.of("status", "REVERTED", "revision", 5)));
-        R<Map<String, Object>> reverted = controller.rollbackDraft("121");
+        R<Map<String, Object>> reverted = controller.rollbackDraft("121", null);
         assertEquals(R.SUCCESS, reverted.getCode());
         assertEquals("REVERTED", reverted.getData().get("status"));
         assertEquals(92L, reverted.getData().get("invocationId"));
-        verify(draftActionPort).apply("121", 3, "首页改版", "req-1");
-        verify(draftActionPort).rollback("121", null);
+        verify(draftActionPort).apply("121", 3, "首页改版", "req-1", null);
+        verify(draftActionPort).rollback("121", null, null);
         // 写路径不得绕过 Action Gateway 直连领域服务
         verifyNoInteractions(draftService);
+    }
+
+    @Test
+    void confirmCodeAndRequestKeyAreForwardedForHitlReplay() {
+        when(draftActionPort.apply("121", 0, null, "req-hitl", "code-77")).thenReturn(Map.of(
+                "status", "SUCCESS",
+                "invocationId", 93L,
+                "eventsPublished", List.of("StudioAiDraftApplied"),
+                "result", Map.of("status", "APPLIED", "revision", 1)));
+        controller.applyDraft("121", Map.of("revision", 0, "requestKey", "req-hitl", "confirmCode", "code-77"));
+        verify(draftActionPort).apply("121", 0, null, "req-hitl", "code-77");
+
+        when(draftActionPort.rollback("121", "req-rb", "code-88")).thenReturn(Map.of(
+                "status", "SUCCESS",
+                "invocationId", 94L,
+                "eventsPublished", List.of("StudioAiDraftReverted"),
+                "result", Map.of("status", "REVERTED", "revision", 2)));
+        controller.rollbackDraft("121", Map.of("requestKey", "req-rb", "confirmCode", "code-88"));
+        verify(draftActionPort).rollback("121", "req-rb", "code-88");
     }
 
     @Test
@@ -106,7 +125,7 @@ class StudioAiControllerDraftTest {
                 "status", "PENDING_CONFIRMATION",
                 "hitlId", 77L,
                 "confirmCode", "code-77");
-        when(draftActionPort.apply("121", null, null, null)).thenReturn(pending);
+        when(draftActionPort.apply("121", null, null, null, null)).thenReturn(pending);
         R<Map<String, Object>> response = controller.applyDraft("121", null);
         assertTrue(response.getCode() != R.SUCCESS);
         assertTrue(response.getMsg().contains("77"));
@@ -116,9 +135,9 @@ class StudioAiControllerDraftTest {
 
     @Test
     void deniedPolicyNeverFakesSuccess() {
-        when(draftActionPort.rollback("121", null))
+        when(draftActionPort.rollback("121", null, null))
                 .thenReturn(Map.of("status", "DENIED", "message", "[POLICY_DENIED] 无权限"));
-        R<Map<String, Object>> response = controller.rollbackDraft("121");
+        R<Map<String, Object>> response = controller.rollbackDraft("121", null);
         assertTrue(response.getCode() != R.SUCCESS);
         assertTrue(response.getMsg().contains("POLICY_DENIED"));
     }

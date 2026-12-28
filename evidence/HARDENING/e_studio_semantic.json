@@ -1,0 +1,120 @@
+{
+  "taskId": "STUDIO-BE-01",
+  "phase": "P0",
+  "status": "PASS",
+  "generatedAt": "2026-12-27T10:42:21+08:00",
+  "scope": "Studio 真实对象语义底座：StudioProject / StudioPage / StudioRelease 三 ObjectType + Studio 指标/术语/规则 + 53 个 studio.* Action/Policy 迁出 D3 对象并补齐真实事件",
+  "workPackages": {
+    "BE-01-WP1": "spec/ontology 三对象（17/17/13 列属性）、5 metrics、3 glossary、4 rules；rule_tests 21/21",
+    "BE-01-WP2": "53 个 studio.* Action/Policy object_type·resources 迁出 D3StudioProject/D3StudioAiGen + 33 个事件 + 33 个事件 payload schema",
+    "integrator": "复跑 spec_lint / 规则测试 / coverage / 只读库表对齐；回填三对象 ontology.events（21/10/2）；产出本证据"
+  },
+  "commands": [
+    {
+      "cmd": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "log": "[spec-lint] objects=109 actions=357 events=156 policies=279 agents=3 ui=52 features=52 ... [spec-lint] PASS"
+    },
+    {
+      "cmd": "py scripts/ai-native/rule_tests_runner.py --rule studio.project.create.guard --rule studio.page.patch.guard --rule studio.release.create.guard --rule studio.release.rollback.guard",
+      "exitCode": 0,
+      "log": "[rule-tests] rules=4 total=21 passed=21 failed=0 status=passed"
+    },
+    {
+      "cmd": "py scripts/ai-native/coverage.py --output tmp/be01-coverage.json",
+      "exitCode": 1,
+      "log": "[coverage] features=52 core=5 endpoints=129/5944 permissions=1760/1762 tables=99/1225 | AI-Native score=100.0 action=1.0 object=1.0 policy=1.0 event=1.0 parity=1.0 aiEntry=1.0 | permissionRegistry total=1760 ... unmapped=2 | FAIL",
+      "note": "FAIL 仅因 2 个与 Studio 无关的既有未映射权限（ai:fde:edit、ai:registry:edit）；Studio 三对象已注册并移出 table gaps；BE-01 未新增权限或功能，该缺口非本次引入"
+    },
+    {
+      "cmd": "py scripts/ai-native/verify.py --task STUDIO-BE-01",
+      "exitCode": 2,
+      "log": "[verify:STUDIO-BE-01] no verifier profile for STUDIO-BE-01; add profile before claiming completion",
+      "note": "验收当时 verify.py 尚无 STUDIO-BE-01 验收 profile（退出码 2，记入 limitations）；集成者随后于 2026-12-27 新增 scripts/ai-native/verify_studio_tasks.py 并注册 STUDIO-BE-01 profile，复跑 verify.py --task STUDIO-BE-01 PASS（evidence/STUDIO-BE-01/e_verify.json）"
+    }
+  ],
+  "checks": [
+    { "name": "三 ObjectType 已注册", "expected": "StudioProject/StudioPage/StudioRelease 出现在 spec/ontology", "actual": "objects=109，三对象均在", "pass": true },
+    { "name": "真实库表列逐列对齐（只读 psycopg2）", "expected": "属性(camelCase→snake_case) 与 information_schema.columns 完全一致", "actual": "StudioProject 17/17、StudioPage 17/17、StudioRelease 13/13，missing_in_spec=0、missing_in_db=0，PK 存在；实表行数 39 / 246 / 0", "pass": true },
+    { "name": "Action 迁出 D3 对象", "expected": "D3StudioProject/D3StudioAiGen 归零，57 个 studio.* Action 全部指向真实对象", "actual": "StudioProject=33、StudioPage=16、StudioRelease=4、StudioAiDraft=4（第一批不变）；D3 残留 0", "pass": true },
+    { "name": "Policy resources 与 Action object_type 一致", "expected": "57/57 一致，D3 残留 0", "actual": "57/57 一致；分布同为 33/16/4/4", "pass": true },
+    { "name": "Action 仅改 object_type/events/effects，契约 id 与输入输出未变", "expected": "最小字段改动（抽查 diff 仅这 3 个字段；WP2 脚本核验全部 53 个）", "actual": "抽查 studio.page.patch Action 仅 object_type、effects.emit、events 三处；Policy 仅 resources 一处", "pass": true },
+    { "name": "真实事件补齐且自洽", "expected": "每个 action.events 有 spec/events 文件、aggregate==object_type、payload schema 存在", "actual": "57 个 Action 共 35 个 distinct 事件（33 新增 + 2 既有 StudioAiDraft*），事件文件 35/35 存在，payload schema 156/156 存在，aggregate 与 object_type 一致，problems=0", "pass": true },
+    { "name": "effects 的 emit 与 events 数组一致", "expected": "57 个 Action 的 effects emit 名称集合 == events 数组", "actual": "57/57 一致，0 不一致", "pass": true },
+    { "name": "ontology.events 回填与 aggregate 一致", "expected": "三对象 events == 各 aggregate 归属事件集合", "actual": "StudioProject 21、StudioPage 10、StudioRelease 2（集成者回填）", "pass": true },
+    { "name": "状态机/关系/敏感级/ContextProvider", "expected": "三对象均含 states/transitions/relations/sensitive_level/context_providers；属性带 pii+sensitive", "actual": "StudioProject states=[ACTIVE] relations=2 context=[studio.project.context, tenant.context]；StudioPage states=[ACTIVE] relations=1 context=[studio.page.context, tenant.context]；StudioRelease states=[ACTIVE,SUPERSEDED,EXPORTED] transitions=2 relations=1 context=[studio.release.context, tenant.context]；属性逐项含 pii/sensitive", "pass": true },
+    { "name": "Studio 指标/术语/规则登记", "expected": "新增 metrics/glossary/rules 并带可执行测试样例", "actual": "新增 metrics 5（studio.project.count/studio.page.count/studio.page.recycled_count/studio.release.count/studio.release.active_count）、glossary 3（studio_project/studio_page/studio_release）、rules 4（studio.project.create.guard/studio.page.patch.guard/studio.release.create.guard/studio.release.rollback.guard），规则样例 21/21 通过", "pass": true },
+    { "name": "spec_lint 0 error", "expected": "exit=0 且无 ERROR", "actual": "exit=0，[spec-lint] PASS，0 ERROR（WARN 均为既有门禁 pending 提示）", "pass": true },
+    { "name": "N-16 无 Studio 缺口", "expected": "N-16 语义登记 pending 列表不含 D3-STUDIO-PROJECT / D3-STUDIO-AI", "actual": "N-16 pending 仅 D2-* 9 项（D2-COLLAB-TASK-LIFECYCLE, D2-PERSONAL-SPACE, D2-MEETING-CENTER, D2-ROOM-BOOKING, D2-NOTICE-POLICY, D2-FILE-ASSET, D2-INFO-CONTENT, D2-QA-COMMUNITY, D2-EXAM-LEARNING）", "pass": true },
+    { "name": "make coverage 无未注册 Studio 对象（三对象范围）", "expected": "studio_project/studio_page/studio_release 已注册、不在 table gaps", "actual": "三表均不在 coverage gaps.tables（缺口表中的 studio_* 均为 BE-01 范围外、ADR-ONT-001 既有豁免表）；AI-Native 覆盖率全 1.0", "pass": true },
+    { "name": "改动范围未越界", "expected": "仅 spec/ontology、spec/actions(53)、spec/policies(53)、spec/events(33 新增)、spec/schema/event(33 新增) 与证据文件；无 docs/ 与 Java 改动", "actual": "git status: spec 修改 114 个 = 106 个本次（53 Action+53 Policy）+ 8 个既有脏改（12-26~12-27 09:14，早于派发）；新增未跟踪 81 个 = 3 ontology + 3 glossary + 5 metrics + 4 rules + 33 events + 33 schema；最近 45 分钟 .java/.vue/.ts 改动 0", "pass": true }
+  ],
+  "registration": {
+    "objects": [
+      { "object_type": "StudioProject", "table": "studio_project", "properties": 17, "states": ["ACTIVE"], "transitions": 0, "relations": 2, "events": 21, "actions": ["studio.project.list", "studio.project.detail", "studio.project.create", "studio.project.update"], "context_providers": ["studio.project.context", "tenant.context"] },
+      { "object_type": "StudioPage", "table": "studio_page", "properties": 17, "states": ["ACTIVE"], "transitions": 0, "relations": 1, "events": 10, "actions": ["studio.page.list", "studio.page.detail", "studio.page.create", "studio.page.patch", "studio.page.update"], "context_providers": ["studio.page.context", "tenant.context"] },
+      { "object_type": "StudioRelease", "table": "studio_release", "properties": 13, "states": ["ACTIVE", "SUPERSEDED", "EXPORTED"], "transitions": 2, "relations": 1, "events": 2, "actions": ["studio.release.list", "studio.release.detail", "studio.release.create", "studio.release.rollback"], "context_providers": ["studio.release.context", "tenant.context"] }
+    ],
+    "metrics": ["studio.project.count", "studio.page.count", "studio.page.recycled_count", "studio.release.count", "studio.release.active_count"],
+    "glossary": ["studio_project", "studio_page", "studio_release"],
+    "rules": ["studio.project.create.guard", "studio.page.patch.guard", "studio.release.create.guard", "studio.release.rollback.guard"]
+  },
+  "migration": {
+    "actionsBefore": { "D3StudioProject": 36, "D3StudioAiGen": 17, "StudioAiDraft": 4 },
+    "actionsAfter": { "StudioProject": 33, "StudioPage": 16, "StudioRelease": 4, "StudioAiDraft": 4 },
+    "policiesAfterResources": { "StudioProject": 33, "StudioPage": 16, "StudioRelease": 4, "StudioAiDraft": 4 },
+    "d3ResidualActions": 0,
+    "d3ResidualPolicies": 0,
+    "d3ResidualTextScan": 0,
+    "eventsBefore": 123,
+    "eventsAfter": 156,
+    "eventsAdded": 33,
+    "eventsByAggregate": { "StudioProject": 21, "StudioPage": 10, "StudioRelease": 2 }
+  },
+  "artifacts": [
+    "spec/ontology/StudioProject.json",
+    "spec/ontology/StudioPage.json",
+    "spec/ontology/StudioRelease.json",
+    "spec/ontology/metrics/studio.project.count.json",
+    "spec/ontology/metrics/studio.page.count.json",
+    "spec/ontology/metrics/studio.page.recycled_count.json",
+    "spec/ontology/metrics/studio.release.count.json",
+    "spec/ontology/metrics/studio.release.active_count.json",
+    "spec/ontology/glossary/studio_project.json",
+    "spec/ontology/glossary/studio_page.json",
+    "spec/ontology/glossary/studio_release.json",
+    "spec/ontology/rules/studio.project.create.guard.json",
+    "spec/ontology/rules/studio.page.patch.guard.json",
+    "spec/ontology/rules/studio.release.create.guard.json",
+    "spec/ontology/rules/studio.release.rollback.guard.json",
+    "spec/actions/studio.*.json (53 modified of 57; 4 studio.ai.draft.* unchanged)",
+    "spec/policies/studio.*.json (53 modified of 57; 4 studio.ai.draft.* unchanged)",
+    "spec/events/*.json (33 added; 123 -> 156)",
+    "spec/schema/event/*.json (33 added; 156 total)",
+    "evidence/HARDENING/e_studio_semantic.json",
+    "evidence/STUDIO-BE-01/summary.json"
+  ],
+  "metrics": {
+    "objectTypes": 109,
+    "studioObjectTypes": 3,
+    "studioActionsMigrated": 53,
+    "studioActionsTotal": 57,
+    "studioPoliciesTotal": 57,
+    "studioEventsNew": 33,
+    "eventsTotal": 156,
+    "ruleTests": { "rules": 4, "total": 21, "passed": 21, "failed": 0 },
+    "dbRows": { "studio_project": 39, "studio_page": 246, "studio_release": 0 },
+    "coverageAiNativeScore": 100.0
+  },
+  "evidenceProvenance": "由集成者在本会话（2026-12-27 10:42）基于当前工作区契约文件与真实 PostgreSQL 只读查询复跑产出；未引用子代理自述结论",
+  "limitations": [
+    "verify.py 验收 profile 已补齐（scripts/ai-native/verify_studio_tasks.py，STUDIO-BE-01），verify.py --task STUDIO-BE-01 PASS 并落 e_verify.json；验收证据由 spec_lint + 独立一致性脚本 + 只读 PG 对齐 + 规则测试 + coverage + verify profile 组成",
+    "coverage.py 退出码 1：既有 2 个未映射权限 ai:fde:edit / ai:registry:edit（与 Studio 无关，BE-01 未新增权限/功能）；coverage.py 的 table gaps 不应用 spec/ontology/exemptions/tables.json 豁免（1225 张表中 1126 张列为 gap），Studio 三对象已注册、不在 gaps",
+    "rule_tests_runner.py 全量默认执行仍 exit 1（仓库既有旧规则 consequence 不支持），本次只对 4 条 Studio 规则定向实跑 21/21",
+    "BE-01 范围为 A 类契约与语义登记，未改 Java 业务代码；53 个 Action 的实际 REST/网关委派落地属 STUDIO-BE-02",
+    "spec/features/registry.json 仍保留对 D3StudioProject/D3StudioAiGen 的既有引用（按 WP 约束未改），FeatureRecord 升级属 STUDIO-BE-03",
+    "spec/ontology/exemptions/tables.json 中 studio_project/studio_page 的既有豁免条目按约束未动（注册后自动失效）",
+    "StudioProject/StudioPage 的 states 仅 [ACTIVE]、transitions 为空（这两个表无显式状态迁移动作），StudioRelease 有 ACTIVE→SUPERSEDED/EXPORTED 迁移；如需更细状态机须后续任务定义对应 Action",
+    "工作区含他人未提交改动（后端 182 个 / 前端 424 个），未做任何 git 写操作；本次仅新增/修改 spec 下 Studio 契约文件与证据文件"
+  ]
+}

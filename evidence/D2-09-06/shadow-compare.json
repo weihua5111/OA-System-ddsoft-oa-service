@@ -3,7 +3,7 @@
   "task": "D2-09-06",
   "module": "infoportal",
   "feature": "INFO-PORTAL",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "action": "infoportal.article.publish",
   "classic": "POST /fe/info-c/article/publish",
   "fieldsCompared": [

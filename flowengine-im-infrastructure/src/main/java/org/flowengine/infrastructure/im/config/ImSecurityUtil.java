@@ -118,14 +118,12 @@ public class ImSecurityUtil implements ImSecurityPort {
     }
 
     /**
-     * 检查用户是否有指定权限
+     * 检查用户是否有指定权限（20261227-chenweihua：统一委托 LoginHelper，
+     * 与 @SaCheckPermission 同源，含超管 *:*:* 兼容覆写）。
      */
+    @Override
     public boolean hasPermission(String permission) {
-        try {
-            return StpUtil.hasPermission(permission);
-        } catch (Exception e) {
-            return false;
-        }
+        return LoginHelper.hasPermission(permission);
     }
 
     // ========== 分布式锁（Redis实现） ==========

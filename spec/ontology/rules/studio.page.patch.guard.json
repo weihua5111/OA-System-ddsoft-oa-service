@@ -1,0 +1,68 @@
+{
+  "rule": "studio.page.patch.guard",
+  "version": "1.0.0",
+  "display_name": "设计页面差量保存守卫",
+  "scope": { "domain": "D3", "org": "*", "effective_from": "2026-12-27" },
+  "kind": "VALIDATION",
+  "facts": ["subject.permissions", "pageId", "revision", "ownerMatch"],
+  "condition": "studio.page.patch invoked",
+  "consequences": [
+    { "require_permission": "studio:template:save" },
+    { "require_non_empty": "pageId" },
+    { "require_non_empty": "revision" },
+    { "require_owner_or_admin": true }
+  ],
+  "priority": 100,
+  "owner": "studio-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "pageId": "1001",
+        "revision": 3,
+        "ownerMatch": true
+      },
+      "expect": { "allowed": true }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "pageId": "1001",
+        "revision": 3,
+        "ownerMatch": true
+      },
+      "expect": { "allowed": false }
+    },
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "pageId": "",
+        "revision": 3,
+        "ownerMatch": true
+      },
+      "expect": { "allowed": false }
+    },
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "pageId": "1001",
+        "revision": "",
+        "ownerMatch": true
+      },
+      "expect": { "allowed": false }
+    },
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "pageId": "1001",
+        "revision": 3,
+        "ownerMatch": false
+      },
+      "expect": { "allowed": false }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "term": "org_user",
+  "version": "1.0.0",
+  "display_name": "组织用户",
+  "definition": "租户内以 sys_user 表示的登录账号，归属部门并关联角色与岗位，手机号/邮箱/身份证号等字段属于 PII 需按策略脱敏",
+  "synonyms": [
+    "用户",
+    "账号"
+  ],
+  "metric_refs": [
+    "org.user_count",
+    "org.active_user_count"
+  ],
+  "related_object_types": [
+    "User"
+  ],
+  "owner": "org-platform-team"
+}

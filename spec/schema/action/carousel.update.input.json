@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.update input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "id": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "轮播图ID"
+    },
+    "name": {
+      "type": "string",
+      "description": "轮播图名称"
+    },
+    "styleId": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "gridColumns": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "autoPlay": {
+      "type": [
+        "boolean",
+        "string"
+      ]
+    },
+    "displayTime": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "transitionSpeed": {
+      "type": [
+        "string",
+        "number",
+        "integer"
+      ]
+    },
+    "status": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "enum": [
+        "0",
+        "1",
+        0,
+        1
+      ],
+      "description": "状态：0禁用 1启用"
+    },
+    "remark": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": true
+}

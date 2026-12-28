@@ -1,0 +1,50 @@
+{
+  "action": "studio.data.source.resolve",
+  "version": "1.0.0",
+  "object_type": "StudioDataSource",
+  "display_name": "页面数据源代理取数",
+  "business_definition": "按页面文档中声明的数据源定义进行后端代理取数：static/mock 直接返回文档定义数据；action 仅允许白名单只读/受治理写 Action 并经既有 Action 网关执行；拒绝按任意外部 URL 直取。",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:list",
+    "page owned by subject or admin",
+    "dataSource declared in page document",
+    "for action data sources: action belongs to readOnly/controlledWrite whitelist"
+  ],
+  "effects": [
+    "read-only proxy resolution; internal dataSource id equals page document dataSources[].id",
+    "for action data sources: delegate to Action Gateway with full policy/idempotency/HITL/audit gates"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读代理解析，无直接写副作用；受治理写 Action 的 HITL 由内层 Action 契约与 Policy 强制。",
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.data.source.resolve.input.json",
+  "output_schema": "spec/schema/action/studio.data.source.resolve.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2500,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "useModel": {"type": "boolean", "description": "是否允许模型润色摘要，可空，默认 true"},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "参与摘要的会话数上限，可空，默认 20"}
+  },
+  "additionalProperties": false
+}

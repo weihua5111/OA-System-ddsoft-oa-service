@@ -1,0 +1,32 @@
+{
+  "action": "im.unread.aggregate",
+  "version": "1.0.0",
+  "object_type": "D2ImMessage",
+  "display_name": "聚合 IM 未读与我未回复会话",
+  "business_definition": "以当前登录用户身份聚合 IM 未读与我未回复会话并返回 totals/sessions 与 sourceRefs；委派既有 ImAiWorkspaceService.unreadAggregate 读取领域数据，经 Action Mesh（Policy/Schema/审计）统一执行，不写业务表（QUERY L0）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "不改变业务状态；返回未读聚合结果、totals 与 sourceRefs",
+    "仅写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询，不写入业务表（仅审计日志）",
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.unread.aggregate.input.json",
+  "output_schema": "spec/schema/action/im.unread.aggregate.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": [],
+  "audit": {"required": true, "include_diff": false, "pii_fields": []},
+  "agent_allowed": true
+}

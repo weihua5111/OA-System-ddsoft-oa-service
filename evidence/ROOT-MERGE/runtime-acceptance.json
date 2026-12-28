@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-28",
+  "window": "08:44-08:58 +08:00 (batch 1) + 09:25-09:45 +08:00 (batch 2)",
+  "backend": {
+    "url": "http://127.0.0.1:8083",
+    "processId": 16276,
+    "startedLog": "logs/sys-info.log: 2026-12-28 08:43:07 [main] Started DromaraApplication in 391.483 seconds",
+    "note": "主控自行以独立 java 进程启动（IDEA 原进程已停止），classpath 见 evidence/VERIFY-AUDIT/backend_argfile.txt"
+  },
+  "frontend": {
+    "url": "http://localhost:9527",
+    "note": "内置浏览器会话 tab，管理员登录态（未读取/输出任何凭据、token、cookie、localStorage）"
+  },
+  "readSummary": {
+    "readIntentsTotal": 19,
+    "readIntentsVerified": 19,
+    "newOrgPlatformReadActionsTotal": 12,
+    "newOrgPlatformReadActionsVerified": 10,
+    "newOrgPlatformReadActionsNotExposedAsFeIntent": ["org.user.search", "org.dept.list"]
+  },
+  "readActionsBatch1": [
+    {"module": "app-admin", "route": "/app-admin", "action": "app.list", "status": "SUCCESS", "invocationId": 4091, "rows": 28, "columns": ["appName", "appGroup", "appShowStatus", "sortNo", "linkType", "updateTime"]},
+    {"module": "system-user", "route": "/system/system/temp/migrate/user", "action": "org.user.query", "status": "SUCCESS", "invocationId": 4138, "rows": 20, "columns": ["userId", "userName", "nickName", "deptName", "phone", "status", "createTime"], "assertion": "phone 已脱敏（158****8888）"},
+    {"module": "system-user", "route": "/system/system/temp/migrate/user", "action": "org.user.detail", "status": "SUCCESS", "invocationId": 4147, "args": {"userId": "1"}, "rows": 1, "columns": ["userId", "userName", "nickName", "deptName", "phone", "status"], "assertion": "扁平单对象投影为 1 行，userId=1/userName=admin/deptName=研发部门"},
+    {"module": "system-dept", "route": "/system/system/temp/migrate/dept", "action": "org.dept.query", "status": "SUCCESS", "invocationId": 4139, "rows": 12, "columns": ["deptName", "deptCode", "parentId", "leader", "orderNum", "status"]},
+    {"module": "system-tenant", "route": "/system/system/temp/migrate/tenant", "action": "platform.tenant.query", "status": "SUCCESS", "invocationId": 4140, "rows": 1, "columns": ["tenantId", "companyName", "contactUserName", "contactPhone", "packageId", "accountCount", "status", "expireTime"], "assertion": "contactPhone 已脱敏（158****8888）；drawer 展示 10 意图（含新增 platform.tenant.switch / platform.package.status / platform.package.sync / platform.quota.update）；accountCount=-1（DB sys_user tenant 000000 实际 107 行，记录为观察项）"},
+    {"module": "system-post", "route": "/system/system/temp/migrate/post", "action": "org.position.query", "status": "SUCCESS", "invocationId": 4141, "rows": 4, "columns": ["postId", "postName", "postCode", "postCategory", "deptId", "status", "postSort"]},
+    {"module": "menu-admin", "route": "/menu-admin/home", "action": "menu.type.list", "status": "SUCCESS", "invocationId": 4142, "rows": 6, "columns": ["name", "type", "status", "isDefault", "orderNum", "layout", "remark"]},
+    {"module": "menu-admin", "route": "/menu-admin/home", "action": "menu.node.list", "status": "SUCCESS", "invocationId": 4143, "rows": 1771, "columns": ["name", "type", "parentId", "sort", "path", "component", "perms", "status"], "assertion": "camelCase 业务列均有值（如 parentId=2056661566607929346）"},
+    {"module": "role", "route": "/role/role", "action": "org.role.query", "status": "SUCCESS", "invocationId": 4144, "rows": 4, "columns": ["roleId", "roleName", "roleKey", "roleSort", "dataScope", "status", "remark"]},
+    {"module": "portal-carousel", "route": "/portal/portal/carousel", "action": "carousel.list", "status": "SUCCESS", "invocationId": 4145, "rows": 1, "columns": ["name", "styleId", "status", "sortOrder", "imageCount"]},
+    {"module": "basic-settings", "route": "/svc/basic", "action": "settings.config.list", "status": "SUCCESS", "invocationId": 4146, "rows": 11, "columns": ["configType", "configContent", "createTime", "updateTime"], "assertion": "从 builtin 别名路由 /svc/basic 进入时 AI 入口正常渲染（别名前缀生效）"}
+  ],
+  "readActionsBatch2": [
+    {"module": "app-admin", "route": "/wecom/apps-standalone", "action": "app.list", "status": "SUCCESS", "invocationId": 4495, "rows": 28, "columns": ["appName", "appGroup", "appShowStatus", "sortNo", "linkType", "updateTime"], "assertion": "企业微信「应用」独立页（真实路由，同源 /app-admin 数据）FAB 为「应用管理 AI 助手」，执行成功"},
+    {"module": "app-admin", "route": "/wecom/apps-standalone", "action": "app.classify.list", "status": "SUCCESS", "invocationId": 4496, "rows": 9, "columns": ["groupName", "classifyCode", "parentId", "sort", "isShow", "showInApps", "status"]},
+    {"module": "app-admin", "route": "/app-admin", "action": "app.detail", "status": "SUCCESS", "invocationId": 4498, "args": {"id": "2122339073825673217"}, "rows": 1, "columns": ["appName", "appGroup", "appShowStatus", "linkType", "linkUrl", "openMode", "updateTime"], "assertion": "考试系统 / linkUrl=/exam/dashboard?_full=1"},
+    {"module": "app-admin", "route": "/app-admin", "action": "app.detail", "status": "SUCCESS_EMPTY", "invocationId": 4497, "args": {"id": "2088988351691550721"}, "rows": 0, "assertion": "该 id 在 DB 中 del_flag=1（已删除）；后端按删除态过滤返回空 item，前端渲染 1 行空白（未展示 note「应用不存在」，记录为观察项）"},
+    {"module": "system-user", "route": "/system/system/temp/migrate/user", "action": "org.user.role.query", "status": "SUCCESS", "invocationId": 4579, "args": {"userId": "1"}, "rows": 1, "columns": ["roleId", "roleName", "roleKey", "status"], "assertion": "1 / 超级管理员 / superadmin / 0"},
+    {"module": "system-dept", "route": "/system/system/temp/migrate/dept", "action": "org.tree.query", "status": "SUCCESS", "invocationId": 4538, "rows": 1, "columns": ["deptName", "deptCode", "parentId", "leader", "orderNum", "status"], "assertion": "根节点 广东XX科技集团有限公司（默认 limit 10）"},
+    {"module": "system-tenant", "route": "/system/system/temp/migrate/tenant", "action": "platform.quota.get", "status": "SUCCESS", "invocationId": 4537, "rows": 1, "columns": ["tenantId", "maxUsers", "maxStorageMb", "monthlyAiTokens", "rateLimitPerMinute", "persisted"], "assertion": "tenantId=000000, maxUsers/maxStorageMb/monthlyAiTokens=-1, rateLimitPerMinute=600, persisted=true（扁平投影正常）"},
+    {"module": "system-post", "route": "/system/system/temp/migrate/post", "action": "org.post.list", "status": "SUCCESS", "invocationId": 4540, "rows": 4, "columns": ["postId", "postName", "postCode", "postCategory", "deptId", "status"]},
+    {"module": "portal-carousel", "route": "/portal/portal/carousel", "action": "carousel.detail", "status": "SUCCESS_EMPTY", "invocationId": 4580, "args": {"id": "1"}, "rows": 0, "assertion": "id=1 在 DB 中 del_flag=1（已删除），正确返回「轮播图不存在」"},
+    {"module": "portal-carousel", "route": "/portal/portal/carousel", "action": "carousel.detail", "status": "SUCCESS", "invocationId": 4581, "args": {"id": "4"}, "rows": 1, "columns": ["name", "styleId", "gridColumns", "autoPlay", "displayTime", "transitionSpeed", "status", "imageCount"], "assertion": "轮播图 1423423 / autoPlay=true / displayTime=3000；imageCount 在该记录下为空（观察项）"},
+    {"module": "basic-settings", "route": "/svc/basic", "action": "settings.config.get", "status": "SUCCESS", "invocationId": 4582, "args": {"configType": "account"}, "rows": 1, "columns": ["configType", "configContent", "createTime", "updateTime"]}
+  ],
+  "routeOwnershipVerified": [
+    {"path": "/wecom/apps-standalone", "module": "app-admin", "evidence": "FAB 名称「应用管理 AI 助手」；抽屉 10 个应用管理意图；app.list 成功（inv=4495）"},
+    {"path": "/wecom/apps", "module": "app-admin", "evidence": ".mae-fab 打开抽屉展示应用管理 10 个意图（查询应用列表/查看应用分类/查看应用详情/...）"},
+    {"path": "/wecom、/wecom/chat", "module": "im", "evidence": "单测断言保留（imModuleAiNative.spec.ts / moduleAiNativeAdmin.spec.ts WECOM_PATHS）"}
+  ],
+  "writeFlow": [
+    {"module": "app-admin", "action": "app.delete", "risk": "L4", "observed": "点击意图后仅显示 handoff 提示（L4 高风险删除动作，后端契约 agent_allowed=false 且要求双人复核，请前往经典页面核对影响范围后人工办理）+「去经典页面办理」按钮，无表单、无执行按钮、未调用网关"},
+    {"module": "app-admin", "action": "app.status", "risk": "L2", "args": {"id": "999999999", "appShowStatus": "1"}, "observed": "点击「执行：上下架应用」→ 前端前置确认条「高风险操作需要人工确认 / 取消 / 确认执行」→ 点击「确认执行」→ POST /dev-api/action/invoke 200 → 网关返回待确认「动作 app.status 需要人工确认（确认单 489，风险 L2）」并展示确认卡及参数 → 点击「拒绝」→ 提示「已拒绝动作 app.status，未产生业务写入」", "businessWriteExecuted": false}
+  ],
+  "errorSurfacing": {
+    "case": "后端启动收尾/冷启动期间首次调用 app.list 超过前端 10s 超时",
+    "observed": "抽屉显示真实错误文案「动作 app.list 执行失败：timeout of 10000ms exceeded」并出现「重试 / 打开经典页面」；点击重试后成功（调用单 4091）",
+    "note": "不是吞掉后端 msg 的旧文案（旧行为为 'the backend request error'）"
+  },
+  "dbReadOnlyChecks": {
+    "outboxTablesExist": ["ai_outbox_event", "sys_event_outbox", "im_message_outbox"],
+    "tenantDefaultUserCount": "tenant_id=000000 在 sys_user 中 107 行（而 platform.tenant.query 返回 accountCount=-1）",
+    "feAppDeletedIdChecked": "2088988351691550721 del_flag=1；有效 id 2122339073825673217",
+    "sysCarouselDeletedIdChecked": "id=1 del_flag=1；有效 id=4"
+  },
+  "notRunAtRuntime": [
+    "除 app.status 之外的其余 L2 写意图未逐一通过浏览器发起（L2 共 38 个、L4 共 10 个，仅单测/契约校验覆盖；L4 仅测 app.delete handoff 展示）",
+    "未真正批准执行任何写操作（业务数据零写入）",
+    "org.user.search 与 org.dept.list 未作为前端意图暴露，未在运行层调用（12 个新只读 Action 中已测 10 个）",
+    "未做非超管账号的 AI 网关权限实测（已知 sys_menu 缺 sys:app*/sys:appClassify*/system:user-config:* 行；spec/permissions/registry.json 缺 system:user-config:query/save）",
+    "未做在线 LLM 逐条评测、并发压测与 EXPLAIN",
+    "未验证 L4 双人复核的第二审批人跨账号 UI 流程（服务端逻辑由 ActionGatewayActionServiceTest 覆盖）"
+  ]
+}

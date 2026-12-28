@@ -1131,7 +1131,7 @@ def emit(task: str, files: dict) -> dict:
         "timestamp": now_iso(),
         "evidence": {name: {"status": p.get("status"), "check": p.get("check")} for name, p in files.items()},
         "source_script": "scripts/ai-native/e2e_oa_modules_ai_native.py",
-        "measurement": "真实 HTTP 调用被测 Spring Boot 实例（8083/8084）+ 真实 PostgreSQL Outbox 取证；"
+        "measurement": "真实 HTTP 调用被测 Spring Boot 实例 + 真实 PostgreSQL Outbox 取证；"
                        "未通过项如实标注 failed，不伪造 passed",
     }
     if GOV_TEMP_OPEN:

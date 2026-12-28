@@ -1,0 +1,49 @@
+{
+  "action": "app.create",
+  "version": "1.0.0",
+  "object_type": "App",
+  "display_name": "新建应用",
+  "business_definition": "在全局应用目录 fe_app 新建应用条目（与 /sys/form/app/save 无 id 分支同源，委派 AppService.save），幂等键 requestKey，产生 Outbox 事件 AppCreated",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: sys:app:add"
+  ],
+  "effects": [
+    "App state mutated by app.create",
+    "emit AppCreated"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演",
+  "audience": [
+    "app_admin"
+  ],
+  "permissions": [
+    "sys:app:add"
+  ],
+  "data_scope": "global_catalog",
+  "input_schema": "spec/schema/action/app.create.input.json",
+  "output_schema": "spec/schema/action/app.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "AppCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

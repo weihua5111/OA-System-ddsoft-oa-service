@@ -1,0 +1,44 @@
+# Legacy UI / Agent parity for D3-01-04 流程运行层：待办/已办/我的申请/详情/发起/审批/驳回/转办/撤回.
+suite: workflow-runtime
+version: "1.0.0"
+cases:
+  - id: parity-todo-list
+    classic: "GET /workflow/task/todo"
+    agentAction: workflow.todo.list
+    assert: [tenant_scoped, assignee_filtered, readonly_no_event, audit_readonly]
+  - id: parity-done-list
+    classic: "GET /workflow/task/done"
+    agentAction: workflow.done.list
+    assert: [tenant_scoped, done_history_filtered, readonly_no_event, audit_readonly]
+  - id: parity-initiated-list
+    classic: "GET /workflow/task/my-launch"
+    agentAction: workflow.initiated.list
+    assert: [tenant_scoped, starter_filtered, readonly_no_event, audit_readonly]
+  - id: parity-inst-detail
+    classic: "GET /workflow/task/{taskId}"
+    agentAction: workflow.inst.detail
+    assert: [tenant_scoped, participant_scoped, approval_history_present, audit_readonly]
+  - id: parity-instance-start
+    classic: "POST /workflow/process/instance/start"
+    agentAction: workflow.instance.start
+    assert: [tenant_scoped, permission_workflow_step_edit, human_confirmation_required, event_D3WorkflowInstanceStarted, audit_present]
+  - id: parity-task-approve
+    classic: "POST /workflow/task/approve"
+    agentAction: workflow.task.approve
+    assert: [tenant_scoped, permission_workflow_step_edit, human_confirmation_required, human_approval_required, event_D3WorkflowInstanceApproved, audit_present]
+  - id: parity-task-reject
+    classic: "POST /workflow/task/reject"
+    agentAction: workflow.task.reject
+    assert: [tenant_scoped, permission_workflow_task_reject, human_confirmation_required, human_approval_required, event_D3WorkflowInstanceRejected, audit_present]
+  - id: parity-task-transfer
+    classic: "POST /workflow/task/transfer"
+    agentAction: workflow.task.transfer
+    assert: [tenant_scoped, permission_workflow_task_forward, human_confirmation_required, human_approval_required, assignee_changed, forbid_self_transfer, event_D3WorkflowInstanceTransferred, audit_present]
+  - id: parity-instance-withdraw
+    classic: "POST /workflow/task/withdraw"
+    agentAction: workflow.instance.withdraw
+    assert: [tenant_scoped, permission_workflow_step_edit, human_confirmation_required, human_approval_required, starter_only, event_D3WorkflowInstanceWithdrawn, audit_present]
+  - id: parity-ai-step
+    classic: "/ai/workflow"
+    agentAction: workflow.ai.step
+    assert: [tenant_scoped, permission_system_config_edit, task_only_no_implicit_execute, audit_present]

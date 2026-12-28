@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "id", "appShowStatus", "updated"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "idempotent": { "type": "boolean" },
+    "projectionId": { "type": ["integer", "null"] },
+    "id": { "type": "string" },
+    "appShowStatus": { "type": "integer", "enum": [0, 1] },
+    "updated": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

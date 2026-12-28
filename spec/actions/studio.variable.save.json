@@ -1,7 +1,7 @@
 {
   "action": "studio.variable.save",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "批量保存设计变量",
   "business_definition": "批量新增、更新或删除变量（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_variable changed by studio.variable.save",
-    "emit D3StudioSaved"
+    "emit StudioVariableChanged"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioVariableChanged"
   ],
   "audit": {
     "required": true,

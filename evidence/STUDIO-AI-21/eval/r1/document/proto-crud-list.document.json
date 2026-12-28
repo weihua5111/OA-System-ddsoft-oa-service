@@ -1,0 +1,1159 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 900.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "#f5f7fa",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-1-n2",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 14.0,
+    "width" : 1440.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-2-n3",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 26.0,
+    "width" : 140.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "订单管理",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "订单管理"
+    }
+  }, {
+    "id" : "v-3-n4",
+    "type" : "button",
+    "left" : 1247.0,
+    "top" : 26.0,
+    "width" : 84.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "新建订单",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "新建订单",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-4-n5",
+    "type" : "avatar",
+    "left" : 1350.0,
+    "top" : 28.0,
+    "width" : 32.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "张",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "张"
+    }
+  }, {
+    "id" : "v-5-n6",
+    "type" : "text",
+    "left" : 1390.0,
+    "top" : 34.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "张三",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "张三"
+    }
+  }, {
+    "id" : "v-6-n7",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 78.0,
+    "width" : 1392.0,
+    "height" : 82.0,
+    "rotate" : 0.0,
+    "name" : "查询条件",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "查询条件"
+    }
+  }, {
+    "id" : "v-7-n8",
+    "type" : "flex",
+    "left" : 38.0,
+    "top" : 92.0,
+    "width" : 1240.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-6-n7",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-8-n9",
+    "type" : "input",
+    "left" : 38.0,
+    "top" : 92.0,
+    "width" : 235.0,
+    "height" : 52.0,
+    "rotate" : 0.0,
+    "name" : "关键字",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "关键字",
+      "placeholder" : "关键字"
+    }
+  }, {
+    "id" : "v-9-n10",
+    "type" : "select",
+    "left" : 288.0,
+    "top" : 92.0,
+    "width" : 180.0,
+    "height" : 52.0,
+    "rotate" : 0.0,
+    "name" : "订单状态",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "订单状态",
+      "placeholder" : "订单状态"
+    }
+  }, {
+    "id" : "v-10-n11",
+    "type" : "date",
+    "left" : 484.0,
+    "top" : 105.0,
+    "width" : 93.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "下单日期",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "placeholder" : "下单日期"
+    }
+  }, {
+    "id" : "v-11-n12",
+    "type" : "button",
+    "left" : 589.0,
+    "top" : 105.0,
+    "width" : 56.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "查询",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "tone" : "primary",
+      "size" : "md",
+      "text" : "查询"
+    }
+  }, {
+    "id" : "v-12-n13",
+    "type" : "button",
+    "left" : 665.0,
+    "top" : 105.0,
+    "width" : 56.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "重置",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "重置",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-13-n14",
+    "type" : "flex",
+    "left" : 24.0,
+    "top" : 183.0,
+    "width" : 280.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-14-n15",
+    "type" : "button",
+    "left" : 24.0,
+    "top" : 183.0,
+    "width" : 85.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "批量导出",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-13-n14",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "批量导出",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-15-n16",
+    "type" : "button",
+    "left" : 130.0,
+    "top" : 183.0,
+    "width" : 85.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "批量删除",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-13-n14",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "批量删除",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-16-n17",
+    "type" : "text",
+    "left" : 229.0,
+    "top" : 190.0,
+    "width" : 74.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "已选 2 项",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-13-n14",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "已选 2 项"
+    }
+  }, {
+    "id" : "v-17-n18",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 236.0,
+    "width" : 1392.0,
+    "height" : 430.0,
+    "rotate" : 0.0,
+    "name" : "card 18",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-18-n19",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 252.0,
+    "width" : 90.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "订单列表",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "订单列表"
+    }
+  }, {
+    "id" : "v-19-n20",
+    "type" : "table",
+    "left" : 40.0,
+    "top" : 286.0,
+    "width" : 1362.0,
+    "height" : 314.0,
+    "rotate" : 0.0,
+    "name" : "订单列表",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-20-n21",
+    "type" : "flex",
+    "left" : 40.0,
+    "top" : 286.0,
+    "width" : 1362.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-21-n22",
+    "type" : "text",
+    "left" : 54.0,
+    "top" : 296.0,
+    "width" : 80.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "订单号",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-20-n21",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "订单号"
+    }
+  }, {
+    "id" : "v-22-n23",
+    "type" : "text",
+    "left" : 375.0,
+    "top" : 296.0,
+    "width" : 90.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "客户名称",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-20-n21",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "客户名称"
+    }
+  }, {
+    "id" : "v-23-n24",
+    "type" : "text",
+    "left" : 705.0,
+    "top" : 296.0,
+    "width" : 60.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "金额",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-20-n21",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "金额"
+    }
+  }, {
+    "id" : "v-24-n25",
+    "type" : "text",
+    "left" : 895.0,
+    "top" : 296.0,
+    "width" : 60.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "状态",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-20-n21",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "状态"
+    }
+  }, {
+    "id" : "v-25-n26",
+    "type" : "text",
+    "left" : 1085.0,
+    "top" : 296.0,
+    "width" : 60.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "操作",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-20-n21",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "操作"
+    }
+  }, {
+    "id" : "v-26-n27",
+    "type" : "flex",
+    "left" : 40.0,
+    "top" : 328.0,
+    "width" : 1362.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-27-n28",
+    "type" : "text",
+    "left" : 54.0,
+    "top" : 338.0,
+    "width" : 140.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "SO-20261227-001",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-26-n27",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "SO-20261227-001"
+    }
+  }, {
+    "id" : "v-28-n29",
+    "type" : "text",
+    "left" : 375.0,
+    "top" : 338.0,
+    "width" : 80.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "华东制造",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-26-n27",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "华东制造"
+    }
+  }, {
+    "id" : "v-29-n30",
+    "type" : "text",
+    "left" : 705.0,
+    "top" : 338.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "¥12,800",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-26-n27",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "¥12,800"
+    }
+  }, {
+    "id" : "v-30-n31",
+    "type" : "tag",
+    "left" : 895.0,
+    "top" : 338.0,
+    "width" : 50.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "已发货",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-26-n27",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "已发货"
+    }
+  }, {
+    "id" : "v-31-n32",
+    "type" : "button",
+    "left" : 1085.0,
+    "top" : 338.0,
+    "width" : 90.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "查看 / 编辑",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-26-n27",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "查看 / 编辑",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-32-n33",
+    "type" : "flex",
+    "left" : 40.0,
+    "top" : 368.0,
+    "width" : 1362.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-33-n34",
+    "type" : "text",
+    "left" : 54.0,
+    "top" : 378.0,
+    "width" : 140.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "SO-20261226-018",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-32-n33",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "SO-20261226-018"
+    }
+  }, {
+    "id" : "v-34-n35",
+    "type" : "text",
+    "left" : 375.0,
+    "top" : 378.0,
+    "width" : 80.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "北方能源",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-32-n33",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "北方能源"
+    }
+  }, {
+    "id" : "v-35-n36",
+    "type" : "text",
+    "left" : 705.0,
+    "top" : 378.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "¥8,600",
+    "zIndex" : 36,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-32-n33",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "¥8,600"
+    }
+  }, {
+    "id" : "v-36-n37",
+    "type" : "tag",
+    "left" : 895.0,
+    "top" : 378.0,
+    "width" : 50.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "待发货",
+    "zIndex" : 37,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-32-n33",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "待发货"
+    }
+  }, {
+    "id" : "v-37-n38",
+    "type" : "button",
+    "left" : 1085.0,
+    "top" : 378.0,
+    "width" : 90.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "查看 / 编辑",
+    "zIndex" : 38,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-32-n33",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "查看 / 编辑",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-38-n39",
+    "type" : "flex",
+    "left" : 40.0,
+    "top" : 408.0,
+    "width" : 1362.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 39,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-39-n40",
+    "type" : "text",
+    "left" : 54.0,
+    "top" : 418.0,
+    "width" : 140.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "SO-20261226-009",
+    "zIndex" : 40,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-38-n39",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "SO-20261226-009"
+    }
+  }, {
+    "id" : "v-40-n41",
+    "type" : "text",
+    "left" : 375.0,
+    "top" : 418.0,
+    "width" : 80.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "南方科技",
+    "zIndex" : 41,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-38-n39",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "南方科技"
+    }
+  }, {
+    "id" : "v-41-n42",
+    "type" : "text",
+    "left" : 705.0,
+    "top" : 418.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "¥23,400",
+    "zIndex" : 42,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-38-n39",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "¥23,400"
+    }
+  }, {
+    "id" : "v-42-n43",
+    "type" : "tag",
+    "left" : 895.0,
+    "top" : 418.0,
+    "width" : 50.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "已完成",
+    "zIndex" : 43,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-38-n39",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "已完成"
+    }
+  }, {
+    "id" : "v-43-n44",
+    "type" : "button",
+    "left" : 1085.0,
+    "top" : 418.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "查看",
+    "zIndex" : 44,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-38-n39",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "查看",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-44-n45",
+    "type" : "flex",
+    "left" : 40.0,
+    "top" : 448.0,
+    "width" : 1362.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 45,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-45-n46",
+    "type" : "text",
+    "left" : 54.0,
+    "top" : 458.0,
+    "width" : 140.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "SO-20261225-032",
+    "zIndex" : 46,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-44-n45",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "SO-20261225-032"
+    }
+  }, {
+    "id" : "v-46-n47",
+    "type" : "text",
+    "left" : 375.0,
+    "top" : 458.0,
+    "width" : 80.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "西部物流",
+    "zIndex" : 47,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-44-n45",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "西部物流"
+    }
+  }, {
+    "id" : "v-47-n48",
+    "type" : "text",
+    "left" : 705.0,
+    "top" : 458.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "¥5,200",
+    "zIndex" : 48,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-44-n45",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "¥5,200"
+    }
+  }, {
+    "id" : "v-48-n49",
+    "type" : "tag",
+    "left" : 895.0,
+    "top" : 458.0,
+    "width" : 50.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "已取消",
+    "zIndex" : 49,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-44-n45",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "已取消"
+    }
+  }, {
+    "id" : "v-49-n50",
+    "type" : "button",
+    "left" : 1085.0,
+    "top" : 458.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "查看",
+    "zIndex" : 50,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-44-n45",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "查看",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-50-n51",
+    "type" : "flex",
+    "left" : 40.0,
+    "top" : 614.0,
+    "width" : 1354.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 51,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-17-n18",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-52-n53",
+    "type" : "pagination",
+    "left" : 1188.0,
+    "top" : 614.0,
+    "width" : 206.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "1 / 13",
+    "zIndex" : 52,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-50-n51",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-53-n54",
+    "type" : "button",
+    "left" : 1188.0,
+    "top" : 620.0,
+    "width" : 70.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "上一页",
+    "zIndex" : 53,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-50-n51",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "上一页",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-55-n56",
+    "type" : "button",
+    "left" : 1324.0,
+    "top" : 620.0,
+    "width" : 70.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "下一页",
+    "zIndex" : 54,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-50-n51",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "下一页",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-54-n55",
+    "type" : "text",
+    "left" : 1272.0,
+    "top" : 626.0,
+    "width" : 44.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "1 / 13",
+    "zIndex" : 55,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-50-n51",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "1 / 13"
+    }
+  }, {
+    "id" : "v-51-n52",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 628.0,
+    "width" : 90.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "共 128 条记录",
+    "zIndex" : 56,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-50-n51",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "共 128 条记录"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

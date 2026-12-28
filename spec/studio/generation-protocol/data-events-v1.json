@@ -1,0 +1,168 @@
+{
+  "protocol": "studio.generation.data-events/v1",
+  "version": "1.0.0",
+  "description": "STUDIO-AI-12 数据、事件与交互生成协议：在既有生成输出（单页 nodes / 多页 pages + 导航 events）上扩展 dataSources / variables / fieldValidation / events / condition / repeat。白名单 Action、事件动作类型、触发器枚举与编译映射为唯一真源；Java 常量见 GenerationProtocolActions（契约测试逐序校验）。所有违规（未知 Action、外链 URL、脚本注入、非法事件类型/字段）都以结构化校验问题拒绝并进入修复轮，绝不静默剥离。",
+  "schema": "spec/studio/generation-protocol/data-events.schema.json",
+  "generatedOutput": {
+    "singlePage": {
+      "nodes": ["节点数组（既有格式），节点可额外携带 fieldValidation / condition / repeat / events"],
+      "dataSources": "页面数据源定义数组（可选）",
+      "variables": "页面变量定义数组（可选，对齐 UI Document v2 variableDef）",
+      "events": "页面级事件数组（studioEvent 形状，trigger 仅允许 pageTriggers）"
+    },
+    "multiPage": {
+      "pages": [
+        {
+          "key": "页面 key",
+          "name": "页面名",
+          "role": "list|detail|form|page",
+          "nodes": ["节点数组"],
+          "dataSources": "该页面数据源定义数组（可选）",
+          "variables": "该页面变量定义数组（可选）",
+          "events": "该页面级事件数组（studioEvent 形状，可选）"
+        }
+      ],
+      "events": "既有页面跳转事件数组 [{from,nodeId,trigger,to}]（保持 AI-09 兼容）"
+    }
+  },
+  "dataSources": {
+    "maxItems": 20,
+    "types": ["static", "mock", "action"],
+    "allowedKeys": ["id", "name", "type", "staticData", "mock", "actionCode", "args", "auto"],
+    "forbiddenKeys": ["url", "headers", "body", "endpoint", "method", "baseUrl"],
+    "rules": [
+      "id 非空且页面内唯一（<=64 字符）；name 非空（<=64 字符）",
+      "type=static 必须提供 staticData；type=mock 必须提供 mock；type=action 必须提供 actionCode 且属于 actionWhitelist.readOnly",
+      "type=action 的 args 可选，必须是标量值对象（string/number/boolean）",
+      "任何外链 URL 字段（url/headers/endpoint 等）一律拒绝（DATA_SOURCE_URL_FORBIDDEN / DATA_SOURCE_FIELD_FORBIDDEN）",
+      "action 数据源只允许只读白名单 Action；写操作只能通过事件 submitForm 绑定受治理写 Action"
+    ]
+  },
+  "variables": {
+    "maxItems": 50,
+    "allowedKeys": ["id", "name", "type", "scope", "defaultValue"],
+    "types": ["text", "number", "boolean", "color"],
+    "scopes": ["global", "page", "local"],
+    "rules": [
+      "id 非空且唯一；name 非空且同 scope 内唯一（<=64 字符）",
+      "defaultValue 必须与 type 匹配：text/color -> string，number -> number，boolean -> boolean"
+    ]
+  },
+  "fieldValidation": {
+    "target": "nodes[].props.validation",
+    "alignment": "与前端 FieldValidation 类型一致（core/data/validateField.ts readFieldValidation）",
+    "allowedKeys": ["required", "rules", "pattern", "min", "max", "message"],
+    "rules": ["email", "phone", "number", "url", "regex", "length"],
+    "rulesDescription": [
+      "required 必须为 boolean",
+      "rules 必须为规则枚举数组",
+      "pattern 必须为合法正则字符串（<=512 字符）",
+      "min/max 必须为有限数值且 min <= max",
+      "message 必须为字符串（<=500 字符）",
+      "节点可通过 fieldValidation 或 props.validation 提供，编译后统一落入 props.validation"
+    ]
+  },
+  "events": {
+    "maxItems": 100,
+    "studioEventAllowedKeys": ["id", "trigger", "triggerParam", "actions", "enabled"],
+    "eventActionAllowedKeys": [
+      "id", "type", "targetId", "newWindow", "mode", "params", "variable",
+      "conditions", "eventName", "eventParams", "transition", "delayMs"
+    ],
+    "forbiddenEventActionKeys": ["url"],
+    "rules": [
+      "事件 id 在页面内（页面级 + 节点级）全局唯一；actions 必须为非空数组",
+      "页面级事件 trigger 仅允许 pageTriggers；节点级事件 trigger 仅允许 triggerEnum 中非 pageTriggers 的值",
+      "事件动作 type 必须属于 eventActionTypes；出现 url 字段或外链动作 openUrl 一律拒绝",
+      "navigate 必须提供 targetId（页面 key 或路由）；openDrawer/openOverlay/validateForm 必须引用已存在节点",
+      "fetchData 必须绑定已声明 dataSource id（targetId）",
+      "setVariable 必须绑定已声明 variable id",
+      "submitForm 必须提供 params.action 且属于 actionWhitelist.controlledWrite；编译时强制写入 params.requiresConfirmation=\"true\"（HITL 默认开启），显式声明 false 一律拒绝"
+    ]
+  },
+  "condition": {
+    "target": "nodes[].condition",
+    "allowedKeys": ["expression", "fallback"],
+    "requiredKeys": ["expression", "fallback"],
+    "fallbackEnum": ["hide", "placeholder", "remove"]
+  },
+  "repeat": {
+    "target": "nodes[].repeat",
+    "allowedKeys": ["source", "itemName", "indexName", "limit"],
+    "requiredKeys": ["source", "itemName", "indexName"],
+    "limitRange": [1, 1000]
+  },
+  "triggerEnum": [
+    "pageLoad", "pageShow", "pageReady", "pageHide", "pageUnload",
+    "click", "doubleClick", "contextMenu", "press", "release", "longPress",
+    "hoverEnter", "hoverLeave", "hover", "mouseMove",
+    "swipeLeft", "swipeRight", "swipeUp", "swipeDown",
+    "keyDown", "keyUp", "focus", "blur", "change", "input", "submit",
+    "shake", "load", "delay", "scroll", "move", "rotate", "resize",
+    "scrollIntoView", "visibilityChange", "custom"
+  ],
+  "pageTriggers": ["pageLoad", "pageShow", "pageReady", "pageHide", "pageUnload"],
+  "eventActionTypes": [
+    "navigate", "back", "openDrawer", "openOverlay", "closeOverlay",
+    "toast", "validateForm", "submitForm", "fetchData", "setVariable",
+    "conditional", "wait", "showHide", "focus", "refreshComponent", "scrollTo", "setText"
+  ],
+  "actionWhitelist": {
+    "readOnly": [
+      "studio.page.list",
+      "studio.page.detail",
+      "studio.project.list",
+      "studio.project.detail",
+      "studio.component.list",
+      "studio.component.detail",
+      "studio.template.list",
+      "studio.asset.list",
+      "studio.variable.list",
+      "studio.event.list",
+      "studio.version.list",
+      "studio.release.list",
+      "studio.release.detail",
+      "studio.canvas.list",
+      "studio.comment.list",
+      "studio.view.get"
+    ],
+    "controlledWrite": [
+      "studio.page.patch",
+      "studio.page.update",
+      "studio.page.create",
+      "studio.event.save",
+      "studio.variable.save",
+      "studio.project.update",
+      "studio.release.create"
+    ],
+    "note": "readOnly 仅用于 dataSources[].type=action；controlledWrite 仅用于事件动作 submitForm（HITL 默认 requiresConfirmation=true）。两类均须已在 spec/actions 注册且经 Action 网关执行。"
+  },
+  "compileMapping": {
+    "dataSourceStatic": { "type": "static", "field": "staticData" },
+    "dataSourceMock": { "type": "static", "field": "mock" },
+    "dataSourceAction": {
+      "type": "http",
+      "method": "GET",
+      "params": { "action": "<actionCode>", "args": "<JSON string>" }
+    },
+    "fieldValidation": "nodes[].props.validation",
+    "condition": "nodes[].condition（UI Document v2 renderCondition）",
+    "repeat": "nodes[].repeat（UI Document v2 repeatConfig）",
+    "nodeEvents": "nodes[].events（UI Document v2 studioEvent[]）",
+    "pageEvents": "文档根 events（UI Document v2 studioEvent[]）",
+    "note": "UI Document v2 Schema 的 dataSource.type 仅允许 static|http；mock 编译为 static+mock，action 编译为 http+params.action（不写 url/headers，禁止浏览器直连外部 URL）。"
+  },
+  "security": {
+    "forbidExternalUrl": true,
+    "forbidScriptInjection": true,
+    "controlledWriteDefaultHitl": true,
+    "violationsAreStructuredErrors": true
+  },
+  "dataProxy": {
+    "action": "studio.data.source.resolve",
+    "endpoint": "POST /studio/data-source/proxy",
+    "allowedTypes": ["static", "mock", "action"],
+    "rejectUrlDirectFetch": true,
+    "note": "预览/发布取数统一经后端：static/mock 读取页面文档定义；action 经 Action 网关执行（只读或受治理写），写操作 requires_confirmation/HITL 由 Action 契约与 Policy 强制；含 url 或未知类型的取数一律拒绝。"
+  }
+}

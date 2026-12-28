@@ -1,0 +1,97 @@
+feature: ORG-GOVERNANCE
+task: D0-02-01
+description: 传统组织治理页面（部门/岗位/用户/角色）与 AI Action Mesh 组织治理动作一致性
+cases:
+  - id: org-dept-list-parity
+    classic: GET /system/dept/list
+    action: org.dept.query
+    expect:
+      same_response_fields: [deptId, deptName, parentId, status]
+      same_scope: tenant
+      audit_present: true
+  - id: org-dept-create-parity
+    classic: POST /system/dept
+    action: org.dept.create
+    input: { deptName: "研发部", orderNum: 1, parentId: 0, status: "0" }
+    expect:
+      same_database: true
+      same_outbox_event: DeptCreated
+      requires_confirmation: true
+  - id: org-dept-update-parity
+    classic: PUT /system/dept
+    action: org.dept.update
+    expect:
+      same_database: true
+      same_outbox_event: DeptUpdated
+      requires_confirmation: true
+  - id: org-dept-delete-l4-denied-for-agent
+    classic: DELETE /system/dept/{deptId}
+    action: org.dept.delete
+    subject: { actorType: agent }
+    expect:
+      errorCode: ACTION_AGENT_FORBIDDEN
+      same_outbox_event: DeptDeleted
+      requires_human_approval: true
+  - id: org-post-list-parity
+    classic: GET /system/post/list
+    action: org.position.query
+    expect:
+      same_response_fields: [postId, postName, postCode, deptId, status]
+      same_scope: tenant
+      audit_present: true
+  - id: org-post-create-parity
+    classic: POST /system/post
+    action: org.position.create
+    input: { deptId: 100, postCode: "dev", postName: "开发岗", postSort: 1 }
+    expect:
+      same_database: true
+      same_outbox_event: PostCreated
+      requires_confirmation: true
+  - id: org-user-list-parity
+    classic: GET /system/user/list
+    action: org.user.query
+    expect:
+      same_response_fields: [userId, userName, nickName, deptId, status]
+      pii_masked: [phonenumber, email, idCard]
+      audit_present: true
+  - id: org-user-create-parity
+    classic: POST /system/user
+    action: org.user.create
+    expect:
+      same_database: true
+      same_outbox_event: UserCreated
+      requires_confirmation: true
+  - id: org-user-status-parity
+    classic: PUT /system/user/changeStatus
+    action: org.user.status
+    expect:
+      same_outbox_event: UserStatusChanged
+      requires_confirmation: true
+  - id: org-role-list-parity
+    classic: GET /system/role/list
+    action: org.role.query
+    expect:
+      same_response_fields: [roleId, roleName, roleKey, dataScope, status]
+      same_scope: tenant
+      audit_present: true
+  - id: org-role-data-scope-parity
+    classic: PUT /system/role/dataScope
+    action: org.role.data-scope
+    expect:
+      same_outbox_event: RoleDataScopeChanged
+      requires_confirmation: true
+  - id: org-role-delete-l4-denied-for-agent
+    classic: DELETE /system/role/{roleIds}
+    action: org.role.delete
+    subject: { actorType: agent }
+    expect:
+      errorCode: ACTION_AGENT_FORBIDDEN
+      same_outbox_event: RoleDeleted
+      requires_human_approval: true
+  - id: org-cross-tenant-denied
+    classic: GET /system/user/list
+    action: org.user.query
+    subject: { userId: 2, tenantId: "other-tenant", superAdmin: false }
+    expect:
+      crossTenantRows: 0
+      errorCode: ACTION_TENANT_MISMATCH

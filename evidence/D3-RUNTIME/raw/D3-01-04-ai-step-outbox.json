@@ -1,0 +1,17 @@
+{
+  "test" : "D3-01-04-ai-step-outbox",
+  "tenant" : "D3WFRM",
+  "recordedAt" : "2026-12-28T11:33:53.911279100",
+  "requestKey" : "rm-aistep-400fbc48",
+  "action" : "workflow.ai.step",
+  "declaredEvents" : [ ],
+  "outboxRowsForRequestKey" : 0,
+  "extraOutboxEvents" : 0,
+  "taskId" : 218,
+  "taskCountInTx" : 1,
+  "taskCountBefore" : 0,
+  "status" : "SUCCESS",
+  "traceId" : "rm-aistep-400fbc48",
+  "auditId" : "5e4c7079-c941-4efb-a9d2-41313c9e5633",
+  "auditRows" : 1
+}

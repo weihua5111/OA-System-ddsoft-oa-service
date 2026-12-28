@@ -1,0 +1,54 @@
+{
+  "metric": "org.position_count",
+  "version": "1.0.0",
+  "display_name": "组织岗位总数",
+  "business_definition": "当前租户下未停用的岗位总数，按 tenant_id 隔离，不含已停用(status=1)岗位",
+  "formula": "count(sys_post where tenant_id = :tenantId and status = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "deptId",
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "Position"
+    ],
+    "service": "org.position.query"
+  },
+  "exclusions": [
+    "已停用岗位(status=1)",
+    "其他租户岗位"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "org-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "postId": 1,
+            "status": "0"
+          },
+          {
+            "postId": 2,
+            "status": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    },
+    {
+      "given": {
+        "rows": []
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "object_type": "StudioPage",
+  "version": "1.0.0",
+  "display_name": "Studio 设计页面",
+  "module": "flowengine-studio",
+  "table": "studio_page",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "projectId", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "pageName", "type": "string", "required": true, "pii": false, "sensitive": false },
+    { "name": "sortOrder", "type": "int", "required": false, "pii": false, "sensitive": false },
+    { "name": "width", "type": "int", "required": false, "pii": false, "sensitive": false },
+    { "name": "height", "type": "int", "required": false, "pii": false, "sensitive": false },
+    { "name": "background", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "content", "type": "string", "required": false, "pii": false, "sensitive": true },
+    { "name": "revision", "type": "int", "required": false, "pii": false, "sensitive": false },
+    { "name": "createBy", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "createTime", "type": "datetime", "required": false, "pii": false, "sensitive": false },
+    { "name": "updateBy", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "updateTime", "type": "datetime", "required": false, "pii": false, "sensitive": false },
+    { "name": "delFlag", "type": "string", "values": ["0", "1"], "required": false, "pii": false, "sensitive": false },
+    { "name": "canvasId", "type": "long", "required": false, "pii": false, "sensitive": false },
+    { "name": "deletedAt", "type": "datetime", "required": false, "pii": false, "sensitive": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false }
+  ],
+  "states": ["ACTIVE"],
+  "transitions": [],
+  "actions": [
+    "studio.page.list",
+    "studio.page.detail",
+    "studio.page.create",
+    "studio.page.patch",
+    "studio.page.update"
+  ],
+  "events": [
+    "StudioCommentAdded",
+    "StudioCommentDeleted",
+    "StudioCommentUpdated",
+    "StudioPageCreated",
+    "StudioPageEventChanged",
+    "StudioPagePatched",
+    "StudioPageUpdated",
+    "StudioVersionCreated",
+    "StudioVersionRestored",
+    "StudioViewportSaved"
+  ],
+  "context_providers": ["studio.page.context", "tenant.context"],
+  "relations": [
+    { "name": "project", "target": "StudioProject", "cardinality": "many-to-one" }
+  ],
+  "owner": "studio-team"
+}

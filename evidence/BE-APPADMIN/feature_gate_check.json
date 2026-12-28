@@ -1,0 +1,82 @@
+{
+  "check": "FEATURE-RECORD-GATES",
+  "feature": "APP-ADMIN",
+  "risk_tier": "high",
+  "status": "passed",
+  "spec_lint_ok": true,
+  "spec_lint_error_count": 0,
+  "record_schema_errors": [],
+  "cross_ref_errors": [],
+  "gate_errors": [],
+  "gate_pending": [],
+  "gate_waived": [],
+  "gates": {
+    "N-01": {
+      "auto": "passed",
+      "detail": "Owner/优先级/任务编号已登记"
+    },
+    "N-02": {
+      "auto": "passed",
+      "detail": "ObjectType manifest 齐全"
+    },
+    "N-03": {
+      "auto": "passed",
+      "detail": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+    },
+    "N-04": {
+      "auto": "passed",
+      "detail": "Event Envelope 已定义且有 Outbox 证据"
+    },
+    "N-05": {
+      "auto": "passed",
+      "detail": "Policy 规则与权限边界测试证据齐全"
+    },
+    "N-06": {
+      "auto": "passed",
+      "detail": "ContextProvider 与敏感字段标记齐全"
+    },
+    "N-07": {
+      "auto": "pending",
+      "detail": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+    },
+    "N-08": {
+      "auto": "passed",
+      "detail": "传统工作台契约与 UI Parity 文件齐全"
+    },
+    "N-09": {
+      "auto": "passed",
+      "detail": "AI 入口、UI 兜底与确认策略齐全"
+    },
+    "N-10": {
+      "auto": "passed",
+      "detail": "Agent Manifest 覆盖本功能动作"
+    },
+    "N-11": {
+      "auto": "passed",
+      "detail": "Golden Set 203 条 ≥ 200"
+    },
+    "N-12": {
+      "auto": "passed",
+      "detail": "安全评审证据齐全"
+    },
+    "N-13": {
+      "auto": "passed",
+      "detail": "Trace/成本证据与告警规则齐全"
+    },
+    "N-14": {
+      "auto": "passed",
+      "detail": "压测冒烟证据齐全"
+    },
+    "N-15": {
+      "auto": "passed",
+      "detail": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+    },
+    "N-16": {
+      "auto": "passed",
+      "detail": "语义登记与状态机齐全"
+    }
+  },
+  "method": "py scripts/ai-native/spec_lint.py + GateEvaluator/validate_record_gates(strict) on evidence/BE-APPADMIN/integration.json features[0]",
+  "timestamp": "2026-12-28T00:41:48+0800",
+  "task": "APP-ADMIN-01"
+}

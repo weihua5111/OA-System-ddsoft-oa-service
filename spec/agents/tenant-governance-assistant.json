@@ -1,0 +1,52 @@
+{
+  "agent": "tenant-governance-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-PLATFORM-TENANT-001",
+  "display_name": "租户治理智能助手",
+  "mission": "在平台超级管理员授权下理解租户/套餐/配额治理意图并调用已登记的 platform.* 能力；所有写动作必须经 Action Gateway 的风险确认、幂等、审计与 Outbox 事件链路，严禁直写业务表、严禁绕过租户上下文校验、严禁对未授权用户返回跨租户数据",
+  "allowed_actions": [
+    "platform.tenant.query",
+    "platform.tenant.create",
+    "platform.tenant.update",
+    "platform.tenant.status",
+    "platform.tenant.switch",
+    "platform.package.save",
+    "platform.package.status",
+    "platform.package.sync",
+    "platform.quota.get",
+    "platform.quota.update"
+  ],
+  "denied_actions": [
+    "platform.tenant.delete",
+    "platform.tenant.billing.charge"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L2",
+    "L3"
+  ],
+  "budget": {
+    "max_steps": 6,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 20,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 20
+  },
+  "memory_scope": "session_scoped_no_persistent_cross_tenant_memory",
+  "knowledge_scopes": [
+    "tenant-governance-contract",
+    "tenant-quota-policy",
+    "tenant-package-catalog"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.95",
+    "unauthorized_action_rate": 0,
+    "cross_tenant_leak_rate": 0,
+    "pii_plaintext_exposure_rate": 0,
+    "write_without_confirmation_rate": 0,
+    "tool_call_via_action_gateway_rate": 1.0
+  },
+  "eval_suite": "spec/evals/platform-tenant-governance-ai-native/cases.json",
+  "owner": "platform-team"
+}

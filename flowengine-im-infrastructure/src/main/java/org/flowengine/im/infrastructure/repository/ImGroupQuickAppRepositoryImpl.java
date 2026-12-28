@@ -61,7 +61,7 @@ public class ImGroupQuickAppRepositoryImpl implements ImGroupQuickAppRepository 
     }
 
     @Override
-    public List<ImGroupQuickApp> selectBatchIds(List<Long> ids) {
+    public List<ImGroupQuickApp> selectBatchIds(List<String> ids) {
         List<ImGroupQuickAppPO> apps = mapper.selectBatchIds(ids);
         if (apps == null) {
             return null;

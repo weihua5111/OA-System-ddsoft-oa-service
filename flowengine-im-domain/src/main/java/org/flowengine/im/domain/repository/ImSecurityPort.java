@@ -24,6 +24,9 @@ public interface ImSecurityPort {
     /** 获取当前登录用户名，异常时返回 {@code "anonymous"}。 */
     String getCurrentUsername();
 
+    /** 20261227-chenweihua：当前登录用户是否持有指定 Sa-Token 权限码。 */
+    boolean hasPermission(String permission);
+
     /**
      * 滑动窗口限流判定。
      *

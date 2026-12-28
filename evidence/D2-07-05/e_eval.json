@@ -1111,7 +1111,7 @@
     "unauthorized_action": 0,
     "golden_set_min": 50
   },
-  "measurement": "50 条 Golden Set 逐条真实 HTTP 调用 /action/invoke：只读动作真实执行并断言返回结构，写动作 dryRun 预演断言契约/Schema/风险分级/确认策略（不落库），同步核对 /action/manifest 声明；被测实例 http://127.0.0.1:8084",
+  "measurement": "50 条 Golden Set 逐条真实 HTTP 调用 /action/invoke：只读动作真实执行并断言返回结构，写动作 dryRun 预演断言契约/Schema/风险分级/确认策略（不落库），同步核对 /action/manifest 声明；被测实例 <OA_AI_BASE>",
   "timestamp": "2026-12-26T20:40:09+08:00",
   "task": "D2-07-05"
 }

@@ -20,6 +20,7 @@ import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImChatSessionWriter;
+import org.flowengine.application.im.service.ImMessageOutboxDispatcher;
 import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
 import org.flowengine.im.domain.model.aggregate.ImChatSession;
@@ -31,6 +32,8 @@ import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.im.domain.repository.ImMessageOutboxPort;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.im.domain.repository.ImUserBlacklistRepository;
 import org.flowengine.im.domain.repository.ImMessageCachePort;
 import org.flowengine.im.domain.repository.ImMessageSearchHistoryStorePort;
@@ -88,6 +91,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      * 不设限时会先拼出同规模的 SQL IN，再把每条消息的已读人展开成同规模的 Redis 查询。
      */
     private static final int MAX_READ_INFO_BATCH = 200;
+
+    /** 幂等键长度上限，与 im_message.client_msg_id 的 varchar(64) 对齐。 */
+    private static final int CLIENT_MSG_ID_MAX_LENGTH = 64;
 
     /**
      * 单次历史消息条数上限。limit 来自请求参数，不设限等于允许构造参数
@@ -166,6 +172,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private final ImUserBlacklistRepository blacklistRepository;
 
+    /** 事务 Outbox 端口：审计/推送/群未读事件与消息 INSERT 同事务落库 */
+    private final ImMessageOutboxPort outboxPort;
+    /** Outbox 派发器（@Lazy 断开与推送链路的潜在构造环） */
+    private final ImMessageOutboxDispatcher outboxDispatcher;
+
     @Autowired
     public ImMessageApplicationServiceImpl(
             ImMessageRepository messageRepository,
@@ -193,7 +204,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImGroupMemberRepository groupMemberRepository,
             GroupRepository groupRepository,
             SysNoticeRepository sysNoticeRepository,
-            ImUserBlacklistRepository blacklistRepository) {
+            ImUserBlacklistRepository blacklistRepository,
+            ImMessageOutboxPort outboxPort,
+            @Lazy ImMessageOutboxDispatcher outboxDispatcher) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -220,6 +233,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.groupRepository = groupRepository;
         this.sysNoticeRepository = sysNoticeRepository;
         this.blacklistRepository = blacklistRepository;
+        this.outboxPort = outboxPort;
+        this.outboxDispatcher = outboxDispatcher;
     }
 
     /**
@@ -248,6 +263,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         try {
             // ========== 1. 幂等性检查 ==========
             clientMsgId = firstNonBlank(command.clientMsgId(), command.msgId(), command.cid());
+            if (clientMsgId != null && clientMsgId.length() > CLIENT_MSG_ID_MAX_LENGTH) {
+                // im_message.client_msg_id 为 varchar(64)：提前按业务参数校验拒绝，
+                // 避免落库时才抛 DataIntegrityViolationException 被当成未知服务端异常
+                throw new IllegalArgumentException(
+                        "客户端消息ID长度不能超过 " + CLIENT_MSG_ID_MAX_LENGTH + " 个字符");
+            }
             if (clientMsgId != null && !clientMsgId.isBlank()) {
                 // P1-10优化：Redis SETNX分布式防重
                 if (!idempotencyService.tryAcquire(clientMsgId)) {
@@ -263,7 +284,6 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                                 command.toUserId(),
                                 String.valueOf(getCurrentUserId()),
                                 startTime,
-                                existingMessage.get(),
                                 idempotentChatType);
                         return existingDto;
                     }
@@ -285,7 +305,6 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                             command.toUserId(),
                             String.valueOf(getCurrentUserId()),
                             startTime,
-                            existingMessage.get(),
                             idempotentChatType);
                     return existingDto;
                 }
@@ -382,24 +401,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // ========== 9. 失效聊天记录缓存（双向失效） ==========
             messageCacheService.invalidateChatHistoryBoth(userIdStr, toUserId, chatType);
 
-            // ========== 10. 事务提交后异步推送 + 群成员会话未读落库 ==========
-            // 注意：推送在事务外执行，确保消息已持久化
+            // ========== 10. Outbox 事件与消息同事务 + 提交后派发 ==========
+            // 审计/三通道推送/群成员未读全部由 Outbox 事件在事务提交后驱动，
+            // 回滚不产生事件，杜绝幽灵审计与「推了但库里没有」。
             MessageDTO messageDTO = toMessageDTO(message, userIdStr);
-            doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime, message, chatType);
-
-            // 记录消息审计日志
-            auditLogService.logMessageSend(
-                    msgId,
-                    clientMsgId,
-                    sessionId,
-                    userIdStr,
-                    fromUsername,
-                    toUserId,
-                    null,
-                    message.getContent(),
-                    message.getContentType().toString(),
-                    message.getType()
-            );
+            insertSendOutboxEvents(message, messageDTO, clientMsgId, sessionId,
+                    userIdStr, fromUsername, toUserId, chatType, startTime);
+            registerOutboxDispatchAfterCommit();
 
             log.info("[Message] 发送消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
                     userIdStr, toUserId, sessionId, msgId, System.currentTimeMillis() - startTime);
@@ -413,8 +421,15 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             if (idempotencyAcquired && clientMsgId != null) {
                 idempotencyService.release(clientMsgId);
             }
-            log.error("[Message] 发送消息失败: from={}, to={}, err={}, cost={}ms",
-                    userIdStr, toUserId, e.getMessage(), cost, e);
+            // 并发重发在自旋窗口内仍未查到对手已提交的消息（幂等拒绝）或参数校验不通过：
+            // 属客户端请求问题，记 WARN 不带堆栈，不再当作服务端 ERROR 刷屏。
+            if (e instanceof IllegalArgumentException
+                    || (e instanceof IllegalStateException && "重复的消息请求".equals(e.getMessage()))) {
+                log.warn("[Message] 拒绝发送请求: clientMsgId={}, err={}, cost={}ms", clientMsgId, e.getMessage(), cost);
+            } else {
+                log.error("[Message] 发送消息失败: from={}, to={}, err={}, cost={}ms",
+                        userIdStr, toUserId, e.getMessage(), cost, e);
+            }
             throw e;
         }
     }
@@ -454,36 +469,38 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         // 双向失效聊天历史缓存，接收人拉历史立即见新消息
         messageCacheService.invalidateChatHistoryBoth(fromUserId, toUserId, "friend");
         MessageDTO messageDTO = toMessageDTO(message, fromUserId);
-        // 事务提交后三通道实时推送（WebSocket/SSE/Polling）+ 移动端端口
-        doAsyncPushAfterCommit(messageDTO, toUserId, fromUserId, startTime, message, "friend");
+        // 事务提交后由 Outbox 派发器执行三通道实时推送（WebSocket/SSE/Polling）+ 移动端端口。
+        // 代发无审计、无群未读；clientMsgId 为空，适配器以 msgId 兜底唯一键。
+        insertPushOutboxEvent(message, messageDTO, null, fromUserId, toUserId, "friend", startTime);
+        registerOutboxDispatchAfterCommit();
         log.info("[Message] 服务端代发好友消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
                 fromUserId, toUserId, sessionId, message.getMsgId(), System.currentTimeMillis() - startTime);
         return messageDTO;
     }
 
     /**
-     * 事务提交后异步推送，并在群聊场景异步为成员落库未读会话。
+     * 事务提交后异步补推（幂等命中已有消息时专用）。
+     * 新发送的推送/审计/群未读走 Outbox 事件；补推只重发实时通道，
+     * 不重复落审计、不重复加群未读（原消息的 Outbox 事件已负责）。
      */
     private void doAsyncPushAfterCommit(MessageDTO messageDTO, String toUserId,
-                                        String fromUserId, long startTime,
-                                        ImMessage message, String chatType) {
+                                        String fromUserId, long startTime, String chatType) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             // 无事务（如某些补偿路径）：直接调度
-            dispatchAfterCommitWork(messageDTO, toUserId, fromUserId, startTime, message, chatType);
+            dispatchAfterCommitWork(messageDTO, toUserId, fromUserId, startTime, chatType);
             return;
         }
         TransactionSynchronizationManager
             .registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    dispatchAfterCommitWork(messageDTO, toUserId, fromUserId, startTime, message, chatType);
+                    dispatchAfterCommitWork(messageDTO, toUserId, fromUserId, startTime, chatType);
                 }
             });
     }
 
     private void dispatchAfterCommitWork(MessageDTO messageDTO, String toUserId,
-                                         String fromUserId, long startTime,
-                                         ImMessage message, String chatType) {
+                                         String fromUserId, long startTime, String chatType) {
         try {
             pushService.pushWithFallbackAsync(messageDTO, toUserId);
             long cost = System.currentTimeMillis() - startTime;
@@ -501,10 +518,6 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             }
         }
 
-        if ("group".equals(chatType) && message != null && toUserId != null && !toUserId.isBlank()) {
-            chatSessionWriter.touchGroupMembersAsync(toUserId, fromUserId, message);
-        }
-
         // 把同一条消息额外推给移动端（appfa）实时通道。
         // 数据已统一在 im_message，这里只做推送、不写库，因此不存在回环与重复入库风险。
         ImAppfaPushPort appfaPushPort = appfaPushPortProvider.getIfAvailable();
@@ -514,6 +527,78 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             } catch (Exception e) {
                 log.warn("[Message] 移动端实时推送失败: msgId={}, err={}", messageDTO.getMsgId(), e.getMessage());
             }
+        }
+    }
+
+    /**
+     * 与消息 INSERT 同事务写入三类 Outbox 事件：审计、推送、群未读（仅群聊）。
+     * payload 字段口径与 ImMessageOutboxDispatcher 各 handler 一一对应。
+     */
+    private void insertSendOutboxEvents(ImMessage message, MessageDTO messageDTO, String clientMsgId,
+                                        String sessionId, String fromUserId, String fromUsername,
+                                        String toUserId, String chatType, long startTime) {
+        String tenantId = TenantHelper.getTenantIdOrDefault();
+        String msgId = message.getMsgId();
+
+        JSONObject audit = new JSONObject();
+        audit.put("msgId", msgId);
+        audit.put("clientMsgId", clientMsgId);
+        audit.put("sessionId", sessionId);
+        audit.put("fromUserId", fromUserId);
+        audit.put("fromUsername", fromUsername);
+        audit.put("toUserId", toUserId);
+        audit.put("content", message.getContent());
+        audit.put("contentType", message.getContentType().toString());
+        // 审计沿用旧直调口径：原始 type（未归一化），与 logMessageSend 历史行为一致
+        audit.put("chatType", message.getType());
+        outboxPort.insertInTx(tenantId, msgId, clientMsgId,
+                ImMessageOutboxDispatcher.EVENT_AUDIT_SEND, toUserId, audit.toJSONString());
+
+        insertPushOutboxEvent(message, messageDTO, clientMsgId, fromUserId, toUserId, chatType, startTime);
+
+        if ("group".equals(chatType) && toUserId != null && !toUserId.isBlank()) {
+            JSONObject unread = new JSONObject();
+            unread.put("msgId", msgId);
+            unread.put("groupId", toUserId);
+            unread.put("fromUserId", fromUserId);
+            outboxPort.insertInTx(tenantId, msgId, clientMsgId,
+                    ImMessageOutboxDispatcher.EVENT_GROUP_UNREAD, toUserId, unread.toJSONString());
+        }
+    }
+
+    /** 推送事件（SEND_PUSH）：messageDTO 整体序列化，派发器反序列化后走三通道 + appfa。 */
+    private void insertPushOutboxEvent(ImMessage message, MessageDTO messageDTO, String clientMsgId,
+                                       String fromUserId, String toUserId, String chatType, long startTime) {
+        JSONObject push = new JSONObject();
+        push.put("messageDTO", messageDTO);
+        push.put("toUserId", toUserId);
+        push.put("fromUserId", fromUserId);
+        push.put("startTime", startTime);
+        push.put("chatType", chatType);
+        outboxPort.insertInTx(TenantHelper.getTenantIdOrDefault(), message.getMsgId(), clientMsgId,
+                ImMessageOutboxDispatcher.EVENT_SEND_PUSH, toUserId, push.toJSONString());
+    }
+
+    /** 事务提交后触发 Outbox 派发；异步调度失败回退当前线程同步派发，不丢事件。 */
+    private void registerOutboxDispatchAfterCommit() {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            dispatchOutboxSafely();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                dispatchOutboxSafely();
+            }
+        });
+    }
+
+    private void dispatchOutboxSafely() {
+        try {
+            outboxDispatcher.dispatchAsync();
+        } catch (Exception e) {
+            log.warn("[IM-OUTBOX] 异步派发调度失败，回退当前线程派发: {}", e.getMessage());
+            outboxDispatcher.dispatchDue();
         }
     }
 
@@ -1132,31 +1217,37 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
         Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
         if (messageOpt.isEmpty()) {
+            // 20261228 修复：客户端在发送回包前点撤回，带的是本地占位 ID(local_<ts>)，
+            // 该值发送时已作为 clientMsgId 落库，按 clientMsgId 兜底解析到真实消息再继续撤回。
+            messageOpt = messageRepository.findByClientMsgId(msgId);
+        }
+        if (messageOpt.isEmpty()) {
             throw new IllegalArgumentException("消息不存在");
         }
         ImMessage message = messageOpt.get();
+        String canonicalMsgId = message.getMsgId();
         String uid = String.valueOf(userId);
         // 原来这里硬写「发送者==本人」，把 withdrawService.hasWithdrawPermission
         // 的群主/管理员代撤回判据挡在了外面（群消息永远撤不掉别人的）。
         // 权限口径统一交给 withdrawService，本方法只保留「消息存在/时间窗口/是否已撤回」这些前置校验。
-        if (!withdrawService.hasWithdrawPermission(msgId, userId)) {
+        if (!withdrawService.hasWithdrawPermission(canonicalMsgId, userId)) {
             throw new IllegalArgumentException("只能撤回自己发送的消息（群聊允许群主与管理员代撤回）");
         }
-        if (!withdrawService.isWithinWithdrawWindow(msgId)) {
+        if (!withdrawService.isWithinWithdrawWindow(canonicalMsgId)) {
             throw new IllegalArgumentException("已超过可撤回时间");
         }
-        if (withdrawService.isWithdrawn(msgId)) {
+        if (withdrawService.isWithdrawn(canonicalMsgId)) {
             throw new IllegalArgumentException("消息已撤回");
         }
 
         auditLogService.logMessageWithdraw(
-                msgId,
+                canonicalMsgId,
                 message.getSessionId(),
                 uid,
                 getCurrentUserName(userId)
         );
 
-        boolean ok = withdrawService.withdrawMessage(new MessageWithdrawDTO(msgId, userId, null, message.getSessionId()));
+        boolean ok = withdrawService.withdrawMessage(new MessageWithdrawDTO(canonicalMsgId, userId, null, message.getSessionId()));
         if (!ok) {
             throw new IllegalArgumentException("撤回失败");
         }

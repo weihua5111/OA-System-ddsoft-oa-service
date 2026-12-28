@@ -1,0 +1,60 @@
+{
+  "rule": "carousel.ai.no_auto_delete",
+  "version": "1.0.0",
+  "display_name": "轮播图 L4 删除禁止 Agent 自动执行",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "agent.autoPublish",
+    "hitl.approval"
+  ],
+  "condition": "carousel.delete or carousel.image.delete invoked by agent",
+  "consequences": [
+    {
+      "forbid_agent_auto_publish": true
+    },
+    {
+      "require": "hitl.approval"
+    }
+  ],
+  "priority": 100,
+  "owner": "portal-team",
+  "tests": [
+    {
+      "given": {
+        "agent.autoPublish": false,
+        "hitl.approval": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "agent.autoPublish": true,
+        "hitl.approval": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "agent.autoPublish": false,
+        "hitl.approval": false
+      },
+      "expect": {
+        "allowed": false,
+        "code": "D5_HITL_REQUIRED"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退上一个规则版本并重跑 carousel 规则测试"
+  }
+}

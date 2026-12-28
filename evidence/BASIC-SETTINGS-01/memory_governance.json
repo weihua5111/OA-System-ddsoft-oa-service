@@ -1,0 +1,62 @@
+{
+  "task": "BASIC-SETTINGS-01",
+  "check": "N-07-MEMORY-KNOWLEDGE",
+  "feature": "BASIC-SETTINGS",
+  "status": "passed",
+  "agent": "basic-settings-assistant",
+  "memory_scope": {
+    "mode": "session_scoped_no_persistent_cross_user_memory",
+    "persistent_memory_written": false,
+    "description": "基础设置助手不写入长期对话记忆；会话内仅保留当前 run 的意图/槽位（configType、requestKey、待确认配置摘要）以完成单次动作编排，会话结束即失效",
+    "forbidden_content": [
+      "登录 session token",
+      "configContent 配置原文（只在动作执行时透传，不进入会话记忆与事件载荷）",
+      "跨用户/跨租户的配置数据缓存",
+      "未经授权用户输入的明文凭据"
+    ]
+  },
+  "knowledge_scopes": {
+    "basic-settings-contract": {
+      "source": "spec/ontology/UserConfig.json + spec/actions/settings.config.*.json + spec/events/UserConfigSaved.json",
+      "tenant_scoped": false,
+      "content": "个人设置配置项对象、3 个动作、UserConfigSaved 事件、配置类型白名单契约说明"
+    },
+    "user-config-self-only-policy": {
+      "source": "spec/ontology/rules/settings.config.*.json + spec/schema/action/settings.config.*.input.json",
+      "tenant_scoped": false,
+      "content": "仅本人读写（resource.userId == subject.userId）、配置类型白名单、内容 1MB 上限、L2 写需确认等规则与入参约束"
+    },
+    "user-config-content-masking": {
+      "source": "spec/actions/settings.config.save.json#audit + spec/schema/event/userconfigsaved.json + spec/ontology/UserConfig.json",
+      "tenant_scoped": false,
+      "content": "configContent 为敏感字段（sensitive=true），审计 pii_fields 标记、Outbox 事件只记录 SHA-256 摘要与长度、不落原文"
+    }
+  },
+  "ttl": {
+    "session_memory": "run 结束即清除（0 留存）",
+    "audit_and_outbox_events": "180 天（spec/events/UserConfigSaved.json retention_days=180）",
+    "user_config_rows": "system_user_config 按 (user_id, config_type) 持久保存，由用户覆盖更新，无助手侧缓存",
+    "knowledge_snapshot": "随契约版本发布刷新，不缓存用户业务数据"
+  },
+  "tenantIsolation": {
+    "events": "ai_outbox_event 记录 tenantId（操作者租户上下文），partition_key=aggregate_id，body 含 tenantId/userId/configType/operation/contentDigest/contentLength",
+    "reads": "SettingsActionService.requireCurrentActor 强校验登录 + TenantIsolationGuard.requireTenantId()；查询只按 LoginHelper 当前 userId + 租户上下文读取，不接受调用方指定 userId",
+    "writes": "写操作经 Action Gateway RBAC(permission system:user-config:save) + Policy(self-only) + L2 HITL 确认 + request_key 幂等；SettingsActionExtension rejectCrossUser 拒绝 gateway userId 不一致与显式 userId/targetUserId/ownerId 越权参数",
+    "knowledge": "knowledge_scopes 仅含公开契约说明，不含任何租户私有配置内容；查询结果按调用者本人范围裁剪"
+  },
+  "deletionPolicy": {
+    "memory": "会话/运行结束时删除会话态记忆，无持久化删除队列需求",
+    "outboxEvents": "按 retention_days=180 过期清理；审计账本按平台审计保留策略执行",
+    "userConfig": "个人配置项无删除 Action（未登记 settings.config.delete，且列入 agent denied_actions）；仅支持整份覆盖保存",
+    "pii": "userId 标记 pii=true、configContent 标记 sensitive=true；Outbox 事件不落 configContent 原文；审计 include_diff=true 且 pii_fields=[configContent] 做脱敏"
+  },
+  "references": [
+    "spec/agents/basic-settings-assistant.json (memory_scope/knowledge_scopes)",
+    "spec/events/UserConfigSaved.json (retention_days=180)",
+    "spec/ontology/UserConfig.json (pii/sensitive flags)",
+    "spec/ui/basic-settings.json (fallback classicRoute /svc/basic)",
+    "spec/ontology/rules/settings.config.*.json"
+  ],
+  "measurement": "设计声明（attestation）：依据 Agent Manifest memory_scope/knowledge_scopes、事件 retention_days 与对象 PII 标记核对；无自动推导来源，按 N-07 要求人工声明并由评审确认",
+  "timestamp": "2026-12-28T00:58:13+08:00"
+}

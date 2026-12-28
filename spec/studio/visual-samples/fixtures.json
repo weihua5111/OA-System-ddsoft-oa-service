@@ -1,0 +1,529 @@
+{
+  "schemaVersion": "studio.visual-fixtures/v1",
+  "fixtureSetVersion": "1.0.0",
+  "generatedAt": "2026-12-27T12:24:28.239Z",
+  "planRef": {
+    "doc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+    "taskId": "STUDIO-AI-24",
+    "card": "§5 STUDIO-AI-24（P2 前置，AI-21/22/23 共用）",
+    "metricSections": [
+      "§3.1.1",
+      "§4.9",
+      "§3.2"
+    ]
+  },
+  "defaultFixtureId": "fx-prototype-1440-light",
+  "fixtureAssignment": {
+    "prototype": "fx-prototype-1440-light",
+    "chart": "fx-chart-1440-light",
+    "url": "fx-url-1440-light"
+  },
+  "kindAdaptations": {
+    "prototype": {
+      "fixtureId": "fx-prototype-1440-light",
+      "archetypes": [
+        "login",
+        "workbench",
+        "dashboard",
+        "crud-list",
+        "tree-table",
+        "detail",
+        "form",
+        "approval",
+        "calendar",
+        "kanban",
+        "report",
+        "settings"
+      ],
+      "source": "ddsoft-oa-web/src/views/studio/core/layout/dsl/prototypes.ts（STUDIO-AI-04 12 类页面原型）",
+      "notes": "12 类原型逐一真实渲染（1440×900）；渲染失败时降级为确定性占位 SVG 并标 pending"
+    },
+    "chart": {
+      "fixtureId": "fx-chart-1440-light",
+      "chartTypes": [
+        "line",
+        "bar",
+        "pie",
+        "area",
+        "scatter",
+        "radar",
+        "gauge",
+        "funnel",
+        "heatmap",
+        "treemap",
+        "sankey",
+        "graph"
+      ],
+      "source": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples（自有内联 SVG）",
+      "notes": "含图表页面样本：line/area/bar/pie/radar/gauge 共 4 个样本"
+    },
+    "url": {
+      "fixtureId": "fx-url-1440-light",
+      "source": "公开/开源许可页面 URL（见 index.json samples[].sourceUrl / license）",
+      "notes": "只读 GET 首屏 1440×900 截图；遵守 robots.txt；失败 → captureStatus=pending + 占位资产"
+    }
+  },
+  "fixtures": {
+    "fx-prototype-1440-light": {
+      "id": "fx-prototype-1440-light",
+      "name": "12 类页面原型（本地 DSL 确定性渲染）固定夹具",
+      "appliesTo": [
+        "prototype"
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "animations": {
+        "mode": "disabled",
+        "screenshotOption": "disabled",
+        "injectCss": "*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}",
+        "note": "固定禁用动画/过渡/平滑滚动；截图时 Playwright animations=disabled、caret=hide"
+      },
+      "fontPolicy": {
+        "strategy": "system-font-stack + wait-document-fonts-ready",
+        "waitExpression": "document.fonts.ready",
+        "fallbackStack": [
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans SC",
+          "Segoe UI",
+          "Arial",
+          "sans-serif"
+        ],
+        "allowRemoteFonts": false,
+        "note": "本地 HTML 渲染器仅使用系统字体栈，不加载任何外网字体/图片/脚本"
+      },
+      "screenshot": {
+        "type": "png",
+        "fullPage": false,
+        "viewportClip": {
+          "width": 1440,
+          "height": 900
+        },
+        "animations": "disabled",
+        "caret": "hide"
+      },
+      "locale": "zh-CN",
+      "timezoneId": "Asia/Shanghai",
+      "screenshotWait": {
+        "conditions": [
+          "load",
+          "document.fonts.ready",
+          "double-requestAnimationFrame",
+          "settle-delay-120ms"
+        ],
+        "navigationTimeoutMs": 30000,
+        "networkIdle": {
+          "required": false,
+          "timeoutMs": 0
+        },
+        "settleDelayMs": 120
+      },
+      "metrics": {
+        "sourceRef": {
+          "doc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+          "taskId": "STUDIO-AI-24",
+          "sections": [
+            "§3.1.1",
+            "§4.9",
+            "§3.2"
+          ],
+          "profile": "prototype"
+        },
+        "componentMappingCoverage": {
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "生成的 UI Document 命中参考样本期望组件清单的组件数 / 期望组件总数（§3.1.1）"
+        },
+        "textAccuracy": {
+          "operator": ">=",
+          "threshold": 0.95,
+          "unit": "ratio",
+          "definition": "生成页面文本与参考文本（URL 以 DOM textContent 为准、图片以 OCR + VLM 校验为准）的匹配准确率（§3.1.1）"
+        },
+        "chartRecognition": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "definition": "图表类型与系列识别准确率；对含图表样本（dashboard/report/chart/URL 图表页）必测（§3.1.1）"
+        },
+        "blockStructureConsistency": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "definition": "生成页面与参考页的布局区块结构/顺序一致率（§3.1.1）"
+        },
+        "ssim": {
+          "operator": ">=",
+          "threshold": 0.8,
+          "unit": "ratio",
+          "range": [
+            0,
+            1
+          ],
+          "definition": "参考图 vs 后端 Playwright 渲染草稿预览截图（1440×900/DPR1/禁动画/字体就绪）的灰度结构相似度 SSIM（§3.1.1、§4.9）"
+        },
+        "pixelDiff": {
+          "unit": "ratio",
+          "auxiliary": true,
+          "threshold": null,
+          "definition": "像素差比例，辅助诊断指标（不单独作为门禁；门禁口径以 SSIM 与结构/文本指标为准，§4.9）"
+        },
+        "diffIterations": {
+          "maxRounds": 3,
+          "metric": "convergenceRate",
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "视觉 diff 迭代 ≤3 轮收敛率（最多 3 轮、收敛或指标不再提升即早停，只产出定点 patch，§3.1.1、§4.9）"
+        },
+        "manualAcceptance": {
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "人工验收通过率（§3.1.1）"
+        },
+        "interactiveElementMapping": {
+          "appliesTo": [
+            "url"
+          ],
+          "definition": "仅 URL 输入口径（§3.1.1），图片输入不适用"
+        }
+      },
+      "adaptations": {
+        "sourceMode": "local-dsl-render",
+        "renderer": "scripts/ai-native/visual-samples/build_visual_samples.mjs 内置确定性 HTML 渲染器（读取 ddsoft-oa-web core/layout/dsl/prototypes.ts 的 DSL 输出）",
+        "archetypes": [
+          "login",
+          "workbench",
+          "dashboard",
+          "crud-list",
+          "tree-table",
+          "detail",
+          "form",
+          "approval",
+          "calendar",
+          "kanban",
+          "report",
+          "settings"
+        ],
+        "sampleIdPattern": "proto-<archetype>",
+        "notes": "渲染器无外链资源；2026-12-27 日期/日历为确定性演示数据；占位图（image 组件）为虚线占位框。"
+      }
+    },
+    "fx-chart-1440-light": {
+      "id": "fx-chart-1440-light",
+      "name": "自有图表参考页（内联 SVG）固定夹具",
+      "appliesTo": [
+        "chart"
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "animations": {
+        "mode": "disabled",
+        "screenshotOption": "disabled",
+        "injectCss": "*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}",
+        "note": "固定禁用动画/过渡/平滑滚动；截图时 Playwright animations=disabled、caret=hide"
+      },
+      "fontPolicy": {
+        "strategy": "system-font-stack + wait-document-fonts-ready",
+        "waitExpression": "document.fonts.ready",
+        "fallbackStack": [
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans SC",
+          "Segoe UI",
+          "Arial",
+          "sans-serif"
+        ],
+        "allowRemoteFonts": false,
+        "note": "内联 SVG 图表 + 系统字体栈，不加载外网资源"
+      },
+      "screenshot": {
+        "type": "png",
+        "fullPage": false,
+        "viewportClip": {
+          "width": 1440,
+          "height": 900
+        },
+        "animations": "disabled",
+        "caret": "hide"
+      },
+      "locale": "zh-CN",
+      "timezoneId": "Asia/Shanghai",
+      "screenshotWait": {
+        "conditions": [
+          "load",
+          "document.fonts.ready",
+          "double-requestAnimationFrame",
+          "settle-delay-180ms"
+        ],
+        "navigationTimeoutMs": 30000,
+        "networkIdle": {
+          "required": false,
+          "timeoutMs": 0
+        },
+        "settleDelayMs": 180
+      },
+      "metrics": {
+        "sourceRef": {
+          "doc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+          "taskId": "STUDIO-AI-24",
+          "sections": [
+            "§3.1.1",
+            "§4.9",
+            "§3.2"
+          ],
+          "profile": "chart"
+        },
+        "componentMappingCoverage": {
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "生成的 UI Document 命中参考样本期望组件清单的组件数 / 期望组件总数（§3.1.1）"
+        },
+        "textAccuracy": {
+          "operator": ">=",
+          "threshold": 0.95,
+          "unit": "ratio",
+          "definition": "生成页面文本与参考文本（URL 以 DOM textContent 为准、图片以 OCR + VLM 校验为准）的匹配准确率（§3.1.1）"
+        },
+        "chartRecognition": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "definition": "图表类型与系列识别准确率；对含图表样本（dashboard/report/chart/URL 图表页）必测（§3.1.1）"
+        },
+        "blockStructureConsistency": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "definition": "生成页面与参考页的布局区块结构/顺序一致率（§3.1.1）"
+        },
+        "ssim": {
+          "operator": ">=",
+          "threshold": 0.8,
+          "unit": "ratio",
+          "range": [
+            0,
+            1
+          ],
+          "definition": "参考图 vs 后端 Playwright 渲染草稿预览截图（1440×900/DPR1/禁动画/字体就绪）的灰度结构相似度 SSIM（§3.1.1、§4.9）"
+        },
+        "pixelDiff": {
+          "unit": "ratio",
+          "auxiliary": true,
+          "threshold": null,
+          "definition": "像素差比例，辅助诊断指标（不单独作为门禁；门禁口径以 SSIM 与结构/文本指标为准，§4.9）"
+        },
+        "diffIterations": {
+          "maxRounds": 3,
+          "metric": "convergenceRate",
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "视觉 diff 迭代 ≤3 轮收敛率（最多 3 轮、收敛或指标不再提升即早停，只产出定点 patch，§3.1.1、§4.9）"
+        },
+        "manualAcceptance": {
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "人工验收通过率（§3.1.1）"
+        },
+        "interactiveElementMapping": {
+          "appliesTo": [
+            "url"
+          ],
+          "definition": "仅 URL 输入口径（§3.1.1），图片输入不适用"
+        }
+      },
+      "adaptations": {
+        "sourceMode": "local-inline-svg-chart",
+        "renderer": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples",
+        "chartTypesAllowed": [
+          "line",
+          "bar",
+          "pie",
+          "area",
+          "scatter",
+          "radar",
+          "gauge",
+          "funnel",
+          "heatmap",
+          "treemap",
+          "sankey",
+          "graph"
+        ],
+        "sampleIdPattern": "chart-*",
+        "notes": "每个图表样本在 index.json 中提供 expectedChartTypes（∈ 12 类 chartType 白名单），图表识别指标必测。"
+      }
+    },
+    "fx-url-1440-light": {
+      "id": "fx-url-1440-light",
+      "name": "公开/已授权 URL 只读 GET 抓取夹具",
+      "appliesTo": [
+        "url"
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "animations": {
+        "mode": "disabled",
+        "screenshotOption": "disabled",
+        "injectCss": "*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}",
+        "note": "固定禁用动画/过渡/平滑滚动；截图时 Playwright animations=disabled、caret=hide"
+      },
+      "fontPolicy": {
+        "strategy": "system-font-stack + wait-document-fonts-ready",
+        "waitExpression": "document.fonts.ready",
+        "fallbackStack": [
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans SC",
+          "Segoe UI",
+          "Arial",
+          "sans-serif"
+        ],
+        "allowRemoteFonts": true,
+        "note": "URL 参考页允许站点自身字体/样式加载；截图前等待 document.fonts.ready + networkidle（超时容忍）"
+      },
+      "screenshot": {
+        "type": "png",
+        "fullPage": false,
+        "viewportClip": {
+          "width": 1440,
+          "height": 900
+        },
+        "animations": "disabled",
+        "caret": "hide"
+      },
+      "locale": "en-US",
+      "timezoneId": "Asia/Shanghai",
+      "screenshotWait": {
+        "conditions": [
+          "load",
+          "networkidle(tolerated,12s)",
+          "document.fonts.ready",
+          "double-requestAnimationFrame",
+          "settle-delay-700ms"
+        ],
+        "navigationTimeoutMs": 30000,
+        "networkIdle": {
+          "required": false,
+          "timeoutMs": 12000
+        },
+        "settleDelayMs": 700
+      },
+      "networkPolicy": {
+        "method": "GET-only",
+        "respectRobotsTxt": true,
+        "blockPrivateNetworksDefault": true,
+        "maxRedirects": 5,
+        "timeoutMs": 30000,
+        "noCredentialFill": true,
+        "noExternalHotlinkInGeneratedPage": true,
+        "note": "抓取仅用于生成参考截图；AI-22 运行时仍须按 §4.9 做 SSRF 拦截/白名单/只读渲染/审计（本夹具只固化视口与等待口径）"
+      },
+      "metrics": {
+        "sourceRef": {
+          "doc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+          "taskId": "STUDIO-AI-24",
+          "sections": [
+            "§3.1.1",
+            "§4.9",
+            "§3.2"
+          ],
+          "profile": "url"
+        },
+        "componentMappingCoverage": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "definition": "生成的 UI Document 命中参考样本期望组件清单的组件数 / 期望组件总数（§3.1.1）"
+        },
+        "textAccuracy": {
+          "operator": ">=",
+          "threshold": 0.98,
+          "unit": "ratio",
+          "definition": "生成页面文本与参考文本（URL 以 DOM textContent 为准、图片以 OCR + VLM 校验为准）的匹配准确率（§3.1.1）"
+        },
+        "chartRecognition": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "definition": "图表类型与系列识别准确率；对含图表样本（dashboard/report/chart/URL 图表页）必测（§3.1.1）"
+        },
+        "blockStructureConsistency": {
+          "operator": ">=",
+          "threshold": 0.92,
+          "unit": "ratio",
+          "definition": "生成页面与参考页的布局区块结构/顺序一致率（§3.1.1）"
+        },
+        "ssim": {
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "range": [
+            0,
+            1
+          ],
+          "definition": "参考图 vs 后端 Playwright 渲染草稿预览截图（1440×900/DPR1/禁动画/字体就绪）的灰度结构相似度 SSIM（§3.1.1、§4.9）"
+        },
+        "pixelDiff": {
+          "unit": "ratio",
+          "auxiliary": true,
+          "threshold": null,
+          "definition": "像素差比例，辅助诊断指标（不单独作为门禁；门禁口径以 SSIM 与结构/文本指标为准，§4.9）"
+        },
+        "diffIterations": {
+          "maxRounds": 3,
+          "metric": "convergenceRate",
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "视觉 diff 迭代 ≤3 轮收敛率（最多 3 轮、收敛或指标不再提升即早停，只产出定点 patch，§3.1.1、§4.9）"
+        },
+        "manualAcceptance": {
+          "operator": ">=",
+          "threshold": 0.85,
+          "unit": "ratio",
+          "definition": "人工验收通过率（§3.1.1）"
+        },
+        "interactiveElementMapping": {
+          "operator": ">=",
+          "threshold": 0.9,
+          "unit": "ratio",
+          "appliesTo": [
+            "url"
+          ],
+          "definition": "按钮/链接/表单映射为占位事件的比例（URL 输入口径，§3.1.1）"
+        }
+      },
+      "adaptations": {
+        "sourceMode": "public-url-readonly-get",
+        "sampleIdPattern": "url-*",
+        "licenseRequirement": "每个 URL 样本必须带 sourceUrl 与 license 说明；失败降级为 pending + 占位 SVG"
+      }
+    }
+  }
+}

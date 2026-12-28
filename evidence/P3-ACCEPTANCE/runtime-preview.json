@@ -1,0 +1,83 @@
+{
+  "startedAt": "2026-12-27T19:08:21.775Z",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [
+    {
+      "at": "2026-12-27T19:08:24.132Z",
+      "name": "preview-dark",
+      "url": "/studio/preview/2136374347903791105/2136374348373553154?runtimeDebug=1",
+      "theme": "dark",
+      "nodeCount": 3,
+      "nodeText": "文字内容",
+      "boundaryError": false,
+      "runtimeNotice": "",
+      "gate": false,
+      "bodyLen": 4
+    },
+    {
+      "at": "2026-12-27T19:08:24.791Z",
+      "name": "preview-light",
+      "url": "/studio/preview/2136374347903791105/2136374348373553154?runtimeDebug=1",
+      "theme": "light",
+      "nodeCount": 3,
+      "nodeText": "文字内容",
+      "boundaryError": false,
+      "runtimeNotice": "",
+      "gate": false,
+      "bodyLen": 4
+    }
+  ],
+  "assertions": {
+    "dark": {
+      "url": "/studio/preview/2136374347903791105/2136374348373553154?runtimeDebug=1",
+      "theme": "dark",
+      "nodeCount": 3,
+      "nodeText": "文字内容",
+      "boundaryError": false,
+      "runtimeNotice": "",
+      "gate": false,
+      "bodyLen": 4
+    },
+    "light": {
+      "url": "/studio/preview/2136374347903791105/2136374348373553154?runtimeDebug=1",
+      "theme": "light",
+      "nodeCount": 3,
+      "nodeText": "文字内容",
+      "boundaryError": false,
+      "runtimeNotice": "",
+      "gate": false,
+      "bodyLen": 4
+    },
+    "themeForced": {
+      "light": "light",
+      "dark": "dark"
+    },
+    "viewports": [
+      {
+        "name": "vp-390",
+        "overflow": false
+      },
+      {
+        "name": "vp-768",
+        "overflow": false
+      }
+    ],
+    "render": {
+      "lightOk": true,
+      "darkOk": true,
+      "themeForced": true
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/preview-dark.png",
+    "D:/dev/.tmp-fe-p3/shots/preview-light.png",
+    "D:/dev/.tmp-fe-p3/shots/preview-dark-vp-390.png",
+    "D:/dev/.tmp-fe-p3/shots/preview-dark-vp-768.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-27T19:08:27.142Z"
+}

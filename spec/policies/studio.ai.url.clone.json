@@ -1,0 +1,15 @@
+{
+  "policy": "studio.ai.url.clone",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "StudioAiGeneration"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'studio:template:save' && tenant.urlCloneEnabled == true",
+  "require": [],
+  "deny_message": "当前用户缺少权限：studio:template:save，或租户未启用 URL 复刻，无法执行 studio.ai.url.clone",
+  "audit": true
+}

@@ -1,7 +1,7 @@
 {
   "action": "studio.template.create",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "另存设计模板",
   "business_definition": "将页面或组件内容另存为本地模板（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -15,7 +15,7 @@
   ],
   "effects": [
     "studio_template created by studio.template.create",
-    "emit D3StudioSaved"
+    "emit StudioTemplateCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -37,7 +37,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioTemplateCreated"
   ],
   "audit": {
     "required": true,

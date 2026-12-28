@@ -2,14 +2,14 @@
   "task": "GS-02",
   "check": "E-PERF",
   "ok": false,
-  "checkedAt": "2026-12-26T09:13:11+08:00",
+  "checkedAt": "2026-12-28T07:20:52+08:00",
   "ruleCount": 42,
   "failedRuleCount": 34,
   "failures": [
     "R0-2 producedBy==scripts/ai-native/verify.py: ",
     "R0-2 producer.command non-empty: ",
     "R0-2 producer.verifiedAt ISO-8601 with tz: ",
-    "R0-2 producer.commit == summary.commit: None vs 'dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c'",
+    "R0-2 producer.commit == summary.commit: None vs 'eb930bda3793d4a2d384f6582dd48f3a4c5ac577'",
     "R0-1 summary check true-perf ok: [False]",
     "R0-5 report file exists non-empty: evidence/GS-02/reports/perf.md",
     "EP-P1 concurrencyMetric==in_flight: ",
@@ -70,7 +70,7 @@
     {
       "rule": "R0-2 producer.commit == summary.commit",
       "ok": false,
-      "detail": "None vs 'dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c'"
+      "detail": "None vs 'eb930bda3793d4a2d384f6582dd48f3a4c5ac577'"
     },
     {
       "rule": "R0-3 baseline does not include this artifact/check",

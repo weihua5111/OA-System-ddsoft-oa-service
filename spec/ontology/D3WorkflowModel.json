@@ -30,7 +30,7 @@
   ],
   "actions": ["d30101.save", "d30101.publish"],
   "events": ["D3WorkflowModelSaved", "D3WorkflowModelPublished"],
-  "context_providers": [],
+  "context_providers": ["workflow.model.context", "tenant.context"],
   "relations": [],
   "owner": "d3-workflow-team"
 }

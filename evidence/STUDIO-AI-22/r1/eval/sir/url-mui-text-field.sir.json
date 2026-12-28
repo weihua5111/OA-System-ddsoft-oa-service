@@ -1,0 +1,3396 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "URL",
+    "assetId" : "https://mui.com/material-ui/react-text-field/",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "HTML",
+    "sha256" : "2ca0f13c88795260181e0925612c537b60f5838e5c503402d903b106518f141c"
+  },
+  "page" : {
+    "title" : "React Text Field component - Material UI",
+    "archetype" : "detail"
+  },
+  "tokens" : {
+    "colors" : [ "#000000", "#1a1e23", "#006bd6", "#303741", "#ffffff", "#11171d", "#f8f8f2", "#f6f7f8", "#d32f2f", "#576375", "#14171a", "#cad0d8" ],
+    "fontFamily" : "IBM Plex Sans",
+    "fontSizes" : [ ],
+    "radius" : 0
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "mode" : "DOM_PLUS_VLM",
+    "domPrimary" : true,
+    "source" : "URL",
+    "url" : {
+      "requestedUrl" : "https://mui.com/material-ui/react-text-field/",
+      "finalUrl" : "https://mui.com/material-ui/react-text-field/",
+      "httpStatus" : 200,
+      "contentType" : "text/html; charset=utf-8",
+      "title" : "React Text Field component - Material UI",
+      "engine" : "chromium-headless+playwright",
+      "durationMs" : 9650,
+      "loadTimedOut" : false,
+      "redirectCount" : 0,
+      "redirectChain" : [ "https://mui.com/material-ui/react-text-field/" ],
+      "robots" : {
+        "allowed" : true,
+        "status" : 200,
+        "rule" : "no matching disallow",
+        "note" : null
+      },
+      "screenshotMeta" : {
+        "390" : {
+          "width" : 390,
+          "height" : 900,
+          "bytes" : 61133
+        },
+        "768" : {
+          "width" : 768,
+          "height" : 900,
+          "bytes" : 85041
+        },
+        "1440" : {
+          "width" : 1440,
+          "height" : 900,
+          "bytes" : 133058
+        }
+      },
+      "markers" : {
+        "iframesCount" : 0,
+        "shadowDom" : {
+          "openHosts" : 0,
+          "extractedElements" : 0,
+          "hosts" : [ ]
+        },
+        "hiddenTextsCount" : 12,
+        "duplicateTextsCount" : 12,
+        "canvasesCount" : 0,
+        "svgChartsCount" : 0,
+        "chartImagesCount" : 0,
+        "pseudoTextsCount" : 0,
+        "forms" : "15",
+        "tables" : "0",
+        "charts" : "0",
+        "images" : "1",
+        "icons" : "0",
+        "links" : "167",
+        "buttons" : "232",
+        "inputs" : "113",
+        "loginPasswordFields" : "6"
+      },
+      "unmappedCount" : 0,
+      "metrics" : {
+        "durationMs" : 9650,
+        "requestCount" : 60,
+        "blockedNonGet" : 2,
+        "blockedHosts" : 0,
+        "blockedSchemes" : 0,
+        "downloadsBlocked" : 0,
+        "popupsClosed" : 0,
+        "dialogsDismissed" : 0,
+        "totalBytes" : 4671996,
+        "subresourceBytes" : 3869411,
+        "mainBytes" : 802585,
+        "blockedRequests" : [ {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://www.google-analytics.com/g/collect",
+          "resourceType" : "fetch"
+        }, {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://www.google.com/g/collect",
+          "resourceType" : "fetch"
+        } ],
+        "blockedFormSubmits" : 0
+      },
+      "warnings" : [ "elements truncated to 180 (dropped 786)" ]
+    },
+    "externalAssetPolicy" : "placeholder-no-hotlink",
+    "markers" : {
+      "iframes" : [ ],
+      "shadowDom" : {
+        "openHosts" : 0,
+        "extractedElements" : 0,
+        "hosts" : [ ]
+      },
+      "hiddenTexts" : [ {
+        "text" : "Skip to content",
+        "tag" : "a",
+        "reason" : "opacity-0"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Edit code",
+        "tag" : "label",
+        "reason" : "offscreen"
+      } ],
+      "duplicateTexts" : [ {
+        "text" : "a generic container that is programmatically focused to test",
+        "count" : 23
+      }, {
+        "text" : "edit in chat",
+        "count" : 23
+      }, {
+        "text" : "edit in stackblitz",
+        "count" : 23
+      }, {
+        "text" : "edit in codesandbox",
+        "count" : 23
+      }, {
+        "text" : "copy the source",
+        "count" : 23
+      }, {
+        "text" : "reset focus to test keyboard navigation",
+        "count" : 23
+      }, {
+        "text" : "reset demo",
+        "count" : 23
+      }, {
+        "text" : "see more",
+        "count" : 23
+      }, {
+        "text" : "name",
+        "count" : 21
+      }, {
+        "text" : "error",
+        "count" : 16
+      }, {
+        "text" : "multiline",
+        "count" : 16
+      }, {
+        "text" : "size",
+        "count" : 15
+      } ],
+      "canvases" : [ ],
+      "svgCharts" : [ ],
+      "chartImages" : [ ],
+      "pseudoTexts" : [ ],
+      "forms" : 15,
+      "tables" : 0,
+      "charts" : 0,
+      "images" : 1,
+      "icons" : 0,
+      "links" : 167,
+      "buttons" : 232,
+      "inputs" : 113,
+      "loginPasswordFields" : 6
+    },
+    "flaggedElements" : [ {
+      "id" : "dom-7",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-1",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-2",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-3",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-4",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-5",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-6",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-8",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-9",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-10",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-928",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-11",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-99",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-12",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-930",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-13",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-931",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-932",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-15",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-101",
+      "flags" : [ "card" ]
+    }, {
+      "id" : "dom-102",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-933",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-16",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-103",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-934",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-17",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-935",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-18",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-936",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-19",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-20",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-937",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-21",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-938",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-105",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-106",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-107",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-108",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-109",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-110",
+      "flags" : [ "link" ]
+    } ],
+    "layoutTreeSize" : 11,
+    "accessibilityNodeCount" : 5285,
+    "resourceSummary" : [ {
+      "url" : "https://mui.com/_next/static/media/da10d9b6a6e6a534-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 48344
+    }, {
+      "url" : "https://mui.com/_next/static/media/02743a8d10a3d186-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 42048
+    }, {
+      "url" : "https://mui.com/_next/static/media/1e41be92c43b3255-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 37820
+    }, {
+      "url" : "https://mui.com/_next/static/media/c769b9ad37242ab7-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 23204
+    }, {
+      "url" : "https://mui.com/_next/static/media/eb38d80f1efefe0e-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 23384
+    }, {
+      "url" : "https://mui.com/_next/static/media/bd2e31d9f13a7622-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 23392
+    }, {
+      "url" : "https://mui.com/_next/static/media/ae798fbcd31d4786-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 21480
+    }, {
+      "url" : "https://mui.com/_next/static/media/9778847c4cc439b5-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 60684
+    }, {
+      "url" : "https://mui.com/_next/static/css/0b12884777189d7a.css",
+      "type" : "link",
+      "transferSize" : 80303
+    }, {
+      "url" : "https://mui.com/_next/static/media/8ee909cc868b5d3d-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 56892
+    }, {
+      "url" : "https://mui.com/_next/static/media/fddff1087a1c2d83-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 56816
+    }, {
+      "url" : "https://mui.com/_next/static/media/33f126fad8818e42-s.p.woff2",
+      "type" : "link",
+      "transferSize" : 60212
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/webpack-2cb1e1c67fca7f24.js",
+      "type" : "script",
+      "transferSize" : 5560
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/main-fe7fb76662fdb70f.js",
+      "type" : "script",
+      "transferSize" : 138368
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/framework-76ca6680a5911d83.js",
+      "type" : "script",
+      "transferSize" : 219293
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/5730-0b789b213b0d28ce.js",
+      "type" : "script",
+      "transferSize" : 74343
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/pages/_app-194544c6771e96dd.js",
+      "type" : "script",
+      "transferSize" : 658241
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/77240-c6a39ec2cf1e25da.js",
+      "type" : "script",
+      "transferSize" : 22983
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/91175-dfc4f0760207bf28.js",
+      "type" : "script",
+      "transferSize" : 80942
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/99480-24a76989e5a560db.js",
+      "type" : "script",
+      "transferSize" : 216926
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/80204-710d55db6c677082.js",
+      "type" : "script",
+      "transferSize" : 7111
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/73227-68bef9c7f337719f.js",
+      "type" : "script",
+      "transferSize" : 46983
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/8459-0edd02413cace27e.js",
+      "type" : "script",
+      "transferSize" : 47721
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/13162-56ceb06f5a65f97b.js",
+      "type" : "script",
+      "transferSize" : 41661
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/2185-7f08f00be5ca6f7e.js",
+      "type" : "script",
+      "transferSize" : 27810
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/pages/material-ui/react-text-field-e67a79d5b62fb81b.js",
+      "type" : "script",
+      "transferSize" : 192182
+    }, {
+      "url" : "https://mui.com/_next/static/aEmNhJgvnPr-0ObXUxFC5/_ssgManifest.js",
+      "type" : "script",
+      "transferSize" : 430
+    }, {
+      "url" : "https://mui.com/_next/static/aEmNhJgvnPr-0ObXUxFC5/_buildManifest.js",
+      "type" : "script",
+      "transferSize" : 79259
+    }, {
+      "url" : "https://mui.com/static/images/text-fields/shrink.png",
+      "type" : "img",
+      "transferSize" : 905
+    }, {
+      "url" : "https://mui.com/_next/static/media/b3f718d64f9a6dea-s.woff2",
+      "type" : "css",
+      "transferSize" : 16992
+    }, {
+      "url" : "https://mui.com/static/sponsors/doit-light.svg",
+      "type" : "img",
+      "transferSize" : 2777
+    }, {
+      "url" : "https://www.googletagmanager.com/gtag/js",
+      "type" : "script",
+      "transferSize" : 0
+    }, {
+      "url" : "https://mui.com/static/styles/prism-okaidia.css",
+      "type" : "link",
+      "transferSize" : 2627
+    }, {
+      "url" : "https://fonts.googleapis.com/icon",
+      "type" : "link",
+      "transferSize" : 1542
+    }, {
+      "url" : "https://raw.githubusercontent.com/mui/material-ui/v9.x/docs/versions.json",
+      "type" : "fetch",
+      "transferSize" : 0
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/3d395c79.0867bd2597ffc29e.js",
+      "type" : "script",
+      "transferSize" : 447003
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/13236.f91ed97565e5e890.js",
+      "type" : "script",
+      "transferSize" : 26825
+    }, {
+      "url" : "https://cdn.carbonads.com/carbon.js",
+      "type" : "script",
+      "transferSize" : 0
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/47504-b1a2c8cd44d54fdb.js",
+      "type" : "link",
+      "transferSize" : 7492
+    }, {
+      "url" : "https://mui.com/_next/static/chunks/32154-d119011fc04b3c4f.js",
+      "type" : "link",
+      "transferSize" : 23391
+    } ],
+    "interactiveElements" : 118,
+    "interactiveMapped" : 118,
+    "truncatedElements" : 786,
+    "textSource" : "dom",
+    "vlm" : {
+      "used" : true,
+      "degraded" : false,
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "calls" : 1,
+      "promptTokens" : 1117,
+      "completionTokens" : 491,
+      "chartsAdded" : 0,
+      "note" : "Material UI 文档详情页：左侧组件导航、中部 TextField 说明与三种变体示例及代码块、右侧目录与 Cookie 弹窗；页面无图表。",
+      "errorCode" : null,
+      "unmappedRemoved" : 0,
+      "archetypeUpdated" : true,
+      "semantics" : {
+        "icons" : [ "MUI 标志（品牌首页）", "下拉/展开箭头", "公告喇叭", "搜索与快捷键提示", "GitHub 源码", "通知（含未读角标 2）", "设置", "Markdown 视图徽标", "反馈", "打包体积", "Material Design", "Figma" ],
+        "sections" : [ "顶部全局导航栏（品牌、版本、公告、搜索、通知、设置）", "左侧组件分类导航（Getting started / Components，Inputs、Data display 分组", "主文档标题与简介（Text Field）", "赞助广告横幅（Authentic Jobs）", "文档元信息链接行（View as Markdown、Feedback、Bundle size、Source 等）", "Basic TextField 章节说明与示例演示（Outlined、Filled、Standard 三种变体）", "代码示例与操作栏（Edit in Chat、Expand code、代码块）", "右侧页面目录 CONTENTS 锚点导航", "右下角 Cookie preferences 浮层（Allow analytics、Essential only）" ]
+      },
+      "candidateCount" : 0
+    }
+  },
+  "sections" : [ {
+    "id" : "sec-1-nav",
+    "role" : "nav",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 1200.0 ],
+    "children" : [ {
+      "id" : "dom-7",
+      "catalogType" : "menu",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 0.0, 300.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-8",
+      "catalogType" : "link",
+      "text" : "Go to the homepage",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 12.0, 14.0, 28.0, 28.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fontSize" : 16.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-9",
+      "catalogType" : "button",
+      "text" : "Material UI",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 48.0, 15.0, 98.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-10",
+      "catalogType" : "button",
+      "text" : "v9.6.0",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 146.0, 15.0, 69.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-928",
+      "catalogType" : "menu",
+      "text" : "Basic TextField",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1198.0, 57.0, 242.0, 843.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-11",
+      "catalogType" : "link",
+      "text" : "Getting started",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 69.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-929",
+      "catalogType" : "text",
+      "text" : "Contents",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 89.0, 204.0, 33.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(87, 99, 117)",
+        "fontSize" : 11.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-12",
+      "catalogType" : "link",
+      "text" : "Components",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 106.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 14.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-930",
+      "catalogType" : "link",
+      "text" : "Basic TextField",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 122.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-931",
+      "catalogType" : "link",
+      "text" : "Form props",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 153.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-932",
+      "catalogType" : "link",
+      "text" : "Controlling the HTML input",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 185.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-933",
+      "catalogType" : "link",
+      "text" : "Validation",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 216.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-934",
+      "catalogType" : "link",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 248.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-935",
+      "catalogType" : "link",
+      "text" : "Select",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 279.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-936",
+      "catalogType" : "link",
+      "text" : "Icons",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 311.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-937",
+      "catalogType" : "link",
+      "text" : "Input Adornments",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 342.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-938",
+      "catalogType" : "link",
+      "text" : "Sizes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 374.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-939",
+      "catalogType" : "link",
+      "text" : "Margin",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 405.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-940",
+      "catalogType" : "link",
+      "text" : "Full width",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 437.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-941",
+      "catalogType" : "link",
+      "text" : "Uncontrolled vs. Controlled",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 468.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-942",
+      "catalogType" : "link",
+      "text" : "Components",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 500.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-943",
+      "catalogType" : "link",
+      "text" : "Inputs",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 531.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-944",
+      "catalogType" : "link",
+      "text" : "Color",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 563.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-945",
+      "catalogType" : "link",
+      "text" : "Customization",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 594.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-946",
+      "catalogType" : "link",
+      "text" : "Using the styled API",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 626.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-947",
+      "catalogType" : "link",
+      "text" : "Using the theme style overrides API",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 657.0, 204.0, 51.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-948",
+      "catalogType" : "link",
+      "text" : "Autofill styles",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 708.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-949",
+      "catalogType" : "link",
+      "text" : "useFormControl",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 740.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-950",
+      "catalogType" : "link",
+      "text" : "Limitations",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 771.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-951",
+      "catalogType" : "link",
+      "text" : "Shrink",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 803.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-952",
+      "catalogType" : "link",
+      "text" : "Floating label",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 834.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-953",
+      "catalogType" : "link",
+      "text" : "type=\"number\"",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 866.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-954",
+      "catalogType" : "link",
+      "text" : "Helper text",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 897.0, 204.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-2-header",
+    "role" : "header",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 300.0, 0.0, 1140.0, 57.0 ],
+    "children" : [ {
+      "id" : "dom-1",
+      "catalogType" : "pageHeader",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 300.0, 0.0, 1140.0, 57.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fill" : "rgba(255, 255, 255, 0.6)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-2",
+      "catalogType" : "link",
+      "text" : "\uD83D\uDE80 Material UI and MUI X v9 are out! Check out the announcement blogpost.",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 694.0, 12.0, 446.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fill" : "rgba(235, 245, 255, 0.8)",
+        "fontSize" : 12.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-3",
+      "catalogType" : "button",
+      "text" : "Search… Ctrl+K",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1148.0, 12.0, 160.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fill" : "rgba(246, 247, 248, 0.6)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-4",
+      "catalogType" : "link",
+      "text" : "GitHub repository",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1316.0, 12.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 115, 230)",
+        "fill" : "rgba(232, 235, 237, 0.1)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-5",
+      "catalogType" : "button",
+      "text" : "2",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1356.0, 12.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 115, 230)",
+        "fill" : "rgba(232, 235, 237, 0.1)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-6",
+      "catalogType" : "button",
+      "text" : "Toggle settings drawer",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1396.0, 12.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 115, 230)",
+        "fill" : "rgba(232, 235, 237, 0.1)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-3-main",
+    "role" : "main",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 360.0, 99.0, 778.0, 16173.0 ],
+    "children" : [ {
+      "id" : "dom-99",
+      "catalogType" : "text",
+      "text" : "Text Field",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 99.0, 778.0, 44.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(15, 18, 20)",
+        "fontSize" : 36.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-100",
+      "catalogType" : "text",
+      "text" : "Text Fields let users enter and edit text.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 153.0, 778.0, 174.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-101",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 201.0, 778.0, 126.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 18.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-102",
+      "catalogType" : "link",
+      "text" : "Check out the latest remote job listings from Authentic Jobs.",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 515.0, 214.0, 610.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-103",
+      "catalogType" : "link",
+      "text" : "ads via Carbon",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 515.0, 242.0, 610.0, 18.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 12.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-104",
+      "catalogType" : "text",
+      "text" : "Text fields allow users to enter text into a UI. They typically appear in forms and dialogs.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 351.0, 778.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-105",
+      "catalogType" : "link",
+      "text" : "View as Markdown",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 393.0, 153.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-106",
+      "catalogType" : "link",
+      "text" : "Feedback",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 521.0, 393.0, 98.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-107",
+      "catalogType" : "link",
+      "text" : "Bundle size",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 627.0, 393.0, 110.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-108",
+      "catalogType" : "link",
+      "text" : "Source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 745.0, 393.0, 82.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-109",
+      "catalogType" : "link",
+      "text" : "Material Design",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 835.0, 393.0, 134.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-110",
+      "catalogType" : "link",
+      "text" : "Figma",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 977.0, 393.0, 77.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-111",
+      "catalogType" : "link",
+      "text" : "Sketch",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 427.0, 81.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(246, 247, 248, 0.5)",
+        "fontSize" : 13.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-112",
+      "catalogType" : "text",
+      "text" : "Basic TextField",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 493.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-113",
+      "catalogType" : "text",
+      "text" : "The wrapper component is a complete form control including a label, input, and help text. It comes with three variants: outlined (default), filled, and standard.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 536.0, 778.0, 52.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-114",
+      "catalogType" : "text",
+      "text" : "TextField",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 391.0, 540.0, 74.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgba(26, 30, 35, 0.035)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-115",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 604.0, 778.0, 122.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-116",
+      "catalogType" : "button",
+      "text" : "A generic container that is programmatically focused to test keyboard navigation of our components.",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 361.0, 605.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-126",
+      "catalogType" : "button",
+      "text" : "Edit in StackBlitz",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 937.0, 732.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-127",
+      "catalogType" : "button",
+      "text" : "Edit in CodeSandbox",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 969.0, 732.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-128",
+      "catalogType" : "button",
+      "text" : "Copy the source",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1001.0, 732.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-129",
+      "catalogType" : "button",
+      "text" : "Reset focus to test keyboard navigation",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1033.0, 732.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-130",
+      "catalogType" : "button",
+      "text" : "Reset demo",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1065.0, 732.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-131",
+      "catalogType" : "button",
+      "text" : "See more",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1097.0, 732.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.54)",
+        "fontSize" : 24.0,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-124",
+      "catalogType" : "button",
+      "text" : "Edit in Chat",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 369.0, 735.0, 108.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-125",
+      "catalogType" : "button",
+      "text" : "Expand code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 838.0, 735.0, 95.0, 26.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-132",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 771.0, 778.0, 93.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 10.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-138",
+      "catalogType" : "text",
+      "text" : "Form props",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 1006.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-202",
+      "catalogType" : "text",
+      "text" : "Controlling the HTML input",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 1737.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-206",
+      "catalogType" : "codeBlock",
+      "text" : "<TextField slotProps={{ htmlInput: { 'data-testid': '…' } }} />",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 1822.0, 778.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-209",
+      "catalogType" : "codeBlock",
+      "text" : "<input aria-invalid=\"false\" class=\"MuiInputBase-input MuiOutlinedInput-input\" type=\"text\" data-testid=\"…\" />",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 1934.0, 778.0, 151.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-219",
+      "catalogType" : "text",
+      "text" : "Validation",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 2245.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-251",
+      "catalogType" : "text",
+      "text" : "Multiline",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 2742.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-290",
+      "catalogType" : "text",
+      "text" : "Select",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 3430.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-322",
+      "catalogType" : "text",
+      "text" : "Icons",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 3928.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-340",
+      "catalogType" : "text",
+      "text" : "Input Adornments",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 4261.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-406",
+      "catalogType" : "text",
+      "text" : "Customizing adornments",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 4968.0, 778.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 18.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-426",
+      "catalogType" : "text",
+      "text" : "Sizes",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 5300.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-471",
+      "catalogType" : "text",
+      "text" : "Margin",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 6289.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-496",
+      "catalogType" : "text",
+      "text" : "Full width",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 6990.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-513",
+      "catalogType" : "text",
+      "text" : "Uncontrolled vs. Controlled",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 7319.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-538",
+      "catalogType" : "text",
+      "text" : "Components",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 8039.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-579",
+      "catalogType" : "text",
+      "text" : "Inputs",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 8606.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-597",
+      "catalogType" : "text",
+      "text" : "Color",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 8992.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-619",
+      "catalogType" : "text",
+      "text" : "Customization",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 9474.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-622",
+      "catalogType" : "text",
+      "text" : "Using the styled API",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 9593.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-643",
+      "catalogType" : "text",
+      "text" : "Using the theme style overrides API",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 9888.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-682",
+      "catalogType" : "text",
+      "text" : "Autofill styles",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 10532.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-690",
+      "catalogType" : "codeBlock",
+      "text" : "const theme = createTheme({ cssVariables: true, colorSchemes: { light: { palette: { Input: { autofillWebkitBoxShadow: '0 0 0 100px #e8f0fe inset' }, }, }, dark: { palette: { Input: { autofillWebkitBoxShadow: '0 0 0 100px #1e3a5f inset' }, }, }, }, });",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 10728.0, 778.0, 327.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-695",
+      "catalogType" : "text",
+      "text" : "useFormControl",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 11179.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-700",
+      "catalogType" : "codeBlock",
+      "text" : "import { useFormControl } from '@mui/material/FormControl';",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 11332.0, 778.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-789",
+      "catalogType" : "text",
+      "text" : "Limitations",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 12592.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-790",
+      "catalogType" : "text",
+      "text" : "Shrink",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 12655.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-794",
+      "catalogType" : "codeBlock",
+      "text" : "<TextField slotProps={{ inputLabel: { shrink: true } }} />",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 12900.0, 778.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-797",
+      "catalogType" : "codeBlock",
+      "text" : "<InputLabel shrink>Count</InputLabel>",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 13012.0, 778.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-799",
+      "catalogType" : "text",
+      "text" : "Floating label",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 13089.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-801",
+      "catalogType" : "text",
+      "text" : "type=\"number\"",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 13199.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-812",
+      "catalogType" : "text",
+      "text" : "Helper text",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 13513.0, 778.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 20.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-850",
+      "catalogType" : "text",
+      "text" : "Integration with 3rd party input libraries",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 14481.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-873",
+      "catalogType" : "codeBlock",
+      "text" : "interface InputElement { focus(): void; value?: string; }",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 14870.0, 778.0, 112.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-875",
+      "catalogType" : "codeBlock",
+      "text" : "const MyInputComponent = React.forwardRef((props, ref) => { const { component: Component, ...other } = props; // implement `InputElement` interface React.useImperativeHandle(ref, () => ({ focus: () => { // logic to focus the rendered component from 3rd party belongs here }, // hiding the value e.g. react-stripe-elements })); // `Component` will be your `SomeThirdPartyComponent` from below return <Component {...other} />; }); // usage <TextField slotProps={{ input: { inputComponent: MyInputComponent, inputProps: { component: SomeThirdPartyComponent, }, }, }} />;",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 14998.0, 778.0, 400.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-877",
+      "catalogType" : "text",
+      "text" : "Accessibility",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 15438.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-880",
+      "catalogType" : "codeBlock",
+      "text" : "<div class=\"form-control\"> <label for=\"my-input\">Email address</label> <input id=\"my-input\" aria-describedby=\"my-helper-text\" /> <span id=\"my-helper-text\">We'll never share your email.</span> </div>",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 15549.0, 778.0, 132.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-889",
+      "catalogType" : "codeBlock",
+      "text" : "<FormControl> <InputLabel htmlFor=\"my-input\">Email address</InputLabel> <Input id=\"my-input\" aria-describedby=\"my-helper-text\" /> <FormHelperText id=\"my-helper-text\">We'll never share your email.</FormHelperText> </FormControl>",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 15820.0, 778.0, 132.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fill" : "rgb(17, 23, 29)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-891",
+      "catalogType" : "text",
+      "text" : "Supplementary projects",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 15992.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-905",
+      "catalogType" : "text",
+      "text" : "API",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 16233.0, 778.0, 39.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 26.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-4-content",
+    "role" : "content",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 10.0, 135.0, 1414.0, 790.0 ],
+    "children" : [ {
+      "id" : "dom-13",
+      "catalogType" : "link",
+      "text" : "All components",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 135.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-14",
+      "catalogType" : "text",
+      "text" : "Inputs",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 172.0, 279.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(87, 99, 117)",
+        "fontSize" : 11.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-15",
+      "catalogType" : "link",
+      "text" : "Autocomplete",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 197.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-16",
+      "catalogType" : "link",
+      "text" : "Button",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 226.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-17",
+      "catalogType" : "link",
+      "text" : "Button Group",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 255.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-18",
+      "catalogType" : "link",
+      "text" : "Checkbox",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 284.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-19",
+      "catalogType" : "link",
+      "text" : "Floating Action Button",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 313.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-20",
+      "catalogType" : "link",
+      "text" : "Number Field NEW",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 342.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-21",
+      "catalogType" : "link",
+      "text" : "Radio Group",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 371.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-22",
+      "catalogType" : "link",
+      "text" : "Rating",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 400.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-23",
+      "catalogType" : "link",
+      "text" : "Select",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 429.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-24",
+      "catalogType" : "link",
+      "text" : "Slider",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 458.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-25",
+      "catalogType" : "link",
+      "text" : "Switch",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 487.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-26",
+      "catalogType" : "link",
+      "text" : "Text Field",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 516.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fill" : "rgb(235, 245, 255)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-27",
+      "catalogType" : "link",
+      "text" : "Transfer List",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 545.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-28",
+      "catalogType" : "link",
+      "text" : "Toggle Button",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 574.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-29",
+      "catalogType" : "text",
+      "text" : "Data display",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 611.0, 279.0, 25.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(87, 99, 117)",
+        "fontSize" : 11.0,
+        "fontWeight" : 600
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-30",
+      "catalogType" : "link",
+      "text" : "Avatar",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 635.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-962",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1084.0, 652.0, 340.0, 232.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-31",
+      "catalogType" : "link",
+      "text" : "Badge",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 664.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-32",
+      "catalogType" : "link",
+      "text" : "Chip",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 693.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-963",
+      "catalogType" : "text",
+      "text" : "Cookie preferences",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1101.0, 717.0, 306.0, 22.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-33",
+      "catalogType" : "link",
+      "text" : "Divider",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 722.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-964",
+      "catalogType" : "text",
+      "text" : "We use cookies to understand site usage and improve our content. This includes third-party analytics.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1101.0, 743.0, 306.0, 63.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fontSize" : 14.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-34",
+      "catalogType" : "link",
+      "text" : "Icons",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 751.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-133",
+      "catalogType" : "textarea",
+      "text" : "Edit code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 361.0, 772.0, 776.0, 91.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(248, 248, 242)",
+        "fontSize" : 13.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-35",
+      "catalogType" : "link",
+      "text" : "Material Icons",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 780.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-36",
+      "catalogType" : "link",
+      "text" : "List",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 809.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-965",
+      "catalogType" : "button",
+      "text" : "Allow analytics",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1101.0, 830.0, 112.0, 37.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(255, 255, 255)",
+        "fill" : "rgb(0, 115, 230)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-966",
+      "catalogType" : "button",
+      "text" : "Essential only",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1221.0, 830.0, 103.0, 37.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 107, 214)",
+        "fontSize" : 13.0,
+        "fontWeight" : 500,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-37",
+      "catalogType" : "link",
+      "text" : "Table",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 838.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-38",
+      "catalogType" : "link",
+      "text" : "Tooltip",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 867.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-39",
+      "catalogType" : "link",
+      "text" : "Typography",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 10.0, 896.0, 279.0, 29.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(48, 55, 65)",
+        "fontSize" : 14.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-5-form",
+    "role" : "form",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 393.0, 637.0, 705.0, 2967.0 ],
+    "children" : [ {
+      "id" : "dom-118",
+      "catalogType" : "input",
+      "text" : "Outlined",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 399.0, 637.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-121",
+      "catalogType" : "input",
+      "text" : "Filled",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 638.0, 637.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-120",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 638.0, 637.0, 222.0, 56.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fill" : "rgba(0, 0, 0, 0.06)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-117",
+      "catalogType" : "text",
+      "text" : "Outlined",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 413.0, 653.0, 60.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.6)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-119",
+      "catalogType" : "text",
+      "text" : "Filled",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 650.0, 653.0, 39.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.6)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-123",
+      "catalogType" : "input",
+      "text" : "Standard",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 876.0, 653.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-122",
+      "catalogType" : "text",
+      "text" : "Standard",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 876.0, 657.0, 66.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.6)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-149",
+      "catalogType" : "input",
+      "text" : "Required *",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 393.0, 1150.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-151",
+      "catalogType" : "input",
+      "text" : "Disabled",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 631.0, 1150.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.38)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-153",
+      "catalogType" : "input",
+      "text" : "Password",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 870.0, 1150.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-155",
+      "catalogType" : "input",
+      "text" : "Read Only",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 393.0, 1222.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-157",
+      "catalogType" : "input",
+      "text" : "Search field",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 631.0, 1222.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-159",
+      "catalogType" : "input",
+      "text" : "Helper text",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 870.0, 1222.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-164",
+      "catalogType" : "input",
+      "text" : "Required *",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 393.0, 1316.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-167",
+      "catalogType" : "input",
+      "text" : "Disabled",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 631.0, 1316.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.38)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-170",
+      "catalogType" : "input",
+      "text" : "Password",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 870.0, 1316.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-173",
+      "catalogType" : "input",
+      "text" : "Read Only",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 393.0, 1388.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-176",
+      "catalogType" : "input",
+      "text" : "Search field",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 631.0, 1388.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-179",
+      "catalogType" : "input",
+      "text" : "Helper text",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 870.0, 1388.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-182",
+      "catalogType" : "input",
+      "text" : "Required *",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 393.0, 1499.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-184",
+      "catalogType" : "input",
+      "text" : "Disabled",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 631.0, 1499.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.38)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-186",
+      "catalogType" : "input",
+      "text" : "Password",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 870.0, 1499.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-188",
+      "catalogType" : "input",
+      "text" : "Read Only",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 393.0, 1563.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-190",
+      "catalogType" : "input",
+      "text" : "Search field",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 631.0, 1563.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-192",
+      "catalogType" : "input",
+      "text" : "Helper text",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 870.0, 1563.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-227",
+      "catalogType" : "input",
+      "text" : "Error",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 519.0, 2363.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-229",
+      "catalogType" : "input",
+      "text" : "Error",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 757.0, 2363.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-233",
+      "catalogType" : "input",
+      "text" : "Error",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 519.0, 2458.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-236",
+      "catalogType" : "input",
+      "text" : "Error",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 757.0, 2458.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-239",
+      "catalogType" : "input",
+      "text" : "Error",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 519.0, 2569.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-241",
+      "catalogType" : "input",
+      "text" : "Error",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 757.0, 2569.0, 222.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-262",
+      "catalogType" : "textarea",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 413.0, 2929.0, 194.0, 23.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-264",
+      "catalogType" : "textarea",
+      "text" : "Placeholder",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 652.0, 2929.0, 194.0, 23.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-266",
+      "catalogType" : "textarea",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 890.0, 2929.0, 194.0, 92.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-269",
+      "catalogType" : "textarea",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 411.0, 3078.0, 198.0, 23.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-272",
+      "catalogType" : "textarea",
+      "text" : "Placeholder",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 650.0, 3078.0, 198.0, 23.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-275",
+      "catalogType" : "textarea",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 888.0, 3078.0, 198.0, 92.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-277",
+      "catalogType" : "textarea",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 399.0, 3214.0, 222.0, 23.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-279",
+      "catalogType" : "textarea",
+      "text" : "Placeholder",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 638.0, 3214.0, 222.0, 23.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-281",
+      "catalogType" : "textarea",
+      "text" : "Multiline",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 876.0, 3214.0, 222.0, 92.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-300",
+      "catalogType" : "select",
+      "text" : "Native select",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 757.0, 3548.0, 222.0, 56.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgba(0, 0, 0, 0.87)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-6-aside",
+    "role" : "aside",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 360.0, 888.0, 778.0, 78.0 ],
+    "children" : [ {
+      "id" : "dom-134",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 360.0, 888.0, 778.0, 78.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 30, 35)",
+        "fill" : "rgb(246, 247, 248)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  } ]
+}

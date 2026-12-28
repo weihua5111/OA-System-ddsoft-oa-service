@@ -6,6 +6,7 @@ under externalGateDrift without suppressing violations owned by D3.
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,8 @@ PRESERVED_KEYS = (
     "runtimeLayer", "regrade", "regradeResolution", "regradeResolvedAt",
     "liveRun", "previousMethod",
     "downgradeReason", "downgradeResolution", "downgradeResolvedAt",
+    # collector 补齐的 §15.2 上下文与运行层摘要，重跑静态 verify 时不得丢失
+    "branch", "module", "gateStatus", "runtimeEvidence", "runtimeEvidenceUpdate", "commands",
 )
 
 
@@ -41,10 +44,12 @@ def _unit_report(root: Path, test_class: str) -> tuple[bool, int, int, int, list
 
 
 def has_live_artifact(path: Path) -> bool:
-    """判断已有证据文件是否为 e2e_claim_live.py 产出的真实 HTTP 测量。
-
+    """判断已有证据文件是否为真实运行层测量产物（优先于离线静态核对）。
     真实 E2E 产物含 authenticated / unauthenticated 对照，真实压测产物含 throughput_rps；
-    本模块写出的离线静态产物两者都没有。真实运行层产物优先级更高：重跑本校验时
+    真实 PostgreSQL/MockMvc 运行层产物由 collect_d3_runtime_evidence.py 依据原始
+    evidence/D3-RUNTIME/raw/*.json 与 surefire 报告生成，含 executionKind=
+    "real-runtime-evidence" 且 runtimeVerified=true。
+    本模块写出的离线静态产物三者都没有。真实运行层产物优先级更高：重跑本校验时
     离线结果改写为 <name>.offline.json 保留，绝不覆盖真实测量值（v5.2 B.5 只增补、不改写）。
     """
     if not path.exists():
@@ -55,7 +60,75 @@ def has_live_artifact(path: Path) -> bool:
         return False
     if not isinstance(data, dict):
         return False
-    return bool(data.get("authenticated") or data.get("throughput_rps"))
+    if data.get("authenticated") or data.get("throughput_rps"):
+        return True
+    return data.get("executionKind") == "real-runtime-evidence" and data.get("runtimeVerified") is True
+
+
+def write_lint_evidence(out: Path, task: str, lint: dict[str, Any]) -> dict[str, Any]:
+    """把本次实时执行的 spec_lint 结果落盘为 e_lint.json（F-01 要求的 lint 证据）。"""
+    out.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "task": task,
+        "check": "E_LINT",
+        "status": "passed" if lint.get("ok") else "failed",
+        "executed": True,
+        "executionKind": "static-lint",
+        "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "ok": bool(lint.get("ok")),
+        "counts": lint.get("counts"),
+        "errors": lint.get("errors", []),
+        "warnings": lint.get("warnings", []),
+        "method": "scripts/ai-native/spec_lint.py lint_spec(spec/) 实时执行",
+    }
+    dump_json(out / "e_lint.json", payload)
+    return payload
+
+
+def tests_log_errors(out: Path) -> list[str]:
+    """F-01 要求 evidence/<TASK>/e_tests.log 存在且非空（真实 Maven 测试输出日志）。"""
+    p = out / "e_tests.log"
+    if not p.is_file():
+        return [f"missing real test log evidence/{out.name}/e_tests.log"]
+    try:
+        if p.stat().st_size == 0:
+            return [f"empty test log evidence/{out.name}/e_tests.log"]
+    except OSError as exc:
+        return [f"unreadable test log evidence/{out.name}/e_tests.log: {exc}"]
+    return []
+
+
+def describe_method(out: Path, unit_tests: int) -> str:
+    """按磁盘上实际存在的证据动态生成 summary.method，禁止写死与实际矛盾的静态自述。"""
+    real_dims: list[str] = []
+    other_dims: list[str] = []
+    for name in ("e_contract", "e_e2e", "e_parity", "e_sec", "e_trace", "e_perf"):
+        p = out / f"{name}.json"
+        if not p.is_file():
+            continue
+        try:
+            data = load_json(p)
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("executionKind") == "real-runtime-evidence" and data.get("runtimeVerified") is True:
+            real_dims.append(name)
+        elif "authenticated" in data and "unauthenticated" in data:
+            real_dims.append(name + "(live-http)")
+        elif data.get("executed") is True:
+            real_dims.append(name + "(executed)")
+        else:
+            other_dims.append(name)
+    parts = [
+        "spec_lint 实时校验 + 源码/契约核对",
+        f"JUnit5 surefire 单测 {unit_tests} 例（真实执行）",
+    ]
+    if real_dims:
+        parts.append("真实运行层证据：" + ", ".join(real_dims) + "（由 raw PostgreSQL/HTTP 产物与 collect_d3_runtime_evidence 回填）")
+    if other_dims:
+        parts.append("未执行真实运行验证(executed=false)：" + ", ".join(other_dims))
+    return "；".join(parts)
 
 
 def verify_d3_task(
@@ -101,6 +174,8 @@ def verify_d3_task(
                 errors.append(f"{label} missing {name}")
 
     lint = lint_spec(root / "spec")
+    write_lint_evidence(out, task, lint)
+    errors.extend(tests_log_errors(out))
     if not lint["ok"]:
         errors.append("spec-lint failed: " + "; ".join(lint["errors"][:5]))
     registry = load_json(root / "spec/features/registry.json")
@@ -193,7 +268,7 @@ def verify_d3_task(
         except (ValueError, OSError):
             preserved = {}
     summary = {
-        "task": task, "status": status, "featureId": feature_id,
+        "task": task, "status": status, "passed": status == "passed", "featureId": feature_id,
         "checks": [
             {"name": "contract", "ok": lint["ok"]},
             {"name": "implementation", "ok": all(p.exists() for p in paths.values())},
@@ -201,9 +276,7 @@ def verify_d3_task(
             {"name": "bypass-scan", "ok": not d3_violations},
         ],
         "errors": errors,
-        "method": ("javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；"
-                   "e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），"
-                   "未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"),
+        "method": describe_method(out, tests),
         **preserved,
     }
     if external_drift:

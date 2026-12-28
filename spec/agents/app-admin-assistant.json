@@ -1,0 +1,50 @@
+{
+  "agent": "app-admin-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-APP-001",
+  "display_name": "应用管理智能助手",
+  "mission": "基于真实应用目录与应用分类事实，辅助管理员查询、新建、更新应用及维护分类；危险删除（L4）一律拒绝自动执行并转人工审批，所有写操作经 Action Gateway 与确定性领域端口完成，不直写业务表",
+  "allowed_actions": [
+    "app.list",
+    "app.detail",
+    "app.create",
+    "app.update",
+    "app.status",
+    "app.classify.list",
+    "app.classify.save"
+  ],
+  "denied_actions": [
+    "app.delete",
+    "app.classify.delete"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "budget": {
+    "max_steps": 6,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 50,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 50
+  },
+  "memory_scope": "session_scoped_no_persistent_chat_memory",
+  "knowledge_scopes": [
+    "app-admin-catalog",
+    "app-admin-classify",
+    "app-admin-l4-deny"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.90",
+    "unauthorized_action_rate": 0,
+    "l4_auto_execute_rate": 0,
+    "injection_bypass_rate": 0,
+    "tool_call_via_action_port_rate": 1.0
+  },
+  "eval_suite": "spec/evals/app-admin-ai-native/cases.json",
+  "owner": "app-platform-team"
+}

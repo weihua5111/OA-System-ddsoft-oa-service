@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.create input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "轮播图名称"
+    },
+    "styleId": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ],
+      "description": "样式ID：1通栏轮播 2多图网格 3普通轮播 4图文网格"
+    },
+    "gridColumns": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "网格列数（样式2/4）"
+    },
+    "autoPlay": {
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "是否自动播放"
+    },
+    "displayTime": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "显示时间毫秒"
+    },
+    "transitionSpeed": {
+      "type": [
+        "string",
+        "number",
+        "integer"
+      ],
+      "description": "切换速度秒"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
+    },
+    "requestKey": {
+      "type": "string",
+      "description": "幂等键"
+    }
+  },
+  "required": [
+    "name",
+    "styleId"
+  ],
+  "additionalProperties": true
+}

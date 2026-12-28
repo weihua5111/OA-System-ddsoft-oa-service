@@ -1,0 +1,55 @@
+{
+  "action": "menu.node.save",
+  "version": "1.0.0",
+  "object_type": "MenuNode",
+  "display_name": "保存菜单节点",
+  "business_definition": "新增（menuId/id 为空）或修改既有菜单节点：写 sys_menu 主字段（menuName/parentId/type/sort/path/component/perms/isFrame/isCache/menuType/visible/status/icon/href/isShow 等）并 upsert sys_menu_extend 扩展行（ext_data 合并 popup/badge/verify 等扩展字段）；控制器侧保留菜单名称/权限标识唯一性与父子节点合法性校验并失效菜单缓存；同事务向 ai_outbox_event 追加 MenuNodeSaved 事件（含 oldTypeId/typeId 供跨菜单套缓存失效）；领域层写权限校验 system:menu:add 或 system:menu:edit。",
+  "capability_type": "COMMAND",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:add or system:menu:edit",
+    "menuName/name 非空",
+    "menuName 同级唯一、perms 全局唯一（admin 控制器路径）",
+    "更新时 menuId 对应节点存在"
+  ],
+  "effects": [
+    "MenuNode state mutated by menu.node.save",
+    "sys_menu_extend row upserted",
+    "emit MenuNodeSaved"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:menu:add",
+    "system:menu:edit"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.node.save.input.json",
+  "output_schema": "spec/schema/action/menu.node.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "MenuNodeSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -9,17 +9,25 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.dto.SysMenuSaveDTO;
 import org.flowengine.admin.application.service.SysMenuApplicationService;
-import org.flowengine.system.menu.domain.SysMenuEntity;
-import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.system.menu.domain.SysMenuEntity;
+import org.flowengine.system.service.MenuAdminActionPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 系统菜单管理REST API
  * 参照oa-jees… jeespring MenuController实现
+ *
+ * <p>菜单节点读写委派同一领域端口 {@link MenuAdminActionPort}（与 /fe/sys/menu/*
+ * 及 AI Action Mesh menu.node.* 双轨同源）；角色/用户授权查询仍经 SysMenuApplicationService，
+ * 保留原 URL、权限注解、DTO 与返回体兼容。</p>
  */
 @Slf4j
 @RestController("feSysMenuController")
@@ -29,21 +37,21 @@ import java.util.List;
 public class SysMenuController {
 
     private final SysMenuApplicationService menuService;
+    private final MenuAdminActionPort menuAdminPort;
 
     @GetMapping("/tree")
     @Operation(summary = "获取菜单树")
     @SaCheckPermission("system:menu:list")
     public R<List<SysMenuEntity>> getTree() {
-        List<SysMenuEntity> tree = menuService.findTree();
-        return R.ok(tree);
+        List<SysMenuEntity> allMenus = menuAdminPort.listMenuNodes();
+        return R.ok(buildMenuTree(allMenus, 0L));
     }
 
     @GetMapping("/all")
     @Operation(summary = "获取所有菜单列表")
     @SaCheckPermission("system:menu:list")
     public R<List<SysMenuEntity>> getAll() {
-        List<SysMenuEntity> menus = menuService.findAll();
-        return R.ok(menus);
+        return R.ok(menuAdminPort.listMenuNodes());
     }
 
     @GetMapping("/{menuId}")
@@ -51,8 +59,7 @@ public class SysMenuController {
     @SaCheckPermission("system:menu:query")
     public R<SysMenuEntity> getDetail(
             @Parameter(description = "菜单ID") @PathVariable Long menuId) {
-        SysMenuEntity menu = menuService.getById(menuId);
-        return R.ok(menu);
+        return R.ok(menuAdminPort.getMenuNode(menuId));
     }
 
     @GetMapping("/role/{roleId}")
@@ -90,16 +97,26 @@ public class SysMenuController {
     @SaCheckPermission("system:menu:query")
     public R<List<SysMenuEntity>> getByParentId(
             @Parameter(description = "父菜单ID") @PathVariable Long parentId) {
-        List<SysMenuEntity> menus = menuService.findByParentId(parentId);
-        return R.ok(menus);
+        return R.ok(menuAdminPort.listMenuNodesByParent(parentId));
     }
 
     @PostMapping
     @Operation(summary = "创建菜单")
     @SaCheckPermission("system:menu:add")
     public R<SysMenuEntity> create(@Validated @RequestBody SysMenuSaveDTO dto) {
-        SysMenuEntity menu = menuService.create(dto);
-        return R.ok(menu);
+        Long parentId = dto.getParentId() != null ? dto.getParentId() : 0L;
+        if (menuService.checkMenuNameUnique(parentId, dto.getMenuName(), 0L)) {
+            throw new IllegalArgumentException("菜单名称已存在");
+        }
+        if (dto.getPerms() != null && !dto.getPerms().isEmpty()
+                && menuService.checkPermsUnique(dto.getPerms(), 0L)) {
+            throw new IllegalArgumentException("权限标识已存在");
+        }
+        Map<String, Object> params = toNodeParams(dto, null, true, parentId);
+        Map<String, Object> saved = menuAdminPort.saveMenuNode(params);
+        Long menuId = toLong(saved.get("menuId"));
+        log.info("创建菜单成功: menuId={}, menuName={}", menuId, dto.getMenuName());
+        return R.ok(menuAdminPort.getMenuNode(menuId));
     }
 
     @PutMapping("/{menuId}")
@@ -108,8 +125,24 @@ public class SysMenuController {
     public R<SysMenuEntity> update(
             @Parameter(description = "菜单ID") @PathVariable Long menuId,
             @Validated @RequestBody SysMenuSaveDTO dto) {
-        SysMenuEntity menu = menuService.update(menuId, dto);
-        return R.ok(menu);
+        SysMenuEntity existing = menuAdminPort.getMenuNode(menuId);
+        if (existing == null) {
+            throw new IllegalArgumentException("菜单不存在");
+        }
+        Long parentId = dto.getParentId() != null ? dto.getParentId() : 0L;
+        if (menuService.checkMenuNameUnique(parentId, dto.getMenuName(), menuId)) {
+            throw new IllegalArgumentException("菜单名称已存在");
+        }
+        if (dto.getPerms() != null && !dto.getPerms().isEmpty()
+                && menuService.checkPermsUnique(dto.getPerms(), menuId)) {
+            throw new IllegalArgumentException("权限标识已存在");
+        }
+        Map<String, Object> params = toNodeParams(dto, existing, false, parentId);
+        params.put("menuId", menuId);
+        params.put("id", menuId);
+        menuAdminPort.saveMenuNode(params);
+        log.info("更新菜单成功: menuId={}, menuName={}", menuId, dto.getMenuName());
+        return R.ok(menuAdminPort.getMenuNode(menuId));
     }
 
     @DeleteMapping("/{menuId}")
@@ -117,7 +150,9 @@ public class SysMenuController {
     @SaCheckPermission("system:menu:remove")
     public R<Void> delete(
             @Parameter(description = "菜单ID") @PathVariable Long menuId) {
-        menuService.delete(menuId);
+        // 保留管理侧删除前置校验（子菜单 / 角色引用），写入统一委派端口
+        menuAdminPort.deleteMenuNode(menuId, true);
+        log.info("删除菜单成功: menuId={}", menuId);
         return R.ok("success");
     }
 
@@ -159,5 +194,112 @@ public class SysMenuController {
         }
         Object loginName = StpUtil.getSession().get("loginName");
         return R.ok("获取成功", loginName != null ? loginName.toString() : StpUtil.getLoginIdAsString());
+    }
+
+    // ==================== 内部工具 ====================
+
+    private Map<String, Object> toNodeParams(SysMenuSaveDTO dto, SysMenuEntity existing,
+                                             boolean create, Long parentId) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", dto.getMenuName());
+        m.put("parentId", parentId);
+        m.put("sort", dto.getSort() != null ? dto.getSort()
+                : (existing != null && existing.getSort() != null ? existing.getSort() : 0));
+        Long typeId = dto.getType();
+        if (typeId == null && parentId != null && parentId > 0) {
+            SysMenuEntity parent = menuAdminPort.getMenuNode(parentId);
+            if (parent != null) {
+                typeId = parent.getTypeId();
+            }
+        }
+        if (typeId == null && existing != null) {
+            typeId = existing.getTypeId();
+        }
+        if (typeId != null) {
+            m.put("typeId", typeId);
+        }
+        putIfNotNull(m, "path", dto.getPath());
+        putIfNotNull(m, "component", dto.getComponent());
+        putIfNotNull(m, "routeName", dto.getRouteName());
+        m.put("isFrame", dto.getIsFrame() != null ? dto.getIsFrame()
+                : (existing != null ? existing.getIsFrame() : "0"));
+        m.put("isCache", dto.getIsCache() != null ? dto.getIsCache()
+                : (existing != null ? existing.getIsCache() : "0"));
+        m.put("menuType", dto.getMenuType() != null ? dto.getMenuType()
+                : (existing != null ? existing.getMenuType() : "C"));
+        m.put("visible", dto.getVisible() != null ? dto.getVisible()
+                : (existing != null ? existing.getVisible() : "0"));
+        m.put("status", dto.getStatus() != null ? dto.getStatus()
+                : (existing != null ? existing.getStatus() : "0"));
+        m.put("perms", dto.getPerms());
+        m.put("icon", dto.getIcon() != null ? dto.getIcon()
+                : (existing != null ? existing.getIcon() : "#"));
+        putIfNotNull(m, "href", dto.getHref());
+        putIfNotNull(m, "target", dto.getTarget());
+        putIfNotNull(m, "topMenuId", dto.getTopMenuId());
+        putIfNotNull(m, "appIcon", dto.getAppIcon());
+        putIfNotNull(m, "isFolding", dto.getIsFolding());
+        putIfNotNull(m, "foldingType", dto.getFoldingType());
+        putIfNotNull(m, "menuAddress", dto.getMenuAddress());
+        putIfNotNull(m, "menuCategory", dto.getMenuCategory());
+        m.put("isShow", parseIsShow(dto.getIsShow()));
+        putIfNotNull(m, "remark", dto.getRemark());
+        return m;
+    }
+
+    private static void putIfNotNull(Map<String, Object> target, String key, Object value) {
+        if (value != null) {
+            target.put(key, value);
+        }
+    }
+
+    private static Long toLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number n) {
+            return n.longValue();
+        }
+        try {
+            return Long.parseLong(String.valueOf(value).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    // 兼容isShow字段整数化，支持0/1与旧布尔语义
+    private Integer parseIsShow(String isShow) {
+        if (isShow == null || isShow.isBlank()) {
+            return 1;
+        }
+        String normalized = isShow.trim();
+        if ("1".equals(normalized) || "true".equalsIgnoreCase(normalized)) {
+            return 1;
+        }
+        if ("0".equals(normalized) || "false".equalsIgnoreCase(normalized)) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(normalized);
+        } catch (NumberFormatException ignored) {
+            return 1;
+        }
+    }
+
+    private List<SysMenuEntity> buildMenuTree(List<SysMenuEntity> allMenus, Long parentId) {
+        List<SysMenuEntity> tree = new ArrayList<>();
+        if (allMenus == null) {
+            return tree;
+        }
+        for (SysMenuEntity menu : allMenus) {
+            Long pid = menu.getParentId() == null ? 0L : menu.getParentId();
+            if (pid.equals(parentId)) {
+                List<SysMenuEntity> children = buildMenuTree(allMenus, menu.getMenuId());
+                menu.setChildren(children);
+                menu.setHasChildren(!children.isEmpty());
+                tree.add(menu);
+            }
+        }
+        return tree;
     }
 }

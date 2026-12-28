@@ -5,6 +5,10 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.system.domain.SysD3WorkflowModel;
 import org.flowengine.system.service.D3WorkflowModelActionPort;
+import org.flowengine.system.service.impl.D3AuditTrailService;
+import org.flowengine.system.service.impl.D3ClassicRestAudit;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +21,14 @@ import java.util.Map;
 public class D3WorkflowModelGovernanceController {
 
     private final D3WorkflowModelActionPort port;
+
+    /** 经典 REST 渠道审计账本（同事务写入；单测直接 new 时为空则跳过）。 */
+    @Autowired(required = false)
+    private D3AuditTrailService auditTrail;
+
+    public void setAuditTrail(D3AuditTrailService auditTrail) {
+        this.auditTrail = auditTrail;
+    }
 
     @SaCheckPermission("workflow:step:query")
     @GetMapping("/list")
@@ -32,18 +44,30 @@ public class D3WorkflowModelGovernanceController {
     }
 
     @SaCheckPermission("workflow:step:edit")
+    @Transactional(rollbackFor = Exception.class)
     @PostMapping("/save")
     public R<Map<String, Object>> save(@RequestBody Map<String, Object> body) {
-        return R.ok(port.save(str(body.get("modelJson")), str(body.get("requestKey")),
-                Boolean.TRUE.equals(body.get("aiOriginated"))));
+        long start = System.nanoTime();
+        String requestKey = str(body.get("requestKey"));
+        Map<String, Object> result = port.save(str(body.get("modelJson")), requestKey,
+                Boolean.TRUE.equals(body.get("aiOriginated")));
+        D3ClassicRestAudit.recordSuccess(auditTrail, "d30101.save", "L1", "COMMAND", requestKey, body,
+                result, (System.nanoTime() - start) / 1_000_000L);
+        return R.ok(result);
     }
 
     @SaCheckPermission("workflow:step:edit")
+    @Transactional(rollbackFor = Exception.class)
     @PostMapping("/publish")
     public R<Map<String, Object>> publish(@RequestBody Map<String, Object> body) {
+        long start = System.nanoTime();
+        String requestKey = str(body.get("requestKey"));
         Object id = body.get("id");
-        return R.ok(port.publish(id == null ? null : Long.valueOf(String.valueOf(id)),
-                Boolean.TRUE.equals(body.get("aiOriginated"))));
+        Map<String, Object> result = port.publish(id == null ? null : Long.valueOf(String.valueOf(id)),
+                Boolean.TRUE.equals(body.get("aiOriginated")));
+        D3ClassicRestAudit.recordSuccess(auditTrail, "d30101.publish", "L3", "COMMAND", requestKey, body,
+                result, (System.nanoTime() - start) / 1_000_000L);
+        return R.ok(result);
     }
 
     @SaCheckPermission("workflow:step:query")

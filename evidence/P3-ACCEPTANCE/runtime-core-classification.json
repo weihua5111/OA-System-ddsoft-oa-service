@@ -1,0 +1,40 @@
+{
+  "source": "docs/ai-native/evidence/STUDIO-FE-04/runtime-core.json (e2e-core run7, startedAt=2026-12-27T20:04:37.657Z, finishedAt=2026-12-27T20:05:15.350Z)",
+  "rawOk": false,
+  "functional": {
+    "baselineCanvas": true,
+    "selectionContextMenuHasAiModify": true,
+    "draftReady": true,
+    "generationState": true,
+    "hitlShownForApply": true,
+    "appliedSuccess": true,
+    "afterApplyCanvas": true,
+    "hitlShownForRollback": true,
+    "rollbackRejected": true,
+    "afterRejectCanvasUnchanged": true,
+    "rollbackSuccess": true,
+    "afterRollbackCanvas": true,
+    "afterReloadCanvas": true,
+    "writePathOnlyActionMesh": true,
+    "invokeActions": true,
+    "flagOffState": true,
+    "pageErrors": true
+  },
+  "allFunctionalPass": true,
+  "externalQuota429": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ http://localhost:9527/dev-api/studio/ai/generation/runs?limit=20",
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ http://localhost:9527/dev-api/studio/page/list/2136374347903791105"
+    ],
+    "http": [
+      "429 GET http://localhost:9527/dev-api/studio/ai/generation/runs?limit=20",
+      "429 GET http://localhost:9527/dev-api/studio/page/list/2136374347903791105"
+    ]
+  },
+  "p3ConsoleErrors": [],
+  "p3HttpErrors": [],
+  "pageErrors": [],
+  "classification": "PASS_WITH_EXTERNAL_QUOTA_429_ON_READ_ENDPOINTS",
+  "note": "仅能确认 2 个只读 GET 返回 429；raw runtime-core.json 未捕获 429 响应体/Retry-After/拦截器标识，疑似外部共享配额（UserQuotaInterceptor）或并发限流（AdaptiveConcurrencyFilter），不唯一归因；写路径与 HITL 未出现 429。原始 result 未改写。",
+  "attributionCaveat": "分类名 PASS_WITH_EXTERNAL_QUOTA_429_ON_READ_ENDPOINTS 为既有命名；归因降级为「疑似配额/限流」，需响应体/响应头才能定责。"
+}

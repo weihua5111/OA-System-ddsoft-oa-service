@@ -2,12 +2,15 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioAssetApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioAsset;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
@@ -28,6 +31,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioAssetController {
 
     private final StudioAssetApplicationService studioAssetService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /**
      * 某项目的素材列表。assetType 可选：image / video / font / other。
@@ -46,9 +50,25 @@ public class StudioAssetController {
     /** 登记素材引用（返回字符串 ID，避免前端 JSON Number 精度丢失） */
     @PostMapping
     public R<String> add(@RequestBody StudioAsset entity) {
-        Long id = studioAssetService.insert(entity);
-        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        // 20261227-chenweihua：登记素材统一委派 Action Gateway（studio.asset.register）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        StudioRestActionSupport.putIfNotNull(args, "assetName", entity.getAssetName());
+        if (entity.getAssetType() != null && !entity.getAssetType().isBlank()) {
+            args.put("assetType", entity.getAssetType().trim());
+        }
+        StudioRestActionSupport.putIfNotNull(args, "mimeType", entity.getMimeType());
+        StudioRestActionSupport.putIfNotNull(args, "fileUrl", entity.getFileUrl());
+        StudioRestActionSupport.putIfNotNull(args, "fileSize", entity.getFileSize());
+        StudioRestActionSupport.putIfNotNull(args, "width", entity.getWidth());
+        StudioRestActionSupport.putIfNotNull(args, "height", entity.getHeight());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.asset.register", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String assetId = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "assetId");
+        return R.ok("操作成功", assetId);
     }
 
     /** 批量删除素材登记（逗号分隔 ID）。不删文件服务上的本体。 */
@@ -59,7 +79,13 @@ public class StudioAssetController {
             log.warn("[StudioAsset] 批量删除时ID列表为空: {}", ids);
             return R.fail("请选择要删除的素材");
         }
-        studioAssetService.deleteByIds(idList);
+        // 20261227-chenweihua：删除素材统一委派 Action Gateway（studio.asset.delete）。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.asset.delete",
+                Map.of("ids", StudioRestActionSupport.stringList(idList)),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 }

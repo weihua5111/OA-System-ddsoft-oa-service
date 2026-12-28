@@ -1,0 +1,308 @@
+{
+  "taskId": "STUDIO-AI-24-S1",
+  "title": "为 STUDIO-AI-24 视觉样本集追加 2 个 kind=url 公开页面样本（满足 STUDIO-AI-22 验收要求 >=10 个公开/已授权页面 URL）",
+  "generatedAt": "2026-12-27T23:25:39+08:00",
+  "result": "completed",
+  "before": {
+    "totalSamples": 24,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 8
+    }
+  },
+  "after": {
+    "totalSamples": 26,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "byArchetype": {
+      "login": 1,
+      "workbench": 1,
+      "dashboard": 2,
+      "crud-list": 3,
+      "tree-table": 1,
+      "detail": 3,
+      "form": 4,
+      "approval": 1,
+      "calendar": 2,
+      "kanban": 1,
+      "report": 2,
+      "settings": 1,
+      "chart": 4
+    },
+    "urlSamples": 10,
+    "capturedSamples": 26,
+    "nonCapturedSamples": 0
+  },
+  "newSamples": [
+    {
+      "id": "url-mui-text-field",
+      "name": "MUI TextField 组件文档页",
+      "url": "https://mui.com/material-ui/react-text-field/",
+      "kind": "url",
+      "archetype": "form",
+      "license": "MIT (Material UI / MUI 开源项目，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/mui/material-ui/blob/master/LICENSE",
+      "theme": "表单/输入组件文档页",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "sidebar/toc",
+        "heading",
+        "text",
+        "input",
+        "button",
+        "code-block",
+        "link"
+      ],
+      "expectedTexts": [
+        "Text Field",
+        "Basic TextField",
+        "Outlined",
+        "Filled",
+        "Standard",
+        "CONTENTS"
+      ],
+      "expectedTextsVisibleFirstScreenHits": {
+        "Text Field": true,
+        "Basic TextField": true,
+        "Outlined": true,
+        "Filled": true,
+        "Standard": true,
+        "CONTENTS": true
+      },
+      "expectedChartTypes": [],
+      "expectedListRationale": "Material UI TextField 组件文档页；首屏可见左侧组件导航 + 右侧 CONTENTS 目录 + h1 Text Field/Basic TextField 标题 + Outlined/Filled/Standard 三个输入框示例 + 深色代码块与说明正文，故登记 form 类期望组件；expectedTexts 均为首屏 1440x900 内精确命中的稳定标题/标签/目录文案（不含轮换广告与 Cookie 弹窗文案）。",
+      "asset": {
+        "assetPath": "assets/url-mui-text-field-v1.png",
+        "assetBytes": 124057,
+        "assetSha256": "1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408",
+        "assetDimensions": {
+          "width": 1440,
+          "height": 900
+        },
+        "assetType": "screenshot-png",
+        "assetVersion": "v1"
+      },
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://mui.com/material-ui/react-text-field/",
+        "title": "React Text Field component - Material UI",
+        "h1": "Text Field",
+        "headings": [
+          "Text Field",
+          "Basic TextField",
+          "Form props",
+          "Controlling the HTML input",
+          "Validation",
+          "Multiline",
+          "Select",
+          "Icons"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T15:23:49.231Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      },
+      "captureLog": {
+        "path": "evidence/STUDIO-AI-24/s1-capture.log",
+        "rawEvidence": "evidence/STUDIO-AI-24/s1-capture-raw.json",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "fixtureRef": "fx-url-1440-light",
+        "executablePath": "C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe"
+      }
+    },
+    {
+      "id": "url-chakra-table",
+      "name": "Chakra UI Table 组件文档页",
+      "url": "https://chakra-ui.com/docs/components/table",
+      "kind": "url",
+      "archetype": "crud-list",
+      "license": "MIT (Chakra UI 开源项目，仅作只读评测参考)",
+      "licenseUrl": "https://github.com/chakra-ui/chakra-ui/blob/main/LICENSE",
+      "theme": "列表/表格组件文档页",
+      "expectedComponents": [
+        "page-shell",
+        "header",
+        "sidebar/nav",
+        "sidebar/toc",
+        "heading",
+        "text",
+        "table",
+        "button",
+        "code-block",
+        "link"
+      ],
+      "expectedTexts": [
+        "Table",
+        "Used to display data in a tabular format.",
+        "Product",
+        "Category",
+        "Price",
+        "Laptop",
+        "Preview"
+      ],
+      "expectedTextsVisibleFirstScreenHits": {
+        "Table": true,
+        "Used to display data in a tabular format.": true,
+        "Product": true,
+        "Category": true,
+        "Price": true,
+        "Laptop": true,
+        "Preview": true
+      },
+      "expectedChartTypes": [],
+      "expectedListRationale": "Chakra UI Table 组件文档页；首屏直接可见 Product/Category/Price 表头与 5 行数据（Laptop/Electronics/999.99 等）+ 左侧组件导航 + 右侧 On this page 目录 + Preview/Code 切换与 Usage 代码块，故登记 crud-list 类期望组件；expectedTexts 均逐条在首屏可见文本中精确命中。",
+      "asset": {
+        "assetPath": "assets/url-chakra-table-v1.png",
+        "assetBytes": 146900,
+        "assetSha256": "f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e",
+        "assetDimensions": {
+          "width": 1440,
+          "height": 900
+        },
+        "assetType": "screenshot-png",
+        "assetVersion": "v1"
+      },
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://chakra-ui.com/docs/components/table",
+        "title": "Table | Chakra UI",
+        "h1": "Table",
+        "headings": [
+          "Table",
+          "Usage",
+          "Examples",
+          "Products",
+          "Props",
+          "Explorer",
+          "Component Anatomy"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T15:23:54.782Z"
+      },
+      "robotsCheck": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      },
+      "captureLog": {
+        "path": "evidence/STUDIO-AI-24/s1-capture.log",
+        "rawEvidence": "evidence/STUDIO-AI-24/s1-capture-raw.json",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "fixtureRef": "fx-url-1440-light",
+        "executablePath": "C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe"
+      }
+    }
+  ],
+  "validation": {
+    "command": "py scripts/ai-native/visual-samples/validate_visual_samples.py --out evidence/STUDIO-AI-24/s1-validate-summary.json",
+    "exitCode": 0,
+    "passed": true,
+    "errors": 0,
+    "warnings": 0,
+    "totalSamples": 26,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "urlSamples": 10,
+    "urlSamplesCaptured": 10,
+    "capturedSamples": 26,
+    "nonCapturedSamples": 0,
+    "totalAssetBytes": 2097030,
+    "checksTotal": 737,
+    "checksFailed": [],
+    "summaryPath": "evidence/STUDIO-AI-24/s1-validate-summary.json",
+    "logPath": "evidence/STUDIO-AI-24/s1-validate.log"
+  },
+  "independentVerification": {
+    "method": "读取新增 2 份 PNG 字节：校验魔数 89504e470d0a1a0a、IHDR 宽高、字节数与 sha256 并与 index.json 中 assetSha256/assetBytes/assetDimensions 比对；用 s1-baseline.json（改动前记录）逐文件比对既有 24 份资产 sha256/字节数；对 index.samples 前 24 条做 canonical JSON sha256 与 baseline.samplesSha256 比对。",
+    "newAssets": {
+      "url-mui-text-field": {
+        "magic": "89504e470d0a1a0a",
+        "ihdr": "1440x900",
+        "bytesMatch": true,
+        "shaMatch": true,
+        "dimsMatch": true
+      },
+      "url-chakra-table": {
+        "magic": "89504e470d0a1a0a",
+        "ihdr": "1440x900",
+        "bytesMatch": true,
+        "shaMatch": true,
+        "dimsMatch": true
+      }
+    },
+    "existing24Assets": {
+      "baselineFile": "evidence/STUDIO-AI-24/s1-baseline.json",
+      "baselineCount": 24,
+      "changed": [],
+      "missing": [],
+      "unchanged": true
+    },
+    "existing24SampleEntries": {
+      "canonicalSha256After": "44b9f90faa59b743c5df6f66b97e67bd7c73ac57ab6abee9e92e333b3f233ad1",
+      "canonicalSha256Baseline": "44b9f90faa59b743c5df6f66b97e67bd7c73ac57ab6abee9e92e333b3f233ad1",
+      "unchanged": true,
+      "idsEqual": true
+    },
+    "assetFilesCount": 26,
+    "indexAssetRefsCount": 26,
+    "indexJsonParseAfterMerge": true
+  },
+  "filesChanged": [
+    "spec/studio/visual-samples/index.json（追加 2 条样本；同步 counts/coverage/generatedAt；既有 24 条原样保留；原子替换写入）",
+    "spec/studio/visual-samples/assets/url-mui-text-field-v1.png（新增）",
+    "spec/studio/visual-samples/assets/url-chakra-table-v1.png（新增）",
+    "spec/studio/visual-samples/README.md（样本数 24->26、URL 8->10，URL 来源表追加 2 行）",
+    "scripts/ai-native/visual-samples/add_url_samples_s1.mjs（新增：S1 追加 2 个 URL 样本的抓取 + 原子合并脚本）",
+    "scripts/ai-native/visual-samples/build_visual_samples.mjs（仅 URL_SAMPLES 追加同样的 2 条定义 + 注释 8->10；未重跑整体构建）",
+    "scripts/ai-native/visual-samples/README.md（脚本说明同步 8->10，登记 add_url_samples_s1.mjs）",
+    "evidence/STUDIO-AI-24/s1-baseline.json / s1-capture-raw.json / s1-capture.log / s1-validate-summary.json / s1-validate.log / s1-summary.json"
+  ],
+  "unchangedNotTouched": [
+    "fixtures.json（复用既有 fx-url-1440-light 夹具，未修改）",
+    "既有 24 个样本条目及其 24 份资产文件",
+    "spec/studio/url-protocol/**、spec/features/registry.json、docs/ai-native/*.md、业务代码、pom.xml/package.json"
+  ],
+  "limitations": [
+    "MUI TextField 首屏含会轮换的广告位（本次截图抓到 Carbon 广告 \"Design and Development tips in your inbox...\"）与右下角 Cookie preferences 弹窗；expectedTexts 故意不包含广告/弹窗文案，复刻评测时需接受这两处动态区域差异。",
+    "Chakra UI Table 页顶部含赞助横幅 \"Build faster with Premium Chakra UI Components\" 与版本号 3.38.0 等动态内容，未纳入 expectedTexts。",
+    "两次抓取均 http 200、loadTimedOut=false、robots.txt allow: /；首次抓取 Chakra 页曾因无超时的 document.fonts.ready 等待挂起，已在 add_url_samples_s1.mjs 为 fonts.ready/rAF/evaluate/page.close 等加硬超时（字体等待 5s 容忍）后重抓成功，抓取脚本与 build_visual_samples.mjs 的等待口径保持一致（networkidle 12s 容忍 + settle 700ms）。",
+    "index.json 的 generatedAt 已更新为合并时间；samples[0..23] 既有 24 条内容未变（canonical hash 与基线一致）；sampleSetVersion 保持 1.0.0（与现有 build 脚本口径一致，未擅自升版）。",
+    "build_visual_samples.mjs 仅追加了 2 条 URL_SAMPLES 定义，未整体重跑（避免重写既有 24 条产物）；如后续整体重跑会按原逻辑重新截图全部样本。"
+  ]
+}

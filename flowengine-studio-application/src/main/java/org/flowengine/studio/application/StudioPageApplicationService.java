@@ -216,15 +216,28 @@ public class StudioPageApplicationService {
     /**
      * 以指定员工身份在有权限的项目中新建页面（AI 能力 studio.page.create 的领域写入口）。
      * <p>
-     * 权限口径与能力 STUDIO_SCOPE 一致：项目创建人或 studio_member 未删除成员；
-     * 与 {@link #insert(StudioPage)} 的差异：创建人取显式 userId、content/background 用能力口径
-     * （'{}' / 'transparent'）、sortOrder 固定 0、revision 1，并挂到项目首个活跃画布（若存在）。
+     * 20261227-chenweihua：与 legacy {@link #insert(StudioPage)} 语义对齐（名称/尺寸缺省、
+     * sortOrder 自增、content 缺省占位与去运行时事件、revision=0），并补齐 canvasId / sortOrder /
+     * content / background 可选字段；旧 6 参签名保留并委托完整重载，既有 Action 调用方不回归。
+     * 显式身份归属校验沿用 owned 口径（管理员 / 创建人 / 未删除成员）。
      *
      * @return 新页面实体（ID 已由仓储回填）
      */
     @Transactional(rollbackFor = Exception.class)
     public StudioPage createOwned(String tenantId, Long userId, Long projectId, String pageName,
                                   Integer width, Integer height) {
+        return createOwned(tenantId, userId, projectId, pageName, width, height, null, null, null, null);
+    }
+
+    /**
+     * 20261227-chenweihua：页面创建完整入口（与 legacy StudioPageService.insert 同构语义）。
+     * canvasId 未传时回退项目首个活跃画布（兼容既有 AI 调用方）；其余字段缺省值与 legacy 一致：
+     * 名称缺省「页面 1」、尺寸 1440×900、sortOrder 取当前最大值 +1、content 缺省空页面占位结构。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioPage createOwned(String tenantId, Long userId, Long projectId, String pageName,
+                                  Integer width, Integer height, Long canvasId, Integer sortOrder,
+                                  String content, String background) {
         TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioPageApplicationService.createOwned");
         if (userId == null) {
             throw new ServiceException("缺少当前员工身份");
@@ -232,39 +245,52 @@ public class StudioPageApplicationService {
         if (projectId == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        String name = pageName == null ? "" : pageName.trim();
-        if (name.isEmpty()) {
-            throw new ServiceException("页面名称不能为空");
-        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, false);
+        String name = StringUtils.isBlank(pageName) ? DEFAULT_PAGE_NAME : pageName;
         if (name.length() > 200) {
             throw new ServiceException("页面名称不能超过 200 个字符");
         }
-        int w = width == null ? 1280 : Math.max(100, Math.min(20000, width));
-        int h = height == null ? 800 : Math.max(100, Math.min(20000, height));
-        String uid = String.valueOf(userId);
-        StudioProject project = studioProjectRepository.selectById(projectId);
-        if (project == null || !canAccessProject(project, uid)) {
-            throw new ServiceException("设计项目不存在或无权访问：" + projectId);
+        int w = width == null ? DEFAULT_PAGE_WIDTH : width;
+        int h = height == null ? DEFAULT_PAGE_HEIGHT : height;
+        Integer order = sortOrder;
+        if (order == null) {
+            Integer max = studioPageRepository.selectMaxSortOrder(projectId);
+            order = max == null ? 1 : max + 1;
         }
-        List<StudioCanvas> canvases = studioCanvasRepository.selectListByProject(projectId);
-        Long canvasId = canvases.isEmpty() ? null : canvases.get(0).getId();
+        String body;
+        if (StringUtils.isBlank(content)) {
+            // 空页面内容用空数组结构占位，前端拿到后可直接解析，不必判 null
+            body = "{\"nodes\":[],\"components\":[],\"tokenCollections\":[]}";
+        } else {
+            body = StudioPageContentSanitizer.stripRuntimeEvents(content);
+            if (body.length() > MAX_CONTENT_CHARS) {
+                throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
+            }
+        }
+        Long targetCanvasId = canvasId;
+        if (targetCanvasId == null) {
+            List<StudioCanvas> canvases = studioCanvasRepository.selectListByProject(projectId);
+            targetCanvasId = canvases == null || canvases.isEmpty() ? null : canvases.get(0).getId();
+        }
+        String uid = String.valueOf(userId);
         LocalDateTime now = LocalDateTime.now();
         StudioPage entity = new StudioPage()
                 .setProjectId(projectId)
-                .setCanvasId(canvasId)
+                .setCanvasId(targetCanvasId)
                 .setPageName(name)
-                .setSortOrder(0)
+                .setSortOrder(order)
                 .setWidth(w)
                 .setHeight(h)
-                .setBackground("transparent")
-                .setContent("{}")
-                .setRevision(1)
+                .setBackground(background)
+                .setContent(body)
+                .setRevision(0)
                 .setCreateBy(uid)
                 .setCreateTime(now)
                 .setUpdateBy(uid)
                 .setUpdateTime(now)
                 .setDelFlag("0");
         studioPageRepository.insert(entity);
+        // 新增页面改变项目结构，精准失效该项目预览包（不再全清）
         previewCacheInvalidator.evictProject(projectId);
         return entity;
     }

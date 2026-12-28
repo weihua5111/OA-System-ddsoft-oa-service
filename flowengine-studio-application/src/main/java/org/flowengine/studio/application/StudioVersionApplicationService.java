@@ -78,14 +78,41 @@ public class StudioVersionApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long createSnapshotOwned(String tenantId, Long userId, boolean admin,
                                     Long projectId, Long pageId, String versionLabel) {
+        return createSnapshotOwned(tenantId, userId, admin, projectId, pageId, versionLabel, null, null);
+    }
+
+    /**
+     * 20261227-chenweihua：版本快照完整入口，对齐 legacy StudioVersionService.insert。
+     * <p>
+     * snapshot 非空时按客户端上传模式留档（原样不解析，走 insertInternal 同构校验：
+     * 非空、大小上限、标签长度、nodeCount 缺省 0、项目保留上限），此时 pageId 可空且不从 DB 取快照；
+     * snapshot 为空时保持既有 Action 语义，从指定页面当前内容取快照（pageId 必填且须归属项目）。
+     * nodeCount 由 legacy 字段直接落库。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long createSnapshotOwned(String tenantId, Long userId, boolean admin,
+                                    Long projectId, Long pageId, String versionLabel,
+                                    String snapshot, Integer nodeCount) {
         TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioVersionApplicationService.createSnapshotOwned");
         if (userId == null) {
             throw new ServiceException("缺少当前员工身份");
         }
-        if (projectId == null || pageId == null) {
-            throw new ServiceException("项目ID与页面ID不能为空");
+        if (projectId == null) {
+            throw new ServiceException("所属项目ID不能为空");
         }
         studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        if (snapshot != null) {
+            StudioVersion entity = new StudioVersion()
+                    .setProjectId(projectId)
+                    .setPageId(pageId)
+                    .setVersionLabel(versionLabel)
+                    .setSnapshot(snapshot)
+                    .setNodeCount(nodeCount);
+            return insertInternal(entity, String.valueOf(userId));
+        }
+        if (pageId == null) {
+            throw new ServiceException("项目ID与页面ID不能为空");
+        }
         StudioPage page = studioPageApplicationService.selectOwned(tenantId, userId, admin, pageId);
         if (!projectId.equals(page.getProjectId())) {
             throw new ServiceException("页面不属于指定项目");
@@ -97,7 +124,8 @@ public class StudioVersionApplicationService {
                 .setProjectId(projectId)
                 .setPageId(pageId)
                 .setVersionLabel(StringUtils.isBlank(versionLabel) ? "版本快照" : versionLabel.trim())
-                .setSnapshot(page.getContent());
+                .setSnapshot(page.getContent())
+                .setNodeCount(nodeCount);
         return insertInternal(entity, String.valueOf(userId));
     }
 

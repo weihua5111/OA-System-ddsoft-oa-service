@@ -1,0 +1,14 @@
+{
+  "task": "STUDIO-BE-03",
+  "status": "passed",
+  "commit": "eb930bda3793d4a2d384f6582dd48f3a4c5ac577",
+  "verifiedAt": "2026-12-27T16:39:57+08:00",
+  "checks": [
+    {
+      "name": "studio-contract-projection",
+      "ok": true,
+      "output": "STUDIO-BE-03 verified: spec_lint PASS; features=4 (STUDIO-PROJECT/PAGE/RELEASE/AI-ASSISTANT) with ui_schema/fallback/bindings; agent allowed/denied consistent; eval cases=73; gates N-06/N-07/N-09/N-10 passed; N-11 registered (pending until STUDIO-AI-14 eval executor); evidence present"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

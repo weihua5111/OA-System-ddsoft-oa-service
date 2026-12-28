@@ -1,0 +1,2306 @@
+{
+  "test" : "WorkflowRuntimeParityRealDbTest#workflowInstanceStartClassicVsGatewayParity",
+  "recordedAt" : "2026-12-28T11:37:36.043200100",
+  "tenant" : "000000",
+  "actions" : [ {
+    "action" : "workflow.instance.start",
+    "risk" : "L2",
+    "capabilityType" : "COMMAND",
+    "classic" : {
+      "channel" : "CLASSIC_REST",
+      "requestKey" : "D3PARITY-RT-classic-6c8a116f",
+      "logicalKey" : "D3PARITY-RT-6c8a116f",
+      "response" : {
+        "success" : true,
+        "instId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+        "sn" : "SN-D3PARITY-RT-6c8a116f",
+        "status" : 1
+      },
+      "businessRow" : {
+        "name" : "D3PARITY-RT-6c8a116f",
+        "sn" : "SN-D3PARITY-RT-6c8a116f",
+        "starter" : "101",
+        "urgency" : "general",
+        "work_name_expression" : null,
+        "step_form_info" : null,
+        "process_name" : "D3PARITY-RT-6c8a116f",
+        "status" : 1,
+        "hold_up_status" : 0,
+        "time_out_status" : 0,
+        "delete_status" : 0,
+        "excel_total_address" : null,
+        "excel_month_address" : null,
+        "proc_id" : "d3-parity-leave:1:dep",
+        "proc_key" : "d3-parity-leave",
+        "current_step_id" : null,
+        "current_step_name" : null,
+        "taskid" : null,
+        "business_key" : null,
+        "business_type" : "leave",
+        "del_flag" : 0,
+        "bpmn_xml_snapshot" : null,
+        "bpmn_xml_snapshot_hash" : null,
+        "proc_version" : null,
+        "proc_definition_db_id" : null,
+        "snapshot_step_settings" : null,
+        "snapshot_form_config" : null,
+        "snapshot_button_config" : null,
+        "snapshot_participant_rules" : null,
+        "snapshot_timing_rules" : null,
+        "snapshot_guide_config" : null,
+        "snapshot_hash" : null,
+        "form_id" : "",
+        "frm_ver" : "",
+        "modelid" : null,
+        "urgency_name" : "普通"
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2220,
+        "eventId" : "e6dc0472-184b-4bef-877a-19fdd06482df",
+        "eventType" : "D3WorkflowInstanceStarted",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WorkflowInstance",
+        "aggregateId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+        "correlationId" : "D3PARITY-RT-classic-6c8a116f",
+        "status" : "NEW",
+        "payload" : {
+          "eventId" : "e6dc0472-184b-4bef-877a-19fdd06482df",
+          "event" : "D3WorkflowInstanceStarted",
+          "occurredAt" : "2026-12-28T11:37:35.383026500",
+          "tenantId" : "000000",
+          "aggregateId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+          "correlationId" : "D3PARITY-RT-classic-6c8a116f",
+          "traceId" : "D3PARITY-RT-classic-6c8a116f",
+          "body" : {
+            "action" : "workflow.instance.start",
+            "version" : "1.0.0",
+            "risk" : "L2",
+            "actorId" : 101,
+            "caller" : "classic-rest",
+            "agent" : false,
+            "requestKey" : "D3PARITY-RT-classic-6c8a116f",
+            "traceId" : "D3PARITY-RT-classic-6c8a116f",
+            "paramsDigest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+            "resultDigest" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2"
+          },
+          "action" : "workflow.instance.start",
+          "version" : "1.0.0",
+          "risk" : "L2",
+          "actorId" : 101,
+          "caller" : "classic-rest",
+          "agent" : false,
+          "requestKey" : "D3PARITY-RT-classic-6c8a116f",
+          "paramsDigest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "resultDigest" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-RT-classic-6c8a116f",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "pendingAuditRows" : 0,
+        "pendingAudits" : [ ],
+        "successDetail" : {
+          "auditId" : "6c9def2f-d408-41ba-badc-66d9436f6312",
+          "traceId" : "D3PARITY-RT-classic-6c8a116f",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "workflow.instance.start",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L2",
+          "channel" : "CLASSIC_REST",
+          "actorUserId" : 101,
+          "actorRole" : "classic",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : null,
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "input" : {
+            "procId" : "d3-parity-leave:1:dep",
+            "procKey" : "d3-parity-leave",
+            "title" : "D3PARITY-RT-6c8a116f",
+            "businessType" : "leave"
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : null,
+          "confirmation" : null,
+          "approval" : null,
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "instId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+            "sn" : "SN-D3PARITY-RT-6c8a116f",
+            "status" : 1
+          },
+          "diff" : [ ],
+          "eventIds" : null,
+          "outboxEventIds" : null,
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 259,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798429054921001,
+          "createdAt" : "2026-12-28T11:37:35.324382600",
+          "requestKey" : null
+        },
+        "feAiAuditLogId" : 1798429054921001,
+        "feAiAuditLogRow" : {
+          "id" : 1798429054921001,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "workflow.instance.start",
+          "params_digest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "result_digest" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2",
+          "success" : "1",
+          "duration_ms" : 259,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:37:35.324383"
+        },
+        "successFeAiAuditLogRows" : 1,
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "gateway" : {
+      "channel" : "AGENT",
+      "requestKey" : "D3PARITY-RT-agent-6c8a116f",
+      "logicalKey" : "D3PARITY-RT-6c8a116f",
+      "response" : {
+        "success" : true,
+        "instId" : "86b2a8882f384e4096bb34832a562ba8",
+        "sn" : "SN-D3PARITY-RT-6c8a116f",
+        "status" : 1
+      },
+      "gatewayInvoke" : {
+        "status" : "SUCCESS",
+        "invocationId" : 5428,
+        "action" : "workflow.instance.start",
+        "version" : "1.0.0",
+        "risk" : "L2",
+        "idempotentReplay" : false,
+        "traceId" : "D3PARITY-RT-agent-6c8a116f",
+        "auditId" : "e36cd0cd-2cbd-4aee-bfae-4633d45477c5",
+        "confirmation" : "CONFIRMED",
+        "result" : {
+          "success" : true,
+          "instId" : "86b2a8882f384e4096bb34832a562ba8",
+          "sn" : "SN-D3PARITY-RT-6c8a116f",
+          "status" : 1
+        },
+        "policyDecisionId" : "901",
+        "policy" : "workflow-runtime@1.0.0",
+        "eventsPublished" : [ "D3WorkflowInstanceStarted" ]
+      },
+      "confirmation" : {
+        "pendingStatus" : "PENDING_CONFIRMATION",
+        "hitlId" : 649,
+        "confirmState" : "APPROVED"
+      },
+      "businessRow" : {
+        "name" : "D3PARITY-RT-6c8a116f",
+        "sn" : "SN-D3PARITY-RT-6c8a116f",
+        "starter" : "101",
+        "urgency" : "general",
+        "work_name_expression" : null,
+        "step_form_info" : null,
+        "process_name" : "D3PARITY-RT-6c8a116f",
+        "status" : 1,
+        "hold_up_status" : 0,
+        "time_out_status" : 0,
+        "delete_status" : 0,
+        "excel_total_address" : null,
+        "excel_month_address" : null,
+        "proc_id" : "d3-parity-leave:1:dep",
+        "proc_key" : "d3-parity-leave",
+        "current_step_id" : null,
+        "current_step_name" : null,
+        "taskid" : null,
+        "business_key" : null,
+        "business_type" : "leave",
+        "del_flag" : 0,
+        "bpmn_xml_snapshot" : null,
+        "bpmn_xml_snapshot_hash" : null,
+        "proc_version" : null,
+        "proc_definition_db_id" : null,
+        "snapshot_step_settings" : null,
+        "snapshot_form_config" : null,
+        "snapshot_button_config" : null,
+        "snapshot_participant_rules" : null,
+        "snapshot_timing_rules" : null,
+        "snapshot_guide_config" : null,
+        "snapshot_hash" : null,
+        "form_id" : "",
+        "frm_ver" : "",
+        "modelid" : null,
+        "urgency_name" : "普通"
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2221,
+        "eventId" : "a8579491-f67e-473d-a590-cd82c940651c",
+        "eventType" : "D3WorkflowInstanceStarted",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WorkflowInstance",
+        "aggregateId" : "86b2a8882f384e4096bb34832a562ba8",
+        "correlationId" : "D3PARITY-RT-agent-6c8a116f",
+        "status" : "NEW",
+        "payload" : {
+          "eventId" : "a8579491-f67e-473d-a590-cd82c940651c",
+          "event" : "D3WorkflowInstanceStarted",
+          "occurredAt" : "2026-12-28T11:37:35.845603800",
+          "tenantId" : "000000",
+          "aggregateId" : "86b2a8882f384e4096bb34832a562ba8",
+          "correlationId" : "D3PARITY-RT-agent-6c8a116f",
+          "traceId" : "D3PARITY-RT-agent-6c8a116f",
+          "body" : {
+            "action" : "workflow.instance.start",
+            "version" : "1.0.0",
+            "risk" : "L2",
+            "actorId" : 101,
+            "caller" : "agent",
+            "agent" : true,
+            "requestKey" : "D3PARITY-RT-agent-6c8a116f",
+            "traceId" : "D3PARITY-RT-agent-6c8a116f",
+            "paramsDigest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+            "resultDigest" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e"
+          },
+          "action" : "workflow.instance.start",
+          "version" : "1.0.0",
+          "risk" : "L2",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-RT-agent-6c8a116f",
+          "paramsDigest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "resultDigest" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-RT-agent-6c8a116f",
+        "operationLogRows" : 2,
+        "successAuditRows" : 1,
+        "pendingAuditRows" : 1,
+        "pendingAudits" : [ {
+          "auditId" : "e68e38f6-9f5e-40e7-8a96-a5bedb95ab8e",
+          "outcome" : "PENDING_CONFIRMATION",
+          "action" : "workflow.instance.start",
+          "traceId" : "D3PARITY-RT-agent-6c8a116f",
+          "feAiAuditLogId" : 1798429054921002
+        } ],
+        "successDetail" : {
+          "auditId" : "e36cd0cd-2cbd-4aee-bfae-4633d45477c5",
+          "traceId" : "D3PARITY-RT-agent-6c8a116f",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "workflow.instance.start",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L2",
+          "channel" : "AGENT",
+          "actorUserId" : 101,
+          "actorRole" : "agent",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-RT-agent-6c8a116f",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "input" : {
+            "procId" : "d3-parity-leave:1:dep",
+            "procKey" : "d3-parity-leave",
+            "title" : "D3PARITY-RT-6c8a116f",
+            "businessType" : "leave"
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : "PASSED",
+          "confirmation" : {
+            "confirmCodeProvided" : true
+          },
+          "approval" : {
+            "status" : "APPROVED"
+          },
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "instId" : "86b2a8882f384e4096bb34832a562ba8",
+            "sn" : "SN-D3PARITY-RT-6c8a116f",
+            "status" : 1
+          },
+          "diff" : [ ],
+          "eventIds" : [ "a8579491-f67e-473d-a590-cd82c940651c" ],
+          "outboxEventIds" : [ "a8579491-f67e-473d-a590-cd82c940651c" ],
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 57,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798429054921003,
+          "createdAt" : "2026-12-28T11:37:35.853011500",
+          "requestKey" : "D3PARITY-RT-agent-6c8a116f",
+          "eventsDeclared" : [ "D3WorkflowInstanceStarted" ]
+        },
+        "feAiAuditLogId" : 1798429054921003,
+        "feAiAuditLogRow" : {
+          "id" : 1798429054921003,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "workflow.instance.start",
+          "params_digest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "result_digest" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e",
+          "success" : "1",
+          "duration_ms" : 57,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:37:35.853012"
+        },
+        "successFeAiAuditLogRows" : 1,
+        "feAiAuditLogRows" : 2
+      }
+    },
+    "comparisons" : {
+      "businessTable" : {
+        "equal" : true,
+        "ignoredFields" : [ "id", "inst_id", "start_time", "update_time", "create_time", "tenant_id", "num" ],
+        "classicRow" : {
+          "name" : "D3PARITY-RT-6c8a116f",
+          "sn" : "SN-D3PARITY-RT-6c8a116f",
+          "starter" : "101",
+          "urgency" : "general",
+          "work_name_expression" : null,
+          "step_form_info" : null,
+          "process_name" : "D3PARITY-RT-6c8a116f",
+          "status" : 1,
+          "hold_up_status" : 0,
+          "time_out_status" : 0,
+          "delete_status" : 0,
+          "excel_total_address" : null,
+          "excel_month_address" : null,
+          "proc_id" : "d3-parity-leave:1:dep",
+          "proc_key" : "d3-parity-leave",
+          "current_step_id" : null,
+          "current_step_name" : null,
+          "taskid" : null,
+          "business_key" : null,
+          "business_type" : "leave",
+          "del_flag" : 0,
+          "bpmn_xml_snapshot" : null,
+          "bpmn_xml_snapshot_hash" : null,
+          "proc_version" : null,
+          "proc_definition_db_id" : null,
+          "snapshot_step_settings" : null,
+          "snapshot_form_config" : null,
+          "snapshot_button_config" : null,
+          "snapshot_participant_rules" : null,
+          "snapshot_timing_rules" : null,
+          "snapshot_guide_config" : null,
+          "snapshot_hash" : null,
+          "form_id" : "",
+          "frm_ver" : "",
+          "modelid" : null,
+          "urgency_name" : "普通"
+        },
+        "gatewayRow" : {
+          "name" : "D3PARITY-RT-6c8a116f",
+          "sn" : "SN-D3PARITY-RT-6c8a116f",
+          "starter" : "101",
+          "urgency" : "general",
+          "work_name_expression" : null,
+          "step_form_info" : null,
+          "process_name" : "D3PARITY-RT-6c8a116f",
+          "status" : 1,
+          "hold_up_status" : 0,
+          "time_out_status" : 0,
+          "delete_status" : 0,
+          "excel_total_address" : null,
+          "excel_month_address" : null,
+          "proc_id" : "d3-parity-leave:1:dep",
+          "proc_key" : "d3-parity-leave",
+          "current_step_id" : null,
+          "current_step_name" : null,
+          "taskid" : null,
+          "business_key" : null,
+          "business_type" : "leave",
+          "del_flag" : 0,
+          "bpmn_xml_snapshot" : null,
+          "bpmn_xml_snapshot_hash" : null,
+          "proc_version" : null,
+          "proc_definition_db_id" : null,
+          "snapshot_step_settings" : null,
+          "snapshot_form_config" : null,
+          "snapshot_button_config" : null,
+          "snapshot_participant_rules" : null,
+          "snapshot_timing_rules" : null,
+          "snapshot_guide_config" : null,
+          "snapshot_hash" : null,
+          "form_id" : "",
+          "frm_ver" : "",
+          "modelid" : null,
+          "urgency_name" : "普通"
+        },
+        "diffFields" : { },
+        "generatedNonDeterministicFields" : {
+          "num" : {
+            "classic" : "NUM1798429055043",
+            "gateway" : "NUM1798429055837",
+            "reason" : "ProcessInstanceRepositoryAdapter.save() 对未提供 num 的新建实例以 \"NUM\"+System.currentTimeMillis() 兜底生成，两渠道各自执行一次且无法跨时间相等；两渠道经同一适配器同一生成逻辑，该列不作为同前态可复现比较字段"
+          }
+        },
+        "classicRawIdentity" : {
+          "id" : 2137392490408943618,
+          "instId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+          "tenantId" : 0
+        },
+        "gatewayRawIdentity" : {
+          "id" : 2137392493072326658,
+          "instId" : "86b2a8882f384e4096bb34832a562ba8",
+          "tenantId" : 0
+        }
+      },
+      "eventTable" : {
+        "equal" : true,
+        "eventType" : "D3WorkflowInstanceStarted",
+        "aggregateType" : "D3WorkflowInstance",
+        "classicOutboxRows" : 1,
+        "gatewayOutboxRows" : 1,
+        "envelopeRequiredFields" : [ "eventId", "event", "occurredAt", "tenantId", "aggregateId", "correlationId" ],
+        "domainFieldsCompared" : [ "action", "version", "risk", "tenantId", "actorId" ],
+        "semanticFieldPairs" : {
+          "action" : {
+            "classic" : "workflow.instance.start",
+            "gateway" : "workflow.instance.start"
+          },
+          "version" : {
+            "classic" : "1.0.0",
+            "gateway" : "1.0.0"
+          },
+          "risk" : {
+            "classic" : "L2",
+            "gateway" : "L2"
+          },
+          "tenantId" : {
+            "classic" : "000000",
+            "gateway" : "000000"
+          },
+          "actorId" : {
+            "classic" : 101,
+            "gateway" : 101
+          }
+        },
+        "classicEnvelopeBody" : {
+          "action" : "workflow.instance.start",
+          "version" : "1.0.0",
+          "risk" : "L2",
+          "actorId" : 101,
+          "caller" : "classic-rest",
+          "agent" : false,
+          "requestKey" : "D3PARITY-RT-classic-6c8a116f",
+          "traceId" : "D3PARITY-RT-classic-6c8a116f",
+          "paramsDigest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "resultDigest" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2"
+        },
+        "gatewayEnvelopeBody" : {
+          "action" : "workflow.instance.start",
+          "version" : "1.0.0",
+          "risk" : "L2",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-RT-agent-6c8a116f",
+          "traceId" : "D3PARITY-RT-agent-6c8a116f",
+          "paramsDigest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "resultDigest" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e"
+        },
+        "eventMetadataDiffs" : {
+          "fieldPairs" : {
+            "caller" : {
+              "classic" : "classic-rest",
+              "gateway" : "agent"
+            },
+            "agent" : {
+              "classic" : false,
+              "gateway" : true
+            },
+            "requestKey" : {
+              "classic" : "D3PARITY-RT-classic-6c8a116f",
+              "gateway" : "D3PARITY-RT-agent-6c8a116f"
+            },
+            "traceId" : {
+              "classic" : "D3PARITY-RT-classic-6c8a116f",
+              "gateway" : "D3PARITY-RT-agent-6c8a116f"
+            },
+            "paramsDigest" : {
+              "classic" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+              "gateway" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba"
+            },
+            "resultDigest" : {
+              "classic" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2",
+              "gateway" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e"
+            },
+            "eventId" : {
+              "classic" : "e6dc0472-184b-4bef-877a-19fdd06482df",
+              "gateway" : "a8579491-f67e-473d-a590-cd82c940651c"
+            },
+            "occurredAt" : {
+              "classic" : "2026-12-28T11:37:35.383026500",
+              "gateway" : "2026-12-28T11:37:35.845603800"
+            },
+            "aggregateId" : {
+              "classic" : "9ba4dd1949fc4912ba6bd644beee42c8",
+              "gateway" : "86b2a8882f384e4096bb34832a562ba8"
+            },
+            "correlationId" : {
+              "classic" : "D3PARITY-RT-classic-6c8a116f",
+              "gateway" : "D3PARITY-RT-agent-6c8a116f"
+            }
+          },
+          "gatewayOnlyEnvelopeBodyFields" : [ ],
+          "aggregateIdBinding" : {
+            "classicExpectedInstId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+            "classicAggregateId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+            "classicMatchesBusinessInstId" : true,
+            "gatewayExpectedInstId" : "86b2a8882f384e4096bb34832a562ba8",
+            "gatewayAggregateId" : "86b2a8882f384e4096bb34832a562ba8",
+            "gatewayMatchesBusinessInstId" : true
+          }
+        }
+      },
+      "auditTable" : {
+        "equal" : true,
+        "classicOperationLogRows" : 1,
+        "classicSuccessAuditRows" : 1,
+        "classicFeAiAuditLogRows" : 1,
+        "gatewayOperationLogRows" : 2,
+        "gatewaySuccessAuditRows" : 1,
+        "gatewayFeAiAuditLogRows" : 2,
+        "gatewayPendingAuditRows" : 1,
+        "gatewaySuccessFeAiAuditLogRows" : 1,
+        "comparedFields" : [ "action", "actionVersion", "capabilityType", "risk", "outcome" ],
+        "inputNormalizedEqual" : true,
+        "afterNormalizedEqual" : true,
+        "classicChannel" : "CLASSIC_REST",
+        "classicCaller" : "classic",
+        "gatewayChannel" : "AGENT",
+        "gatewayCaller" : "agent",
+        "channelMetadataDiffs" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ],
+        "classicFeAiAuditLogRow" : {
+          "id" : 1798429054921001,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "workflow.instance.start",
+          "params_digest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "result_digest" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2",
+          "success" : "1",
+          "duration_ms" : 259,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:37:35.324383"
+        },
+        "gatewayFeAiAuditLogRow" : {
+          "id" : 1798429054921003,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "workflow.instance.start",
+          "params_digest" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+          "result_digest" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e",
+          "success" : "1",
+          "duration_ms" : 57,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:37:35.853012"
+        },
+        "rowCountNote" : "网关渠道 L2 确认流程在成功执行前产生 1 条 PENDING_CONFIRMATION 审计：audit_operation_log = 1(SUCCESS)+1(PENDING)，fe_ai_audit_log 同样 = 1(SUCCESS)+1(PENDING) 共 2 行；两渠道 SUCCESS 审计行均恰 1 条且语义字段一致。"
+      }
+    },
+    "channelMetadataDiffs" : {
+      "event" : {
+        "fieldPairs" : {
+          "caller" : {
+            "classic" : "classic-rest",
+            "gateway" : "agent"
+          },
+          "agent" : {
+            "classic" : false,
+            "gateway" : true
+          },
+          "requestKey" : {
+            "classic" : "D3PARITY-RT-classic-6c8a116f",
+            "gateway" : "D3PARITY-RT-agent-6c8a116f"
+          },
+          "traceId" : {
+            "classic" : "D3PARITY-RT-classic-6c8a116f",
+            "gateway" : "D3PARITY-RT-agent-6c8a116f"
+          },
+          "paramsDigest" : {
+            "classic" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
+            "gateway" : "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba"
+          },
+          "resultDigest" : {
+            "classic" : "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2",
+            "gateway" : "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e"
+          },
+          "eventId" : {
+            "classic" : "e6dc0472-184b-4bef-877a-19fdd06482df",
+            "gateway" : "a8579491-f67e-473d-a590-cd82c940651c"
+          },
+          "occurredAt" : {
+            "classic" : "2026-12-28T11:37:35.383026500",
+            "gateway" : "2026-12-28T11:37:35.845603800"
+          },
+          "aggregateId" : {
+            "classic" : "9ba4dd1949fc4912ba6bd644beee42c8",
+            "gateway" : "86b2a8882f384e4096bb34832a562ba8"
+          },
+          "correlationId" : {
+            "classic" : "D3PARITY-RT-classic-6c8a116f",
+            "gateway" : "D3PARITY-RT-agent-6c8a116f"
+          }
+        },
+        "gatewayOnlyEnvelopeBodyFields" : [ ],
+        "aggregateIdBinding" : {
+          "classicExpectedInstId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+          "classicAggregateId" : "9ba4dd1949fc4912ba6bd644beee42c8",
+          "classicMatchesBusinessInstId" : true,
+          "gatewayExpectedInstId" : "86b2a8882f384e4096bb34832a562ba8",
+          "gatewayAggregateId" : "86b2a8882f384e4096bb34832a562ba8",
+          "gatewayMatchesBusinessInstId" : true
+        }
+      },
+      "audit" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ]
+    },
+    "parity" : true
+  }, {
+    "action" : "d30101.save",
+    "risk" : "L1",
+    "capabilityType" : "COMMAND",
+    "classic" : {
+      "channel" : "CLASSIC_REST",
+      "requestKey" : "D3PARITY-classic-d30101save-195bc38d",
+      "logicalKey" : "D3PARITY-model-195bc38d",
+      "response" : {
+        "success" : true,
+        "id" : 120,
+        "modelKey" : "D3PARITY-model-195bc38d",
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "aiLabel" : "",
+        "version" : 1,
+        "idempotent" : false
+      },
+      "businessRow" : {
+        "model_key" : "D3PARITY-model-195bc38d",
+        "model_name" : "同源对比流程",
+        "version" : 1,
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "form_key" : "leaveForm",
+        "model_json" : "{\"modelKey\":\"D3PARITY-model-195bc38d\",\"modelName\":\"同源对比流程\",\"formKey\":\"leaveForm\",\"steps\":[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}],\"variables\":[{\"key\":\"days\",\"type\":\"NUMBER\"}],\"conditions\":[{\"stepKey\":\"approve\",\"variableKey\":\"days\"}],\"modelEditorJson\":\"{\\\"legacy\\\":true}\",\"modelSvgXml\":\"<svg><g/></svg>\",\"formJson\":{\"fields\":[{\"name\":\"days\"}]}}",
+        "steps_json" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+        "variables_json" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]",
+        "model_editor_json" : "{\"legacy\":true}",
+        "model_svg_xml" : "<svg><g/></svg>",
+        "form_json" : "{\"fields\":[{\"name\":\"days\"}]}",
+        "created_by" : 101
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2168,
+        "eventId" : "249e35e2-577a-4160-88c2-e9eeac6755ae",
+        "eventType" : "D3WorkflowModelSaved",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WorkflowModel",
+        "aggregateId" : "120",
+        "correlationId" : "D3PARITY-classic-d30101save-195bc38d",
+        "status" : "NEW",
+        "payload" : {
+          "body" : {
+            "steps" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+            "origin" : "HUMAN",
+            "status" : "DRAFT",
+            "modelKey" : "D3PARITY-model-195bc38d",
+            "variables" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]"
+          },
+          "event" : "D3WorkflowModelSaved",
+          "eventId" : "249e35e2-577a-4160-88c2-e9eeac6755ae",
+          "traceId" : "D3PARITY-classic-d30101save-195bc38d",
+          "tenantId" : "000000",
+          "occurredAt" : "2026-12-28T11:33:41.166862900",
+          "aggregateId" : "120",
+          "correlationId" : "D3PARITY-classic-d30101save-195bc38d"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-classic-d30101save-195bc38d",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "successDetail" : {
+          "auditId" : "c11bdf02-d029-4c1d-891b-2150e04281bd",
+          "traceId" : "D3PARITY-classic-d30101save-195bc38d",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "d30101.save",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L1",
+          "channel" : "CLASSIC_REST",
+          "actorUserId" : 101,
+          "actorRole" : "classic",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-classic-d30101save-195bc38d",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:5eeff4a505aece32266f5cbd3109a3d802f6df76d2d81f1a71a23ee02f701e1e",
+          "input" : {
+            "modelJson" : "{\"modelKey\":\"D3PARITY-model-195bc38d\",\"modelName\":\"同源对比流程\",\"formKey\":\"leaveForm\",\"steps\":[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}],\"variables\":[{\"key\":\"days\",\"type\":\"NUMBER\"}],\"conditions\":[{\"stepKey\":\"approve\",\"variableKey\":\"days\"}],\"modelEditorJson\":\"{\\\"legacy\\\":true}\",\"modelSvgXml\":\"<svg><g/></svg>\",\"formJson\":{\"fields\":[{\"name\":\"days\"}]}}",
+            "requestKey" : "D3PARITY-classic-d30101save-195bc38d",
+            "aiOriginated" : false
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : null,
+          "confirmation" : null,
+          "approval" : null,
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "id" : 120,
+            "modelKey" : "D3PARITY-model-195bc38d",
+            "status" : "DRAFT",
+            "origin" : "HUMAN",
+            "aiLabel" : "",
+            "version" : 1,
+            "idempotent" : false
+          },
+          "diff" : [ ],
+          "eventIds" : null,
+          "outboxEventIds" : null,
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 35,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798428799074032,
+          "createdAt" : "2026-12-28T11:33:41.186733300",
+          "requestKey" : "D3PARITY-classic-d30101save-195bc38d"
+        },
+        "feAiAuditLogId" : 1798428799074032,
+        "feAiAuditLogRow" : {
+          "id" : 1798428799074032,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30101.save",
+          "params_digest" : "5eeff4a505aece32266f5cbd3109a3d802f6df76d2d81f1a71a23ee02f701e1e",
+          "result_digest" : "2da6817b472e8f1e7d4a2d53bb011a002a06935399027d340c85b4ad058ceb5e",
+          "success" : "1",
+          "duration_ms" : 35,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:41.186733"
+        },
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "gateway" : {
+      "channel" : "AGENT",
+      "requestKey" : "D3PARITY-agent-d30101save-195bc38d",
+      "logicalKey" : "D3PARITY-model-195bc38d",
+      "response" : {
+        "success" : true,
+        "id" : 121,
+        "modelKey" : "D3PARITY-model-195bc38d",
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "aiLabel" : "",
+        "version" : 1,
+        "idempotent" : false
+      },
+      "gatewayInvoke" : {
+        "status" : "SUCCESS",
+        "invocationId" : 5413,
+        "action" : "d30101.save",
+        "version" : "1.0.0",
+        "risk" : "L1",
+        "idempotentReplay" : false,
+        "traceId" : "D3PARITY-agent-d30101save-195bc38d",
+        "auditId" : "cba41491-8730-4fab-a77d-083bf8ae6495",
+        "confirmation" : "NOT_REQUIRED",
+        "result" : {
+          "success" : true,
+          "id" : 121,
+          "modelKey" : "D3PARITY-model-195bc38d",
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "aiLabel" : "",
+          "version" : 1,
+          "idempotent" : false
+        },
+        "policyDecisionId" : "901",
+        "policy" : "workflow-runtime@1.0.0",
+        "eventsPublished" : [ "D3WorkflowModelSaved" ]
+      },
+      "businessRow" : {
+        "model_key" : "D3PARITY-model-195bc38d",
+        "model_name" : "同源对比流程",
+        "version" : 1,
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "form_key" : "leaveForm",
+        "model_json" : "{\"modelKey\":\"D3PARITY-model-195bc38d\",\"modelName\":\"同源对比流程\",\"formKey\":\"leaveForm\",\"steps\":[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}],\"variables\":[{\"key\":\"days\",\"type\":\"NUMBER\"}],\"conditions\":[{\"stepKey\":\"approve\",\"variableKey\":\"days\"}],\"modelEditorJson\":\"{\\\"legacy\\\":true}\",\"modelSvgXml\":\"<svg><g/></svg>\",\"formJson\":{\"fields\":[{\"name\":\"days\"}]}}",
+        "steps_json" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+        "variables_json" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]",
+        "model_editor_json" : "{\"legacy\":true}",
+        "model_svg_xml" : "<svg><g/></svg>",
+        "form_json" : "{\"fields\":[{\"name\":\"days\"}]}",
+        "created_by" : 101
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2169,
+        "eventId" : "93382d6f-bc44-4626-8023-a24198cd9581",
+        "eventType" : "D3WorkflowModelSaved",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WorkflowModel",
+        "aggregateId" : "121",
+        "correlationId" : "D3PARITY-agent-d30101save-195bc38d",
+        "status" : "NEW",
+        "payload" : {
+          "eventId" : "93382d6f-bc44-4626-8023-a24198cd9581",
+          "event" : "D3WorkflowModelSaved",
+          "occurredAt" : "2026-12-28T11:33:41.482876500",
+          "tenantId" : "000000",
+          "aggregateId" : "121",
+          "correlationId" : "D3PARITY-agent-d30101save-195bc38d",
+          "traceId" : "D3PARITY-agent-d30101save-195bc38d",
+          "body" : {
+            "action" : "d30101.save",
+            "version" : "1.0.0",
+            "risk" : "L1",
+            "actorId" : 101,
+            "caller" : "agent",
+            "agent" : true,
+            "requestKey" : "D3PARITY-agent-d30101save-195bc38d",
+            "traceId" : "D3PARITY-agent-d30101save-195bc38d",
+            "paramsDigest" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8",
+            "resultDigest" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65",
+            "variables" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]",
+            "steps" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+            "status" : "DRAFT",
+            "origin" : "HUMAN",
+            "modelKey" : "D3PARITY-model-195bc38d"
+          },
+          "action" : "d30101.save",
+          "version" : "1.0.0",
+          "risk" : "L1",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-agent-d30101save-195bc38d",
+          "paramsDigest" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8",
+          "resultDigest" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-agent-d30101save-195bc38d",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "successDetail" : {
+          "auditId" : "cba41491-8730-4fab-a77d-083bf8ae6495",
+          "traceId" : "D3PARITY-agent-d30101save-195bc38d",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "d30101.save",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L1",
+          "channel" : "AGENT",
+          "actorUserId" : 101,
+          "actorRole" : "agent",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-agent-d30101save-195bc38d",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8",
+          "input" : {
+            "modelJson" : "{\"modelKey\":\"D3PARITY-model-195bc38d\",\"modelName\":\"同源对比流程\",\"formKey\":\"leaveForm\",\"steps\":[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}],\"variables\":[{\"key\":\"days\",\"type\":\"NUMBER\"}],\"conditions\":[{\"stepKey\":\"approve\",\"variableKey\":\"days\"}],\"modelEditorJson\":\"{\\\"legacy\\\":true}\",\"modelSvgXml\":\"<svg><g/></svg>\",\"formJson\":{\"fields\":[{\"name\":\"days\"}]}}",
+            "requestKey" : "D3PARITY-agent-d30101save-195bc38d",
+            "aiOriginated" : false
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : "PASSED",
+          "confirmation" : {
+            "confirmCodeProvided" : false
+          },
+          "approval" : {
+            "status" : "NOT_REQUIRED"
+          },
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "id" : 121,
+            "modelKey" : "D3PARITY-model-195bc38d",
+            "status" : "DRAFT",
+            "origin" : "HUMAN",
+            "aiLabel" : "",
+            "version" : 1,
+            "idempotent" : false
+          },
+          "diff" : [ ],
+          "eventIds" : [ "93382d6f-bc44-4626-8023-a24198cd9581" ],
+          "outboxEventIds" : [ "93382d6f-bc44-4626-8023-a24198cd9581" ],
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 159,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798428799074033,
+          "createdAt" : "2026-12-28T11:33:41.496972300",
+          "requestKey" : "D3PARITY-agent-d30101save-195bc38d",
+          "eventsDeclared" : [ "D3WorkflowModelSaved" ]
+        },
+        "feAiAuditLogId" : 1798428799074033,
+        "feAiAuditLogRow" : {
+          "id" : 1798428799074033,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30101.save",
+          "params_digest" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8",
+          "result_digest" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65",
+          "success" : "1",
+          "duration_ms" : 159,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:41.496972"
+        },
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "comparisons" : {
+      "businessTable" : {
+        "equal" : true,
+        "ignoredFields" : [ "id", "created_at", "request_key", "updated_at", "tenant_id" ],
+        "classicRow" : {
+          "model_key" : "D3PARITY-model-195bc38d",
+          "model_name" : "同源对比流程",
+          "version" : 1,
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "form_key" : "leaveForm",
+          "model_json" : "{\"modelKey\":\"D3PARITY-model-195bc38d\",\"modelName\":\"同源对比流程\",\"formKey\":\"leaveForm\",\"steps\":[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}],\"variables\":[{\"key\":\"days\",\"type\":\"NUMBER\"}],\"conditions\":[{\"stepKey\":\"approve\",\"variableKey\":\"days\"}],\"modelEditorJson\":\"{\\\"legacy\\\":true}\",\"modelSvgXml\":\"<svg><g/></svg>\",\"formJson\":{\"fields\":[{\"name\":\"days\"}]}}",
+          "steps_json" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+          "variables_json" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]",
+          "model_editor_json" : "{\"legacy\":true}",
+          "model_svg_xml" : "<svg><g/></svg>",
+          "form_json" : "{\"fields\":[{\"name\":\"days\"}]}",
+          "created_by" : 101
+        },
+        "gatewayRow" : {
+          "model_key" : "D3PARITY-model-195bc38d",
+          "model_name" : "同源对比流程",
+          "version" : 1,
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "form_key" : "leaveForm",
+          "model_json" : "{\"modelKey\":\"D3PARITY-model-195bc38d\",\"modelName\":\"同源对比流程\",\"formKey\":\"leaveForm\",\"steps\":[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}],\"variables\":[{\"key\":\"days\",\"type\":\"NUMBER\"}],\"conditions\":[{\"stepKey\":\"approve\",\"variableKey\":\"days\"}],\"modelEditorJson\":\"{\\\"legacy\\\":true}\",\"modelSvgXml\":\"<svg><g/></svg>\",\"formJson\":{\"fields\":[{\"name\":\"days\"}]}}",
+          "steps_json" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+          "variables_json" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]",
+          "model_editor_json" : "{\"legacy\":true}",
+          "model_svg_xml" : "<svg><g/></svg>",
+          "form_json" : "{\"fields\":[{\"name\":\"days\"}]}",
+          "created_by" : 101
+        }
+      },
+      "eventTable" : {
+        "equal" : true,
+        "eventType" : "D3WorkflowModelSaved",
+        "aggregateType" : "D3WorkflowModel",
+        "classicOutboxRows" : 1,
+        "gatewayOutboxRows" : 1,
+        "envelopeRequiredFields" : [ "eventId", "event", "occurredAt", "tenantId", "aggregateId", "correlationId" ],
+        "domainFieldsCompared" : [ "steps", "origin", "status", "modelKey", "variables" ],
+        "classicEnvelopeBody" : {
+          "steps" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+          "origin" : "HUMAN",
+          "status" : "DRAFT",
+          "modelKey" : "D3PARITY-model-195bc38d",
+          "variables" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]"
+        },
+        "gatewayEnvelopeBody" : {
+          "action" : "d30101.save",
+          "version" : "1.0.0",
+          "risk" : "L1",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-agent-d30101save-195bc38d",
+          "traceId" : "D3PARITY-agent-d30101save-195bc38d",
+          "paramsDigest" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8",
+          "resultDigest" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65",
+          "variables" : "[{\"key\":\"days\",\"type\":\"NUMBER\"}]",
+          "steps" : "[{\"key\":\"start\",\"type\":\"START\"},{\"key\":\"approve\",\"type\":\"APPROVAL\"},{\"key\":\"end\",\"type\":\"END\"}]",
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "modelKey" : "D3PARITY-model-195bc38d"
+        },
+        "eventMetadataDiffs" : {
+          "gatewayOnlyEnvelopeBodyFields" : [ "action", "version", "risk", "actorId", "caller", "agent", "requestKey", "traceId", "paramsDigest", "resultDigest" ],
+          "fieldPairs" : {
+            "eventId" : {
+              "classic" : "249e35e2-577a-4160-88c2-e9eeac6755ae",
+              "gateway" : "93382d6f-bc44-4626-8023-a24198cd9581"
+            },
+            "occurredAt" : {
+              "classic" : "2026-12-28T11:33:41.166862900",
+              "gateway" : "2026-12-28T11:33:41.482876500"
+            },
+            "aggregateId" : {
+              "classic" : "120",
+              "gateway" : "121"
+            },
+            "correlationId" : {
+              "classic" : "D3PARITY-classic-d30101save-195bc38d",
+              "gateway" : "D3PARITY-agent-d30101save-195bc38d"
+            },
+            "traceId" : {
+              "classic" : "D3PARITY-classic-d30101save-195bc38d",
+              "gateway" : "D3PARITY-agent-d30101save-195bc38d"
+            },
+            "action" : {
+              "classic" : null,
+              "gateway" : "d30101.save"
+            },
+            "version" : {
+              "classic" : null,
+              "gateway" : "1.0.0"
+            },
+            "risk" : {
+              "classic" : null,
+              "gateway" : "L1"
+            },
+            "actorId" : {
+              "classic" : null,
+              "gateway" : 101
+            },
+            "caller" : {
+              "classic" : null,
+              "gateway" : "agent"
+            },
+            "agent" : {
+              "classic" : null,
+              "gateway" : true
+            },
+            "requestKey" : {
+              "classic" : null,
+              "gateway" : "D3PARITY-agent-d30101save-195bc38d"
+            },
+            "paramsDigest" : {
+              "classic" : null,
+              "gateway" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8"
+            },
+            "resultDigest" : {
+              "classic" : null,
+              "gateway" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65"
+            }
+          }
+        }
+      },
+      "auditTable" : {
+        "equal" : true,
+        "classicOperationLogRows" : 1,
+        "classicSuccessAuditRows" : 1,
+        "classicFeAiAuditLogRows" : 1,
+        "gatewayOperationLogRows" : 1,
+        "gatewaySuccessAuditRows" : 1,
+        "gatewayFeAiAuditLogRows" : 1,
+        "comparedFields" : [ "action", "actionVersion", "capabilityType", "risk", "outcome" ],
+        "inputNormalizedEqual" : true,
+        "afterNormalizedEqual" : true,
+        "classicChannel" : "CLASSIC_REST",
+        "classicCaller" : "classic",
+        "gatewayChannel" : "AGENT",
+        "gatewayCaller" : "agent",
+        "channelMetadataDiffs" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "inputHash", "input", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ],
+        "classicFeAiAuditLogRow" : {
+          "id" : 1798428799074032,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30101.save",
+          "params_digest" : "5eeff4a505aece32266f5cbd3109a3d802f6df76d2d81f1a71a23ee02f701e1e",
+          "result_digest" : "2da6817b472e8f1e7d4a2d53bb011a002a06935399027d340c85b4ad058ceb5e",
+          "success" : "1",
+          "duration_ms" : 35,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:41.186733"
+        },
+        "gatewayFeAiAuditLogRow" : {
+          "id" : 1798428799074033,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30101.save",
+          "params_digest" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8",
+          "result_digest" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65",
+          "success" : "1",
+          "duration_ms" : 159,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:41.496972"
+        }
+      }
+    },
+    "channelMetadataDiffs" : {
+      "event" : {
+        "gatewayOnlyEnvelopeBodyFields" : [ "action", "version", "risk", "actorId", "caller", "agent", "requestKey", "traceId", "paramsDigest", "resultDigest" ],
+        "fieldPairs" : {
+          "eventId" : {
+            "classic" : "249e35e2-577a-4160-88c2-e9eeac6755ae",
+            "gateway" : "93382d6f-bc44-4626-8023-a24198cd9581"
+          },
+          "occurredAt" : {
+            "classic" : "2026-12-28T11:33:41.166862900",
+            "gateway" : "2026-12-28T11:33:41.482876500"
+          },
+          "aggregateId" : {
+            "classic" : "120",
+            "gateway" : "121"
+          },
+          "correlationId" : {
+            "classic" : "D3PARITY-classic-d30101save-195bc38d",
+            "gateway" : "D3PARITY-agent-d30101save-195bc38d"
+          },
+          "traceId" : {
+            "classic" : "D3PARITY-classic-d30101save-195bc38d",
+            "gateway" : "D3PARITY-agent-d30101save-195bc38d"
+          },
+          "action" : {
+            "classic" : null,
+            "gateway" : "d30101.save"
+          },
+          "version" : {
+            "classic" : null,
+            "gateway" : "1.0.0"
+          },
+          "risk" : {
+            "classic" : null,
+            "gateway" : "L1"
+          },
+          "actorId" : {
+            "classic" : null,
+            "gateway" : 101
+          },
+          "caller" : {
+            "classic" : null,
+            "gateway" : "agent"
+          },
+          "agent" : {
+            "classic" : null,
+            "gateway" : true
+          },
+          "requestKey" : {
+            "classic" : null,
+            "gateway" : "D3PARITY-agent-d30101save-195bc38d"
+          },
+          "paramsDigest" : {
+            "classic" : null,
+            "gateway" : "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8"
+          },
+          "resultDigest" : {
+            "classic" : null,
+            "gateway" : "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65"
+          }
+        }
+      },
+      "audit" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "inputHash", "input", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ]
+    },
+    "parity" : true
+  }, {
+    "action" : "d30102.start",
+    "risk" : "L1",
+    "capabilityType" : "COMMAND",
+    "classic" : {
+      "channel" : "CLASSIC_REST",
+      "requestKey" : "D3PARITY-classic-d30102start-195bc38d",
+      "logicalKey" : "D3PARITY-inst-195bc38d",
+      "response" : {
+        "success" : true,
+        "id" : 228,
+        "instanceKey" : "D3PARITY-inst-195bc38d",
+        "status" : "RUNNING",
+        "currentAssignee" : 101,
+        "idempotent" : false
+      },
+      "businessRow" : {
+        "instance_key" : "D3PARITY-inst-195bc38d",
+        "model_key" : "d3-parity-leave",
+        "title" : "同源对比实例",
+        "status" : "RUNNING",
+        "starter_id" : 101,
+        "current_assignee" : 101,
+        "last_comment" : null,
+        "nodes_json" : "[]",
+        "flow_svg_xml" : null,
+        "print_json" : null
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2170,
+        "eventId" : "8c56fb57-ac9d-43b1-850f-10d54a5806c9",
+        "eventType" : "D3WorkflowInstanceStarted",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WorkflowInstance",
+        "aggregateId" : "228",
+        "correlationId" : "D3PARITY-classic-d30102start-195bc38d",
+        "status" : "NEW",
+        "payload" : {
+          "body" : {
+            "assignee" : 101,
+            "modelKey" : "d3-parity-leave",
+            "instanceKey" : "D3PARITY-inst-195bc38d"
+          },
+          "event" : "D3WorkflowInstanceStarted",
+          "eventId" : "8c56fb57-ac9d-43b1-850f-10d54a5806c9",
+          "traceId" : "D3PARITY-classic-d30102start-195bc38d",
+          "tenantId" : "000000",
+          "occurredAt" : "2026-12-28T11:33:42.197852400",
+          "aggregateId" : "228",
+          "correlationId" : "D3PARITY-classic-d30102start-195bc38d"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-classic-d30102start-195bc38d",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "successDetail" : {
+          "auditId" : "c80e8d98-86a7-4916-843c-05e224c4086b",
+          "traceId" : "D3PARITY-classic-d30102start-195bc38d",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "d30102.start",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L1",
+          "channel" : "CLASSIC_REST",
+          "actorUserId" : 101,
+          "actorRole" : "classic",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-classic-d30102start-195bc38d",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:f802ee2d3f90f30d3f13eaf87415e7b3b2eee3ef2f5162ef73e4339660e54e51",
+          "input" : {
+            "instanceKey" : "D3PARITY-inst-195bc38d",
+            "modelKey" : "d3-parity-leave",
+            "title" : "同源对比实例",
+            "assignee" : 101,
+            "requestKey" : "D3PARITY-classic-d30102start-195bc38d"
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : null,
+          "confirmation" : null,
+          "approval" : null,
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "id" : 228,
+            "instanceKey" : "D3PARITY-inst-195bc38d",
+            "status" : "RUNNING",
+            "currentAssignee" : 101,
+            "idempotent" : false
+          },
+          "diff" : [ ],
+          "eventIds" : null,
+          "outboxEventIds" : null,
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 50,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798428799074034,
+          "createdAt" : "2026-12-28T11:33:42.220033500",
+          "requestKey" : "D3PARITY-classic-d30102start-195bc38d"
+        },
+        "feAiAuditLogId" : 1798428799074034,
+        "feAiAuditLogRow" : {
+          "id" : 1798428799074034,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30102.start",
+          "params_digest" : "f802ee2d3f90f30d3f13eaf87415e7b3b2eee3ef2f5162ef73e4339660e54e51",
+          "result_digest" : "ba525ccbcf53ad6074547a809445aecaa7c6dbaba031991a8dfd121de9059db8",
+          "success" : "1",
+          "duration_ms" : 50,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:42.220034"
+        },
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "gateway" : {
+      "channel" : "AGENT",
+      "requestKey" : "D3PARITY-agent-d30102start-195bc38d",
+      "logicalKey" : "D3PARITY-inst-195bc38d",
+      "response" : {
+        "success" : true,
+        "id" : 229,
+        "instanceKey" : "D3PARITY-inst-195bc38d",
+        "status" : "RUNNING",
+        "currentAssignee" : 101,
+        "idempotent" : false
+      },
+      "gatewayInvoke" : {
+        "status" : "SUCCESS",
+        "invocationId" : 5414,
+        "action" : "d30102.start",
+        "version" : "1.0.0",
+        "risk" : "L1",
+        "idempotentReplay" : false,
+        "traceId" : "D3PARITY-agent-d30102start-195bc38d",
+        "auditId" : "56e9e288-0cbe-4807-91f8-6694b3c98c3a",
+        "confirmation" : "NOT_REQUIRED",
+        "result" : {
+          "success" : true,
+          "id" : 229,
+          "instanceKey" : "D3PARITY-inst-195bc38d",
+          "status" : "RUNNING",
+          "currentAssignee" : 101,
+          "idempotent" : false
+        },
+        "policyDecisionId" : "901",
+        "policy" : "workflow-runtime@1.0.0",
+        "eventsPublished" : [ "D3WorkflowInstanceStarted" ]
+      },
+      "businessRow" : {
+        "instance_key" : "D3PARITY-inst-195bc38d",
+        "model_key" : "d3-parity-leave",
+        "title" : "同源对比实例",
+        "status" : "RUNNING",
+        "starter_id" : 101,
+        "current_assignee" : 101,
+        "last_comment" : null,
+        "nodes_json" : "[]",
+        "flow_svg_xml" : null,
+        "print_json" : null
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2171,
+        "eventId" : "d77b99f3-5a11-4f4c-8e8f-7138ac78e543",
+        "eventType" : "D3WorkflowInstanceStarted",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WorkflowInstance",
+        "aggregateId" : "229",
+        "correlationId" : "D3PARITY-agent-d30102start-195bc38d",
+        "status" : "NEW",
+        "payload" : {
+          "eventId" : "d77b99f3-5a11-4f4c-8e8f-7138ac78e543",
+          "event" : "D3WorkflowInstanceStarted",
+          "occurredAt" : "2026-12-28T11:33:42.728807500",
+          "tenantId" : "000000",
+          "aggregateId" : "229",
+          "correlationId" : "D3PARITY-agent-d30102start-195bc38d",
+          "traceId" : "D3PARITY-agent-d30102start-195bc38d",
+          "body" : {
+            "action" : "d30102.start",
+            "version" : "1.0.0",
+            "risk" : "L1",
+            "actorId" : 101,
+            "caller" : "agent",
+            "agent" : true,
+            "requestKey" : "D3PARITY-agent-d30102start-195bc38d",
+            "traceId" : "D3PARITY-agent-d30102start-195bc38d",
+            "paramsDigest" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6",
+            "resultDigest" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5",
+            "modelKey" : "d3-parity-leave",
+            "assignee" : 101,
+            "instanceKey" : "D3PARITY-inst-195bc38d"
+          },
+          "action" : "d30102.start",
+          "version" : "1.0.0",
+          "risk" : "L1",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-agent-d30102start-195bc38d",
+          "paramsDigest" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6",
+          "resultDigest" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-agent-d30102start-195bc38d",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "successDetail" : {
+          "auditId" : "56e9e288-0cbe-4807-91f8-6694b3c98c3a",
+          "traceId" : "D3PARITY-agent-d30102start-195bc38d",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "d30102.start",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L1",
+          "channel" : "AGENT",
+          "actorUserId" : 101,
+          "actorRole" : "agent",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-agent-d30102start-195bc38d",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6",
+          "input" : {
+            "instanceKey" : "D3PARITY-inst-195bc38d",
+            "modelKey" : "d3-parity-leave",
+            "title" : "同源对比实例",
+            "assignee" : 101,
+            "requestKey" : "D3PARITY-agent-d30102start-195bc38d"
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : "PASSED",
+          "confirmation" : {
+            "confirmCodeProvided" : false
+          },
+          "approval" : {
+            "status" : "NOT_REQUIRED"
+          },
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "id" : 229,
+            "instanceKey" : "D3PARITY-inst-195bc38d",
+            "status" : "RUNNING",
+            "currentAssignee" : 101,
+            "idempotent" : false
+          },
+          "diff" : [ ],
+          "eventIds" : [ "d77b99f3-5a11-4f4c-8e8f-7138ac78e543" ],
+          "outboxEventIds" : [ "d77b99f3-5a11-4f4c-8e8f-7138ac78e543" ],
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 95,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798428799074035,
+          "createdAt" : "2026-12-28T11:33:42.752183600",
+          "requestKey" : "D3PARITY-agent-d30102start-195bc38d",
+          "eventsDeclared" : [ "D3WorkflowInstanceStarted" ]
+        },
+        "feAiAuditLogId" : 1798428799074035,
+        "feAiAuditLogRow" : {
+          "id" : 1798428799074035,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30102.start",
+          "params_digest" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6",
+          "result_digest" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5",
+          "success" : "1",
+          "duration_ms" : 95,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:42.752184"
+        },
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "comparisons" : {
+      "businessTable" : {
+        "equal" : true,
+        "ignoredFields" : [ "id", "created_at", "request_key", "updated_at", "tenant_id" ],
+        "classicRow" : {
+          "instance_key" : "D3PARITY-inst-195bc38d",
+          "model_key" : "d3-parity-leave",
+          "title" : "同源对比实例",
+          "status" : "RUNNING",
+          "starter_id" : 101,
+          "current_assignee" : 101,
+          "last_comment" : null,
+          "nodes_json" : "[]",
+          "flow_svg_xml" : null,
+          "print_json" : null
+        },
+        "gatewayRow" : {
+          "instance_key" : "D3PARITY-inst-195bc38d",
+          "model_key" : "d3-parity-leave",
+          "title" : "同源对比实例",
+          "status" : "RUNNING",
+          "starter_id" : 101,
+          "current_assignee" : 101,
+          "last_comment" : null,
+          "nodes_json" : "[]",
+          "flow_svg_xml" : null,
+          "print_json" : null
+        }
+      },
+      "eventTable" : {
+        "equal" : true,
+        "eventType" : "D3WorkflowInstanceStarted",
+        "aggregateType" : "D3WorkflowInstance",
+        "classicOutboxRows" : 1,
+        "gatewayOutboxRows" : 1,
+        "envelopeRequiredFields" : [ "eventId", "event", "occurredAt", "tenantId", "aggregateId", "correlationId" ],
+        "domainFieldsCompared" : [ "assignee", "modelKey", "instanceKey" ],
+        "classicEnvelopeBody" : {
+          "assignee" : 101,
+          "modelKey" : "d3-parity-leave",
+          "instanceKey" : "D3PARITY-inst-195bc38d"
+        },
+        "gatewayEnvelopeBody" : {
+          "action" : "d30102.start",
+          "version" : "1.0.0",
+          "risk" : "L1",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-agent-d30102start-195bc38d",
+          "traceId" : "D3PARITY-agent-d30102start-195bc38d",
+          "paramsDigest" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6",
+          "resultDigest" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5",
+          "modelKey" : "d3-parity-leave",
+          "assignee" : 101,
+          "instanceKey" : "D3PARITY-inst-195bc38d"
+        },
+        "eventMetadataDiffs" : {
+          "gatewayOnlyEnvelopeBodyFields" : [ "action", "version", "risk", "actorId", "caller", "agent", "requestKey", "traceId", "paramsDigest", "resultDigest" ],
+          "fieldPairs" : {
+            "eventId" : {
+              "classic" : "8c56fb57-ac9d-43b1-850f-10d54a5806c9",
+              "gateway" : "d77b99f3-5a11-4f4c-8e8f-7138ac78e543"
+            },
+            "occurredAt" : {
+              "classic" : "2026-12-28T11:33:42.197852400",
+              "gateway" : "2026-12-28T11:33:42.728807500"
+            },
+            "aggregateId" : {
+              "classic" : "228",
+              "gateway" : "229"
+            },
+            "correlationId" : {
+              "classic" : "D3PARITY-classic-d30102start-195bc38d",
+              "gateway" : "D3PARITY-agent-d30102start-195bc38d"
+            },
+            "traceId" : {
+              "classic" : "D3PARITY-classic-d30102start-195bc38d",
+              "gateway" : "D3PARITY-agent-d30102start-195bc38d"
+            },
+            "action" : {
+              "classic" : null,
+              "gateway" : "d30102.start"
+            },
+            "version" : {
+              "classic" : null,
+              "gateway" : "1.0.0"
+            },
+            "risk" : {
+              "classic" : null,
+              "gateway" : "L1"
+            },
+            "actorId" : {
+              "classic" : null,
+              "gateway" : 101
+            },
+            "caller" : {
+              "classic" : null,
+              "gateway" : "agent"
+            },
+            "agent" : {
+              "classic" : null,
+              "gateway" : true
+            },
+            "requestKey" : {
+              "classic" : null,
+              "gateway" : "D3PARITY-agent-d30102start-195bc38d"
+            },
+            "paramsDigest" : {
+              "classic" : null,
+              "gateway" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6"
+            },
+            "resultDigest" : {
+              "classic" : null,
+              "gateway" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5"
+            }
+          }
+        }
+      },
+      "auditTable" : {
+        "equal" : true,
+        "classicOperationLogRows" : 1,
+        "classicSuccessAuditRows" : 1,
+        "classicFeAiAuditLogRows" : 1,
+        "gatewayOperationLogRows" : 1,
+        "gatewaySuccessAuditRows" : 1,
+        "gatewayFeAiAuditLogRows" : 1,
+        "comparedFields" : [ "action", "actionVersion", "capabilityType", "risk", "outcome" ],
+        "inputNormalizedEqual" : true,
+        "afterNormalizedEqual" : true,
+        "classicChannel" : "CLASSIC_REST",
+        "classicCaller" : "classic",
+        "gatewayChannel" : "AGENT",
+        "gatewayCaller" : "agent",
+        "channelMetadataDiffs" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "inputHash", "input", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ],
+        "classicFeAiAuditLogRow" : {
+          "id" : 1798428799074034,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30102.start",
+          "params_digest" : "f802ee2d3f90f30d3f13eaf87415e7b3b2eee3ef2f5162ef73e4339660e54e51",
+          "result_digest" : "ba525ccbcf53ad6074547a809445aecaa7c6dbaba031991a8dfd121de9059db8",
+          "success" : "1",
+          "duration_ms" : 50,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:42.220034"
+        },
+        "gatewayFeAiAuditLogRow" : {
+          "id" : 1798428799074035,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30102.start",
+          "params_digest" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6",
+          "result_digest" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5",
+          "success" : "1",
+          "duration_ms" : 95,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:42.752184"
+        }
+      }
+    },
+    "channelMetadataDiffs" : {
+      "event" : {
+        "gatewayOnlyEnvelopeBodyFields" : [ "action", "version", "risk", "actorId", "caller", "agent", "requestKey", "traceId", "paramsDigest", "resultDigest" ],
+        "fieldPairs" : {
+          "eventId" : {
+            "classic" : "8c56fb57-ac9d-43b1-850f-10d54a5806c9",
+            "gateway" : "d77b99f3-5a11-4f4c-8e8f-7138ac78e543"
+          },
+          "occurredAt" : {
+            "classic" : "2026-12-28T11:33:42.197852400",
+            "gateway" : "2026-12-28T11:33:42.728807500"
+          },
+          "aggregateId" : {
+            "classic" : "228",
+            "gateway" : "229"
+          },
+          "correlationId" : {
+            "classic" : "D3PARITY-classic-d30102start-195bc38d",
+            "gateway" : "D3PARITY-agent-d30102start-195bc38d"
+          },
+          "traceId" : {
+            "classic" : "D3PARITY-classic-d30102start-195bc38d",
+            "gateway" : "D3PARITY-agent-d30102start-195bc38d"
+          },
+          "action" : {
+            "classic" : null,
+            "gateway" : "d30102.start"
+          },
+          "version" : {
+            "classic" : null,
+            "gateway" : "1.0.0"
+          },
+          "risk" : {
+            "classic" : null,
+            "gateway" : "L1"
+          },
+          "actorId" : {
+            "classic" : null,
+            "gateway" : 101
+          },
+          "caller" : {
+            "classic" : null,
+            "gateway" : "agent"
+          },
+          "agent" : {
+            "classic" : null,
+            "gateway" : true
+          },
+          "requestKey" : {
+            "classic" : null,
+            "gateway" : "D3PARITY-agent-d30102start-195bc38d"
+          },
+          "paramsDigest" : {
+            "classic" : null,
+            "gateway" : "5caea29f80a9ac1cf9fb73f12dc728a9c01281291532173cb8990ca0814af7b6"
+          },
+          "resultDigest" : {
+            "classic" : null,
+            "gateway" : "67a500d70818d7ccedbe15d78b0fc1d1c7e6023392ac1153f95afe38359e70f5"
+          }
+        }
+      },
+      "audit" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "inputHash", "input", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ]
+    },
+    "parity" : true
+  }, {
+    "action" : "d30103.save",
+    "risk" : "L1",
+    "capabilityType" : "COMMAND",
+    "classic" : {
+      "channel" : "CLASSIC_REST",
+      "requestKey" : "D3PARITY-classic-d30103save-195bc38d",
+      "logicalKey" : "D3PARITY-aiorch-195bc38d",
+      "response" : {
+        "success" : true,
+        "id" : 102,
+        "bizKey" : "D3PARITY-aiorch-195bc38d",
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "version" : 1,
+        "idempotent" : false
+      },
+      "businessRow" : {
+        "biz_key" : "D3PARITY-aiorch-195bc38d",
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "payload_json" : "{\"nodes\":[\"start\",\"approve\",\"end\"]}",
+        "snapshot_json" : "{}",
+        "version" : 1,
+        "created_by" : 101
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2172,
+        "eventId" : "d9881887-d19c-46a6-b9ed-2ad37e7ce823",
+        "eventType" : "D3WfAiDrafted",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WfAiOrchestration",
+        "aggregateId" : "102",
+        "correlationId" : "D3PARITY-classic-d30103save-195bc38d",
+        "status" : "NEW",
+        "payload" : {
+          "body" : {
+            "bizKey" : "D3PARITY-aiorch-195bc38d",
+            "origin" : "HUMAN",
+            "status" : "DRAFT"
+          },
+          "event" : "D3WfAiDrafted",
+          "eventId" : "d9881887-d19c-46a6-b9ed-2ad37e7ce823",
+          "traceId" : "D3PARITY-classic-d30103save-195bc38d",
+          "tenantId" : "000000",
+          "occurredAt" : "2026-12-28T11:33:43.597699700",
+          "aggregateId" : "102",
+          "correlationId" : "D3PARITY-classic-d30103save-195bc38d"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-classic-d30103save-195bc38d",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "successDetail" : {
+          "auditId" : "0e56e80f-d591-454c-859d-69a4dde37e87",
+          "traceId" : "D3PARITY-classic-d30103save-195bc38d",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "d30103.save",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L1",
+          "channel" : "CLASSIC_REST",
+          "actorUserId" : 101,
+          "actorRole" : "classic",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-classic-d30103save-195bc38d",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:6729743fba8c03a00515afa088eaf792b0c8b03ce2e3ab795c9d66cdbdaaaef1",
+          "input" : {
+            "bizKey" : "D3PARITY-aiorch-195bc38d",
+            "payloadJson" : "{\"nodes\":[\"start\",\"approve\",\"end\"]}",
+            "requestKey" : "D3PARITY-classic-d30103save-195bc38d",
+            "aiOriginated" : false
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : null,
+          "confirmation" : null,
+          "approval" : null,
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "id" : 102,
+            "bizKey" : "D3PARITY-aiorch-195bc38d",
+            "status" : "DRAFT",
+            "origin" : "HUMAN",
+            "version" : 1,
+            "idempotent" : false
+          },
+          "diff" : [ ],
+          "eventIds" : null,
+          "outboxEventIds" : null,
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 77,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798428799074036,
+          "createdAt" : "2026-12-28T11:33:43.615270800",
+          "requestKey" : "D3PARITY-classic-d30103save-195bc38d"
+        },
+        "feAiAuditLogId" : 1798428799074036,
+        "feAiAuditLogRow" : {
+          "id" : 1798428799074036,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30103.save",
+          "params_digest" : "6729743fba8c03a00515afa088eaf792b0c8b03ce2e3ab795c9d66cdbdaaaef1",
+          "result_digest" : "f3acb429993903ce12a1b2599cc8ea7e026bbf4b7e2bd3348b275b6378a947b0",
+          "success" : "1",
+          "duration_ms" : 77,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:43.615271"
+        },
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "gateway" : {
+      "channel" : "AGENT",
+      "requestKey" : "D3PARITY-agent-d30103save-195bc38d",
+      "logicalKey" : "D3PARITY-aiorch-195bc38d",
+      "response" : {
+        "success" : true,
+        "id" : 103,
+        "bizKey" : "D3PARITY-aiorch-195bc38d",
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "version" : 1,
+        "idempotent" : false
+      },
+      "gatewayInvoke" : {
+        "status" : "SUCCESS",
+        "invocationId" : 5415,
+        "action" : "d30103.save",
+        "version" : "1.0.0",
+        "risk" : "L1",
+        "idempotentReplay" : false,
+        "traceId" : "D3PARITY-agent-d30103save-195bc38d",
+        "auditId" : "e1298d52-4ea9-4e95-becd-ba41eea26503",
+        "confirmation" : "NOT_REQUIRED",
+        "result" : {
+          "success" : true,
+          "id" : 103,
+          "bizKey" : "D3PARITY-aiorch-195bc38d",
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "version" : 1,
+          "idempotent" : false
+        },
+        "policyDecisionId" : "901",
+        "policy" : "workflow-runtime@1.0.0",
+        "eventsPublished" : [ "D3WfAiDrafted" ]
+      },
+      "businessRow" : {
+        "biz_key" : "D3PARITY-aiorch-195bc38d",
+        "status" : "DRAFT",
+        "origin" : "HUMAN",
+        "payload_json" : "{\"nodes\":[\"start\",\"approve\",\"end\"]}",
+        "snapshot_json" : "{}",
+        "version" : 1,
+        "created_by" : 101
+      },
+      "outboxRows" : [ {
+        "outboxId" : 2173,
+        "eventId" : "bda2fa73-306e-4c59-9613-263b428a8696",
+        "eventType" : "D3WfAiDrafted",
+        "eventVersion" : "1.0.0",
+        "aggregateType" : "D3WfAiOrchestration",
+        "aggregateId" : "103",
+        "correlationId" : "D3PARITY-agent-d30103save-195bc38d",
+        "status" : "NEW",
+        "payload" : {
+          "eventId" : "bda2fa73-306e-4c59-9613-263b428a8696",
+          "event" : "D3WfAiDrafted",
+          "occurredAt" : "2026-12-28T11:33:43.967758400",
+          "tenantId" : "000000",
+          "aggregateId" : "103",
+          "correlationId" : "D3PARITY-agent-d30103save-195bc38d",
+          "traceId" : "D3PARITY-agent-d30103save-195bc38d",
+          "body" : {
+            "action" : "d30103.save",
+            "version" : "1.0.0",
+            "risk" : "L1",
+            "actorId" : 101,
+            "caller" : "agent",
+            "agent" : true,
+            "requestKey" : "D3PARITY-agent-d30103save-195bc38d",
+            "traceId" : "D3PARITY-agent-d30103save-195bc38d",
+            "paramsDigest" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b",
+            "resultDigest" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631",
+            "bizKey" : "D3PARITY-aiorch-195bc38d",
+            "status" : "DRAFT",
+            "origin" : "HUMAN"
+          },
+          "action" : "d30103.save",
+          "version" : "1.0.0",
+          "risk" : "L1",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-agent-d30103save-195bc38d",
+          "paramsDigest" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b",
+          "resultDigest" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631"
+        }
+      } ],
+      "audit" : {
+        "traceId" : "D3PARITY-agent-d30103save-195bc38d",
+        "operationLogRows" : 1,
+        "successAuditRows" : 1,
+        "successDetail" : {
+          "auditId" : "e1298d52-4ea9-4e95-becd-ba41eea26503",
+          "traceId" : "D3PARITY-agent-d30103save-195bc38d",
+          "tenantId" : "000000",
+          "runId" : null,
+          "stepId" : null,
+          "action" : "d30103.save",
+          "actionVersion" : "1.0.0",
+          "capabilityType" : "COMMAND",
+          "risk" : "L1",
+          "channel" : "AGENT",
+          "actorUserId" : 101,
+          "actorRole" : "agent",
+          "onBehalfOfUserId" : 101,
+          "applicantUserId" : 101,
+          "approverUserIds" : null,
+          "actionProposalId" : null,
+          "idempotencyKey" : "D3PARITY-agent-d30103save-195bc38d",
+          "idempotentReplay" : false,
+          "inputHash" : "sha256:fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b",
+          "input" : {
+            "bizKey" : "D3PARITY-aiorch-195bc38d",
+            "payloadJson" : "{\"nodes\":[\"start\",\"approve\",\"end\"]}",
+            "requestKey" : "D3PARITY-agent-d30103save-195bc38d",
+            "aiOriginated" : false
+          },
+          "ruleResults" : null,
+          "preconditionsResult" : "PASSED",
+          "confirmation" : {
+            "confirmCodeProvided" : false
+          },
+          "approval" : {
+            "status" : "NOT_REQUIRED"
+          },
+          "before" : null,
+          "after" : {
+            "success" : true,
+            "id" : 103,
+            "bizKey" : "D3PARITY-aiorch-195bc38d",
+            "status" : "DRAFT",
+            "origin" : "HUMAN",
+            "version" : 1,
+            "idempotent" : false
+          },
+          "diff" : [ ],
+          "eventIds" : [ "bda2fa73-306e-4c59-9613-263b428a8696" ],
+          "outboxEventIds" : [ "bda2fa73-306e-4c59-9613-263b428a8696" ],
+          "outcome" : "SUCCESS",
+          "errorCode" : null,
+          "errorMessage" : null,
+          "durationMs" : 58,
+          "modelMeta" : null,
+          "feAiAuditLogId" : 1798428799074037,
+          "createdAt" : "2026-12-28T11:33:43.993749800",
+          "requestKey" : "D3PARITY-agent-d30103save-195bc38d",
+          "eventsDeclared" : [ "D3WfAiDrafted" ]
+        },
+        "feAiAuditLogId" : 1798428799074037,
+        "feAiAuditLogRow" : {
+          "id" : 1798428799074037,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30103.save",
+          "params_digest" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b",
+          "result_digest" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631",
+          "success" : "1",
+          "duration_ms" : 58,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:43.993750"
+        },
+        "feAiAuditLogRows" : 1
+      }
+    },
+    "comparisons" : {
+      "businessTable" : {
+        "equal" : true,
+        "ignoredFields" : [ "id", "created_at", "request_key", "updated_at", "tenant_id" ],
+        "classicRow" : {
+          "biz_key" : "D3PARITY-aiorch-195bc38d",
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "payload_json" : "{\"nodes\":[\"start\",\"approve\",\"end\"]}",
+          "snapshot_json" : "{}",
+          "version" : 1,
+          "created_by" : 101
+        },
+        "gatewayRow" : {
+          "biz_key" : "D3PARITY-aiorch-195bc38d",
+          "status" : "DRAFT",
+          "origin" : "HUMAN",
+          "payload_json" : "{\"nodes\":[\"start\",\"approve\",\"end\"]}",
+          "snapshot_json" : "{}",
+          "version" : 1,
+          "created_by" : 101
+        }
+      },
+      "eventTable" : {
+        "equal" : true,
+        "eventType" : "D3WfAiDrafted",
+        "aggregateType" : "D3WfAiOrchestration",
+        "classicOutboxRows" : 1,
+        "gatewayOutboxRows" : 1,
+        "envelopeRequiredFields" : [ "eventId", "event", "occurredAt", "tenantId", "aggregateId", "correlationId" ],
+        "domainFieldsCompared" : [ "bizKey", "origin", "status" ],
+        "classicEnvelopeBody" : {
+          "bizKey" : "D3PARITY-aiorch-195bc38d",
+          "origin" : "HUMAN",
+          "status" : "DRAFT"
+        },
+        "gatewayEnvelopeBody" : {
+          "action" : "d30103.save",
+          "version" : "1.0.0",
+          "risk" : "L1",
+          "actorId" : 101,
+          "caller" : "agent",
+          "agent" : true,
+          "requestKey" : "D3PARITY-agent-d30103save-195bc38d",
+          "traceId" : "D3PARITY-agent-d30103save-195bc38d",
+          "paramsDigest" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b",
+          "resultDigest" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631",
+          "bizKey" : "D3PARITY-aiorch-195bc38d",
+          "status" : "DRAFT",
+          "origin" : "HUMAN"
+        },
+        "eventMetadataDiffs" : {
+          "gatewayOnlyEnvelopeBodyFields" : [ "action", "version", "risk", "actorId", "caller", "agent", "requestKey", "traceId", "paramsDigest", "resultDigest" ],
+          "fieldPairs" : {
+            "eventId" : {
+              "classic" : "d9881887-d19c-46a6-b9ed-2ad37e7ce823",
+              "gateway" : "bda2fa73-306e-4c59-9613-263b428a8696"
+            },
+            "occurredAt" : {
+              "classic" : "2026-12-28T11:33:43.597699700",
+              "gateway" : "2026-12-28T11:33:43.967758400"
+            },
+            "aggregateId" : {
+              "classic" : "102",
+              "gateway" : "103"
+            },
+            "correlationId" : {
+              "classic" : "D3PARITY-classic-d30103save-195bc38d",
+              "gateway" : "D3PARITY-agent-d30103save-195bc38d"
+            },
+            "traceId" : {
+              "classic" : "D3PARITY-classic-d30103save-195bc38d",
+              "gateway" : "D3PARITY-agent-d30103save-195bc38d"
+            },
+            "action" : {
+              "classic" : null,
+              "gateway" : "d30103.save"
+            },
+            "version" : {
+              "classic" : null,
+              "gateway" : "1.0.0"
+            },
+            "risk" : {
+              "classic" : null,
+              "gateway" : "L1"
+            },
+            "actorId" : {
+              "classic" : null,
+              "gateway" : 101
+            },
+            "caller" : {
+              "classic" : null,
+              "gateway" : "agent"
+            },
+            "agent" : {
+              "classic" : null,
+              "gateway" : true
+            },
+            "requestKey" : {
+              "classic" : null,
+              "gateway" : "D3PARITY-agent-d30103save-195bc38d"
+            },
+            "paramsDigest" : {
+              "classic" : null,
+              "gateway" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b"
+            },
+            "resultDigest" : {
+              "classic" : null,
+              "gateway" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631"
+            }
+          }
+        }
+      },
+      "auditTable" : {
+        "equal" : true,
+        "classicOperationLogRows" : 1,
+        "classicSuccessAuditRows" : 1,
+        "classicFeAiAuditLogRows" : 1,
+        "gatewayOperationLogRows" : 1,
+        "gatewaySuccessAuditRows" : 1,
+        "gatewayFeAiAuditLogRows" : 1,
+        "comparedFields" : [ "action", "actionVersion", "capabilityType", "risk", "outcome" ],
+        "inputNormalizedEqual" : true,
+        "afterNormalizedEqual" : true,
+        "classicChannel" : "CLASSIC_REST",
+        "classicCaller" : "classic",
+        "gatewayChannel" : "AGENT",
+        "gatewayCaller" : "agent",
+        "channelMetadataDiffs" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "inputHash", "input", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ],
+        "classicFeAiAuditLogRow" : {
+          "id" : 1798428799074036,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30103.save",
+          "params_digest" : "6729743fba8c03a00515afa088eaf792b0c8b03ce2e3ab795c9d66cdbdaaaef1",
+          "result_digest" : "f3acb429993903ce12a1b2599cc8ea7e026bbf4b7e2bd3348b275b6378a947b0",
+          "success" : "1",
+          "duration_ms" : 77,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:43.615271"
+        },
+        "gatewayFeAiAuditLogRow" : {
+          "id" : 1798428799074037,
+          "user_id" : 101,
+          "agent_id" : null,
+          "run_id" : null,
+          "tool_code" : "d30103.save",
+          "params_digest" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b",
+          "result_digest" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631",
+          "success" : "1",
+          "duration_ms" : 58,
+          "ip" : null,
+          "error_message" : null,
+          "tenant_id" : "000000",
+          "create_time" : "2026-12-28T11:33:43.993750"
+        }
+      }
+    },
+    "channelMetadataDiffs" : {
+      "event" : {
+        "gatewayOnlyEnvelopeBodyFields" : [ "action", "version", "risk", "actorId", "caller", "agent", "requestKey", "traceId", "paramsDigest", "resultDigest" ],
+        "fieldPairs" : {
+          "eventId" : {
+            "classic" : "d9881887-d19c-46a6-b9ed-2ad37e7ce823",
+            "gateway" : "bda2fa73-306e-4c59-9613-263b428a8696"
+          },
+          "occurredAt" : {
+            "classic" : "2026-12-28T11:33:43.597699700",
+            "gateway" : "2026-12-28T11:33:43.967758400"
+          },
+          "aggregateId" : {
+            "classic" : "102",
+            "gateway" : "103"
+          },
+          "correlationId" : {
+            "classic" : "D3PARITY-classic-d30103save-195bc38d",
+            "gateway" : "D3PARITY-agent-d30103save-195bc38d"
+          },
+          "traceId" : {
+            "classic" : "D3PARITY-classic-d30103save-195bc38d",
+            "gateway" : "D3PARITY-agent-d30103save-195bc38d"
+          },
+          "action" : {
+            "classic" : null,
+            "gateway" : "d30103.save"
+          },
+          "version" : {
+            "classic" : null,
+            "gateway" : "1.0.0"
+          },
+          "risk" : {
+            "classic" : null,
+            "gateway" : "L1"
+          },
+          "actorId" : {
+            "classic" : null,
+            "gateway" : 101
+          },
+          "caller" : {
+            "classic" : null,
+            "gateway" : "agent"
+          },
+          "agent" : {
+            "classic" : null,
+            "gateway" : true
+          },
+          "requestKey" : {
+            "classic" : null,
+            "gateway" : "D3PARITY-agent-d30103save-195bc38d"
+          },
+          "paramsDigest" : {
+            "classic" : null,
+            "gateway" : "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b"
+          },
+          "resultDigest" : {
+            "classic" : null,
+            "gateway" : "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631"
+          }
+        }
+      },
+      "audit" : [ "auditId", "traceId", "channel", "actorRole", "idempotencyKey", "inputHash", "input", "preconditionsResult", "confirmation", "approval", "after", "eventIds", "outboxEventIds", "durationMs", "feAiAuditLogId", "createdAt", "requestKey", "eventsDeclared" ]
+    },
+    "parity" : true
+  } ],
+  "allParity" : true,
+  "otherInstRowsBefore" : 31,
+  "otherInstRowsAfter" : 31,
+  "deviations" : [ {
+    "type" : "BUSINESS_GENERATED_NUM_NORMALIZED",
+    "severity" : "info",
+    "classic" : "NUM1798429055043",
+    "gateway" : "NUM1798429055837",
+    "detail" : "num 由 ProcessInstanceRepositoryAdapter.save() 以 \"NUM\"+System.currentTimeMillis() 兜底生成，非参数/前态决定；已按生成字段归一化，其余业务列逐字段一致"
+  }, {
+    "type" : "GATEWAY_FE_AUDIT_EXTRA_PENDING_ROW",
+    "severity" : "info",
+    "gatewayOperationLogRows" : 2,
+    "gatewayFeAiAuditLogRows" : 2,
+    "gatewayPendingAuditRows" : 1,
+    "detail" : "网关 L2 确认流的 PENDING_CONFIRMATION 审计同样写入 fe_ai_audit_log 基线行，故网关 trace 下 fe_ai_audit_log 总行数为 1(SUCCESS)+1(PENDING)=2，SUCCESS 行仍恰 1 条"
+  } ],
+  "note" : "workflow.instance.start（L2/COMMAND）两轮执行：经典 REST 渠道（ProcessInstanceController.start → 真实 ProcessInstanceApplicationService/LifecycleService/RepositoryAdapter → fe_wf_inst_info）与 Action 网关 Agent 渠道（真实 ActionGatewayActionService 经 HITL 确认 → 真实 OaActionGatewayImpl → 同一领域服务），两轮之间彻底清理测试数据，保证同租户、同逻辑对象、同参数、同前态；仅 requestKey/traceId 渠道幂等元数据不同。业务表按标题各恰 1 行并归一化逐字段比对；sys_event_outbox 两渠道各恰 1 条（B-15 无双写）；audit_operation_log + fe_ai_audit_log 各渠道 SUCCESS 审计恰 1 条且语义字段一致，网关 L2 确认流程额外 1 条 PENDING_CONFIRMATION 审计行（同时写 fe_ai_audit_log 基线行）已在 auditTable 如实记录。"
+}

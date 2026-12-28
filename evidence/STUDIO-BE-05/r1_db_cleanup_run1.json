@@ -1,0 +1,100 @@
+{
+  "status": "passed",
+  "restoredAt": "2026-12-27 14:48:45.285234",
+  "deleted": {
+    "sys_event_outbox": 7,
+    "sys_action_hitl": 7,
+    "sys_action_invocation": 7,
+    "studio_ai_draft": 1,
+    "studio_version": 4
+  },
+  "restored": {
+    "studio_page": 1,
+    "studio_project": 1,
+    "studio_canvas": 1
+  },
+  "invocations": [
+    {
+      "id": 3394,
+      "action": "studio.preference.user.save",
+      "requestKey": "studio-rest:1:c85ae15c-1123-4f8d-acc2-674e74648af3",
+      "caller": "studio-rest"
+    },
+    {
+      "id": 3395,
+      "action": "studio.preference.user.save",
+      "requestKey": "studio-rest:1:51d15cb5-9a91-44fd-bb32-572560823a14",
+      "caller": "studio-rest"
+    },
+    {
+      "id": 3396,
+      "action": "studio.preference.user.save",
+      "requestKey": "studio-rest:1:1885c384-e11b-4298-909b-90dd8b6ebea1",
+      "caller": "studio-rest"
+    },
+    {
+      "id": 3397,
+      "action": "studio.version.create",
+      "requestKey": "studio-rest:1:6bbe8f5f-4fdb-43c8-9fb1-74c3c0f2d591",
+      "caller": "studio-rest"
+    },
+    {
+      "id": 3398,
+      "action": "studio.ai.draft.apply",
+      "requestKey": "ui-studio.ai.draft.apply-9b17799f-11e1-4c9e-965b-ef4da23c040d",
+      "caller": "classic"
+    },
+    {
+      "id": 3399,
+      "action": "studio.ai.draft.rollback",
+      "requestKey": "ui-studio.ai.draft.rollback-121d565d-b8a3-4ab3-a631-5645ca4b1c1f",
+      "caller": "classic"
+    },
+    {
+      "id": 3400,
+      "action": "studio.version.create",
+      "requestKey": "studio-rest:1:f73f9dae-072b-4d04-9863-494431c1c6fc",
+      "caller": "studio-rest"
+    }
+  ],
+  "afterCounts": {
+    "studio_project": 39,
+    "studio_page": 246,
+    "studio_canvas": 130,
+    "studio_variable": 3,
+    "studio_ai_draft": 1,
+    "studio_ai_provider": 1,
+    "studio_version": 791,
+    "sys_action_invocation": 3073,
+    "sys_action_hitl": 115,
+    "sys_event_outbox": 598
+  },
+  "baselineCounts": {
+    "studio_project": 39,
+    "studio_page": 246,
+    "studio_canvas": 130,
+    "studio_variable": 3,
+    "studio_ai_draft": 1,
+    "studio_ai_provider": 1,
+    "studio_version": 791,
+    "sys_action_invocation": 3073,
+    "sys_action_hitl": 115,
+    "sys_event_outbox": 598
+  },
+  "residual": {
+    "studio_project": 0,
+    "studio_page": 0,
+    "studio_canvas": 0,
+    "studio_variable": 0,
+    "studio_ai_provider": 0,
+    "studio_version": 0,
+    "studio_ai_draft": 0,
+    "sys_action_invocation": 0,
+    "sys_action_hitl": 0,
+    "sys_event_outbox": 0
+  },
+  "pageRevision": 4,
+  "pageContentEqual": true,
+  "pageRevisionEqual": true,
+  "pageUpdateTimeEqual": true
+}

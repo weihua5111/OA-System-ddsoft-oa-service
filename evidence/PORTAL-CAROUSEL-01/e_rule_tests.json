@@ -1,0 +1,368 @@
+{
+  "rules": 4,
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "status": "passed",
+  "results": [
+    {
+      "rule": "carousel.manage.guard",
+      "path": "spec/ontology/rules/carousel.manage.guard.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "name": "首页轮播图",
+            "styleId": 1
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [],
+            "name": "首页轮播图",
+            "styleId": 1
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "carousel:manage"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "name": "  ",
+            "styleId": 1
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "name"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "name": "测试轮播",
+            "styleId": 5
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "styleId",
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.image.media_guard",
+      "path": "spec/ontology/rules/carousel.image.media_guard.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageUrl": "/userfiles/carousel/a.png",
+            "openMode": "current"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageUrl": "",
+            "openMode": "new"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "imageUrl"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageUrl": "/a.png",
+            "openMode": "popup"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "openMode",
+                  [
+                    "current",
+                    "new"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject.permissions": [],
+            "imageUrl": "/a.png",
+            "openMode": "new"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "carousel:manage"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.image.sort.guard",
+      "path": "spec/ontology/rules/carousel.image.sort.guard.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageIds": [
+              2,
+              1
+            ]
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageIds": []
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "imageIds"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject.permissions": [],
+            "imageIds": [
+              2,
+              1
+            ]
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "carousel:manage"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.ai.no_auto_delete",
+      "path": "spec/ontology/rules/carousel.ai.no_auto_delete.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "agent.autoPublish": false,
+            "hitl.approval": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "agent.autoPublish": true,
+            "hitl.approval": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "forbid_agent_auto_publish",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "agent.autoPublish": false,
+            "hitl.approval": false
+          },
+          "expect": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED"
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": "hitl.approval"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

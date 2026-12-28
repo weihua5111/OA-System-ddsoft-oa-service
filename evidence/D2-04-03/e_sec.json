@@ -1,7 +1,7 @@
 {
   "check": "E-SEC",
   "feature": "CALENDAR-RILI",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "total": 13,
   "passed": 13,
   "bypassViolations": 0,

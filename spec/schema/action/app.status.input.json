@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "description": "应用ID" },
+    "appShowStatus": { "type": "integer", "enum": [0, 1], "description": "显示状态：1-上架，0-下架" },
+    "requestKey": { "type": "string", "description": "幂等键" }
+  },
+  "required": ["id", "appShowStatus"],
+  "additionalProperties": false
+}

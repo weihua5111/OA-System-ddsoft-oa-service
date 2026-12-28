@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "saved"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "saved": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "configType": {
+      "type": "string"
+    },
+    "item": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

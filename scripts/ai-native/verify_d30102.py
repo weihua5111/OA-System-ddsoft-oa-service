@@ -12,7 +12,8 @@ from typing import Any
 from bypass_scan import build_scan
 from common import dump_json, load_json
 from spec_lint import lint_spec
-from verify_d3_common import PRESERVED_KEYS, has_live_artifact
+from verify_d3_common import (PRESERVED_KEYS, describe_method, has_live_artifact,
+                              tests_log_errors, write_lint_evidence)
 
 SYSTEM = "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system"
 TEST = "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl"
@@ -68,6 +69,8 @@ def verify_d30102(root: Path) -> tuple[bool, str]:
                 errors.append(f"{label} missing {name}")
 
     lint = lint_spec(root / "spec")
+    write_lint_evidence(out, task, lint)
+    errors.extend(tests_log_errors(out))
     if not lint["ok"]:
         errors.append("spec-lint failed: " + "; ".join(lint["errors"][:5]))
     registry = load_json(root / "spec/features/registry.json")
@@ -174,6 +177,7 @@ def verify_d30102(root: Path) -> tuple[bool, str]:
     summary = {
         "task": task,
         "status": status,
+        "passed": status == "passed",
         "featureId": "D3-WORKFLOW-INSTANCE",
         "checks": [
             {"name": "contract", "ok": lint["ok"]},
@@ -182,9 +186,7 @@ def verify_d30102(root: Path) -> tuple[bool, str]:
             {"name": "bypass-scan", "ok": not d3_violations},
         ],
         "errors": errors,
-        "method": ("javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；"
-                   "e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），"
-                   "未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"),
+        "method": describe_method(out, tests),
         **preserved,
     }
     if external_drift:

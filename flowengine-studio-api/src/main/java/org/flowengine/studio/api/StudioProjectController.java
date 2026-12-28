@@ -6,6 +6,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.application.dto.StudioPreviewFingerprint;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.application.support.StudioPreviewBundleCache;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,6 +41,7 @@ public class StudioProjectController {
     private final StudioProjectApplicationService studioProjectService;
     /** 预览包缓存下沉到独立 Bean，避免 Controller 自调用绕过 AOP 缓存切面 */
     private final StudioPreviewBundleCache studioPreviewBundleCache;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /**
      * 分页查询项目列表
@@ -166,10 +169,27 @@ public class StudioProjectController {
      */
     @PostMapping
     public R<String> add(@RequestBody StudioProject entity) {
-        Long id = studioProjectService.insert(entity);
-        studioPreviewBundleCache.evictProject(id);
+        // 20261227-chenweihua：新建项目统一委派 Action Gateway（studio.project.create），
+        // 字段按 legacy insert 口径解析，默认画布/首屏页与归属规则仍在领域服务，控制器只解析与投影。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("projectName", entity.getProjectName());
+        StudioRestActionSupport.putIfNotNull(args, "projectType", entity.getProjectType());
+        StudioRestActionSupport.putIfNotNull(args, "description", entity.getDescription());
+        StudioRestActionSupport.putIfNotNull(args, "libraryJson", entity.getLibraryJson());
+        StudioRestActionSupport.putIfNotNull(args, "canvasWidth", entity.getCanvasWidth());
+        StudioRestActionSupport.putIfNotNull(args, "canvasHeight", entity.getCanvasHeight());
+        StudioRestActionSupport.putIfNotNull(args, "status", entity.getStatus());
+        StudioRestActionSupport.putIfNotNull(args, "coverUrl", entity.getCoverUrl());
+        StudioRestActionSupport.putIfNotNull(args, "starred", entity.getStarred());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.project.create", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String id = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "projectId");
+        studioPreviewBundleCache.evictProject(StudioRestActionSupport.longValue(id));
         // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        return R.ok("操作成功", id);
     }
 
     /**
@@ -187,7 +207,25 @@ public class StudioProjectController {
         log.debug("[StudioSave] PUT /studio/project 到达: projectId={}, revision={}, libraryJsonLength={}",
                 entity.getId(), entity.getRevision(),
                 entity.getLibraryJson() == null ? null : entity.getLibraryJson().length());
-        int newRevision = studioProjectService.update(entity);
+        // 20261227-chenweihua：项目保存统一委派 Action Gateway（studio.project.update）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("projectId", StudioRestActionSupport.text(entity.getId()));
+        args.put("revision", entity.getRevision());
+        StudioRestActionSupport.putIfNotNull(args, "projectName", entity.getProjectName());
+        StudioRestActionSupport.putIfNotNull(args, "projectType", entity.getProjectType());
+        StudioRestActionSupport.putIfNotNull(args, "description", entity.getDescription());
+        StudioRestActionSupport.putIfNotNull(args, "coverUrl", entity.getCoverUrl());
+        StudioRestActionSupport.putIfNotNull(args, "libraryJson", entity.getLibraryJson());
+        StudioRestActionSupport.putIfNotNull(args, "canvasWidth", entity.getCanvasWidth());
+        StudioRestActionSupport.putIfNotNull(args, "canvasHeight", entity.getCanvasHeight());
+        StudioRestActionSupport.putIfNotNull(args, "status", entity.getStatus());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.project.update", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        Integer newRevision = StudioRestActionSupport.integerValue(
+                StudioRestActionSupport.result(outcome).get("revision"));
         studioPreviewBundleCache.evictProject(entity.getId());
         return R.ok(newRevision);
     }

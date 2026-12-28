@@ -1,0 +1,111 @@
+{
+  "protocol": "studio.edit-protocol/v1",
+  "version": "1.0.0",
+  "description": "Studio AI 多轮元素级编辑（按元素 id 的 Patch）契约：模型只输出 ops 数组（add/update/remove/move/props/style/layout），绝不整页覆盖式重写；baseRevision 冲突安全拒绝并保留草稿；选区作用域外操作拒绝。",
+  "mode": {
+    "name": "PAGE_PATCH_MULTI_TURN",
+    "trigger": "StudioAiGenerationController POST /studio/ai/generation/run 携带 pageId + baseRevision + targetType=PAGE_PATCH（或省略 targetType，由 pageId 推导为 PAGE_PATCH）",
+    "draftTargetType": "PAGE_PATCH",
+    "draftPreviewMode": "patch"
+  },
+  "request": {
+    "fields": {
+      "sessionId": { "type": "string", "maxLength": 64, "required": false, "description": "多轮会话 ID；缺省时服务端生成并回填到 run/session 记录" },
+      "pageId": { "type": "string", "required": true },
+      "baseRevision": { "type": "integer", "required": true, "description": "客户端所见页面 revision；与页面当前 revision 不一致时以 REVISION_CONFLICT 安全拒绝" },
+      "selection": { "type": "object", "required": false, "description": "选区上下文（可由 selectionContext JSON 或会话已记录选区提供）：nodeIds/selectedNodeIds + bounds{left,top,width,height}；白名单外字段不进入提示词" },
+      "instruction": { "type": "string", "required": true, "description": "本轮自然语言编辑指令（对应 GenerationRunCommand.prompt）" }
+    }
+  },
+  "modelOutput": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["ops"],
+    "properties": {
+      "baseRevision": { "type": "integer", "description": "可选；若声明必须与请求 baseRevision 一致，否则 REVISION_CONFLICT" },
+      "ops": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 60,
+        "items": { "$ref": "#/$defs/op" }
+      }
+    }
+  },
+  "$defs": {
+    "op": {
+      "type": "object",
+      "required": ["op", "id"],
+      "properties": {
+        "op": { "type": "string", "enum": ["add", "update", "remove", "move", "props", "style", "layout"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "parentId": { "type": ["string", "null"], "maxLength": 64 },
+        "type": { "type": "string", "description": "仅 add/update 允许；必须是 Catalog generatable=true 类型" },
+        "name": { "type": "string", "maxLength": 120 },
+        "left": { "type": "number" },
+        "top": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "rotate": { "type": "number" },
+        "props": { "type": "object", "description": "仅 add/props 允许；按目标节点类型的 Catalog propsSchema 白名单校验，null 值表示删除该键" },
+        "style": { "type": "object", "description": "仅 add/style 允许；结构化 Paint 白名单（fill/stroke/color/fontSize 等），null 值表示删除该键" }
+      }
+    },
+    "opFields": {
+      "add": ["op", "id", "type", "parentId", "name", "left", "top", "width", "height", "rotate", "style", "props"],
+      "update": ["op", "id", "type", "parentId", "name", "left", "top", "width", "height", "rotate"],
+      "remove": ["op", "id"],
+      "move": ["op", "id", "left", "top", "parentId"],
+      "props": ["op", "id", "props"],
+      "style": ["op", "id", "style"],
+      "layout": ["op", "id", "left", "top", "width", "height", "rotate"]
+    }
+  },
+  "opSemantics": {
+    "add": "新增节点（id 不得与现有节点冲突；type 必填且为 Catalog 可生成类型；width/height 必须为正有限数；parentId 可空或指向页面/同批新增节点）",
+    "update": "按 id 更新通用节点字段（name/type/parentId/left/top/width/height/rotate 至少一项）；未提供字段保持不变",
+    "remove": "按 id 删除节点并级联删除其全部子孙节点",
+    "move": "按 id 移动节点（left/top 平移；parentId 改父级；至少提供其中一项）",
+    "props": "按 id 深度合并 props（键值 null 表示删除该键）；新键按目标类型 Catalog propsSchema 白名单校验，未登记键丢弃、类型不匹配拒绝",
+    "style": "按 id 深度合并 style（键值 null 表示删除该键）；经画布 ComponentStyle 白名单归一（结构化 Paint）",
+    "layout": "按 id 修改几何布局（left/top/width/height/rotate 至少一项；width/height 必须为正有限数）"
+  },
+  "selectionScope": {
+    "nodeIds": "选区包含 nodeIds/selectedNodeIds 时，允许操作集合 = 选中节点 + 其全部子孙节点；add 必须指定 parentId 且父节点位于允许集合内；改父级时新父节点也必须位于允许集合内",
+    "boundsOnly": "仅提供 bounds（left/top/width/height 或 x/y/width/height）时，允许操作集合 = 与选区矩形相交的节点 + 其全部子孙节点",
+    "unrestricted": "未提供任何选区时允许操作整页节点",
+    "violationCode": "PATCH_OUT_OF_SELECTION"
+  },
+  "rewriteRejection": {
+    "forbiddenRootFields": ["nodes", "pages", "components"],
+    "errorCode": "PATCH_REWRITE_REJECTED",
+    "meaning": "模型输出整页节点/页面/组件结构时显式拒绝并进入修复轮（≤2 轮），耗尽后以 PATCH_REWRITE_REJECTED 失败；绝不静默覆盖或降级为整页替换"
+  },
+  "errorCodes": {
+    "REVISION_CONFLICT": "baseRevision 与页面当前 revision 不一致（调用模型前与创建草稿前双重校验）；不创建/不修改草稿，保留既有草稿与页面",
+    "PATCH_REWRITE_REJECTED": "模型输出包含整页重写结构（nodes/pages/components）",
+    "PATCH_OUT_OF_SELECTION": "op 目标或新增/改父节点超出选区作用域",
+    "PATCH_TARGET_NOT_FOUND": "add 之外 op 的 id 在页面中不存在",
+    "PATCH_ID_CONFLICT": "add 的 id 与现有节点或同批新增节点冲突",
+    "PATCH_OP_UNSUPPORTED": "op 类型不在 add/update/remove/move/props/style/layout 白名单内",
+    "PATCH_INVALID": "ops 非空/上限、op 字段白名单、几何/图结构/Catalog 校验等其它补丁非法问题",
+    "UNSAFE_OUTPUT": "补丁内容包含脚本注入/危险 URL/事件属性等不安全内容（issue code=UNSAFE_CONTENT）",
+    "SESSION_INVALID": "会话 ID 非法、会话与页面不匹配或无权访问该会话",
+    "COST_BUDGET_EXCEEDED": "日累计成本预算超限（降级预检拦截，不调用模型；resultSummary.budget 记录 level/reasons/totalTokens/cost）"
+  },
+  "conflictPolicy": {
+    "checks": [
+      "调用模型前：command.baseRevision 与页面当前 revision 比较",
+      "创建草稿前：再次读取页面确认 revision 未变化",
+      "落草稿：StudioAiDraftApplicationService.createPatchDraft 按 expectedBaseRevision 二次校验并记录 baseRevision",
+      "应用草稿：既有 applyOwned 校验 draft.baseRevision == 页面当前 revision，不一致拒绝应用"
+    ],
+    "draftPreservation": "冲突时不创建新草稿、不修改/删除既有草稿；run 记录 FAILED + errorCode=REVISION_CONFLICT，resultSummary 携带 baseRevision/latestRevision/hint",
+    "sessionPreservation": "会话记录 lastErrorCode=REVISION_CONFLICT，历史轮次与 lastDraftId 全部保留"
+  },
+  "session": {
+    "storage": "studio_ai_session（V20270214_05 迁移；Q9 结论：WorkAi fe_ai_* 表面向通用对话且 studio 模块不依赖 workai 模块，故采用 Studio 自建轻量会话表，租户列口径 varchar(20) 与 Studio 既有表一致）",
+    "contextBudget": "复用 ai/context ContextProperties/ContextBudget 默认值（totalBudgetChars=12000、pageSummaryBudgetChars=1800、estimatedCharsPerToken=4）；页面摘要由 PageSummaryBuilder 产出（白名单字段，不泄露 style/events/dataSources/未授权字段）；上下文超预算时优先裁剪最旧历史轮次",
+    "historyLimit": 20,
+    "resetAction": "studio.ai.session.reset"
+  }
+}

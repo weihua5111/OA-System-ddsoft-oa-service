@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AppStatusChanged",
+  "type": "object",
+  "required": ["eventId", "event", "tenantId", "aggregateId", "body"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "event": { "type": "string" },
+    "occurredAt": { "type": "string" },
+    "tenantId": { "type": "string" },
+    "aggregateId": { "type": "string" },
+    "correlationId": { "type": "string" },
+    "body": {
+      "type": "object",
+      "required": ["id", "appShowStatus"],
+      "properties": {
+        "id": { "type": "string" },
+        "appShowStatus": { "type": "integer", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

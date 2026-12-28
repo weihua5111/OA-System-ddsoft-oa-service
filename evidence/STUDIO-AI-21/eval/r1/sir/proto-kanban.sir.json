@@ -1,0 +1,517 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1010",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2063,
+        "completionTokens" : 2342,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 1183,
+        "textAuditItems" : 33,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "项目看板",
+    "archetype" : "kanban"
+  },
+  "tokens" : {
+    "colors" : [ "#2563eb", "#f5f7fa", "#ffffff", "#e5e7eb", "#111827", "#6b7280" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 22 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3581,
+      "completionTokens" : 3525,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 0.0, 1440.0, 70.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "项目看板",
+          "props" : { },
+          "confidence" : 0.99,
+          "bbox" : [ 24.0, 24.0, 110.0, 30.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "button",
+          "text" : "新建任务",
+          "props" : { },
+          "confidence" : 0.98,
+          "bbox" : [ 1243.0, 25.0, 86.0, 31.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "avatar",
+          "text" : "张",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 1347.0, 28.0, 30.0, 30.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n6",
+          "catalogType" : "text",
+          "text" : "张三",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 1392.0, 34.0, 40.0, 22.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n7",
+        "catalogType" : "row",
+        "props" : { },
+        "bbox" : [ 24.0, 76.0, 1416.0, 56.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n8",
+          "catalogType" : "stack",
+          "props" : { },
+          "bbox" : [ 24.0, 76.0, 238.0, 54.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n9",
+            "catalogType" : "text",
+            "text" : "关键字",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 24.0, 80.0, 60.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n10",
+            "catalogType" : "input",
+            "text" : "搜索任务",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 24.0, 99.0, 238.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n11",
+          "catalogType" : "stack",
+          "props" : { },
+          "bbox" : [ 276.0, 76.0, 200.0, 54.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n12",
+            "catalogType" : "text",
+            "text" : "负责人",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 276.0, 80.0, 60.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n13",
+            "catalogType" : "select",
+            "text" : "请选择负责人",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 276.0, 99.0, 200.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n14",
+          "catalogType" : "button",
+          "text" : "筛选",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 488.0, 90.0, 56.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n15",
+        "catalogType" : "grid",
+        "props" : {
+          "columns" : 3
+        },
+        "bbox" : [ 26.0, 156.0, 1392.0, 326.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n16",
+          "catalogType" : "stack",
+          "text" : "待处理",
+          "props" : { },
+          "bbox" : [ 26.0, 156.0, 452.0, 326.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n17",
+            "catalogType" : "text",
+            "text" : "待处理",
+            "props" : { },
+            "confidence" : 0.99,
+            "bbox" : [ 38.0, 170.0, 60.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n18",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 40.0, 205.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n19",
+              "catalogType" : "text",
+              "text" : "需求评审",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 52.0, 217.0, 90.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n20",
+              "catalogType" : "tag",
+              "text" : "高优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 56.0, 250.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n21",
+              "catalogType" : "text",
+              "text" : "负责人：王五",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 112.0, 250.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n22",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 40.0, 295.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n23",
+              "catalogType" : "text",
+              "text" : "接口联调",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 52.0, 308.0, 90.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n24",
+              "catalogType" : "tag",
+              "text" : "中优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 56.0, 341.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n25",
+              "catalogType" : "text",
+              "text" : "负责人：李四",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 112.0, 340.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n26",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 40.0, 385.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n27",
+              "catalogType" : "text",
+              "text" : "原型确认",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 52.0, 398.0, 90.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n28",
+              "catalogType" : "tag",
+              "text" : "低优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 56.0, 431.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n29",
+              "catalogType" : "text",
+              "text" : "负责人：张三",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 112.0, 430.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n30",
+          "catalogType" : "stack",
+          "text" : "进行中",
+          "props" : { },
+          "bbox" : [ 496.0, 156.0, 452.0, 326.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n31",
+            "catalogType" : "text",
+            "text" : "进行中",
+            "props" : { },
+            "confidence" : 0.99,
+            "bbox" : [ 508.0, 170.0, 60.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n32",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 510.0, 205.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n33",
+              "catalogType" : "text",
+              "text" : "页面开发",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 522.0, 217.0, 90.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n34",
+              "catalogType" : "tag",
+              "text" : "高优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 526.0, 250.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n35",
+              "catalogType" : "text",
+              "text" : "负责人：赵六",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 582.0, 250.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n36",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 510.0, 295.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n37",
+              "catalogType" : "text",
+              "text" : "组件测试",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 522.0, 308.0, 90.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n38",
+              "catalogType" : "tag",
+              "text" : "中优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 526.0, 341.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n39",
+              "catalogType" : "text",
+              "text" : "负责人：孙七",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 582.0, 340.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n40",
+          "catalogType" : "stack",
+          "text" : "已完成",
+          "props" : { },
+          "bbox" : [ 966.0, 156.0, 452.0, 326.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n41",
+            "catalogType" : "text",
+            "text" : "已完成",
+            "props" : { },
+            "confidence" : 0.99,
+            "bbox" : [ 978.0, 170.0, 60.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n42",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 980.0, 205.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n43",
+              "catalogType" : "text",
+              "text" : "技术选型",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 992.0, 217.0, 90.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n44",
+              "catalogType" : "tag",
+              "text" : "高优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 996.0, 250.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n45",
+              "catalogType" : "text",
+              "text" : "负责人：王五",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 1052.0, 250.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n46",
+            "catalogType" : "card",
+            "props" : { },
+            "bbox" : [ 980.0, 295.0, 420.0, 80.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n47",
+              "catalogType" : "text",
+              "text" : "数据库设计",
+              "props" : { },
+              "confidence" : 0.98,
+              "bbox" : [ 992.0, 308.0, 100.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n48",
+              "catalogType" : "tag",
+              "text" : "高优先级",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 996.0, 341.0, 52.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n49",
+              "catalogType" : "text",
+              "text" : "负责人：李四",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 1052.0, 340.0, 110.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

@@ -1,0 +1,115 @@
+{
+  "rule": "studio.release.create.guard",
+  "version": "1.0.0",
+  "display_name": "设计发布/导出创建守卫",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-27"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "kind",
+    "releaseLabel"
+  ],
+  "condition": "studio.release.create invoked",
+  "consequences": [
+    {
+      "require_permission": "studio:template:save"
+    },
+    {
+      "require_one_of": [
+        "kind",
+        [
+          "PUBLISH",
+          "EXPORT"
+        ]
+      ]
+    },
+    {
+      "max_length": [
+        "releaseLabel",
+        255
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "studio-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "kind": "PUBLISH",
+        "releaseLabel": "v1.0 首发"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "kind": "EXPORT",
+        "releaseLabel": "导出-20261227"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "kind": "DELETE",
+        "releaseLabel": "v1.0 首发"
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "kind": "PUBLISH",
+        "releaseLabel": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "kind": "PUBLISH",
+        "releaseLabel": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "kind": "PUBLISH",
+        "releaseLabel": "v1.0 首发"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

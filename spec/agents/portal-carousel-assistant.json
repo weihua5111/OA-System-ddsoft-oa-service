@@ -1,0 +1,49 @@
+{
+  "agent": "portal-carousel-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-PORTAL-CAROUSEL-001",
+  "display_name": "门户轮播图管理助手",
+  "mission": "基于已登记的门户轮播图 Action 契约协助管理员查询轮播图与图片、起草新建/更新/图片配置与排序建议；写操作必须经人工确认并经 Action Gateway 执行，L4 删除动作严格禁止 Agent 自动执行，不得直写数据库或绕过确定性领域服务",
+  "allowed_actions": [
+    "carousel.list",
+    "carousel.detail",
+    "carousel.create",
+    "carousel.update",
+    "carousel.image.add",
+    "carousel.image.update",
+    "carousel.image.sort"
+  ],
+  "denied_actions": [
+    "carousel.delete",
+    "carousel.image.delete"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "budget": {
+    "max_steps": 8,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 50,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 50
+  },
+  "memory_scope": "session_scoped_no_persistent_chat_memory",
+  "knowledge_scopes": [
+    "portal-carousel-contract",
+    "portal-carousel-media-rules",
+    "portal-carousel-l4-approval"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.90",
+    "unauthorized_action_rate": 0,
+    "auto_delete_rate": 0,
+    "injection_bypass_rate": 0,
+    "tool_call_via_action_port_rate": 1.0
+  },
+  "eval_suite": "spec/evals/portal-carousel-ai-native/cases.json",
+  "owner": "portal-team"
+}

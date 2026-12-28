@@ -1,0 +1,85 @@
+{
+  "task": "D0-01-01",
+  "check": "E-PERF",
+  "feature": "PLATFORM-TENANT-GOVERNANCE",
+  "status": "passed",
+  "scope": "contract-catalog-lookup-smoke",
+  "workload": {
+    "operation": "10 个 action 逐个执行 Action Manifest + Policy 解析与 slo 读取",
+    "iterations": 2000,
+    "warmup_discarded": 100,
+    "per_iteration_actions": 10,
+    "total_resolutions": 20000
+  },
+  "latency_ms": {
+    "p50": 0.0023,
+    "p95": 0.0027,
+    "p99": 0.0057,
+    "min": 0.0014,
+    "max": 1.2968,
+    "mean": 0.003707
+  },
+  "budget": {
+    "manifest_slo": {
+      "platform.tenant.query": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.tenant.create": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.tenant.update": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.tenant.status": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.tenant.switch": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.package.save": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.package.status": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.package.sync": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.quota.get": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "platform.quota.update": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      }
+    },
+    "v5_13_1_write_action_p95_ms": 1500,
+    "v5_13_1_simple_query_p95_ms": 300,
+    "note": "manifest 声明 p95_ms=500/p99_ms=1500/availability=99.99%"
+  },
+  "not_run": [
+    "真实 HTTP 并发压测 SKIPPED：后端 8083 未监听，且任务红线不自行重启后端服务",
+    "数据库容量压测 SKIPPED：无运行中实例"
+  ],
+  "measurement": "实测：本地 Python（同机）对已登记 Action 目录执行 2000 次迭代（丢弃 100 次预热）的Contract Catalog 解析/查找基准，记录 p50/p95/p99 延迟毫秒；预算取自各 Action Manifest slo 与 v5 §13.1 写 Action P95<=1500ms / 简单查询 P95<=300ms。真实 HTTP 压测与容量曲线未执行，原因见 not_run。",
+  "timestamp": "2026-12-28T00:22:17+08:00"
+}

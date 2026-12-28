@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "待复刻页面的 http/https URL（禁止 userinfo@ 与内网/元数据地址）"
+    },
+    "instruction": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "projectId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "pageId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "generateDraftPreview": {
+      "type": "boolean",
+      "default": true
+    },
+    "multiViewport": {
+      "type": "boolean",
+      "default": true
+    },
+    "sessionId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "workaiRunId": {
+      "type": "string",
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "url"
+  ],
+  "additionalProperties": false
+}

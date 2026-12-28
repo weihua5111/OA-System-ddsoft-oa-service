@@ -1,0 +1,11 @@
+{
+  "task": "D2-06-07",
+  "check": "E-EVAL",
+  "status": "passed",
+  "cases": 12,
+  "passed": 12,
+  "pass_rate": 1.0,
+  "suite": "spec/evals/im-ai-assistant/cases.json",
+  "liveModelCalls": 10,
+  "measurement": "12 条 Agent Golden Set 真实大模型 HTTP 评测"
+}

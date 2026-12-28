@@ -5,7 +5,6 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImSessionStorePort;
 import org.flowengine.im.domain.model.row.ImSession;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.Executor;
 
 /**
  * IM 会话（im_session）写入器。
@@ -32,125 +30,103 @@ public class ImChatSessionWriter {
 
     private final ImSessionStorePort sessionMapper;
     private final ImGroupApplicationService groupApplicationService;
-    private final Executor imPushExecutor;
 
     @Autowired
     public ImChatSessionWriter(
             ImSessionStorePort sessionMapper,
-            @Lazy ImGroupApplicationService groupApplicationService,
-            @Qualifier("imPushExecutor") Executor imPushExecutor) {
+            @Lazy ImGroupApplicationService groupApplicationService) {
         this.sessionMapper = sessionMapper;
         this.groupApplicationService = groupApplicationService;
-        this.imPushExecutor = imPushExecutor;
     }
 
     /**
      * 维护一次发送涉及的会话行：发送方会话刷新（不加未读），私聊时同时维护接收方会话并 +1 未读。
-     * 群成员未读在事务提交后由 {@link #touchGroupMembersAsync} 异步补，避免大群阻塞发信。
+     * 群成员未读在事务提交后由 Outbox 事件 GROUP_UNREAD 驱动 {@link #touchGroupMemberSessions} 落库。
      */
     public void writeSenderAndReceiver(Long userId, String toUserId, String type, ImMessage message) {
-        try {
-            String ownerIdStr = String.valueOf(userId);
-            String chatType = normalizeChatType(type);
-            // 发送方：更新 lastMessage，未读不加
-            upsertSessionSide(ownerIdStr, userId, toUserId, chatType, message, false);
+        // 20261227-chenweihua：会话 upsert 必须与消息 INSERT 同生共死，
+        // 原 catch 吞异常会造成「有消息无会话」，失败由事务回滚暴露而非静默放行。
+        String ownerIdStr = String.valueOf(userId);
+        String chatType = normalizeChatType(type);
+        // 发送方：更新 lastMessage，未读不加
+        upsertSessionSide(ownerIdStr, userId, toUserId, chatType, message, false);
 
-            // 私聊同时维护接收方会话，并增加未读；自聊(from==to)不再二次加未读
-            if (!"group".equals(chatType) && toUserId != null && !toUserId.isBlank()
-                    && !toUserId.equals(ownerIdStr)) {
-                Long peerOwnerId = parseLongSafe(toUserId);
-                upsertSessionSide(toUserId, peerOwnerId, ownerIdStr, chatType, message, true);
-            }
-        } catch (Exception e) {
-            log.error("[Session] 创建/更新会话失败: userId={}, toUserId={}, error={}",
-                    userId, toUserId, e.getMessage(), e);
+        // 私聊同时维护接收方会话，并增加未读；自聊(from==to)不再二次加未读
+        if (!"group".equals(chatType) && toUserId != null && !toUserId.isBlank()
+                && !toUserId.equals(ownerIdStr)) {
+            Long peerOwnerId = parseLongSafe(toUserId);
+            upsertSessionSide(toUserId, peerOwnerId, ownerIdStr, chatType, message, true);
         }
-    }
-
-    /** 群成员会话未读落库异步入口：除发信方外，批量 upsert 群会话并 +1 unread。 */
-    public void touchGroupMembersAsync(String groupId, String fromUserId, ImMessage message) {
-        imPushExecutor.execute(() -> touchGroupMemberSessions(groupId, fromUserId, message));
     }
 
     /**
      * 群成员会话未读落库：除发信方外，批量 upsert 群会话并 +1 unread。
      * 用 resolveMemberIds（无鉴权+缓存）+ 批量查/更，避免 N+1 与异步线程无登录态。
+     * 异常上抛给 Outbox 派发器重试，禁止吞异常。
      */
-    private void touchGroupMemberSessions(String groupId, String fromUserId, ImMessage message) {
-        try {
-            List<String> memberIds = groupApplicationService.resolveMemberIds(groupId);
-            if (memberIds == null || memberIds.isEmpty()) {
-                log.warn("[Session] 群成员为空，跳过未读落库: groupId={}, msgId={}",
-                        groupId, message.getMsgId());
-                return;
-            }
-
-            List<String> targets = memberIds.stream()
-                    .filter(id -> id != null && !id.isBlank() && !id.equals(fromUserId))
-                    .distinct()
-                    .toList();
-            if (targets.isEmpty()) {
-                return;
-            }
-
-            String lastMsgType = message.getContentType() != null
-                    ? String.valueOf(message.getContentType()) : "0";
-            String lastContent = message.getContent();
-            String lastMsgId = message.getId();
-
-            // @提及未读与会话未读同处维护，避免"会话行还没建 → 提及计数丢失"
-            java.util.Set<String> mentionTargets = resolveMentionTargets(targets, message);
-
-            // 一次查出已有群会话
-            List<ImSession> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
-            Map<String, ImSession> byOwner = new LinkedHashMap<>();
-            if (existing != null) {
-                for (ImSession s : existing) {
-                    if (s.getOwnerId() != null) {
-                        byOwner.put(String.valueOf(s.getOwnerId()), s);
-                    }
-                }
-            }
-
-            List<String> existingIds = new ArrayList<>();
-            List<String> existingMentionIds = new ArrayList<>();
-            List<String> missingOwners = new ArrayList<>();
-            for (String memberId : targets) {
-                ImSession s = byOwner.get(memberId);
-                if (s != null && s.getId() != null) {
-                    existingIds.add(s.getId());
-                    if (mentionTargets.contains(memberId)) {
-                        existingMentionIds.add(s.getId());
-                    }
-                } else {
-                    missingOwners.add(memberId);
-                }
-            }
-
-            if (!existingIds.isEmpty()) {
-                sessionMapper.batchUpdateLastMessage(existingIds, lastMsgId, lastContent, lastMsgType);
-                sessionMapper.batchIncrementUnreadCount(existingIds);
-            }
-            if (!existingMentionIds.isEmpty()) {
-                sessionMapper.batchIncrementMentionUnread(existingMentionIds);
-            }
-
-            for (String memberId : missingOwners) {
-                try {
-                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true,
-                            mentionTargets.contains(memberId));
-                } catch (Exception ex) {
-                    log.warn("[Session] 新建群成员会话失败: groupId={}, memberId={}, err={}",
-                            groupId, memberId, ex.getMessage());
-                }
-            }
-
-            log.info("[Session] 群成员未读批量落库完成: groupId={}, msgId={}, members={}, updated={}, created={}",
-                    groupId, message.getMsgId(), targets.size(), existingIds.size(), missingOwners.size());
-        } catch (Exception e) {
-            log.error("[Session] 群成员未读落库异常: groupId={}, msgId={}, err={}",
-                    groupId, message.getMsgId(), e.getMessage(), e);
+    public void touchGroupMemberSessions(String groupId, String fromUserId, ImMessage message) {
+        List<String> memberIds = groupApplicationService.resolveMemberIds(groupId);
+        if (memberIds == null || memberIds.isEmpty()) {
+            throw new IllegalStateException("群成员为空，无法落库群未读: groupId=" + groupId);
         }
+
+        List<String> targets = memberIds.stream()
+                .filter(id -> id != null && !id.isBlank() && !id.equals(fromUserId))
+                .distinct()
+                .toList();
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        String lastMsgType = message.getContentType() != null
+                ? String.valueOf(message.getContentType()) : "0";
+        String lastContent = message.getContent();
+        String lastMsgId = message.getId();
+
+        // @提及未读与会话未读同处维护，避免"会话行还没建 → 提及计数丢失"
+        java.util.Set<String> mentionTargets = resolveMentionTargets(targets, message);
+
+        // 一次查出已有群会话
+        List<ImSession> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
+        Map<String, ImSession> byOwner = new LinkedHashMap<>();
+        if (existing != null) {
+            for (ImSession s : existing) {
+                if (s.getOwnerId() != null) {
+                    byOwner.put(String.valueOf(s.getOwnerId()), s);
+                }
+            }
+        }
+
+        List<String> existingIds = new ArrayList<>();
+        List<String> existingMentionIds = new ArrayList<>();
+        List<String> missingOwners = new ArrayList<>();
+        for (String memberId : targets) {
+            ImSession s = byOwner.get(memberId);
+            if (s != null && s.getId() != null) {
+                existingIds.add(s.getId());
+                if (mentionTargets.contains(memberId)) {
+                    existingMentionIds.add(s.getId());
+                }
+            } else {
+                missingOwners.add(memberId);
+            }
+        }
+
+        if (!existingIds.isEmpty()) {
+            sessionMapper.batchUpdateLastMessage(existingIds, lastMsgId, lastContent, lastMsgType);
+            sessionMapper.batchIncrementUnreadCount(existingIds);
+        }
+        if (!existingMentionIds.isEmpty()) {
+            sessionMapper.batchIncrementMentionUnread(existingMentionIds);
+        }
+
+        for (String memberId : missingOwners) {
+            upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true,
+                    mentionTargets.contains(memberId));
+        }
+
+        log.info("[Session] 群成员未读批量落库完成: groupId={}, msgId={}, members={}, updated={}, created={}",
+                groupId, message.getMsgId(), targets.size(), existingIds.size(), missingOwners.size());
     }
 
     /** 单侧会话 upsert：存在则刷新最后一条消息（可选累未读），不存在则新建。 */

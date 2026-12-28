@@ -26,6 +26,23 @@
     "coverUrl": {
       "type": "string",
       "maxLength": 500
+    },
+    "libraryJson": {
+      "type": "string",
+      "description": "项目级组件库 JSON 字符串"
+    },
+    "canvasWidth": {
+      "type": "integer",
+      "description": "画布宽度（px）"
+    },
+    "canvasHeight": {
+      "type": "integer",
+      "description": "画布高度（px）"
+    },
+    "status": {
+      "type": "string",
+      "maxLength": 1,
+      "description": "状态（0正常 1停用）"
     }
   },
   "required": [

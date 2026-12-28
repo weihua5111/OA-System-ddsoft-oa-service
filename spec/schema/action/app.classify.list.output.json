@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "items", "count"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "idempotent": { "type": "boolean" },
+    "items": { "type": "array", "items": { "type": "object" } },
+    "count": { "type": "integer", "minimum": 0 },
+    "dataReady": { "type": "boolean" },
+    "notice": { "type": "string" },
+    "sourceRefs": { "type": "array" }
+  },
+  "additionalProperties": true
+}

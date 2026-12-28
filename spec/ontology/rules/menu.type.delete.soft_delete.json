@@ -1,0 +1,75 @@
+{
+  "rule": "menu.type.delete.soft_delete",
+  "version": "1.0.0",
+  "display_name": "菜单类型删除为逻辑删除并留快照",
+  "scope": {
+    "domain": "D0",
+    "feature": "MENU-ADMIN"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "typeId",
+    "existingType",
+    "snapshot",
+    "delFlag"
+  ],
+  "condition": "typeId != null && existingType != null && subject.permissions contains 'system:menu:remove' && approval == 'HUMAN_APPROVED'",
+  "consequences": [
+    {
+      "require_permission": "system:menu:remove"
+    },
+    {
+      "require_non_empty": "typeId"
+    },
+    {
+      "require": [
+        "existingType"
+      ]
+    },
+    {
+      "require_human_confirmation": true
+    }
+  ],
+  "priority": 20,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "typeId": 2001,
+        "existingType": {
+          "id": 2001,
+          "name": "OA菜单"
+        },
+        "delFlag": "0",
+        "subject": {
+          "permissions": [
+            "system:menu:remove"
+          ]
+        },
+        "approval": "HUMAN_APPROVED"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "typeId": 9999,
+        "existingType": null,
+        "subject": {
+          "permissions": [
+            "system:menu:remove"
+          ]
+        },
+        "approval": "HUMAN_APPROVED"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "按 MenuTypeDeleted 快照将 del_flag 恢复为 '0' 并清缓存"
+  }
+}

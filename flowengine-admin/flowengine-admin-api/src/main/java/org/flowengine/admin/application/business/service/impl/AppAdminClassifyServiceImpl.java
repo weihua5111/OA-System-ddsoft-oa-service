@@ -92,7 +92,7 @@ public class AppAdminClassifyServiceImpl implements AppAdminClassifyService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void save(AppAdminClassifySaveDTO dto) {
+    public Long save(AppAdminClassifySaveDTO dto) {
         String nowUser = currentUsername();
         LocalDateTime now = LocalDateTime.now();
         AppAdminClassifyEntity entity = fillEntity(dto, nowUser, now);
@@ -107,7 +107,7 @@ public class AppAdminClassifyServiceImpl implements AppAdminClassifyService {
             entity.setUpdateBy(nowUser);
             entity.setUpdateTime(now);
             mapper.insert(entity);
-            return;
+            return entity.getId();
         }
 
         // 迁移过来的存量记录一定存在；外部显式带 id 新建时也允许按该 id 落库，
@@ -123,7 +123,7 @@ public class AppAdminClassifyServiceImpl implements AppAdminClassifyService {
             entity.setUpdateBy(nowUser);
             entity.setUpdateTime(now);
             mapper.insert(entity);
-            return;
+            return entity.getId();
         }
 
         // updateById 受全局 updateStrategy=NOT_NULL 约束，未传的字段保持原值；
@@ -136,6 +136,7 @@ public class AppAdminClassifyServiceImpl implements AppAdminClassifyService {
         entity.setUpdateBy(nowUser);
         entity.setUpdateTime(now);
         mapper.updateById(entity);
+        return dto.getId();
     }
 
     private AppAdminClassifyEntity fillEntity(AppAdminClassifySaveDTO dto, String user, LocalDateTime now) {

@@ -1,0 +1,564 @@
+﻿{
+  "shadowHosts": [
+    {
+      "host": {
+        "tag": "MDN-PLACEMENT-TOP",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1425,
+          55
+        ],
+        "text": ""
+      },
+      "innerTags": 3,
+      "innerText": "Learn frontend, backend, and AI from our course partner Scrimba"
+    },
+    {
+      "host": {
+        "tag": "MDN-SEARCH-BUTTON",
+        "cls": "",
+        "display": "inline",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 5,
+      "innerText": ".mdn-search-button{align-items:center;background-color:var(--color-background-page);border:1px solid"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "HTML"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "CSS"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "JavaScript"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "Web APIs"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "All"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "Learn"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "Tools"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-DROPDOWN",
+        "cls": "",
+        "display": "contents",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "About"
+      },
+      "innerTags": 3,
+      "innerText": ":host{display:contents}:host(:not([loaded],:focus-within)) slot[name=dropdown]{display:none}"
+    },
+    {
+      "host": {
+        "tag": "MDN-SEARCH-BUTTON",
+        "cls": "",
+        "display": "inline",
+        "rect": [
+          1279,
+          107,
+          80,
+          34
+        ],
+        "text": ""
+      },
+      "innerTags": 5,
+      "innerText": ".mdn-search-button{align-items:center;background-color:var(--color-background-page);border:1px solid"
+    },
+    {
+      "host": {
+        "tag": "MDN-USER-MENU",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          1375,
+          107,
+          34,
+          34
+        ],
+        "text": ""
+      },
+      "innerTags": 1,
+      "innerText": "Log in"
+    },
+    {
+      "host": {
+        "tag": "MDN-SEARCH-MODAL",
+        "cls": "",
+        "display": "inline",
+        "rect": [
+          0,
+          157,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 7,
+      "innerText": "Exit search"
+    },
+    {
+      "host": {
+        "tag": "MDN-TOGGLE-SIDEBAR",
+        "cls": "",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 2,
+      "innerText": ":host{border-right:1px solid var(--color-border-primary);display:block;height:100%}mdn-button{height"
+    },
+    {
+      "host": {
+        "tag": "MDN-COLLECTION-SAVE-BUTTON",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          1152,
+          173,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 0,
+      "innerText": ""
+    },
+    {
+      "host": {
+        "tag": "MDN-COLOR-THEME",
+        "cls": "",
+        "display": "flex",
+        "rect": [
+          1168,
+          158,
+          92,
+          30
+        ],
+        "text": ""
+      },
+      "innerTags": 13,
+      "innerText": ".color-theme{--color-theme-light-dark:url(/static/ssr/contrast.d86e85c43de8dee8.svg);--color-theme-l"
+    },
+    {
+      "host": {
+        "tag": "MDN-LANGUAGE-SWITCHER",
+        "cls": "",
+        "display": "flex",
+        "rect": [
+          1277,
+          158,
+          133,
+          30
+        ],
+        "text": ""
+      },
+      "innerTags": 28,
+      "innerText": "*,:after,:before{box-sizing:border-box}button,input,select,textarea{font:inherit}button{color:inheri"
+    },
+    {
+      "host": {
+        "tag": "MDN-SURVEY",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          329,
+          197,
+          768,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 0,
+      "innerText": ""
+    },
+    {
+      "host": {
+        "tag": "MDN-PLACEMENT-SIDEBAR",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          1145,
+          493,
+          178,
+          384
+        ],
+        "text": ""
+      },
+      "innerTags": 10,
+      "innerText": "Your project on Hetzner Cloud Minimize risks, control costs & maximize data protection! Start now!"
+    },
+    {
+      "host": {
+        "tag": "INTERACTIVE-EXAMPLE",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          329,
+          576,
+          768,
+          421
+        ],
+        "text": ""
+      },
+      "innerTags": 18,
+      "innerText": "HTML Demo: <form> Reset HTML JavaScript CSS Output"
+    },
+    {
+      "host": {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: html interactive-example notranslate",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 148,
+      "innerText": "html <form action=\"\" method=\"get\" class=\"form-example\"> <div class=\"form-example\"> <label for=\"name\""
+    },
+    {
+      "host": {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: js interactive-example notranslate",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 29,
+      "innerText": "js document.querySelector(\"form\").addEventListener(\"submit\", (event) => { event.preventDefault(); })"
+    },
+    {
+      "host": {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: css interactive-example notranslate",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 33,
+      "innerText": "css form.form-example { display: table; } div.form-example { display: table-row; } label, input { di"
+    },
+    {
+      "host": {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: html notranslate live-sample---examples",
+        "display": "block",
+        "rect": [
+          329,
+          3665,
+          768,
+          813
+        ],
+        "text": ""
+      },
+      "innerTags": 179,
+      "innerText": "html Play <!-- Form which will send a GET request to the current URL --> <form method=\"get\"> <label>"
+    },
+    {
+      "host": {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: js hidden notranslate live-sample---examples",
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      "innerTags": 41,
+      "innerText": "js Play document.querySelectorAll(\"form\").forEach((form) => { form.addEventListener(\"submit\", (event"
+    },
+    {
+      "host": {
+        "tag": "MDN-LIVE-SAMPLE-RESULT",
+        "cls": "",
+        "display": "block",
+        "rect": [
+          329,
+          4540,
+          768,
+          243
+        ],
+        "text": ""
+      },
+      "innerTags": 4,
+      "innerText": "Play"
+    },
+    {
+      "host": {
+        "tag": "MDN-COMPAT-TABLE-LAZY",
+        "cls": "",
+        "display": "inline",
+        "rect": [
+          329,
+          5405,
+          768,
+          1032
+        ],
+        "text": ""
+      },
+      "innerTags": 2,
+      "innerText": "*,:after,:before{box-sizing:border-box}button,input,select,textarea{font:inherit}button{color:inheri"
+    },
+    {
+      "host": {
+        "tag": "MDN-CONTENT-FEEDBACK",
+        "cls": "",
+        "display": "inline",
+        "rect": [
+          346,
+          6822,
+          734,
+          74
+        ],
+        "text": ""
+      },
+      "innerTags": 6,
+      "innerText": ".content-feedback{border:none;margin:0 0 .25rem;padding:0}.content-feedback>label{display:block;marg"
+    },
+    {
+      "host": {
+        "tag": "MDN-SIDEBAR-FILTER",
+        "cls": "",
+        "display": "grid",
+        "rect": [
+          16,
+          197,
+          257,
+          36
+        ],
+        "text": ""
+      },
+      "innerTags": 5,
+      "innerText": ".visually-hidden{border:0!important;clip-path:inset(50%)!important;height:1px!important;margin:-1px!"
+    },
+    {
+      "host": {
+        "tag": "MDN-PLACEMENT-BOTTOM",
+        "cls": "",
+        "display": "inline",
+        "rect": [
+          0,
+          7113,
+          1425,
+          90
+        ],
+        "text": ""
+      },
+      "innerTags": 5,
+      "innerText": ""
+    }
+  ],
+  "nearTryIt": [
+    {
+      "level": 0,
+      "tag": "H2",
+      "cls": "heading",
+      "display": "block",
+      "rect": [
+        329,
+        520,
+        768,
+        40
+      ],
+      "text": "Try it",
+      "childTags": [
+        "A.heading-anchor"
+      ]
+    },
+    {
+      "level": 1,
+      "tag": "SECTION",
+      "cls": "content-section",
+      "display": "block",
+      "rect": [
+        329,
+        520,
+        768,
+        477
+      ],
+      "text": "Try it",
+      "childTags": [
+        "H2.heading",
+        "INTERACTIVE-EXAMPLE.",
+        "MDN-CODE-EXAMPLE.brush: html interactive-exampl",
+        "MDN-CODE-EXAMPLE.brush: js interactive-example ",
+        "MDN-CODE-EXAMPLE.brush: css interactive-example"
+      ]
+    },
+    {
+      "level": 2,
+      "tag": "DIV",
+      "cls": "layout__body reference-layout__body",
+      "display": "block",
+      "rect": [
+        329,
+        504,
+        768,
+        6609
+      ],
+      "text": "Try it Attributes This element includes the global attributes. accept Comma-sepa",
+      "childTags": [
+        "SECTION.content-section",
+        "SECTION.content-section",
+        "SECTION.content-section",
+        "SECTION.content-section",
+        "SECTION.content-section",
+        "SECTION.content-section"
+      ]
+    },
+    {
+      "level": 3,
+      "tag": "MAIN",
+      "cls": "layout__content",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "text": "<form> HTML form element Baseline WIDELY AVAILABLE The <form> HTML element repre",
+      "childTags": [
+        "DIV.layout__header reference-layou",
+        "ASIDE.layout__right-sidebar referenc",
+        "DIV.layout__body reference-layout_"
+      ]
+    }
+  ],
+  "iframes": [],
+  "bigCode": [],
+  "textHasCode": false
+}

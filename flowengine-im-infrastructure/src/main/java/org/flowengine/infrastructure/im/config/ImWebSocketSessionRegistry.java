@@ -55,6 +55,10 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
     private final AtomicInteger sendThreadSeq = new AtomicInteger();
     private final AtomicInteger totalConnections = new AtomicInteger();
 
+    /** 握手预占但尚未 register 的槽位数（userId -> 个数）。预占已计入 totalConnections，
+     *  register 时消费一条预占则不再重复 increment，避免同一连接计两次。 */
+    private final ConcurrentHashMap<String, AtomicInteger> reservedSlots = new ConcurrentHashMap<>();
+
     private final Counter sendRejectedCounter;
 
     private final ExecutorService sendExecutor = new ThreadPoolExecutor(
@@ -107,11 +111,55 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
         }
     }
 
+    /**
+     * 握手前原子预占连接槽位：预占直接计入 totalConnections，与 register 共用计数，
+     * 满额返回 false 由握手拦截器拒绝（429/503），避免 101 之后静默丢弃形成黑洞连接。
+     */
+    @Override
+    public boolean tryReserveSlot(String userId) {
+        if (userId == null || userId.isBlank()) return false;
+        int maxConnections = dynamicConfigService.getCurrentConfig().getMaxWebSocketConnections();
+        while (true) {
+            int current = totalConnections.get();
+            if (current >= maxConnections) {
+                log.warn("[WS-Registry] 握手预占被拒：连接数已达上限({}), userId={}", maxConnections, userId);
+                return false;
+            }
+            if (totalConnections.compareAndSet(current, current + 1)) {
+                reservedSlots.computeIfAbsent(userId, k -> new AtomicInteger()).incrementAndGet();
+                return true;
+            }
+        }
+    }
+
+    /** 释放握手预占但未完成登记的槽位（握手失败/连接建立前断开时调用）。 */
+    @Override
+    public void releaseReservedSlot(String userId) {
+        if (userId == null || userId.isBlank()) return;
+        if (consumeReservation(userId)) {
+            totalConnections.decrementAndGet();
+        }
+    }
+
+    /** 消费一条该用户的预占记录；返回是否真的消费到（预占数可能已被释放/消费完）。 */
+    private boolean consumeReservation(String userId) {
+        AtomicInteger reserved = reservedSlots.get(userId);
+        if (reserved == null) return false;
+        return reserved.getAndUpdate(v -> v > 0 ? v - 1 : 0) > 0;
+    }
+
     public void register(String userId, WebSocketSession session) {
         if (userId == null || userId.isBlank() || session == null) return;
 
+        // 握手已预占的连接：登记时消费预占，不再重复 increment
+        boolean consumedReservation = consumeReservation(userId);
+
         int maxConnections = dynamicConfigService.getCurrentConfig().getMaxWebSocketConnections();
-        if (totalConnections.get() >= maxConnections && !sessions.containsKey(userId)) {
+        int effectiveConnections = totalConnections.get() - (consumedReservation ? 1 : 0);
+        if (effectiveConnections >= maxConnections && !sessions.containsKey(userId)) {
+            if (consumedReservation) {
+                totalConnections.decrementAndGet();
+            }
             log.warn("[WS-Registry] 连接数已达上限({})，拒绝新连接: userId={}", maxConnections, userId);
             return;
         }
@@ -119,6 +167,9 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
         Set<WebSocketSession> set = sessions.computeIfAbsent(userId, k -> ConcurrentHashMap.newKeySet());
         // 同 session 重复登记幂等
         if (set.contains(session)) {
+            if (consumedReservation) {
+                totalConnections.decrementAndGet();
+            }
             clusterPushBridge.markOnline(userId);
             return;
         }
@@ -139,7 +190,12 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
         }
 
         if (set.add(session)) {
-            totalConnections.incrementAndGet();
+            if (!consumedReservation) {
+                totalConnections.incrementAndGet();
+            }
+        } else if (consumedReservation) {
+            // 并发下登记失败：预占已消费但连接未计入，归还槽位
+            totalConnections.decrementAndGet();
         }
         userSendLocks.putIfAbsent(userId, new Object());
         clusterPushBridge.markOnline(userId);

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.list input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "轮播图名称模糊关键词，可空"
+    },
+    "status": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "enum": [
+        "0",
+        "1",
+        0,
+        1
+      ],
+      "description": "状态筛选：0禁用 1启用，可空"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

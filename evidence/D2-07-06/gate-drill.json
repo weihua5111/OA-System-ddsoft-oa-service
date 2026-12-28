@@ -4,7 +4,7 @@
   "module": "helpdocs",
   "feature": "HELP-DOCS",
   "name": "帮文库",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "verifiedAt": "2026-12-26T20:38:14+08:00",
   "rollbackWindowSeconds": 300,
   "drillDurationSeconds": 7.99,
@@ -288,5 +288,5 @@
     "fallbackClassicRouteInGovernance": "/help-docs"
   },
   "status": "passed",
-  "note": "通过运行时端点 POST /action/ai-native/governance 依次切换 G0/G1/G2/灰度/一键关闭并 reset 回默认值；被测实例 http://127.0.0.1:8084；与经典 REST 共用同一数据库，测试数据按模块清理"
+  "note": "通过运行时端点 POST /action/ai-native/governance 依次切换 G0/G1/G2/灰度/一键关闭并 reset 回默认值；被测实例 <OA_AI_BASE>；与经典 REST 共用同一数据库，测试数据按模块清理"
 }

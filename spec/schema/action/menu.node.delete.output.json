@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "integer",
+        "null"
+      ]
+    },
+    "typeId": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    },
+    "menuId": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created": {
+      "type": "boolean"
+    },
+    "deleted": {
+      "type": "boolean"
+    },
+    "copiedMenus": {
+      "type": "integer"
+    },
+    "sort": {
+      "type": "integer"
+    },
+    "oldTypeId": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "success"
+  ],
+  "additionalProperties": true
+}

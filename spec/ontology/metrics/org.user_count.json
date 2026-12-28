@@ -1,0 +1,54 @@
+{
+  "metric": "org.user_count",
+  "version": "1.0.0",
+  "display_name": "组织用户总数",
+  "business_definition": "当前租户下全部用户账号总数，按 tenant_id 隔离，包含正常与停用账号",
+  "formula": "count(sys_user where tenant_id = :tenantId and del_flag = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "deptId",
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "User"
+    ],
+    "service": "org.user.query"
+  },
+  "exclusions": [
+    "已逻辑删除用户(del_flag=2)",
+    "其他租户用户"
+  ],
+  "sensitivity": "CONFIDENTIAL",
+  "owner": "org-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "userId": 1,
+            "status": "0"
+          },
+          {
+            "userId": 2,
+            "status": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 2
+      }
+    },
+    {
+      "given": {
+        "rows": []
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

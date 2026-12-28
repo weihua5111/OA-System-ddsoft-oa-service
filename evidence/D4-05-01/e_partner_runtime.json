@@ -1,0 +1,37 @@
+{
+  "task": "D4-05-01",
+  "base": "<OA_AI_BASE>",
+  "measuredAt": "2026-12-26T22:51:12+08:00",
+  "tag": "1226225112",
+  "sections": {
+    "E2E": {
+      "status": "passed"
+    },
+    "E-PARITY": {
+      "status": "passed"
+    },
+    "E-SEC": {
+      "status": "passed"
+    },
+    "E-TRACE": {
+      "status": "passed"
+    },
+    "E-PERF": {
+      "status": "passed"
+    }
+  },
+  "status": "passed",
+  "measurement": "D4-05-01 伙伴域 PARTNER-INFO 真实运行取证：6 个 Action 真实调用（4 读 + 2 L3 写走 HITL 确认重放）、经典 REST 对照、安全边界、Outbox 业务/网关事件与并发读压测冒烟",
+  "cleanup": {
+    "sys_action_hitl": 6,
+    "sys_event_outbox": 8,
+    "sys_action_invocation": 60,
+    "fe_partner_change_log": 3,
+    "fe_partner_admission": 3,
+    "fe_partner": 6,
+    "sys_user_role": 1,
+    "sys_user": 1,
+    "sys_role_menu": 7,
+    "sys_role": 1
+  }
+}

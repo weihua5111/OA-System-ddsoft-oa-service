@@ -48,6 +48,7 @@
     "workai.entry"
   ],
   "events": [],
+  "context_providers": ["agent.os.task.context", "tenant.context"],
   "owner": "ai-platform-team",
   "table": "sys_agent_os_task"
 }

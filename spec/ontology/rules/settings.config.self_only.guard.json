@@ -1,0 +1,69 @@
+{
+  "rule": "settings.config.self_only.guard",
+  "version": "1.0.0",
+  "display_name": "个人设置仅限本人访问守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "subject.userId",
+    "ownerId",
+    "action"
+  ],
+  "condition": "settings.config.list | settings.config.get | settings.config.save invoked",
+  "consequences": [
+    {
+      "require_owner": true
+    }
+  ],
+  "priority": 100,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "userId": 1,
+          "tenantId": "000000"
+        },
+        "action": "settings.config.save",
+        "ownerId": 1
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "userId": 1,
+          "tenantId": "000000"
+        },
+        "action": "settings.config.save",
+        "ownerId": 2
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "userId": 1,
+          "tenantId": "000000"
+        },
+        "action": "settings.config.get",
+        "ownerId": 2
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

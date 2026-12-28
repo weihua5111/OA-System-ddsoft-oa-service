@@ -1,0 +1,56 @@
+suite: portal-carousel-parity
+version: "1.0.0"
+feature: PORTAL-CAROUSEL
+task: PORTAL-CAROUSEL-01
+description: 门户轮播图经典 REST 与管理 Action Mesh 一致性（同一 CarouselActionPort 双轨同源）
+cases:
+  - id: parity-carousel-list
+    classic: "/portal/portal/carousel"
+    sourceApi: "GET /carousel/list"
+    agentAction: carousel.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-carousel-detail
+    classic: "/portal/portal/carousel"
+    sourceApi: "GET /carousel/detail/{id}"
+    agentAction: carousel.detail
+    assert: [object_fields_equal, audit_present]
+  - id: parity-carousel-create
+    classic: "/portal/portal/carousel"
+    sourceApi: "POST /carousel/add"
+    agentAction: carousel.create
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-carousel-update
+    classic: "/portal/portal/carousel"
+    sourceApi: "PUT /carousel/update"
+    agentAction: carousel.update
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-carousel-delete-l4
+    classic: "/portal/portal/carousel"
+    sourceApi: "DELETE /carousel/delete/{id}"
+    agentAction: carousel.delete
+    assert: [object_fields_equal, audit_present, event_present, requires_human_approval, agent_forbidden]
+  - id: parity-carousel-image-add
+    classic: "/portal/portal/carousel"
+    sourceApi: "POST /carousel/image/add"
+    agentAction: carousel.image.add
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-carousel-image-update
+    classic: "/portal/portal/carousel"
+    sourceApi: "PUT /carousel/image/update"
+    agentAction: carousel.image.update
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-carousel-image-delete-l4
+    classic: "/portal/portal/carousel"
+    sourceApi: "DELETE /carousel/image/delete/{id}"
+    agentAction: carousel.image.delete
+    assert: [object_fields_equal, audit_present, event_present, requires_human_approval, agent_forbidden]
+  - id: parity-carousel-image-sort
+    classic: "/portal/portal/carousel"
+    sourceApi: "PUT /carousel/image/sort"
+    agentAction: carousel.image.sort
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-carousel-status-classic-via-update-port
+    classic: "/portal/portal/carousel"
+    sourceApi: "PUT /carousel/status"
+    agentAction: carousel.update
+    assert: [object_fields_equal, audit_present, event_present]

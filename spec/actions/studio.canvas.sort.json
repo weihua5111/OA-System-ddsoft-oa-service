@@ -1,7 +1,7 @@
 {
   "action": "studio.canvas.sort",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "调整设计画布排序",
   "business_definition": "批量调整画布顺序（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_canvas sort order updated by studio.canvas.sort",
-    "emit D3StudioSaved"
+    "emit StudioCanvasSorted"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioCanvasSorted"
   ],
   "audit": {
     "required": true,

@@ -1,0 +1,43 @@
+{
+  "task": "D3-01-01",
+  "featureId": "D3-WORKFLOW-MODEL",
+  "check": "E-BINDING",
+  "status": "passed",
+  "executionKind": "static binding check: spec manifest vs WaCapabilityHandler declarations",
+  "generatedAt": "2026-12-28T11:37:56+08:00",
+  "actions": [
+    {
+      "action": "d30101.save",
+      "manifest": "spec/actions/d30101.save.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "d30101.publish",
+      "manifest": "spec/actions/d30101.publish.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    }
+  ],
+  "orphans": [],
+  "orphanManifests": [],
+  "duplicateHandlers": [],
+  "errors": [],
+  "method": "scripts/ai-native/action_binding_check.py 静态扫描 manifest 与 main 源码中的 WaCapabilityHandler 声明（未执行运行时调用）",
+  "counts": {
+    "actions": 2,
+    "bound": 2,
+    "orphans": 0,
+    "duplicates": 0
+  }
+}

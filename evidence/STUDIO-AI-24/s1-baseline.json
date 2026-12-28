@@ -1,0 +1,129 @@
+{
+  "recordedAt": "2026-12-27T15:16:38.688432+00:00",
+  "sampleCount": 24,
+  "assets": {
+    "chart-category-share-v1.png": {
+      "sha256": "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+      "bytes": 56590
+    },
+    "chart-dept-compare-v1.png": {
+      "sha256": "ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42",
+      "bytes": 44508
+    },
+    "chart-radar-gauge-v1.png": {
+      "sha256": "28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb",
+      "bytes": 69054
+    },
+    "chart-sales-trend-v1.png": {
+      "sha256": "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+      "bytes": 62617
+    },
+    "proto-approval-v1.png": {
+      "sha256": "3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753",
+      "bytes": 32121
+    },
+    "proto-calendar-v1.png": {
+      "sha256": "4c756629f1ab37a9146afc3e2b6ed1b218d24f68c6e56b6d26aaf9d24ddd5e06",
+      "bytes": 45674
+    },
+    "proto-crud-list-v1.png": {
+      "sha256": "aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9",
+      "bytes": 39462
+    },
+    "proto-dashboard-v1.png": {
+      "sha256": "33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783",
+      "bytes": 68657
+    },
+    "proto-detail-v1.png": {
+      "sha256": "582433e6ccd3eadd7264527e3030cb893bbcbf0d17b5fe376c526d0ab1210e56",
+      "bytes": 47502
+    },
+    "proto-form-v1.png": {
+      "sha256": "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+      "bytes": 41318
+    },
+    "proto-kanban-v1.png": {
+      "sha256": "fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904",
+      "bytes": 37719
+    },
+    "proto-login-v1.png": {
+      "sha256": "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+      "bytes": 34269
+    },
+    "proto-report-v1.png": {
+      "sha256": "2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172",
+      "bytes": 52401
+    },
+    "proto-settings-v1.png": {
+      "sha256": "aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43",
+      "bytes": 31106
+    },
+    "proto-tree-table-v1.png": {
+      "sha256": "e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff",
+      "bytes": 36106
+    },
+    "proto-workbench-v1.png": {
+      "sha256": "18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0",
+      "bytes": 53915
+    },
+    "url-antd-table-v1.png": {
+      "sha256": "2d5d2067661788becb0ccf2ab85177bb90e75e48a51a5e66ebb40b7a585df341",
+      "bytes": 87447
+    },
+    "url-bootstrap-dashboard-v1.png": {
+      "sha256": "47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030",
+      "bytes": 65341
+    },
+    "url-echarts-examples-v1.png": {
+      "sha256": "979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d",
+      "bytes": 329379
+    },
+    "url-element-plus-calendar-v1.png": {
+      "sha256": "296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96",
+      "bytes": 119561
+    },
+    "url-element-plus-form-v1.png": {
+      "sha256": "08be5964ec65239055223f59651ae367173ef3871506ccb03fdf636d0c5feeec",
+      "bytes": 143165
+    },
+    "url-httpbin-form-post-v1.png": {
+      "sha256": "aa9d2e5a0b101fcf987e6963efb826ba072dbbe638acbe729b8e686e73820bba",
+      "bytes": 18718
+    },
+    "url-mdn-form-reference-v1.png": {
+      "sha256": "5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428",
+      "bytes": 200896
+    },
+    "url-playwright-docs-intro-v1.png": {
+      "sha256": "067734e6591dc39938de7764c93b0a00d912238253ee1c9236a9b0e2845c61a7",
+      "bytes": 108547
+    }
+  },
+  "samplesSha256": "44b9f90faa59b743c5df6f66b97e67bd7c73ac57ab6abee9e92e333b3f233ad1",
+  "sampleIds": [
+    "proto-login",
+    "proto-workbench",
+    "proto-dashboard",
+    "proto-crud-list",
+    "proto-tree-table",
+    "proto-detail",
+    "proto-form",
+    "proto-approval",
+    "proto-calendar",
+    "proto-kanban",
+    "proto-report",
+    "proto-settings",
+    "chart-sales-trend",
+    "chart-dept-compare",
+    "chart-category-share",
+    "chart-radar-gauge",
+    "url-httpbin-form-post",
+    "url-mdn-form-reference",
+    "url-playwright-docs-intro",
+    "url-antd-table",
+    "url-element-plus-form",
+    "url-element-plus-calendar",
+    "url-echarts-examples",
+    "url-bootstrap-dashboard"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "uiSchemaId": "workflow-runtime",
+  "version": "1.0.0",
+  "featureId": "WORKFLOW-RUNTIME",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/workflow/workflow/task",
+    "component": "src/views/_business/workflow/workflow/task/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "workflow.todo.list",
+      "columns": ["id", "instName", "definitionName", "businessKey", "stepName", "currentAssignee", "createTime"],
+      "tab": "todo"
+    },
+    {
+      "type": "DataTable",
+      "source": "workflow.done.list",
+      "columns": ["id", "instName", "definitionName", "businessKey", "stepName", "createTime"],
+      "tab": "done"
+    },
+    {
+      "type": "DataTable",
+      "source": "workflow.initiated.list",
+      "columns": ["id", "instName", "definitionName", "businessKey", "status", "stepName", "createTime"],
+      "tab": "myApply"
+    },
+    {
+      "type": "Detail",
+      "source": "workflow.inst.detail",
+      "actions": [
+        "workflow.task.approve",
+        "workflow.task.reject",
+        "workflow.task.transfer",
+        "workflow.instance.withdraw"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "workflow.instance.start",
+        "workflow.task.approve",
+        "workflow.task.reject",
+        "workflow.task.transfer",
+        "workflow.instance.withdraw",
+        "workflow.ai.step"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": ["confirm", "cancel"],
+      "actions": [
+        "workflow.task.approve",
+        "workflow.task.reject",
+        "workflow.task.transfer",
+        "workflow.instance.withdraw"
+      ],
+      "riskLevels": ["L3"],
+      "note": "L3 审批/驳回/转办/撤回动作必须人工确认与审批后执行，确认结果写入审计与事件"
+    }
+  ],
+  "bindings": {
+    "todo": "workflow.todo.list",
+    "done": "workflow.done.list",
+    "initiated": "workflow.initiated.list",
+    "detail": "workflow.inst.detail",
+    "start": "workflow.instance.start",
+    "approve": "workflow.task.approve",
+    "reject": "workflow.task.reject",
+    "transfer": "workflow.task.transfer",
+    "withdraw": "workflow.instance.withdraw",
+    "aiStep": "workflow.ai.step",
+    "fallback": "/workflow/workflow/task"
+  }
+}

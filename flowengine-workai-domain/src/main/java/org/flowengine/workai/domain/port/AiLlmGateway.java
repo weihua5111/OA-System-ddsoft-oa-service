@@ -41,6 +41,24 @@ public interface AiLlmGateway {
     record ToolSpec(String name, String description, String parametersJson) {
     }
 
+    /**
+     * 20261227-chenweihua：对话调用可选参数（结构化输出 / 单次超时）。
+     * 缺省 responseFormat=text（不发送 response_format，保持既有请求体不变）。
+     */
+    record StreamOptions(String responseFormat, String responseSchemaJson, Long timeoutMs) {
+        public static final StreamOptions DEFAULT = new StreamOptions(null, null, null);
+
+        public StreamOptions {
+            responseFormat = responseFormat == null || responseFormat.isBlank()
+                    ? "text" : responseFormat.trim().toLowerCase(java.util.Locale.ROOT);
+            responseSchemaJson = responseSchemaJson == null || responseSchemaJson.isBlank()
+                    ? null : responseSchemaJson.trim();
+            if (timeoutMs != null && timeoutMs <= 0) {
+                timeoutMs = null;
+            }
+        }
+    }
+
     record Usage(int promptTokens, int completionTokens) {
     }
 
@@ -54,6 +72,15 @@ public interface AiLlmGateway {
      */
     StreamResult stream(ModelConnection connection, List<ChatMessage> messages, List<ToolSpec> tools,
                         int maxTokens, double temperature, WaStreamListener listener);
+
+    /**
+     * 20261227-chenweihua：带可选参数（responseFormat / responseSchema / timeoutMs）的流式调用。
+     * 默认委托旧签名保持对既有实现与测试桩的兼容；真实网关实现覆写本方法。
+     */
+    default StreamResult stream(ModelConnection connection, List<ChatMessage> messages, List<ToolSpec> tools,
+                                int maxTokens, double temperature, StreamOptions options, WaStreamListener listener) {
+        return stream(connection, messages, tools, maxTokens, temperature, listener);
+    }
 
     /** 文本向量化；模型未配置或上游不支持时返回空列表 */
     List<List<Float>> embed(ModelConnection connection, List<String> inputs);

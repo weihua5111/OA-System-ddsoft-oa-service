@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """OA 六模块 AI 原生写入分级开放与兜底演练（20261227-chenweihua，v5 9.5 G0～G2，任务 -06）。
 
-对真实 Spring Boot 实例（OA_AI_BASE，默认 http://127.0.0.1:8084）执行：
+对真实 Spring Boot 实例（地址由 --base 或环境变量 OA_AI_BASE 指定）执行：
   1) G0 只读：只读 Action 放行、写 Action（含 dryRun）拒绝 ACTION_AI_STAGE_BLOCKED，经典 REST 正常；
   2) G1 草稿：只读放行、写 Action 仅 dryRun 预演（DRY_RUN）、非预演写拒绝，经典 REST 正常；
   3) G2 确认型写入：读/写/确认单 HITL 批准后执行成功（随后清理测试数据）；
@@ -28,8 +28,9 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "evidence"
 sys.path.insert(0, str(ROOT / "scripts" / "ai-native"))
 
-BASE = os.environ.get("OA_AI_BASE", "http://127.0.0.1:8084").rstrip("/")
-os.environ.setdefault("OA_AI_BASE", BASE)
+from runtime_base import EVIDENCE_BASE_LABEL, resolve_base  # noqa: E402
+
+BASE = (os.environ.get("OA_AI_BASE") or "").rstrip("/")
 import e2e_im_ai_native as im  # noqa: E402
 import e2e_oa_modules_ai_native as e2e  # noqa: E402
 
@@ -687,7 +688,7 @@ def run_shadow(token, key: str, ctx: dict) -> dict:
         "task": mod["task"],
         "module": key,
         "feature": mod["feature"],
-        "base": BASE,
+        "base": EVIDENCE_BASE_LABEL,
         "action": action,
         "classic": mod["classicWriteDesc"],
         "fieldsCompared": fields,
@@ -747,7 +748,7 @@ def run_module(token, key: str, ctx: dict) -> tuple[dict, dict, dict]:
         "module": key,
         "feature": mod["feature"],
         "name": mod["name"],
-        "base": BASE,
+        "base": EVIDENCE_BASE_LABEL,
         "verifiedAt": now_iso(),
         "rollbackWindowSeconds": rollback_window,
         "drillDurationSeconds": elapsed,
@@ -765,7 +766,7 @@ def run_module(token, key: str, ctx: dict) -> tuple[dict, dict, dict]:
         },
         "status": "passed" if (all(s["passed"] for s in scenarios) and rolled_back) else "failed",
         "note": ("通过运行时端点 POST /action/ai-native/governance 依次切换 G0/G1/G2/灰度/一键关闭并 reset 回默认值；"
-                 "被测实例 %s；与经典 REST 共用同一数据库，测试数据按模块清理" % BASE),
+                 "被测实例 %s；与经典 REST 共用同一数据库，测试数据按模块清理" % EVIDENCE_BASE_LABEL),
     }
     gate = {
         "task": mod["task"],
@@ -788,7 +789,13 @@ def run_module(token, key: str, ctx: dict) -> tuple[dict, dict, dict]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("modules", nargs="*")
+    parser.add_argument("--base", default=None, help="被测后端地址（缺省读环境变量 OA_AI_BASE）")
     args = parser.parse_args(argv)
+    global BASE
+    BASE = resolve_base(args.base)
+    os.environ["OA_AI_BASE"] = BASE
+    im.BASE = BASE
+    e2e.BASE = BASE
     keys = [k for k in args.modules if k in MODULES] or MODULE_ORDER
     token = im.login()
     if not token:

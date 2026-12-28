@@ -1,0 +1,77 @@
+{
+  "task": "PORTAL-CAROUSEL-01",
+  "check": "E-TRACE",
+  "feature": "PORTAL-CAROUSEL",
+  "status": "passed",
+  "outboxTable": "ai_outbox_event",
+  "gatewayOutboxTable": "sys_event_outbox",
+  "events": [
+    "CarouselCreated",
+    "CarouselUpdated",
+    "CarouselDeleted",
+    "CarouselImageAdded",
+    "CarouselImageUpdated",
+    "CarouselImageDeleted",
+    "CarouselImageSorted"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId",
+    "body"
+  ],
+  "eventAggregateMap": {
+    "CarouselCreated": "Carousel",
+    "CarouselUpdated": "Carousel",
+    "CarouselDeleted": "Carousel",
+    "CarouselImageAdded": "CarouselImage",
+    "CarouselImageUpdated": "CarouselImage",
+    "CarouselImageDeleted": "CarouselImage",
+    "CarouselImageSorted": "Carousel"
+  },
+  "actionEventMap": {
+    "carousel.create": "CarouselCreated",
+    "carousel.update": "CarouselUpdated",
+    "carousel.delete": "CarouselDeleted",
+    "carousel.image.add": "CarouselImageAdded",
+    "carousel.image.update": "CarouselImageUpdated",
+    "carousel.image.delete": "CarouselImageDeleted",
+    "carousel.image.sort": "CarouselImageSorted"
+  },
+  "implementation": {
+    "port": "flowengine-carousel-application/src/main/java/org/flowengine/application/carousel/port/CarouselActionPort.java",
+    "service": "flowengine-server/src/main/java/org/flowengine/web/service/CarouselActionService.java",
+    "extension": "flowengine-server/src/main/java/org/flowengine/web/service/CarouselActionExtension.java",
+    "controller": "flowengine-carousel-api/src/main/java/org/flowengine/web/carousel/CarouselController.java",
+    "transactionAnnotation": "@Transactional(rollbackFor = Exception.class) on all 8 write methods (create/update/delete/updateStatus/addImage/updateImage/deleteImage/sortImages)",
+    "outboxAppend": "appendOutbox(...) calls AiEventOutbox.append(new OutboxMessage(eventId, eventType, aggregateType, aggregateId, tenantId, partitionKey=aggregateId, json)) in the same transaction; body carries EventEnvelope",
+    "failClosed": "throws ServiceException [CAROUSEL_OUTBOX_UNAVAILABLE] when AiEventOutbox is not wired",
+    "dualOutboxNote": "Action Gateway additionally publishes manifest events to sys_event_outbox (EventBackboneActionPort) after executor success; domain service writes ai_outbox_event transactionally. Both are stated on purpose and not hidden."
+  },
+  "dbVerification": {
+    "method": "psql read-only information_schema + count(*) on 127.0.0.1:5432/postgres",
+    "table": "ai_outbox_event",
+    "exists": true,
+    "columns": [
+      "id", "event_id", "event_type", "aggregate_type", "aggregate_id",
+      "tenant_id", "partition_key", "payload", "status", "retry_count",
+      "last_error", "created_at", "published_at"
+    ],
+    "existingRows": 844
+  },
+  "compilation": {
+    "mvnCarouselModules": "mvn -f D:/dev/ddsoft-oa-service/pom.xml -q -pl flowengine-carousel-application,flowengine-carousel-api -DskipTests -o compile -> EXIT 0 (evidence/BE-CAROUSEL/mvn_compile_carousel.log)",
+    "javacServerFiles": "javac @evidence/BE-CAROUSEL/javac_server.args (ActionExecutorExtension.java + CarouselActionService.java + CarouselActionExtension.java) -> JAVAC_EXIT=0"
+  },
+  "measurement": "静态代码核对 + 离线编译（mvn 轮播图模块 + 定向 javac server 两个新类）+ PostgreSQL 只读表结构与行数核查；8083 未监听，未执行运行时写库/Outbox 抽样",
+  "skipped": [
+    {
+      "check": "runtime_outbox_sample",
+      "reason": "backend 8083 not listening; no live service startup in this session"
+    }
+  ],
+  "verifiedAt": "2026-12-28T00:40:37+08:00"
+}

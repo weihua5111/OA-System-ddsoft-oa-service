@@ -14,6 +14,105 @@
       ]
     },
     {
+      "action": "app.classify.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "app.classify.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "app.classify.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
+      "action": "app.create",
+      "candidate": "task.create",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.create",
+        "meeting.create",
+        "d9-payment-governance.create"
+      ]
+    },
+    {
+      "action": "app.delete",
+      "candidate": "task.delete",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "okr.delete",
+        "file.delete",
+        "studio.template.delete"
+      ]
+    },
+    {
+      "action": "app.detail",
+      "candidate": "task.detail",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.detail",
+        "okr.detail",
+        "meeting.detail"
+      ]
+    },
+    {
+      "action": "app.list",
+      "candidate": "task.list",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.list",
+        "meeting.list",
+        "file.list"
+      ]
+    },
+    {
+      "action": "app.status",
+      "candidate": "task.status.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "platform.tenant.status",
+        "platform.package.status",
+        "org.user.status"
+      ]
+    },
+    {
+      "action": "app.update",
+      "candidate": "task.update",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.update",
+        "okr.update",
+        "task.status.update"
+      ]
+    },
+    {
       "action": "asset.category.list",
       "candidate": "asset.category.list",
       "confidence": 1.0,
@@ -305,6 +404,17 @@
       ]
     },
     {
+      "action": "calendar.event.delete",
+      "candidate": "calendar.event.list",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "calendar.event.create",
+        "task.delete",
+        "studio.template.delete"
+      ]
+    },
+    {
       "action": "calendar.event.list",
       "candidate": "calendar.event.list",
       "confidence": 1.0,
@@ -316,11 +426,117 @@
       ]
     },
     {
+      "action": "calendar.event.update",
+      "candidate": "calendar.event.list",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "calendar.event.create",
+        "task.update",
+        "task.status.update"
+      ]
+    },
+    {
       "action": "capability.roster",
       "candidate": "capability.roster",
       "confidence": 1.0,
       "ambiguous": false,
       "alternatives": []
+    },
+    {
+      "action": "carousel.create",
+      "candidate": "task.create",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.create",
+        "meeting.create",
+        "d9-payment-governance.create"
+      ]
+    },
+    {
+      "action": "carousel.delete",
+      "candidate": "task.delete",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "okr.delete",
+        "file.delete",
+        "studio.template.delete"
+      ]
+    },
+    {
+      "action": "carousel.detail",
+      "candidate": "task.detail",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.detail",
+        "okr.detail",
+        "meeting.detail"
+      ]
+    },
+    {
+      "action": "carousel.image.add",
+      "candidate": "task.member.add",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.comment.add",
+        "task.checklist.add",
+        "studio.comment.add"
+      ]
+    },
+    {
+      "action": "carousel.image.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "carousel.image.sort",
+      "candidate": "studio.canvas.sort",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "carousel.image.update",
+      "candidate": "task.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.status.update",
+        "studio.project.update",
+        "studio.page.update"
+      ]
+    },
+    {
+      "action": "carousel.list",
+      "candidate": "task.list",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.list",
+        "meeting.list",
+        "file.list"
+      ]
+    },
+    {
+      "action": "carousel.update",
+      "candidate": "task.update",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "project.update",
+        "okr.update",
+        "task.status.update"
+      ]
     },
     {
       "action": "collab.task.assign",
@@ -1639,6 +1855,50 @@
       ]
     },
     {
+      "action": "dataquery.config.detail",
+      "candidate": "workflow.inst.detail",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.detail",
+        "studio.release.detail",
+        "studio.project.detail"
+      ]
+    },
+    {
+      "action": "dataquery.config.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "dataquery.config.status",
+      "candidate": "task.status.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "platform.tenant.status",
+        "platform.package.status",
+        "org.user.status"
+      ]
+    },
+    {
+      "action": "dataquery.query.run",
+      "candidate": "platform.tenant.query",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.query",
+        "org.tree.query",
+        "org.role.query"
+      ]
+    },
+    {
       "action": "eval.case.run",
       "candidate": "eval.case.run",
       "confidence": 1.0,
@@ -1857,6 +2117,37 @@
       ]
     },
     {
+      "action": "helpdocs.config.get",
+      "candidate": "studio.view.get",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "platform.quota.get"
+      ]
+    },
+    {
+      "action": "helpdocs.config.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
+      "action": "helpdocs.doc.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
       "action": "hr.attendance.list",
       "candidate": "hr.attendance.list",
       "confidence": 1.0,
@@ -1901,12 +2192,282 @@
       ]
     },
     {
+      "action": "im.ai.audit.list",
+      "candidate": "studio.ai.draft.list",
+      "confidence": 0.5,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.initiated.list",
+        "workflow.done.list"
+      ]
+    },
+    {
+      "action": "im.conversation.context",
+      "candidate": "personal.memory.context",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.conversation.summary",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "d50501.report.summary"
+      ]
+    },
+    {
+      "action": "im.digest.check",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": [
+        "d8.qa.duplicate.check"
+      ]
+    },
+    {
+      "action": "im.digest.generate",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "im.digest.history",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "im.digest.sub.get",
+      "candidate": "studio.view.get",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "platform.quota.get",
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.digest.sub.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.preference.user.save"
+      ]
+    },
+    {
+      "action": "im.faq.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "im.faq.draft",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "d8.qa.draft",
+        "d8.knowledge.draft",
+        "d8.content.draft"
+      ]
+    },
+    {
+      "action": "im.faq.hit",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "im.faq.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "im.faq.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
       "action": "im.message.send",
       "candidate": "im.message.send",
       "confidence": 1.0,
       "ambiguous": false,
       "alternatives": [
         "notice.send"
+      ]
+    },
+    {
+      "action": "im.message.sensitive.check",
+      "candidate": "im.message.send",
+      "confidence": 0.5,
+      "ambiguous": false,
+      "alternatives": [
+        "d8.qa.duplicate.check"
+      ]
+    },
+    {
+      "action": "im.message.todo.extract",
+      "candidate": "im.message.send",
+      "confidence": 0.5,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "im.monitoring.add",
+      "candidate": "task.member.add",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.comment.add",
+        "task.checklist.add",
+        "studio.comment.add"
+      ]
+    },
+    {
+      "action": "im.monitoring.remove",
+      "candidate": "im.message.send",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "im.reply.draft",
+      "candidate": "meeting.participant.reply",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send",
+        "d8.qa.draft",
+        "d8.knowledge.draft"
+      ]
+    },
+    {
+      "action": "im.reply.recommend",
+      "candidate": "meeting.participant.reply",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.takeover.rule.delete",
+      "candidate": "task.delete",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.token.collection.delete",
+        "studio.template.delete",
+        "studio.component.delete"
+      ]
+    },
+    {
+      "action": "im.takeover.rule.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "im.takeover.rule.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.preference.user.save"
+      ]
+    },
+    {
+      "action": "im.todo.complete",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.complete",
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.todo.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "im.todo.persist",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.todo.remove",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.todo.schedule",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "im.unread.aggregate",
+      "candidate": "notice.unread.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "im.message.send"
       ]
     },
     {
@@ -1951,6 +2512,50 @@
         "info.article.list",
         "info.article.detail",
         "info.article.create"
+      ]
+    },
+    {
+      "action": "infoportal.article.detail",
+      "candidate": "info.article.detail",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.inst.detail",
+        "task.detail",
+        "studio.release.detail"
+      ]
+    },
+    {
+      "action": "infoportal.article.list",
+      "candidate": "info.article.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.initiated.list",
+        "workflow.done.list"
+      ]
+    },
+    {
+      "action": "infoportal.article.publish",
+      "candidate": "notice.publish",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "info.article.update",
+        "info.article.list",
+        "info.article.detail"
+      ]
+    },
+    {
+      "action": "infoportal.article.update",
+      "candidate": "info.article.update",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "task.update",
+        "task.status.update",
+        "studio.project.update"
       ]
     },
     {
@@ -2029,6 +2634,93 @@
         "meeting.list",
         "meeting.detail"
       ]
+    },
+    {
+      "action": "menu.node.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "menu.node.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "menu.node.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
+      "action": "menu.node.sort",
+      "candidate": "studio.canvas.sort",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "menu.type.copy",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "menu.type.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "menu.type.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "menu.type.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
+      "action": "menu.type.set-default",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
     },
     {
       "action": "model.route",
@@ -2895,6 +3587,37 @@
       ]
     },
     {
+      "action": "settings.config.get",
+      "candidate": "studio.view.get",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "platform.quota.get"
+      ]
+    },
+    {
+      "action": "settings.config.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "settings.config.save",
+      "candidate": "workbench.layout.save",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
       "action": "skill.resolve",
       "candidate": "skill.resolve",
       "confidence": 1.0,
@@ -2945,6 +3668,105 @@
         "studio.ai.draft.list",
         "studio.ai.draft.detail",
         "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.generation.cancel",
+      "candidate": "studio.ai.draft.rollback",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.generation.detail",
+      "candidate": "studio.ai.draft.detail",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.detail",
+        "studio.project.detail",
+        "studio.page.detail"
+      ]
+    },
+    {
+      "action": "studio.ai.generation.list",
+      "candidate": "studio.ai.draft.list",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.token.collection.list"
+      ]
+    },
+    {
+      "action": "studio.ai.session.detail",
+      "candidate": "studio.ai.draft.detail",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.detail",
+        "studio.project.detail",
+        "studio.page.detail"
+      ]
+    },
+    {
+      "action": "studio.ai.session.list",
+      "candidate": "studio.ai.draft.list",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.token.collection.list"
+      ]
+    },
+    {
+      "action": "studio.ai.session.reset",
+      "candidate": "studio.ai.draft.rollback",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.url.clone",
+      "candidate": "studio.ai.draft.rollback",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.url.run.cancel",
+      "candidate": "studio.ai.draft.rollback",
+      "confidence": 0.4,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.url.run.detail",
+      "candidate": "studio.ai.draft.detail",
+      "confidence": 0.6,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.detail",
+        "studio.project.detail",
+        "studio.page.detail"
       ]
     },
     {
@@ -3165,6 +3987,17 @@
         "studio.project.update",
         "studio.page.update",
         "studio.component.list"
+      ]
+    },
+    {
+      "action": "studio.data.source.resolve",
+      "candidate": "studio.view.save",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.view.get",
+        "studio.version.restore",
+        "studio.version.list"
       ]
     },
     {

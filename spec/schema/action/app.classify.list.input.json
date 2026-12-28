@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "tree": { "type": "boolean", "description": "是否按 parentId 组装树形结构，默认 true" }
+  },
+  "required": [],
+  "additionalProperties": false
+}

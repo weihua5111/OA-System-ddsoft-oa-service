@@ -1,0 +1,93 @@
+{
+  "uiSchemaId": "d2-im-ai-workspace",
+  "version": "1.0.0",
+  "featureId": "D2-IM-AI-WORKSPACE",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "ImAiTodo",
+    "metrics": ["im.ai.todo.count", "im.ai.faq.hit_count", "im.ai.digest.count"],
+    "terms": ["im_ai_todo", "im_ai_faq", "im_ai_digest"]
+  },
+  "fallback": {
+    "classicRoute": "/wecom",
+    "component": "src/views/wecom/components/wecom-chat.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "im.unread.aggregate",
+        "im.todo.list",
+        "im.digest.generate",
+        "im.digest.sub.get",
+        "im.digest.history",
+        "im.takeover.rule.list",
+        "im.ai.audit.list",
+        "im.faq.list",
+        "im.reply.recommend",
+        "im.faq.draft",
+        "im.faq.hit",
+        "im.digest.check"
+      ]
+    },
+    {
+      "type": "Table",
+      "source": "im.todo.list",
+      "columns": ["content", "status", "sessionName", "createdAt"]
+    },
+    {
+      "type": "Table",
+      "source": "im.faq.list",
+      "columns": ["question", "category", "hitCount", "enabled"]
+    },
+    {
+      "type": "Table",
+      "source": "im.reply.recommend",
+      "columns": ["type", "title", "answer", "score"]
+    },
+    {
+      "type": "ConfirmCard",
+      "risk": "L2",
+      "actions": [
+        "im.todo.persist",
+        "im.todo.complete",
+        "im.todo.remove",
+        "im.todo.schedule",
+        "im.digest.sub.save",
+        "im.takeover.rule.save",
+        "im.takeover.rule.delete",
+        "im.faq.save",
+        "im.faq.delete"
+      ]
+    },
+    {
+      "type": "TaskCard",
+      "source": "im.digest.generate",
+      "fallbackRoute": "/wecom"
+    }
+  ],
+  "bindings": {
+    "unreadAggregate": "im.unread.aggregate",
+    "todoList": "im.todo.list",
+    "digestGenerate": "im.digest.generate",
+    "digestSubGet": "im.digest.sub.get",
+    "digestHistory": "im.digest.history",
+    "takeoverRuleList": "im.takeover.rule.list",
+    "aiAuditList": "im.ai.audit.list",
+    "faqList": "im.faq.list",
+    "replyRecommend": "im.reply.recommend",
+    "faqDraft": "im.faq.draft",
+    "faqHit": "im.faq.hit",
+    "digestCheck": "im.digest.check",
+    "todoPersist": "im.todo.persist",
+    "todoComplete": "im.todo.complete",
+    "todoRemove": "im.todo.remove",
+    "todoSchedule": "im.todo.schedule",
+    "digestSubSave": "im.digest.sub.save",
+    "takeoverRuleSave": "im.takeover.rule.save",
+    "takeoverRuleDelete": "im.takeover.rule.delete",
+    "faqSave": "im.faq.save",
+    "faqDelete": "im.faq.delete",
+    "fallback": "/wecom"
+  }
+}

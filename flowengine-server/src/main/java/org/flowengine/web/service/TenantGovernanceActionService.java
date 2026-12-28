@@ -345,9 +345,10 @@ public class TenantGovernanceActionService implements TenantGovernanceActionPort
 
     private void appendOutbox(String eventType, String aggregateType, String aggregateId, Operator op,
                               String partitionKey, Map<String, Object> data) {
-        AiEventOutbox outbox = outboxProvider.getIfAvailable();
+        AiEventOutbox outbox = outboxProvider == null ? null : outboxProvider.getIfAvailable();
         if (outbox == null) {
-            return;
+            // 20261228 修复：与 CAROUSEL/APP_ADMIN/SETTINGS 同口径 fail-closed，Outbox 缺失时拒绝写操作，避免事件静默丢失
+            throw new ServiceException("[TENANT_OUTBOX_UNAVAILABLE] Outbox 未装配，写操作拒绝提交");
         }
         String eventId = UUID.randomUUID().toString();
         String eventTenantId = data.get("tenantId") instanceof String targetTenant && !targetTenant.isBlank()

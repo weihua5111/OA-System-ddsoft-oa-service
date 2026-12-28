@@ -27,7 +27,23 @@
     },
     "requestKey": {
       "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "description": "实例标题"
+    },
+    "nodesJson": {
+      "type": "string",
+      "description": "流程节点 JSON"
+    },
+    "flowSvgXml": {
+      "type": "string",
+      "description": "流程图 SVG XML"
+    },
+    "printJson": {
+      "type": "string",
+      "description": "打印模板 JSON"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

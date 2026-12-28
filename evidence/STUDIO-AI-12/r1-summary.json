@@ -1,0 +1,216 @@
+{
+  "task": "STUDIO-AI-12-R1",
+  "parentTask": "STUDIO-AI-12",
+  "title": "补齐 STUDIO-AI-12 首轮交付的 apply 阶段运行期持久化缺口",
+  "status": "passed_with_notes",
+  "statusNote": "R1 三项目标（PAGE_PATCH dataSources 持久化、页面级/节点级 events→studio_event、variables→studio_variable、NEW_PAGE/NEW_PROJECT 逐页写入）全部实现并通过定向测试 85/85、spec_lint PASS、四模块全量 application 531/531 全绿；四模块全量 api 仅既有 StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission 高负载偶发失败，隔离重跑 7/7 与 api 全量重跑 70/70 通过；未做真实数据库事务回滚实测等边界见 limitations。",
+  "date": "2026-12-27",
+  "worker": "STUDIO-AI-12-R1 worker（chenweihua）",
+  "scope": [
+    "PAGE_PATCH apply：生成的页面级 dataSources 合并进页面文档 content 顶层 dataSources；页面级/节点级 events 经 StudioEventApplicationService.batchSaveOwned 写 studio_event；variables 经 StudioVariableApplicationService.batchSaveOwned 写 studio_variable",
+    "NEW_PAGE / NEW_PROJECT apply：逐页把 dataSources 写入 content（既有行为），拿到 pageId 后逐页把 events/variables 写入运行期表；导航事件（DraftNavigationEvent）保持既有行为",
+    "一致性与事务：与既有 apply 同一 @Transactional(rollbackFor = Exception.class)；空/缺字段 no-op；不新增表/迁移、不把 events/variables 写进 content",
+    "兼容：草稿 previewJson/resultJson 结构不变；apply 返回体保留既有键并补充 appliedDataSources/appliedEvents/appliedVariables 计数；既有 AI-12 契约语义未放宽",
+    "测试：新增 StudioAiApplyPersistenceTest（9 用例 @Tag(\"local\")）+ 更新既有目标草稿测试依赖注入与断言；定向/四模块全量/spec_lint 门禁复跑落盘"
+  ],
+  "rectificationItems": [
+    {
+      "id": "R1-1",
+      "gap": "PAGE_PATCH（applyOwned）未把页面级 dataSources 持久化到页面文档 content",
+      "result": "DONE",
+      "implementation": "applyOwned 既有页面分支：先 patchOwned 合并节点（NodePatchApplier 保留顶层字段），当草稿预览存在页面级 dataSources 时再 selectOwned 读取最新 content 并经既有 StudioPageApplicationService.updateOwned 写入合并后的文档顶层 dataSources（按 id 合并：既有项保留、同 id 以生成项覆盖、其它顶层字段原样保留）；StudioPageContentSanitizer.stripRuntimeEvents 只剥离 events/variables，保留 dataSources。仅存在生成数据源时追加这一次写，旧草稿（无协议字段）仍为单次 patchOwned 与 revision+1。",
+      "tests": [
+        "StudioAiApplyPersistenceTest.pagePatchApplyMergesDataSourcesIntoContentAndPersistsEventsVariables",
+        "StudioAiApplyPersistenceTest.pagePatchApplyWithoutProtocolFieldsKeepsSinglePatchAndNeverCallsRuntimeServices"
+      ]
+    },
+    {
+      "id": "R1-2",
+      "gap": "生成的事件（页面级+节点级）未写入运行期表 studio_event",
+      "result": "DONE",
+      "implementation": "新增 GeneratedRuntimeDataMapper.toEventUpserts：复用既有 UiDocumentDomainMapper 口径（页面事件 scope=page/nodeId=''，节点事件 scope=component/nodeId=节点 id；triggerParam 文本化；actions 序列化为 JSON 文本；enabled boolean→'1'/'0'；sortNo 按页面事件在前、节点事件在后顺序）；applyOwned 与 applyPreviewPages 均经 StudioEventApplicationService.batchSaveOwned(tenantId,userId,admin, StudioEventBatchRequest{projectId,pageId,upserts}) 写入；空列表不调用。",
+      "tests": [
+        "StudioAiApplyPersistenceTest.pagePatchApplyMergesDataSourcesIntoContentAndPersistsEventsVariables",
+        "StudioAiApplyPersistenceTest.newProjectApplyPersistsPerPageEventsVariablesAndDataSourcesKeepingNavigationEvents",
+        "StudioAiApplyPersistenceTest.newPageApplyPersistsEventsAndVariablesForSinglePage"
+      ]
+    },
+    {
+      "id": "R1-3",
+      "gap": "生成的 variables 未写入运行期表 studio_variable",
+      "result": "DONE",
+      "implementation": "GeneratedRuntimeDataMapper.toVariableUpserts：复用 UiDocumentDomainMapper.documentVariablesToStudioRecords（scope global→global、page/local→page；value 取 defaultValue 文本，boolean 写 'true'/'false'、数值按 JS 数字文本；valueType 取变量 type）；经 StudioVariableApplicationService.batchSaveOwned(tenantId,userId,admin, StudioVariableBatchRequest{projectId,pageId,upserts}) 写入；空列表不调用。",
+      "tests": [
+        "StudioAiApplyPersistenceTest.pagePatchApplyMergesDataSourcesIntoContentAndPersistsEventsVariables",
+        "StudioAiApplyPersistenceTest.newProjectApplyPersistsPerPageEventsVariablesAndDataSourcesKeepingNavigationEvents"
+      ]
+    },
+    {
+      "id": "R1-4",
+      "gap": "NEW_PAGE / NEW_PROJECT 多页各自 events/variables 未落运行期表",
+      "result": "DONE",
+      "implementation": "applyPreviewPages 逐页建页/更新 content（含 dataSources）拿到 pageId 后，调用 saveRuntimeData 逐页写入该页事件（页面级 page.data().events() + 节点级 page.nodes()[].events）与变量；页面跳转事件仍由 saveNavigationEvents 经 batchSaveOwned 写入（不回归，测试验证同页三轮事件请求：list 协议事件、detail 协议事件、list 导航事件）。",
+      "tests": [
+        "StudioAiApplyPersistenceTest.newProjectApplyPersistsPerPageEventsVariablesAndDataSourcesKeepingNavigationEvents",
+        "StudioAiApplyPersistenceTest.newPageApplyPersistsEventsAndVariablesForSinglePage",
+        "StudioAiTargetDraftApplicationServiceTest.applyNewProjectCreatesProjectPagesSnapshotsAndNavigationEvents",
+        "StudioAiTargetDraftApplicationServiceTest.applyNewPageCreatesPageUnderExistingProject"
+      ]
+    },
+    {
+      "id": "R1-5",
+      "gap": "一致性与事务、no-op、依赖注入兼容",
+      "result": "DONE",
+      "implementation": "全部运行期持久化与既有 apply 同一 @Transactional(rollbackFor = Exception.class) 事务；写入前完成映射与依赖装配校验（事件/变量服务未装配、事件形状损坏均在任何写之前抛出）；空/缺字段 no-op 不调用服务；StudioAiDraftApplicationService 以 @Autowired(required=false) 字段注入 StudioVariableApplicationService（与既有 project/event 相同模式），4 参构造签名不变；bindTargetDependencies 扩为 3 参并同步测试。",
+      "tests": [
+        "StudioAiApplyPersistenceTest.pagePatchApplyFailsWhenEventPersistenceFailsAndNeverMarksDraftApplied",
+        "StudioAiApplyPersistenceTest.pagePatchApplyCasFailurePropagatesAfterDataSourcesWriteSoTransactionRollsBack",
+        "StudioAiApplyPersistenceTest.pagePatchApplyRejectsMissingRuntimeServicesOrMalformedEventsBeforeAnyWrite",
+        "StudioAiApplyPersistenceTest.newProjectApplyRejectsMissingVariableServiceBeforeAnyWrite",
+        "StudioAiApplyPersistenceTest.applyMethodsDeclareTransactionalRollbackForAllExceptions"
+      ]
+    },
+    {
+      "id": "R1-6",
+      "gap": "既有测试构造器/依赖注入变化与证据更新",
+      "result": "DONE",
+      "implementation": "StudioAiTargetDraftApplicationServiceTest 更新 bindTargetDependencies 为 3 参并补充 variableService mock/never 断言；其余既有测试（StudioAiDraftApplicationServiceTest / StudioAiDraftProtocolTest / StudioAiCatalogIntegrationTest / StudioS6PerformanceFaultTest）4 参构造签名不变零改动全绿；新增 r1 日志与 r1-summary.json，并更新 summary.json 的 status/limitations/notCompleted/rectification。",
+      "tests": [
+        "StudioAiDraftApplicationServiceTest",
+        "StudioAiTargetDraftApplicationServiceTest",
+        "StudioAiDraftProtocolTest"
+      ]
+    }
+  ],
+  "filesAdded": [
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GeneratedRuntimeDataMapper.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiApplyPersistenceTest.java",
+    "evidence/STUDIO-AI-12/r1-summary.json",
+    "evidence/STUDIO-AI-12/r1-targeted-tests.log",
+    "evidence/STUDIO-AI-12/r1-four-modules-tests.log",
+    "evidence/STUDIO-AI-12/r1-four-modules-tests-attempt1-race.log",
+    "evidence/STUDIO-AI-12/r1-four-modules-tests-attempt2-api-sse-flake.log",
+    "evidence/STUDIO-AI-12/r1-api-generation-controller-rerun.log",
+    "evidence/STUDIO-AI-12/r1-api-module-tests-rerun.log",
+    "evidence/STUDIO-AI-12/r1-spec-lint.log"
+  ],
+  "filesModified": [
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiDraftApplicationService.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiTargetDraftApplicationServiceTest.java",
+    "evidence/STUDIO-AI-12/generation-protocol-contract.md",
+    "evidence/STUDIO-AI-12/summary.json"
+  ],
+  "decisions": [
+    "dataSources 持久化复用既有 StudioPageApplicationService.patchOwned + updateOwned（PAGE_PATCH 存在生成数据源时追加一次 content 写），不直写 SQL、不修改 StudioPageApplicationService；旧草稿（无协议字段）保持单次 patchOwned 与 revision+1；存在生成数据源时最终 revision 反映最终版本（可能 +2），apply 返回体如实返回最终 revision 与 appliedDataSources/appliedEvents/appliedVariables 计数。",
+    "运行期 events/variables 映射复用既有 UiDocumentDomainMapper（唯一映射口径，不新造第二套）：页面事件 scope=page/nodeId=''、节点事件 scope=component；变量 global→global、page/local→page（与既有「local 映射时降级为 page」同口径）；不把 events/variables 写入页面 content。",
+    "运行期表只新增行（upsert 项 id/revision 为空），不删除既有行；事件/变量行主键由运行期表生成，协议文档级 id 不写入 tempId（与导航事件写入一致留空）。",
+    "写运行期表前完成全部映射与依赖校验：事件/变量服务未装配或事件形状损坏（缺触发器/缺动作链/节点事件缺 nodeId）显式抛 ServiceException，绝不静默丢弃；任一步失败由 applyOwned 事务整体回滚，草稿 CAS 不回填。",
+    "补充依赖使用与既有 project/event 相同的 @Autowired(required=false) 字段注入，4 参构造签名不变；单测经同包 bindTargetDependencies(project,event,variable) 装配。"
+  ],
+  "gates": {
+    "targetedTests": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=StudioAiApplyPersistenceTest,StudioAiTargetDraftApplicationServiceTest,StudioAiDraftApplicationServiceTest,StudioAiDraftProtocolTest,GenerationProtocolValidatorTest,GenerationDataEventsContractTest,StrictGenerationValidatorProtocolTest,GenerationProtocolOrchestrationTest,StudioDataSourceProxyApplicationServiceTest,GatewayStudioDataSourceActionInvokerTest,StudioDataSourceProxyControllerTest,StudioAiCatalogIntegrationTest,StudioS6PerformanceFaultTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS",
+      "testsRun": 85,
+      "byModule": {
+        "flowengine-studio-application": 80,
+        "flowengine-studio-api": 5
+      },
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "byClass": {
+        "GatewayStudioDataSourceActionInvokerTest": 2,
+        "StudioDataSourceProxyApplicationServiceTest": 8,
+        "GenerationDataEventsContractTest": 4,
+        "GenerationProtocolOrchestrationTest": 5,
+        "GenerationProtocolValidatorTest": 8,
+        "StrictGenerationValidatorProtocolTest": 6,
+        "StudioAiDraftProtocolTest": 4,
+        "StudioAiApplyPersistenceTest": 9,
+        "StudioAiCatalogIntegrationTest": 9,
+        "StudioAiDraftApplicationServiceTest": 13,
+        "StudioAiTargetDraftApplicationServiceTest": 6,
+        "StudioS6PerformanceFaultTest": 6,
+        "StudioDataSourceProxyControllerTest": 5
+      },
+      "log": "evidence/STUDIO-AI-12/r1-targeted-tests.log"
+    },
+    "fullTests": {
+      "status": "PASS_WITH_DOCUMENTED_CONCURRENT_FLAKE",
+      "note": "四模块全量同 reactor 共执行 3 次（均保留日志）：attempt1 因与其他 worker 并发 Maven 重建 target/classes 出现 36 个与本任务无关的 NoClassDefFoundError/Mockito 初始化错误（本任务测试全绿）；attempt2（现 r1-four-modules-tests.log）domain 43/43 + infrastructure 103/103 + application 531/531 全绿，api 69/70，唯一失败为既有 SSE 控制器用例 StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission:136（performSse 异步半帧竞态，高负载偶发，非本任务改动、文件未修改）；随后同 reactor 隔离重跑该测试类 7/7 通过，并重跑 flowengine-studio-api 全量 70/70 通过（BUILD SUCCESS）。",
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api test",
+      "attempt1Raced": {
+        "exitCode": 1,
+        "result": "domain 43/43、infrastructure 103/103、application 477 用例中 36 个错误全部为并发 target/classes 竞态导致的 NoClassDefFoundError/Mockito 初始化错误；本任务 StudioAiApplyPersistenceTest 9/9 等全部通过",
+        "log": "evidence/STUDIO-AI-12/r1-four-modules-tests-attempt1-race.log"
+      },
+      "attempt2Full": {
+        "exitCode": 1,
+        "result": "domain 43/43、infrastructure 103/103、application 531/531 全绿；api 70 用例中 69 通过，唯一失败 StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission:136（既有 performSse 半帧竞态，实得 event:run_started\\ndata: 被截断，高负载偶发）",
+        "byModule": {
+          "flowengine-studio-domain": 43,
+          "flowengine-studio-infrastructure": 103,
+          "flowengine-studio-application": 531,
+          "flowengine-studio-api": 70
+        },
+        "unrelatedFailure": "org.flowengine.studio.api.StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission",
+        "ourClassesInFullRun": {
+          "StudioAiApplyPersistenceTest": "9/9 通过",
+          "StudioAiTargetDraftApplicationServiceTest": "6/6 通过",
+          "StudioAiDraftApplicationServiceTest": "13/13 通过",
+          "StudioAiDraftProtocolTest": "4/4 通过",
+          "GenerationProtocolValidatorTest": "8/8 通过",
+          "GenerationDataEventsContractTest": "4/4 通过",
+          "StrictGenerationValidatorProtocolTest": "6/6 通过",
+          "GenerationProtocolOrchestrationTest": "5/5 通过",
+          "StudioDataSourceProxyApplicationServiceTest": "8/8 通过",
+          "GatewayStudioDataSourceActionInvokerTest": "2/2 通过",
+          "StudioDataSourceProxyControllerTest": "5/5 通过"
+        },
+        "log": "evidence/STUDIO-AI-12/r1-four-modules-tests.log"
+      },
+      "rerunAfterAttempt2": {
+        "isolatedClass": {
+          "command": "mvn -o -f pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=StudioAiGenerationControllerTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+          "exitCode": 0,
+          "result": "BUILD SUCCESS；StudioAiGenerationControllerTest 7/7 通过",
+          "log": "evidence/STUDIO-AI-12/r1-api-generation-controller-rerun.log"
+        },
+        "apiModuleFull": {
+          "command": "mvn -o -f pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=org/flowengine/studio/api/*Test' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+          "exitCode": 0,
+          "result": "BUILD SUCCESS；flowengine-studio-api 70/70 通过（含 StudioAiGenerationControllerTest 7/7、StudioDataSourceProxyControllerTest 5/5、StudioAiUrlControllerTest 8/8）",
+          "testsRun": 70,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "log": "evidence/STUDIO-AI-12/r1-api-module-tests-rerun.log"
+        }
+      }
+    },
+    "specLint": {
+      "command": "py D:\\dev\\ddsoft-oa-service\\scripts\\ai-native\\spec_lint.py",
+      "exitCode": 0,
+      "output": "[spec-lint] PASS",
+      "summary": "objects=112 actions=366 events=159 policies=286 agents=3 ui=55 features=56；仅既有 N-* WARN（集成者已登记 studio.data.source.resolve/StudioDataSource）",
+      "log": "evidence/STUDIO-AI-12/r1-spec-lint.log"
+    }
+  },
+  "limitations": [
+    "apply 追加写入的 studio_event / studio_variable 行为新增行、不删除既有行：同一草稿内容重复 apply 会产生重复事件/变量行（未做去重/清理）。",
+    "rollbackOwned 仍只恢复页面版本快照，不回删 apply 写入运行期表的事件/变量行。",
+    "协议内事件/变量文档级 id 不作为运行期表 id/tempId 落库（与导航事件写入一致，tempId 留空），回读由 studio_event/studio_variable 行映射回 UI Document v2。",
+    "PAGE_PATCH 在草稿存在生成 dataSources 时经 patchOwned + updateOwned 两次页面写（同一事务），最终 revision 可能 +2；无生成数据源时行为不变。",
+    "未做真实数据库事务回滚/真实启动联调：失败回滚以 mock 服务异常传播、草稿 CAS 未回填、应用后快照未执行及 @Transactional(rollbackFor=Exception.class) 声明校验覆盖；未新增迁移/未改表结构。",
+    "未改 flowengine-server 类，故未重新编译 server 模块；未做前端 FE-08 消费实现与联调。",
+    "四模块全量同 reactor 的 attempt2 在并发编译高负载下出现既有 SSE 控制器用例 StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission 偶发失败（performSse 半帧竞态，非本任务文件与改动）；该用例隔离重跑 7/7 通过、api 模块全量重跑 70/70 通过，日志均保留（未修改他人测试文件）。"
+  ],
+  "notCompleted": [
+    "flowengine-server 扩展的独立单测（AI-12 首轮遗留，不在 R1 范围）",
+    "FE-08 前端消费实现与端到端联调（不属于后端任务范围）",
+    "真实数据库/容器下的 apply 事务回滚与运行期表联调实测"
+  ],
+  "parentSummaryUpdated": "evidence/STUDIO-AI-12/summary.json（status/statusNote/limitations/notCompleted/rectification/evidenceFiles 已更新，旧日志保留）"
+}

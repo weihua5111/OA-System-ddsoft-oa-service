@@ -47,7 +47,7 @@ class OrgPlatformActionExtensionTest {
     }
 
     @Test
-    void supportsExactlyTheTwentySevenWriteActions() {
+    void supportsWriteActionsAndReadActions() {
         OrgPlatformActionExtension ext = extension();
         String[] codes = {"org.dept.create", "org.dept.update", "org.dept.delete",
                 "org.position.create", "org.position.update", "org.position.delete",
@@ -61,8 +61,15 @@ class OrgPlatformActionExtensionTest {
         for (String code : codes) {
             assertTrue(ext.supports(code), code);
         }
-        assertFalse(ext.supports("org.dept.query"));
-        assertFalse(ext.supports("platform.tenant.query"));
+        // 20261228 修复：组织域/平台域只读动作已由本扩展经 OrgPlatformReadActionService 接入网关
+        String[] readCodes = {"org.dept.query", "org.dept.list", "org.tree.query",
+                "org.position.query", "org.post.list", "org.role.query", "org.user.query",
+                "org.user.detail", "org.user.search", "org.user.role.query",
+                "platform.tenant.query", "platform.quota.get"};
+        for (String code : readCodes) {
+            assertTrue(ext.supports(code), code);
+        }
+        assertFalse(ext.supports("meeting.list"));
         assertFalse(ext.supports(null));
         assertThrows(IllegalStateException.class, () -> ext.execute("unknown", Map.of(), "t1", 1L));
     }

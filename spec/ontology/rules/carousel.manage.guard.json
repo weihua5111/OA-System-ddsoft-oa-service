@@ -1,0 +1,90 @@
+{
+  "rule": "carousel.manage.guard",
+  "version": "1.0.0",
+  "display_name": "轮播图创建/更新权限与参数守卫",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "name",
+    "styleId"
+  ],
+  "condition": "carousel.create or carousel.update invoked",
+  "consequences": [
+    {
+      "require_permission": "carousel:manage"
+    },
+    {
+      "require_non_empty": "name"
+    },
+    {
+      "require_one_of": [
+        "styleId",
+        [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "portal-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "carousel:manage"
+        ],
+        "name": "首页轮播图",
+        "styleId": 1
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "name": "首页轮播图",
+        "styleId": 1
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "carousel:manage"
+        ],
+        "name": "  ",
+        "styleId": 1
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "carousel:manage"
+        ],
+        "name": "测试轮播",
+        "styleId": 5
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退上一个规则版本并重跑 carousel 规则测试"
+  }
+}

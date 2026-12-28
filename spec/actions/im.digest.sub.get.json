@@ -1,0 +1,32 @@
+{
+  "action": "im.digest.sub.get",
+  "version": "1.0.0",
+  "object_type": "ImAiDigestSub",
+  "display_name": "查询定时摘要订阅配置",
+  "business_definition": "读取当前登录用户的定时摘要订阅配置（默认关闭、9 点）；委派既有 ImAiWorkspaceService.digestSubGet，经 Action Mesh 统一执行（QUERY L0）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "不改变业务状态；返回定时摘要订阅配置与 sourceRefs",
+    "仅写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询，不写入业务表（仅审计日志）",
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.digest.sub.get.input.json",
+  "output_schema": "spec/schema/action/im.digest.sub.get.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": [],
+  "audit": {"required": true, "include_diff": false, "pii_fields": []},
+  "agent_allowed": true
+}

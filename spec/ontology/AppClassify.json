@@ -1,0 +1,79 @@
+{
+  "object_type": "AppClassify",
+  "version": "1.0.0",
+  "display_name": "应用管理分类",
+  "module": "flowengine-admin",
+  "table": "sys_app_admin_classify",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "tenantId", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "parentId", "type": "long", "required": false, "pii": false, "sensitive": false },
+    { "name": "parentIds", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "groupName", "type": "string", "required": true, "pii": false, "sensitive": false },
+    { "name": "title", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "classifyCode", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "sort", "type": "integer", "required": false, "pii": false, "sensitive": false },
+    { "name": "isShow", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "showInApps", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "pcShow", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "appShow", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "topping", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "listStyle", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "range", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "briefIntroduction", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "titleColour", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "briefIntroductionColour", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "agencyWork", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "workDone", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "reserveOne", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "reserveTwo", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "reserveTre", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "icon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "webIcon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "backgroundImage", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "backgroundColor", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "showImg", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "menuCss", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "navigationCss", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "groupParameter", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "type", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "businessType", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "status", "type": "integer", "required": false, "pii": false, "sensitive": false, "values": ["0", "1"] },
+    { "name": "remark", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "createBy", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "createTime", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "updateBy", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "updateTime", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "delFlag", "type": "string", "required": false, "pii": false, "sensitive": false, "values": ["0", "1"] }
+  ],
+  "states": [
+    "NORMAL",
+    "DISABLED",
+    "DELETED"
+  ],
+  "transitions": [
+    { "from": "NORMAL", "to": "DISABLED", "action": "app.classify.save" },
+    { "from": "DISABLED", "to": "NORMAL", "action": "app.classify.save" },
+    { "from": "NORMAL", "to": "DELETED", "action": "app.classify.delete" },
+    { "from": "DISABLED", "to": "DELETED", "action": "app.classify.delete" }
+  ],
+  "actions": [
+    "app.classify.list",
+    "app.classify.save",
+    "app.classify.delete"
+  ],
+  "events": [
+    "AppClassifySaved",
+    "AppClassifyDeleted"
+  ],
+  "context_providers": [
+    "context.app.classify"
+  ],
+  "relations": [
+    { "name": "apps", "target": "App", "cardinality": "one-to-many" }
+  ],
+  "owner": "app-platform-team"
+}

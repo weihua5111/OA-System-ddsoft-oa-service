@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "studio.vision-protocol/v1",
+  "protocolVersion": "1.0",
+  "taskId": "STUDIO-AI-21",
+  "title": "Studio 视觉输入与图片复刻（Image → 同款页面）协议",
+  "description": "受控图片资产 → OCR/VLM 感知生成 SIR → Catalog 映射 → AI-11 校验修复 → UI Document v2 编译 → 后端 Playwright 草稿预览 + SSIM 定点 patch（≤3 轮）。只产出 SIR 与 UI Document，不输出 HTML/脚本/代码。",
+  "deliverable": {
+    "intermediate": "SIR（spec/studio/vision-protocol/v1.json#sir）",
+    "output": "UI Document v2（spec/studio/…/ui-document v2 契约）",
+    "forbidden": ["HTML", "script", "code", "SVG 输入"]
+  },
+  "action": {
+    "newActionContract": false,
+    "reason": "Action Gateway 分发实现（flowengine-server/OaActionGatewayImpl）不在 STUDIO-AI-21 独占文件域；上传按 §6.6 作为受控资产登记 REST 接口（/studio/ai/vision/upload），不新增 Action 契约/分发。"
+  },
+  "endpoints": {
+    "config": { "method": "GET", "path": "/studio/ai/vision/config", "auth": "SaCheckLogin", "returns": ["enabled", "noticeRequired", "noticeText", "providerDescription", "allowedFormats", "rejectedFormats", "maxBytes", "maxPixels", "maxDimension", "viewports"] },
+    "upload": { "method": "POST", "path": "/studio/ai/vision/upload", "contentType": "multipart/form-data", "parts": ["file", "noticeAcknowledged", "projectId?"] },
+    "uploadPaste": { "method": "POST", "path": "/studio/ai/vision/upload/paste", "contentType": "application/json", "body": ["imageBase64（可带 data URL 前缀）", "fileName?", "noticeAcknowledged", "projectId?"] },
+    "asset": { "method": "GET", "path": "/studio/ai/vision/assets/{assetId}" },
+    "clone": { "method": "POST", "path": "/studio/ai/vision/clone", "body": ["assetId", "instruction?", "projectId?", "pageId?", "generateDraftPreview?", "multiViewport?", "sessionId?", "workaiRunId?"] },
+    "run": { "method": "GET", "path": "/studio/ai/vision/runs/{runId}" },
+    "preview": { "method": "GET", "path": "/studio/ai/vision/preview/{token}", "auth": "@SaIgnore", "note": "一次性 token 短 TTL（默认 60s）只读草稿预览 HTML，仅供本机 Playwright 渲染器访问，取用即焚" }
+  },
+  "upload": {
+    "allowedFormats": ["PNG", "JPEG", "WEBP"],
+    "rejectedFormats": ["SVG", "XML", "GIF", "BMP"],
+    "magicNumberCheck": true,
+    "maxBytes": 10485760,
+    "maxPixels": 40000000,
+    "maxDimension": 12000,
+    "maxDecompressedBytes": 167772160,
+    "virusScan": { "port": "VirusScanPort", "default": "HeuristicVirusScanner（EICAR/脚本特征/MZ/ELF 等）" },
+    "metadataStripping": { "exif": true, "pngTextChunks": true, "webpExifXmp": true },
+    "noticeRequiredBeforeUpload": true,
+    "tenantSwitch": { "enabledProperty": "flowengine.studio.ai.vision.enabled", "disabledTenantsProperty": "flowengine.studio.ai.vision.disabled-tenants" },
+    "tenantIsolation": "所有读写按 tenant_id 显式过滤；跨租户资产按不存在处理（VISION_ASSET_NOT_FOUND）",
+    "dedupe": "同租户按 sha256 去重（剥离元数据后的受管字节）",
+    "managedAssetTable": "studio_vision_asset",
+    "logsAndSummaries": "不保存原图 base64 / 原始字节 / 密钥；只记录格式、尺寸、sha256 摘要与运行元信息"
+  },
+  "perception": {
+    "ocr": { "ports": ["VisionOcrPort"], "providers": ["PaddleOCR", "EasyOCR"], "configure": "flowengine.studio.ai.vision.ocr-command（输出 JSON 数组 [{text,bbox,confidence}]）", "fallback": "未配置/不可用/超时/解析失败时真实降级为 VLM 文本抽取并在 SIR.perception.ocr 记录 degraded=true 与原因" },
+    "vlm": { "port": "VisionVlmPort", "adapter": "ModelGatewayVisionClient → StudioModelGatewayClient capability=vision", "routing": "经 ModelGateway 按已激活端点选主/备，不绕过 qwen GRAY 门禁；主备切换由网关路由实现", "maxOutputTokensDefault": 8192, "maxOutputTokensProperty": "flowengine.studio.ai.vision.vlm-max-tokens" },
+    "textAudit": {
+      "note": "R1：每分块主感知完成后追加一次 VLM 逐字文本补漏调用，提升文本召回",
+      "enabledProperty": "flowengine.studio.ai.vision.text-audit-enabled",
+      "default": true,
+      "prompt": "VisionPromptBuilder.textAuditPrompt(width,height) → {\"texts\":[{\"text\":\"...\",\"bbox\":[x,y,w,h]}]}",
+      "merge": "命中已有 input/select/textarea/date 控件则写 child.props.placeholder（不新增节点），否则追加 catalogType=text 子项 textSource=vlm-text-audit；每分块上限 160 条；已存在文本（归一化去空白包含）不重复追加",
+      "accounting": "调用次数并入 vlmCalls，token 并入 promptTokens/completionTokens；perception.vlm.textAuditCalls/textAuditTextsAdded/textAuditTextsEnriched 与 perception.textAudit 记录，chunkInfos.textAudit* 记录单块明细",
+      "failure": "调用失败/解析失败只追加 warnings 并记 textAuditStatus，不阻断主链路"
+    },
+    "omniparser": { "enabledDefault": false, "note": "可选增强，首期不依赖" },
+    "chunking": { "defaultChunkHeight": 900, "minChunkHeight": 260, "maxSplitDepth": 4, "note": "长图按纵轴分块，合并时偏移 bbox 与节点 id；WebP 无法切片时降级单块并记录 chunkingDegraded" },
+    "truncationHandling": ["finishReason=length 或 JSON 不完整 → 优先二分块重试", "不可再分 → 修复重试 1 次", "仍失败 → SIR_TRUNCATED / SIR_INVALID_JSON"],
+    "limits": { "maxSirChildren": 400, "maxSections": 80, "maxNestingDepth": 8 }
+  },
+  "sir": {
+    "sirVersion": "1.0",
+    "shape": {
+      "sirVersion": "string",
+      "source": { "type": "IMAGE", "assetId": "string", "format": "PNG|JPEG|WEBP", "sha256": "string", "viewport": { "width": "number", "height": "number" }, "chunking": "object?" },
+      "page": { "title": "string?", "archetype": "string?" },
+      "tokens": { "colors": ["string"], "fontFamily": "string?", "fontSizes": ["number"], "radius": "number?" },
+      "sections": [
+        {
+          "id": "string",
+          "role": "string?",
+          "layout": { "type": "string?", "align": "string?", "justify": "string?", "gap": "number?", "columns": "number?", "direction": "string?" },
+          "bbox": ["number", "number", "number", "number"],
+          "children": [
+            {
+              "id": "string",
+              "catalogType": "string（Catalog generatable 类型或受支持别名；保留容器结构名 page-shell/header/row/stack/grid(Ncol)/two-column(split)/card/legend/stats-row 以便层级重建）",
+              "text": "string?",
+              "props": "object?",
+              "confidence": "number?",
+              "bbox": ["x", "y", "width", "height"],
+              "chart": { "type": "line|bar|pie|area|scatter|radar|gauge|funnel|heatmap|treemap|sankey|graph?", "title": "string?", "series": ["string"], "categories": ["string"] },
+              "icon": "string?",
+              "interactive": "boolean?",
+              "style": "{ color?, fill?, fontSize?, fontWeight?, textAlign? }",
+              "textSource": "vlm|ocr|merged|vlm-text-audit?",
+              "children": "递归同构子节点数组（可选；保留嵌套层级，映射时转为 parentId 父子树，总节点数受 maxSirChildren 预算约束）"
+            }
+          ],
+          "confidence": "number?",
+          "chunkId": "string?"
+        }
+      ],
+      "unmapped": [{ "elementId": "string", "reason": "string", "suggestion": "string?" }],
+      "perception": "object?（模型/端点/分块/截断/OCR 降级；不含原图 base64）"
+    }
+  },
+  "mapping": {
+    "target": "spec/studio/catalog/v1/catalog.json 中 generatable=true 类型",
+    "aliases": {
+      "page-shell/page-root/page-container/page/root/canvas": "frame",
+      "header": "pageHeader",
+      "row/row-box/hbox/toolbar/list-row/form-row": "flex",
+      "stack/stack-box/column/vbox/flex-col/vertical": "flex",
+      "stats-row/statsrow": "flex（node.name=stats-row）",
+      "legend/图例": "flex（node.name=legend）",
+      "grid(Ncol)/grid / grid-2 / 2col": "grid（props.columns 取 qualifier/props/推断）",
+      "two-column(split)/split": "split",
+      "heading/title": "text",
+      "form/panel": "card",
+      "chart-line/chart-bar/chart-pie… chart(area)": "chart（props.chartType 归一为 line/bar/pie/area/scatter/radar/gauge/funnel/heatmap/treemap/sankey/graph）",
+      "widget:biz-calendar/calendar": "biz-calendar",
+      "statistic/stat/metric": "statistic",
+      "form-item/field": "card 或控件（按 props 推断）"
+    },
+    "nodeForm": "层级树（parentId 指向父容器；根为 page-shell→frame，bootstrap 根 id 以 page-shell 开头）：优先采用 SIR 顶层显式 page-shell，缺失时合成覆盖视口的根 frame；SIR 嵌套 children 递归保留；section.layout 转区块容器（row→flex/grid(2col)，column→flex(stack)，grid→grid）。容器 bbox 自底向上取自身与后代并集并 clamp 至视口内，满足 AI-11 严格校验父容器越界检查；根 frame 未显式给 fill 时默认填充页面背景色 #f5f7fa（与参考图页面底色一致，避免白底覆盖拉低 SSIM）。style 仅使用白名单键（color/fill/fontSize/fontWeight/textAlign）"
+  },
+  "validation": {
+    "pipeline": ["AI-11 StudioAiOutputValidator", "StudioCatalogValidator", "UiDocumentMapper.compile", "UiDocumentValidator"],
+    "repair": { "orchestrator": "StudioAiRepairOrchestrator", "maxRepairRounds": 2, "proposalPort": "VlmRepairProposal（经 VISION 能力位错误回喂）" },
+    "unsafeOutput": "禁止 HTML/script/代码/不安全 URL/ECharts 函数字符串；命中即校验失败，不静默降级"
+  },
+  "render": {
+    "engine": "后端 Playwright（node scripts/studio/render-draft-preview.mjs，本机 ms-playwright Chromium）",
+    "html2canvas": "禁止作为门禁指标",
+    "fixedViewport": { "width": 1440, "height": 900, "dpr": 1, "animations": "disabled", "caret": "hide", "reducedMotion": "reduce", "fontWait": "document.fonts.ready + 双 rAF + 120ms" },
+    "multiViewport": [{ "label": "desktop", "width": 1440, "height": 900 }, { "label": "tablet", "width": 768, "height": 900 }, { "label": "mobile", "width": 390, "height": 900 }],
+    "previewToken": { "oneTime": true, "defaultTtlMs": 60000, "transport": "GET /studio/ai/vision/preview/{token}" },
+    "fallback": { "port": "DraftRenderPort", "implementation": "Java2DPreviewRenderer（确定性降级，method=java2d-fallback）", "property": "flowengine.studio.ai.vision.render-java-fallback" }
+  },
+  "diff": {
+    "metric": "SSIM（灰度 8×8 均匀窗口，JDK ImageIO 计算；尺寸不一致时渲染图缩放对齐参考图并标注 scaled/scaleFactor）",
+    "maxRounds": 3,
+    "patch": "分块差异定位（8×5 瓦片取差异最大 6 块），仅对命中节点做定点样式修正：文本类 style.color 取参考图 bbox 最深像素色；card/frame/statistic style.fill 取参考图 bbox 主色；提升不足 minDelta 回滚并停止",
+    "defaultSsimThreshold": 0.80,
+    "defaultMinDelta": 0.002,
+    "earlyStop": ["threshold-reached", "no-improvement", "no-patch-candidates", "max-rounds"]
+  },
+  "fidelity": {
+    "metrics": ["componentMappingCoverage", "textAccuracy", "chartRecognition", "blockStructureConsistency", "ssim", "diffRounds", "converged"],
+    "diagnosticMetrics": ["sirMappingCoverage", "expectedComponentCount", "expectedComponentMatched"],
+    "metricDefinitions": {
+      "componentMappingCoverage": "夹具口径：生成的 UI Document 节点命中期望组件清单数 / 期望组件总数（期望组件按 raw 去重；别名归一 page-shell→frame、header→pageHeader、row/stack/stats-row/legend→flex（按 node.name 区分）、grid(Ncol)→grid、two-column(split)→split、widget:biz-calendar→biz-calendar、chart(type)→chart(chartType)）；阈值不放宽",
+      "sirMappingCoverage": "诊断字段（原 SIR 映射成功率改名）：映射成功到 Catalog 可生成类型的 SIR 元素数 / SIR 元素总数",
+      "textAccuracy": "期望文本召回率（归一化去空白后出现在 SIR/节点文本池，含嵌套 children 与 props 文本）",
+      "chartRecognition": "期望图表类型与识别图表类型的 F1",
+      "blockStructureConsistency": "tree-preorder-block-signature-lcs/v1：参考区块签名（期望组件序列中的布局区块级 token 首次出现去重序列）与生成区块签名（UI Document 树按 parentId 子节点 top,left,id 排序 DFS 前序的区块级 token 首次出现去重序列）的 LCS / 参考区块序列长度；区块级词表=page-shell/header/stats-row/legend/grid(Ncol)/two-column(split)/card/chart(type)/table/tabs/timeline/tree/steps/widget:biz-calendar（通用 row/stack/flex 与叶子组件不计入区块签名）"
+    },
+    "blockStructureAlgorithm": "tree-preorder-block-signature-lcs/v1",
+    "thresholds": {
+      "prototype": { "componentMappingCoverage": 0.85, "textAccuracy": 0.95, "chartRecognition": 0.9, "blockStructureConsistency": 0.9, "ssim": 0.80, "diffConvergence": 0.85 },
+      "chart": { "componentMappingCoverage": 0.85, "textAccuracy": 0.95, "chartRecognition": 0.9, "blockStructureConsistency": 0.9, "ssim": 0.80, "diffConvergence": 0.85 },
+      "url": { "componentMappingCoverage": 0.9, "textAccuracy": 0.98, "chartRecognition": 0.9, "blockStructureConsistency": 0.92, "ssim": 0.85, "diffConvergence": 0.9 }
+    }
+  },
+  "runRecord": {
+    "table": "studio_ai_generation",
+    "intent": "CLONE_IMAGE",
+    "referenceType": "IMAGE",
+    "referenceRef": "受管资产 assetId",
+    "fidelityJson": "保真度指标 JSON",
+    "requestSummary": "仅资产元信息/摘要/指令 digest（无 base64/密钥）",
+    "modelKey": "实际网关路由到的端点:模型"
+  },
+  "errorEnvelope": {
+    "shape": "{ code: 500, msg: string, data: { errorCode: \"VISION_*\", retryable: boolean } }",
+    "note": "R.fail(String code, String msg) 会把 code 解析为 int，无法承载字符串错误码，故统一用 data.errorCode 承载稳定错误码"
+  },
+  "errorCodes": [
+    "VISION_BAD_REQUEST",
+    "VISION_NOTICE_REQUIRED",
+    "VISION_TENANT_DISABLED",
+    "VISION_EMPTY_FILE",
+    "VISION_TOO_LARGE",
+    "VISION_UNSUPPORTED_TYPE",
+    "VISION_SVG_REJECTED",
+    "VISION_TOO_MANY_PIXELS",
+    "VISION_CORRUPT_IMAGE",
+    "VISION_VIRUS_DETECTED",
+    "VISION_ASSET_NOT_FOUND",
+    "VISION_RUN_NOT_FOUND",
+    "VISION_FORBIDDEN",
+    "MODEL_CAPABILITY_UNAVAILABLE",
+    "MODEL_TRUNCATED",
+    "SIR_TRUNCATED",
+    "SIR_INVALID_JSON",
+    "VALIDATION_FAILED",
+    "UNSAFE_OUTPUT",
+    "OCR_UNAVAILABLE",
+    "RENDER_FAILED",
+    "DRAFT_CREATE_FAILED",
+    "VISION_INTERNAL_ERROR"
+  ],
+  "migration": {
+    "up": "script/ddl/postgresql/migrations/V20270214_04__studio_ai_vision.sql",
+    "down": "script/ddl/postgresql/rollbacks/V20270214_04__studio_ai_vision__down.sql",
+    "tables": ["studio_vision_asset"],
+    "indexes": ["uk_studio_vision_asset_tenant_sha（tenant_id+sha256 唯一部分索引）", "idx_studio_vision_asset_tenant_time"]
+  }
+}

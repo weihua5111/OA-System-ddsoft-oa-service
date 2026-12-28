@@ -1,0 +1,51 @@
+{
+  "action": "menu.node.sort",
+  "version": "1.0.0",
+  "object_type": "MenuNode",
+  "display_name": "调整菜单节点排序",
+  "business_definition": "修改指定菜单节点的排序号（menuId/id 与 sort/sortOrder 必填）：写 sys_menu.sort，同事务向 ai_outbox_event 追加 MenuNodeSortChanged 事件（含 previousSort/newSort/typeId），兼容接口写后立即失效菜单类型列表缓存；领域层写权限校验 system:menu:edit。",
+  "capability_type": "COMMAND",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:edit",
+    "menuId 与 sort 均必填"
+  ],
+  "effects": [
+    "sys_menu.sort updated by menu.node.sort",
+    "emit MenuNodeSortChanged"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:menu:edit"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.node.sort.input.json",
+  "output_schema": "spec/schema/action/menu.node.sort.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "MenuNodeSortChanged"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

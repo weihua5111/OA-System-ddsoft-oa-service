@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["actorId", "targetUserId"],
+  "properties": {
+    "actorId": {"type": "string", "minLength": 1, "maxLength": 64, "description": "当前操作人ID"},
+    "targetUserId": {"type": "string", "minLength": 1, "maxLength": 64, "description": "被监控目标用户ID"}
+  },
+  "additionalProperties": false
+}

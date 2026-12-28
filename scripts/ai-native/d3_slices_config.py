@@ -91,6 +91,7 @@ TASKS.append(dict(
     code="D3-01-03", entity="D3WfAiOrchestration", table="sys_d3_wf_ai_orch", idx="d3_wf_ai_orch",
     migration="V20270131_03__d3_wf_ai_orch.sql", name="流程 AI 节点、自然语言编排与仿真",
     feature="D3-WF-AI-ORCH", slug="d3-wf-ai-orch", route="/d3/wf-ai-orch",
+    frontend_route="/ai/workflow", frontend_component="src/views/_business/ai/workflow/index.vue",
     perm_query="ai:workflow:list", perm_write="ai:workflow:add", perm_act="ai:workflow:publish",
     save_event="D3WfAiDrafted", aggregate="D3WfAiOrchestration", error_code="D3_AI_PUBLISH_FORBIDDEN",
     invariant_brief="AI 草案只能落 DRAFT，发布需人工确认且仿真通过，不绕过审批状态机",

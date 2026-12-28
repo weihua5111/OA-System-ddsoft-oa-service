@@ -371,12 +371,18 @@ public class StudioPreferenceApplicationService {
         }
     }
 
+    /**
+     * 20261227-chenweihua：owned 路径（Action Gateway / REST 委派）与经典 GET 必须共用同一缓存 key，
+     * 否则写入只失效 owned key、经典读取继续命中旧缓存（TTL 最长 1 小时）。
+     * 租户隔离由调用入口的 TenantIsolationGuard.requireTenantForRequest 与 userId/projectId 归属校验保证，
+     * 与经典 key 口径一致。
+     */
     private static String ownedUserCacheKey(String tenantId, Long userId) {
-        return USER_PREF_CACHE_PREFIX + tenantId + ":" + userId;
+        return USER_PREF_CACHE_PREFIX + userId;
     }
 
     private static String ownedProjectCacheKey(String tenantId, Long projectId) {
-        return PROJECT_PREF_CACHE_PREFIX + tenantId + ":" + projectId;
+        return PROJECT_PREF_CACHE_PREFIX + projectId;
     }
 
     /**

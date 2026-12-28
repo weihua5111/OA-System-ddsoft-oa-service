@@ -1,0 +1,442 @@
+{
+  "status": "passed",
+  "errors": [],
+  "slo": {
+    "p95_ms": 300.0,
+    "p99_ms": 1000.0,
+    "source": "规范 §13.1 简单查询 API；spec/actions/workflow.todo.list.json slo p95_ms=300/p99_ms=1000"
+  },
+  "writeSloRef": {
+    "p95_ms": 1500.0
+  },
+  "httpPerf": {
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-http-perf.json",
+    "generatedAt": "2026-12-28T14:58:54+08:00",
+    "rawStatus": "passed",
+    "target": {
+      "baseUrl": "http://127.0.0.1:8083",
+      "host": "127.0.0.1",
+      "port": 8083,
+      "pid": 3624,
+      "serviceRestartedOrStopped": false,
+      "note": "仅对运行中的 8083 发起 HTTP 请求与只读进程采样；未重启/停止/杀进程"
+    },
+    "dataScale": {
+      "readEndpoints": 1,
+      "readRequests": 180,
+      "readPerPathCounts": {
+        "workflow.todo.list.todos": 0
+      },
+      "readPerPathTotals": {
+        "workflow.todo.list.todos": null
+      },
+      "writeRequests": 60,
+      "dbTableRows": {
+        "fe_wf_inst_info": 31,
+        "fe_wf_task": 52,
+        "fe_wf_opinion": 15,
+        "fe_wf_inst_step": 46
+      },
+      "dbRowCountError": null,
+      "dataset": {
+        "dbTables": {
+          "fe_wf_inst_info": 31,
+          "fe_wf_task": 52,
+          "fe_wf_opinion": 15,
+          "fe_wf_inst_step": 46
+        },
+        "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；未向业务库注入压测数据"
+      },
+      "note": "dataScale 为压测时数据库与接口真实数据规模快照，未向业务库注入压测数据"
+    },
+    "concurrency": 4,
+    "latencyMs": {
+      "p50": 48.131,
+      "p95": 184.243,
+      "p99": 440.279,
+      "max": 507.345,
+      "min": 22.39,
+      "mean": 72.654,
+      "p90": 143.331,
+      "count": 180
+    },
+    "errorRate": 0.0,
+    "errorCount": 0,
+    "successRate": 1.0,
+    "requests": 180,
+    "successCount": 180,
+    "resource": {
+      "pid": 3624,
+      "samplingMethod": "ctypes GetProcessTimes + GetProcessMemoryInfo",
+      "sampleCount": 59,
+      "sampleIntervalMs": 250,
+      "processCpuSecondsDelta": 4.3125,
+      "processCpuPercentAvg": 30.154,
+      "processCpuPercentMaxSample": 74.813,
+      "logicalCpuCount": 8,
+      "cpuPercentNote": "processCpuPercentAvg = 进程 CPU 时间增量 / 墙钟时间 * 100（100 表示占满 1 个逻辑核，可超过 100）",
+      "workingSetMB": {
+        "start": 1425.539,
+        "end": 1419.965,
+        "min": 1419.668,
+        "max": 1431.785,
+        "avg": 1423.99
+      },
+      "peakWorkingSetMB": 1515.809,
+      "privateMB": {
+        "start": 1604.273,
+        "end": 1598.262,
+        "max": 1608.625
+      },
+      "wallSeconds": 14.302,
+      "source": "ctypes win32 GetProcessTimes/GetProcessMemoryInfo + 后台周期采样；无 psutil 依赖",
+      "jvm": {
+        "jcmdAvailable": true,
+        "heapInfoBefore": {
+          "command": "jcmd 3624 GC.heap_info",
+          "exitCode": 0,
+          "output": [
+            "3624:",
+            "garbage-first heap   total reserved 1572864K, committed 1069056K, used 858342K [0x00000000a0000000, 0x0000000100000000)",
+            " region size 1024K, 264 young (270336K), 17 survivors (17408K)"
+          ]
+        },
+        "heapInfoAfter": {
+          "command": "jcmd 3624 GC.heap_info",
+          "exitCode": 0,
+          "output": [
+            "3624:",
+            "garbage-first heap   total reserved 1572864K, committed 1069056K, used 788528K [0x00000000a0000000, 0x0000000100000000)",
+            " region size 1024K, 201 young (205824K), 19 survivors (19456K)"
+          ]
+        }
+      },
+      "actuator": {
+        "endpoint": "/actuator/metrics",
+        "httpStatus": 401,
+        "available": false,
+        "note": "actuator 受 basic auth 保护（401），未尝试绕过；资源指标使用本机进程采样 + jcmd"
+      }
+    },
+    "rawSlo": {
+      "targets": {
+        "read": {
+          "p95_ms": 300.0,
+          "p99_ms": 1000.0,
+          "source": "规范 §13.1 简单查询 API；spec/actions/workflow.todo.list.json slo p95_ms=300/p99_ms=1000",
+          "sampleRequests": 180
+        },
+        "writeDryRun": {
+          "p95_ms": 1500.0,
+          "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；本测量为 dryRun 写闸门响应，不等价真实写事务",
+          "sampleRequests": 60
+        }
+      },
+      "observed": {
+        "readP95ms": 184.243,
+        "readP99ms": 440.279,
+        "readErrorRate": 0.0,
+        "writeDryRunP95ms": 183.091,
+        "writeDryRunP99ms": 324.747,
+        "writeDryRunErrorRate": 0.0
+      },
+      "checks": {
+        "readP95": true,
+        "readP99": true,
+        "readErrorRateZero": true,
+        "writeDryRunP95_1500ms": true,
+        "writeDryRunErrorRateZero": true
+      },
+      "sloMet": true,
+      "note": "真实 HTTP 局部并发压测；未做 5000 并发/长稳；写路径为 dryRun 写闸门（零副作用），不等价真实写事务"
+    },
+    "writeSloRef": {
+      "p95_ms": 1500.0
+    },
+    "scenarios": {
+      "read": {
+        "concurrency": 4,
+        "requests": 180,
+        "errorCount": 0,
+        "errorRate": 0.0,
+        "latencyMs": {
+          "p50": 48.131,
+          "p95": 184.243,
+          "p99": 440.279,
+          "max": 507.345,
+          "min": 22.39,
+          "mean": 72.654,
+          "p90": 143.331,
+          "count": 180
+        }
+      },
+      "writeDryRun": {
+        "concurrency": 4,
+        "requests": 60,
+        "errorCount": 0,
+        "errorRate": 0.0,
+        "latencyMs": {
+          "p50": 20.517,
+          "p95": 183.091,
+          "p99": 324.747,
+          "max": 330.842,
+          "min": 15.814,
+          "mean": 43.196,
+          "p90": 55.227,
+          "count": 60
+        }
+      }
+    },
+    "unverifiedScopes": [
+      "未做 §13.1 要求的 5000 并发/长稳容量压测；本测量为局部并发（读 4 线程 @ 18 req/s / 写 4 线程 @ 15 req/s）真实 HTTP 压测；平台 L1/L2 容量保护按在线阶梯限制单用户 20 req/s 与 16 在途（tier0），超过会返回 429（已在 run 中如实计入 errorCount）",
+      "写路径仅覆盖 dryRun=true 写闸门（鉴权/策略/参数校验/风险判定/DRY_RUN 或 UNSUPPORTED 拒绝响应），未执行真实业务写入、HITL 确认与写后落库，不等价真实写事务 SLO",
+      "未采集数据库连接池/慢 SQL/缓存命中率；/actuator/metrics 鉴权不可用，JVM 仅采集 jcmd GC.heap_info 摘要",
+      "数据规模快照见 dataScale.dbTableRows；未向业务库注入压测数据，若目标表为空则延迟反映空结果路径"
+    ],
+    "notes": [
+      "凭据仅在内存中读取使用，未写入脚本/日志/证据；证据仅记录 tokenLength 与登录状态",
+      "写路径 dryRun 使用唯一 requestKey 前缀 d3-d3-01-04-3f25d9，未创建业务/幂等记录；写前后读接口条数已比对"
+    ]
+  },
+  "dataScale": {
+    "readEndpoints": 1,
+    "readRequests": 180,
+    "readPerPathCounts": {
+      "workflow.todo.list.todos": 0
+    },
+    "readPerPathTotals": {
+      "workflow.todo.list.todos": null
+    },
+    "writeRequests": 60,
+    "dbTableRows": {
+      "fe_wf_inst_info": 31,
+      "fe_wf_task": 52,
+      "fe_wf_opinion": 15,
+      "fe_wf_inst_step": 46
+    },
+    "dbRowCountError": null,
+    "dataset": {
+      "dbTables": {
+        "fe_wf_inst_info": 31,
+        "fe_wf_task": 52,
+        "fe_wf_opinion": 15,
+        "fe_wf_inst_step": 46
+      },
+      "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；未向业务库注入压测数据"
+    },
+    "note": "dataScale 为压测时数据库与接口真实数据规模快照，未向业务库注入压测数据"
+  },
+  "concurrency": 4,
+  "latencyMs": {
+    "p50": 48.131,
+    "p95": 184.243,
+    "p99": 440.279,
+    "max": 507.345,
+    "min": 22.39,
+    "mean": 72.654,
+    "p90": 143.331,
+    "count": 180
+  },
+  "errorRate": 0.0,
+  "errorCount": 0,
+  "successRate": 1.0,
+  "resource": {
+    "pid": 3624,
+    "samplingMethod": "ctypes GetProcessTimes + GetProcessMemoryInfo",
+    "sampleCount": 59,
+    "sampleIntervalMs": 250,
+    "processCpuSecondsDelta": 4.3125,
+    "processCpuPercentAvg": 30.154,
+    "processCpuPercentMaxSample": 74.813,
+    "logicalCpuCount": 8,
+    "cpuPercentNote": "processCpuPercentAvg = 进程 CPU 时间增量 / 墙钟时间 * 100（100 表示占满 1 个逻辑核，可超过 100）",
+    "workingSetMB": {
+      "start": 1425.539,
+      "end": 1419.965,
+      "min": 1419.668,
+      "max": 1431.785,
+      "avg": 1423.99
+    },
+    "peakWorkingSetMB": 1515.809,
+    "privateMB": {
+      "start": 1604.273,
+      "end": 1598.262,
+      "max": 1608.625
+    },
+    "wallSeconds": 14.302,
+    "source": "ctypes win32 GetProcessTimes/GetProcessMemoryInfo + 后台周期采样；无 psutil 依赖",
+    "jvm": {
+      "jcmdAvailable": true,
+      "heapInfoBefore": {
+        "command": "jcmd 3624 GC.heap_info",
+        "exitCode": 0,
+        "output": [
+          "3624:",
+          "garbage-first heap   total reserved 1572864K, committed 1069056K, used 858342K [0x00000000a0000000, 0x0000000100000000)",
+          " region size 1024K, 264 young (270336K), 17 survivors (17408K)"
+        ]
+      },
+      "heapInfoAfter": {
+        "command": "jcmd 3624 GC.heap_info",
+        "exitCode": 0,
+        "output": [
+          "3624:",
+          "garbage-first heap   total reserved 1572864K, committed 1069056K, used 788528K [0x00000000a0000000, 0x0000000100000000)",
+          " region size 1024K, 201 young (205824K), 19 survivors (19456K)"
+        ]
+      }
+    },
+    "actuator": {
+      "endpoint": "/actuator/metrics",
+      "httpStatus": 401,
+      "available": false,
+      "note": "actuator 受 basic auth 保护（401），未尝试绕过；资源指标使用本机进程采样 + jcmd"
+    }
+  },
+  "capabilityLatencySample": {
+    "samples": 30,
+    "latencyMs": {
+      "max": 97.177,
+      "p99": 97.177,
+      "min": 3.01,
+      "p50": 18.191,
+      "p95": 78.681
+    },
+    "note": "单线程 30 次 workflow.todo.list 采样（WorkflowRuntimeRealDbCapabilityTest）"
+  },
+  "concurrencySmoke": {
+    "concurrency": 8,
+    "threads": 8,
+    "totalCalls": 1600,
+    "warmupCalls": 40,
+    "durationMs": 12835.949,
+    "throughputRps": 124.65,
+    "successRate": 100.0,
+    "errorCount": 0,
+    "latencyMs": {
+      "min": 1.09,
+      "p50": 33.126,
+      "p95": 203.451,
+      "p99": 342.679,
+      "max": 589.902,
+      "mean": 60.787
+    },
+    "zeroResidue": true,
+    "dataset": {
+      "runId": "ecba7476",
+      "seedRows": {
+        "fe_wf_inst_info": 1,
+        "fe_wf_task": 10,
+        "fe_wf_inst_step": 2,
+        "fe_wf_opinion": 1,
+        "total": 14
+      },
+      "tableTotalRowsAtPerf": {
+        "fe_wf_inst_info": 32,
+        "fe_wf_task": 62,
+        "fe_wf_inst_step": 48,
+        "fe_wf_opinion": 16
+      }
+    },
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-perf-smoke.json"
+  },
+  "writeCapabilitySideEffects": {
+    "write": 5,
+    "read": 2
+  },
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-04-http-perf.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-perf-smoke.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-read-capabilities.json"
+  ],
+  "surefire": {
+    "WorkflowRuntimeRealDbCapabilityTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowCapabilityBranchesAndEmptySemanticsAgainstRealPostgres",
+        "workflowReadCapabilitiesAgainstRealPostgres",
+        "workflowWriteCapabilitiesValidateArgsAndDispatchToGateway"
+      ],
+      "ok": true
+    },
+    "D3WorkflowActionMeshOutboxTest": {
+      "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest.xml",
+      "class": "org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowApproveRejectTransferWithdrawPublishDeclaredOutboxEvents",
+        "workflowInstanceStartConfirmAndPublishOutboxThroughActionGateway"
+      ],
+      "ok": true
+    },
+    "WorkflowRuntimePerfSmokeTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowReadCapabilitiesPerfSmokeOnRealPostgres"
+      ],
+      "ok": true
+    },
+    "OaD3WorkflowSliceACapabilitiesTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "allFifteenBeansRegisterUniqueWriteCapabilitiesMatchingContractCodes",
+        "allFifteenHandlersDelegateThroughGatewayWithEmptyArgsFallback",
+        "executeDelegatesWithActionCodeAndKernelRequestKey",
+        "missingGatewayFailsFast"
+      ],
+      "ok": true
+    },
+    "D3ControllerMockMvcTest": {
+      "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml",
+      "class": "org.flowengine.system.controller.D3ControllerMockMvcTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[10]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[11]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[1]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[2]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[3]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[4]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[5]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[6]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[7]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[8]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[9]"
+      ],
+      "ok": true
+    }
+  },
+  "executed": true,
+  "executionKind": "real-runtime-evidence",
+  "runtimeVerified": true,
+  "method": "真实 HTTP 并发压测 raw（D3-01-04-http-perf.json）真实字段映射 + 能力层并发压测冒烟（perf-smoke.json）保留",
+  "unverifiedScopes": [
+    "未做 5000 并发/长稳压测（真实 HTTP 压测 raw 未覆盖容量验收）",
+    "写路径仅覆盖 dryRun=true 写闸门，不等价真实写事务 SLO"
+  ],
+  "task": "D3-01-04",
+  "check": "E_PERF",
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:54+08:00"
+}

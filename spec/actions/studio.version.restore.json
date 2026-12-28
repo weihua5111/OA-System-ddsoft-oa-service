@@ -1,7 +1,7 @@
 {
   "action": "studio.version.restore",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "恢复设计版本",
   "business_definition": "将页面内容恢复到指定版本（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_page content restored by studio.version.restore",
-    "emit D3StudioRolledBack"
+    "emit StudioVersionRestored"
   ],
   "dry_run": true,
   "compensation": "studio.version.create of the pre-restore snapshot; restore is rejected on revision conflict",
@@ -39,7 +39,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioRolledBack"
+    "StudioVersionRestored"
   ],
   "audit": {
     "required": true,

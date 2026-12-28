@@ -1,0 +1,34 @@
+{
+  "object_type": "ImAiTakeoverRule",
+  "version": "1.0.0",
+  "display_name": "IM AI 托管关键词规则",
+  "module": "flowengine-system",
+  "table": "im_ai_takeover_rule",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "userId", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "keyword", "type": "string", "required": true, "pii": false, "sensitive": true},
+    {"name": "action", "type": "string", "required": true, "pii": false, "sensitive": false, "values": ["REMIND"]},
+    {"name": "enabled", "type": "integer", "required": true, "pii": false, "sensitive": false, "values": ["0", "1"]},
+    {"name": "createdAt", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "updatedAt", "type": "string", "required": true, "pii": false, "sensitive": false}
+  ],
+  "states": ["ENABLED", "DISABLED"],
+  "transitions": [
+    {"from": "ENABLED", "to": "DISABLED", "action": "im.takeover.rule.save"},
+    {"from": "DISABLED", "to": "ENABLED", "action": "im.takeover.rule.save"}
+  ],
+  "actions": [
+    "im.takeover.rule.list",
+    "im.takeover.rule.save",
+    "im.takeover.rule.delete"
+  ],
+  "events": ["ImAiTakeoverRuleChanged"],
+  "context_providers": ["im.takeover.rule.list"],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

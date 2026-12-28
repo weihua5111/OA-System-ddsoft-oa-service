@@ -1,0 +1,62 @@
+{
+  "task": "D2-06-07",
+  "check": "G2-READINESS",
+  "verifiedAt": "2026-12-27T09:37:00+08:00",
+  "status": "passed",
+  "defaultProductionStage": "G1",
+  "g2OpenedByDefault": false,
+  "scenario": {
+    "scenario": "g2",
+    "port": 8097,
+    "env": {
+      "IM_AI_NATIVE_STAGE": "G2"
+    },
+    "started": true,
+    "checks": [
+      {
+        "name": "G2_stage",
+        "passed": true,
+        "actual": "G2"
+      },
+      {
+        "name": "G2_draft_allowed_and_send_gated_by_second_gate",
+        "passed": true,
+        "allowedActions": [
+          "im.conversation.context",
+          "im.conversation.summary",
+          "im.message.todo.extract",
+          "im.message.sensitive.check",
+          "im.reply.draft"
+        ]
+      },
+      {
+        "name": "G2_auto_send_still_disabled",
+        "passed": true,
+        "disabledActions": [
+          "im.message.send"
+        ]
+      },
+      {
+        "name": "G2_send_requires_hitl",
+        "passed": true,
+        "status": "PENDING_CONFIRMATION",
+        "state": "WAIT_CONFIRM"
+      },
+      {
+        "name": "G2_agent_never_auto_sends",
+        "passed": true,
+        "autoSend": false,
+        "toolsUsed": [
+          "im.conversation.context"
+        ]
+      },
+      {
+        "name": "G2_classic_chat_ok",
+        "passed": true,
+        "http": 200
+      }
+    ],
+    "passed": true
+  },
+  "note": "同一 jar 在 8097 以 G2 真实启动验证准出条件；按 v5 红线默认门控仍为 G1，im.message.send 未确认不得外发。"
+}

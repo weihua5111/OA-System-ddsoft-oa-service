@@ -4,7 +4,7 @@
   "object_type": "TenantPackage",
   "display_name": "保存租户套餐",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:tenantPackage:add"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/platform-package-save.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,18 +31,22 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行保存租户套餐，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "新增（packageId 为空）或整单修改（packageId 非空）租户套餐，套餐名称唯一校验；menuIds 为关联菜单 ID 集合（缺省空数组）；同一事务写 sys_tenant_package 并追加 ai_outbox_event 的 TenantPackageSaved 事件（action=CREATE|UPDATE）。",
   "audience": [
     "platform_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:tenantPackage:add"
+    "subject.isSuperAdmin == true",
+    "permission: system:tenantPackage:add",
+    "packageName 非空且唯一",
+    "status 缺省 0 且只能为 0/1"
   ],
   "effects": [
     "TenantPackage state mutated by platform.package.save",
     "emit TenantPackageSaved"
   ],
-  "dry_run": true
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录"
 }

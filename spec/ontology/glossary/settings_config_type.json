@@ -1,0 +1,17 @@
+{
+  "term": "settings_config_type",
+  "version": "1.0.0",
+  "display_name": "配置类型",
+  "definition": "个人设置配置项的键（system_user_config.config_type），仅允许后端 ALLOWED_CONFIG_TYPES 白名单内的 20 种取值（如 account、im、notification、workbench、theme-preference 等）；白名单外的类型查询返回未配置、保存直接拒绝",
+  "synonyms": [
+    "个人配置键",
+    "configType"
+  ],
+  "metric_refs": [
+    "settings.config_type_count"
+  ],
+  "related_object_types": [
+    "UserConfig"
+  ],
+  "owner": "system-platform-team"
+}

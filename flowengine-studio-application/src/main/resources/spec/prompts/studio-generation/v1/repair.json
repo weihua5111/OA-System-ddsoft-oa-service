@@ -1,0 +1,7 @@
+{
+  "id": "studio.generation.repair",
+  "version": "v1",
+  "description": "Studio 生成修复轮 prompt 模板：回喂校验错误与上一次输出，要求只输出修正后的完整 JSON。占位符：errors/previousOutput/prompt。",
+  "template": "上一次输出未通过校验，请只输出修正后的完整 JSON（不要 markdown、不要解释文本）。\n校验错误：\n{{errors}}\n\n上一次输出：\n{{previousOutput}}\n\n用户需求：\n{{prompt}}",
+  "sha256": "e35a6f7d4c8f39c06de23022e3f74e19a6aeafc403f832d0bf52ffa92d58266a"
+}

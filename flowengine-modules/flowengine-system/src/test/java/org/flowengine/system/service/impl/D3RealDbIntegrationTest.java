@@ -315,7 +315,9 @@ class D3RealDbIntegrationTest {
             e.setPayload("{}");
             e.setStatus("NEW");
             e.setRetryCount(0);
-            e.setCreatedAt(java.time.LocalDateTime.now());
+            // selectDueForDispatch 全局按 created_at 升序取前 N 条（不按租户过滤），库中可能存在其他租户的
+            // 历史 NEW 事件；使用固定更早时间保证本用例事件必在批次内，断言只针对本用例自己插入的行。
+            e.setCreatedAt(java.time.LocalDateTime.of(2000, 1, 1, 0, 0));
             outbox.insertJsonb(e);
             D3OutboxDispatcher dispatcher = new D3OutboxDispatcher(outbox, new D3OutboxDispatcher.NoopD3OutboxSink());
             int done = dispatcher.dispatchBatch(10);

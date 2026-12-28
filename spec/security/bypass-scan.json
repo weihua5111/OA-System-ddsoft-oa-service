@@ -2,12 +2,12 @@
   "schema": "ai-native-bypass-scan/v1",
   "ok": true,
   "summary": {
-    "controllersScanned": 857,
-    "coreControllers": 56,
-    "coreWriteEndpoints": 229,
-    "coreMeshControllers": 56,
+    "controllersScanned": 884,
+    "coreControllers": 62,
+    "coreWriteEndpoints": 263,
+    "coreMeshControllers": 62,
     "coreMissingPermission": 0,
-    "legacyBaselineControllers": 683,
+    "legacyBaselineControllers": 701,
     "newBypassControllers": 0,
     "violations": 0
   },
@@ -925,6 +925,135 @@
       "requiredPort": "D8QaActionPort"
     },
     {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9IdentityController.java",
+      "name": "D9IdentityController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/d9/identity/challenge",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/identity/verify",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/identity/link",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/identity/unlink",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 4,
+      "missingPermission": 0,
+      "requiredPort": "D9IdentityActionPort"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9MobileWorkbenchController.java",
+      "name": "D9MobileWorkbenchController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/d9/mobile/wecom/verify",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/mobile/sync/ack",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 2,
+      "missingPermission": 0,
+      "requiredPort": "D9MobileActionPort"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9OpenPlatformController.java",
+      "name": "D9OpenPlatformController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/d9/open/plugins/install",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/open/plugins/{pluginCode}/upgrade",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/d9/open/plugins/{pluginCode}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/open/agents/register",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/open/mcp/invoke",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/open/a2a/delegate",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/open/webhooks/subscribe",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 7,
+      "missingPermission": 0,
+      "requiredPort": "D9OpenPlatformActionPort"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9PaymentController.java",
+      "name": "D9PaymentController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/d9/payment/orders",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/payment/callbacks",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/payment/refunds",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/d9/payment/reconcile",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 4,
+      "missingPermission": 0,
+      "requiredPort": "D9PaymentActionPort"
+    },
+    {
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/DigitalEmployeeController.java",
       "name": "DigitalEmployeeController.java",
       "mesh": true,
@@ -1051,6 +1180,113 @@
       "writeCount": 5,
       "missingPermission": 0,
       "requiredPort": "EventBackboneActionPort"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/ImAiNativeGovernanceController.java",
+      "name": "ImAiNativeGovernanceController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/im/ai-native/shadow-compare",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/sensitive-check",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/draft",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/agent/run",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 4,
+      "missingPermission": 0,
+      "requiredPort": "ImAiNativeActionPort"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/ImAiWorkspaceController.java",
+      "name": "ImAiWorkspaceController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/im/ai-native/todos/persist",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/todos/complete",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/todos/remove",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/todos/to-schedule",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/digest",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/digest/sub/save",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/digest/check",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/takeover/rules/save",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/takeover/rules/delete",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/faq/save",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/faq/delete",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/faq/hit",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/im/ai-native/faq/ai-draft",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 13,
+      "missingPermission": 0,
+      "requiredPort": "ImAiWorkspaceActionPort"
     },
     {
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/KnowledgeRagController.java",
@@ -2212,7 +2448,7 @@
     {
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysMenuController.java",
       "name": "SysMenuController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -2239,7 +2475,7 @@
     {
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysMenuTypeController.java",
       "name": "SysMenuTypeController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -2469,13 +2705,13 @@
     {
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/business/AppAdminClassifyController.java",
       "name": "AppAdminClassifyController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
           "method": "POST",
           "path": "/sys/appAdminClassify/getTree",
-          "hasPermission": true
+          "hasPermission": false
         },
         {
           "method": "POST",
@@ -2494,7 +2730,7 @@
         }
       ],
       "writeCount": 4,
-      "missingPermission": 0,
+      "missingPermission": 1,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -4319,130 +4555,6 @@
       "target_wave": "D0-03..D0-07"
     },
     {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/community/controller/CollectedWorksController.java",
-      "name": "CollectedWorksController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works/list",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works",
-          "hasPermission": false
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/community/collected-works/{id}",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community/collected-works/{id}",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works/{id}/item",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community/collected-works/{id}/item/{itemId}",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works/{id}/publish",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works/{id}/unpublish",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works/{id}/like",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community/collected-works/{id}/like",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/collected-works/{id}/collect",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community/collected-works/{id}/collect",
-          "hasPermission": false
-        }
-      ],
-      "writeCount": 12,
-      "missingPermission": 12,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/community/controller/MicroblogController.java",
-      "name": "MicroblogController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/community/microblog/list",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/microblog",
-          "hasPermission": false
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/community/microblog/{id}",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community/microblog/{id}",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/microblog/{id}/comment",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/microblog/{id}/like",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community/microblog/{id}/like",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community/microblog/{id}/forward",
-          "hasPermission": false
-        }
-      ],
-      "writeCount": 8,
-      "missingPermission": 8,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/home/controller/CalendarController.java",
       "name": "CalendarController.java",
       "mesh": false,
@@ -4547,28 +4659,6 @@
       ],
       "writeCount": 8,
       "missingPermission": 8,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/home/controller/HomePanelController.java",
-      "name": "HomePanelController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/home/panel",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/home/panel/{id}",
-          "hasPermission": false
-        }
-      ],
-      "writeCount": 2,
-      "missingPermission": 2,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -4928,112 +5018,6 @@
       ],
       "writeCount": 13,
       "missingPermission": 0,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/InterviewController.java",
-      "name": "InterviewController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/oa/recruit/interview",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/interview",
-          "hasPermission": true
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/oa/recruit/interview/{id}",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/interview/{id}/result",
-          "hasPermission": true
-        }
-      ],
-      "writeCount": 4,
-      "missingPermission": 0,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/RecruitPostController.java",
-      "name": "RecruitPostController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/oa/recruit/post",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/post",
-          "hasPermission": true
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/oa/recruit/post/{id}",
-          "hasPermission": true
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/oa/recruit/post/batch",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/post/{id}/status",
-          "hasPermission": true
-        }
-      ],
-      "writeCount": 5,
-      "missingPermission": 0,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/ResumeController.java",
-      "name": "ResumeController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/oa/recruit/resume",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/resume",
-          "hasPermission": false
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/oa/recruit/resume/{id}",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/resume/{id}/audit",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/oa/recruit/resume/{id}/cancel",
-          "hasPermission": true
-        }
-      ],
-      "writeCount": 5,
-      "missingPermission": 1,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -5874,17 +5858,17 @@
     {
       "file": "flowengine-app-admin/src/main/java/org/flowengine/app/web/controller/SystemUserConfigController.java",
       "name": "SystemUserConfigController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
           "method": "PUT",
           "path": "/system/user-config/{configType}",
-          "hasPermission": false
+          "hasPermission": true
         }
       ],
       "writeCount": 1,
-      "missingPermission": 1,
+      "missingPermission": 0,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -7002,6 +6986,760 @@
       "target_wave": "D0-03..D0-07"
     },
     {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java",
+      "name": "AuthorityController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/authority/matrix/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/authority/matrix/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/authority/matrix/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/authority/matrix/{id}/items",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/authority/items/{itemId}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 5,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java",
+      "name": "ControlController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/control/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/control/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/control/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/control/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 4,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlDashboardController.java",
+      "name": "ControlDashboardController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/control/dashboard/refresh",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 1,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "name": "ControlTestController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/plan/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/plan/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/test/plan/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/{id}/execute",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/{id}/review",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/{id}/sample/save",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/test/sample/{sampleId}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/sample/extract",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/test/{id}/result/feedback",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 9,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "name": "CsaController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/scheme/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/scheme/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/scheme/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/scheme/{id}/launch",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/scheme/{id}/question/save",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/csa/question/{qid}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/task/{id}/draft",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/task/{id}/submit",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/csa/task/{id}/review",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 9,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "name": "DeficiencyController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/grade",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/{id}/certify",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/action/save",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/action/{actionId}/verify",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/{id}/close",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/escalate",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/from-test/{testId}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/deficiency/from-csa/{csaItemId}",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/deficiency/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 11,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "name": "EvaluationReportController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/evaluation/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/evaluation/{id}/generate",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/evaluation/section/save",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/evaluation/{id}/review",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/evaluation/{id}/issue",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/evaluation/{id}/revise",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/evaluation/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 7,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ExternalAuditController.java",
+      "name": "ExternalAuditController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/access/check",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/access/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/access/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/access/{id}/revoke",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/access/expire-scan",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/request/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/request/{id}/upload",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/request/{id}/receive",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/request/{id}/confirm",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/finding/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/finding/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/finding/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/external/finding/{id}/to-issue",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 13,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java",
+      "name": "PolicyController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/policy/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/policy/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/policy/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/policy/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 4,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java",
+      "name": "ProcessController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/process/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/process/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/process/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/process/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/process/{id}/narratives",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 5,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "name": "RcmController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/rcm/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/rcm/item/save",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/rcm/item/{itemId}/delete",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/rcm/{id}/publish",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/rcm/{id}/archive",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/rcm/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 6,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java",
+      "name": "RiskCategoryController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/category/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/category/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/category/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/category/{id}/move",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/risk/category/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 5,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "name": "RiskController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/{id}/assess",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/risk/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/risk/{id}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 5,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "name": "SodController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/sod/rule/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/sod/rule/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/sod/rule/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/sod/scan",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/sod/conflict/{id}/handle",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/sod/conflict/{id}/waive",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 6,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java",
+      "name": "StdBizDomainController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/biz-domain/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/biz-domain/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/biz-domain/{id}/move",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/biz-domain/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/std/biz-domain/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/biz-domain/import",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 6,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdHandbookController.java",
+      "name": "StdHandbookController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/handbook/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/handbook/item/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/handbook/item/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/handbook/item/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/std/handbook/item/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/handbook/publish/{handbookId}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/handbook/clone/{handbookId}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 7,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdRiskMapController.java",
+      "name": "StdRiskMapController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/risk-map/create",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/risk-map/{id}/update",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/risk-map/{id}/move",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/risk-map/{id}/status",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/audit/v1/std/risk-map/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/risk-map/{id}/sync-to-risk",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/audit/v1/std/risk-map/batch-sync",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 7,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
       "file": "flowengine-avue-api/src/main/java/org/flowengine/avue/api/AvueBindingController.java",
       "name": "AvueBindingController.java",
       "mesh": false,
@@ -7144,7 +7882,7 @@
     {
       "file": "flowengine-carousel-api/src/main/java/org/flowengine/web/carousel/CarouselController.java",
       "name": "CarouselController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -7308,48 +8046,6 @@
       "target_wave": "D0-03..D0-07"
     },
     {
-      "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "name": "CommunityVoteAdminController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/community-c/admin/vote",
-          "hasPermission": true
-        },
-        {
-          "method": "PUT",
-          "path": "/fe/community-c/admin/vote/value={",
-          "hasPermission": true
-        },
-        {
-          "method": "DELETE",
-          "path": "/fe/community-c/admin/vote/value={",
-          "hasPermission": true
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/admin/vote/value={",
-          "hasPermission": true
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/admin/vote/value={",
-          "hasPermission": true
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/admin/vote/value={",
-          "hasPermission": true
-        }
-      ],
-      "writeCount": 6,
-      "missingPermission": 0,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
       "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityActivityController.java",
       "name": "CommunityActivityController.java",
       "mesh": false,
@@ -7460,85 +8156,6 @@
       ],
       "writeCount": 16,
       "missingPermission": 16,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityVoteController.java",
-      "name": "CommunityVoteController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/vote/value={",
-          "hasPermission": false
-        }
-      ],
-      "writeCount": 7,
-      "missingPermission": 7,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07"
-    },
-    {
-      "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityWeiboController.java",
-      "name": "CommunityWeiboController.java",
-      "mesh": false,
-      "exempt": null,
-      "writes": [
-        {
-          "method": "POST",
-          "path": "/fe/community-c/weibo/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/weibo/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/weibo/value={",
-          "hasPermission": false
-        },
-        {
-          "method": "POST",
-          "path": "/fe/community-c/weibo/value={",
-          "hasPermission": false
-        }
-      ],
-      "writeCount": 4,
-      "missingPermission": 4,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -11325,7 +11942,7 @@
     {
       "file": "flowengine-form-api/src/main/java/org/flowengine/web/form/AppController.java",
       "name": "AppController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -13575,16 +14192,16 @@
         {
           "method": "POST",
           "path": "/fe/im/monitoring/add",
-          "hasPermission": false
+          "hasPermission": true
         },
         {
           "method": "POST",
           "path": "/fe/im/monitoring/remove",
-          "hasPermission": false
+          "hasPermission": true
         }
       ],
       "writeCount": 2,
-      "missingPermission": 2,
+      "missingPermission": 0,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -13656,26 +14273,26 @@
         {
           "method": "POST",
           "path": "/fe/im/sensitive-word/add",
-          "hasPermission": false
+          "hasPermission": true
         },
         {
           "method": "DELETE",
           "path": "/fe/im/sensitive-word/remove",
-          "hasPermission": false
+          "hasPermission": true
         },
         {
           "method": "PUT",
           "path": "/fe/im/sensitive-word/status",
-          "hasPermission": false
+          "hasPermission": true
         },
         {
           "method": "POST",
           "path": "/fe/im/sensitive-word/reload",
-          "hasPermission": false
+          "hasPermission": true
         }
       ],
       "writeCount": 4,
-      "missingPermission": 4,
+      "missingPermission": 0,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -13892,6 +14509,23 @@
       ],
       "writeCount": 2,
       "missingPermission": 2,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-indicator-api/src/main/java/org/flowengine/indicator/api/controller/AnalysisController.java",
+      "name": "AnalysisController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/anomaly",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 1,
+      "missingPermission": 0,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07"
     },
@@ -14510,6 +15144,154 @@
       "target_wave": "D0-03..D0-07"
     },
     {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiGovernanceLedgerController.java",
+      "name": "AiGovernanceLedgerController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/ai/governance/domains",
+          "hasPermission": true
+        },
+        {
+          "method": "PUT",
+          "path": "/ai/governance/domains/{domainCode}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/governance/scenes",
+          "hasPermission": true
+        },
+        {
+          "method": "PUT",
+          "path": "/ai/governance/scenes/{sceneCode}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 4,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiTeamSpaceController.java",
+      "name": "AiTeamSpaceController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/ai/team-space/spaces",
+          "hasPermission": true
+        },
+        {
+          "method": "PUT",
+          "path": "/ai/team-space/spaces/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/ai/team-space/spaces/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/spaces/{id}/members",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/ai/team-space/spaces/{id}/members/{userId}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/spaces/{id}/templates",
+          "hasPermission": true
+        },
+        {
+          "method": "PUT",
+          "path": "/ai/team-space/templates/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/ai/team-space/templates/{id}",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/templates/{id}/publish",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/templates/{id}/archive",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/templates/{id}/share",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/templates/{id}/revoke",
+          "hasPermission": true
+        },
+        {
+          "method": "POST",
+          "path": "/ai/team-space/shared/{token}/copy",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 13,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/FaultInjectionController.java",
+      "name": "FaultInjectionController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/ops/fault-injection/{type}",
+          "hasPermission": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/ops/fault-injection/{type}",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 2,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/OaAiNativeGovernanceController.java",
+      "name": "OaAiNativeGovernanceController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/action/ai-native/governance",
+          "hasPermission": true
+        }
+      ],
+      "writeCount": 1,
+      "missingPermission": 0,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/SysClientController.java",
       "name": "SysClientController.java",
       "mesh": false,
@@ -14812,7 +15594,7 @@
     {
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/controller/MenuCompatController.java",
       "name": "MenuCompatController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -20780,7 +21562,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiController.java",
       "name": "StudioAiController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -20812,17 +21594,115 @@
           "method": "POST",
           "path": "/studio/ai/providers/{id}/test",
           "hasPermission": false
+        },
+        {
+          "method": "POST",
+          "path": "/studio/ai/drafts/{id}/apply",
+          "hasPermission": false
+        },
+        {
+          "method": "POST",
+          "path": "/studio/ai/drafts/{id}/rollback",
+          "hasPermission": false
         }
       ],
-      "writeCount": 6,
-      "missingPermission": 6,
+      "writeCount": 8,
+      "missingPermission": 8,
       "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java",
+      "name": "StudioAiGenerationController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/studio/ai/generation/value",
+          "hasPermission": false
+        },
+        {
+          "method": "POST",
+          "path": "/studio/ai/generation/runs/{runId}/cancel",
+          "hasPermission": false
+        }
+      ],
+      "writeCount": 2,
+      "missingPermission": 2,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiSessionController.java",
+      "name": "StudioAiSessionController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/studio/ai/sessions/{sessionId}/reset",
+          "hasPermission": false
+        }
+      ],
+      "writeCount": 1,
+      "missingPermission": 1,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiUrlController.java",
+      "name": "StudioAiUrlController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/studio/ai/url/value",
+          "hasPermission": false
+        },
+        {
+          "method": "POST",
+          "path": "/studio/ai/url/runs/{runId}/cancel",
+          "hasPermission": false
+        }
+      ],
+      "writeCount": 2,
+      "missingPermission": 2,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionController.java",
+      "name": "StudioAiVisionController.java",
+      "mesh": false,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/studio/ai/vision/value",
+          "hasPermission": false
+        },
+        {
+          "method": "POST",
+          "path": "/studio/ai/vision/value",
+          "hasPermission": false
+        },
+        {
+          "method": "POST",
+          "path": "/studio/ai/vision/value",
+          "hasPermission": false
+        }
+      ],
+      "writeCount": 3,
+      "missingPermission": 3,
+      "category": "compatibility_adapter",
       "target_wave": "D0-03..D0-07"
     },
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAssetController.java",
       "name": "StudioAssetController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -20844,7 +21724,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioCanvasController.java",
       "name": "StudioCanvasController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -20891,7 +21771,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioCommentController.java",
       "name": "StudioCommentController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -20918,7 +21798,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioComponentController.java",
       "name": "StudioComponentController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -20958,9 +21838,26 @@
       "target_wave": "D0-03..D0-07"
     },
     {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioDataSourceProxyController.java",
+      "name": "StudioDataSourceProxyController.java",
+      "mesh": true,
+      "exempt": null,
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/studio/data-source/proxy",
+          "hasPermission": false
+        }
+      ],
+      "writeCount": 1,
+      "missingPermission": 1,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07"
+    },
+    {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioEventController.java",
       "name": "StudioEventController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21004,7 +21901,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioPageController.java",
       "name": "StudioPageController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21051,7 +21948,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioPreferenceController.java",
       "name": "StudioPreferenceController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21078,7 +21975,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioProjectController.java",
       "name": "StudioProjectController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21115,7 +22012,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioTemplateController.java",
       "name": "StudioTemplateController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21137,7 +22034,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioTokenCollectionController.java",
       "name": "StudioTokenCollectionController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21164,7 +22061,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioVariableController.java",
       "name": "StudioVariableController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21181,7 +22078,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioVersionController.java",
       "name": "StudioVersionController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -21203,7 +22100,7 @@
     {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioViewSessionController.java",
       "name": "StudioViewSessionController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {
@@ -23323,7 +24220,7 @@
     {
       "file": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/ProcessInstanceController.java",
       "name": "ProcessInstanceController.java",
-      "mesh": false,
+      "mesh": true,
       "exempt": null,
       "writes": [
         {

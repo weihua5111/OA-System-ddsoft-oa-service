@@ -1,0 +1,17 @@
+{
+  "term": "org_data_scope",
+  "version": "1.0.0",
+  "display_name": "角色数据范围",
+  "definition": "角色可访问数据的范围编码：1 全部数据、2 自定部门、3 本部门、4 本部门及以下、5 仅本人、6 部门及以下或本人；由 org.role.data-scope 维护并经领域服务强制校验",
+  "synonyms": [
+    "数据权限",
+    "dataScope"
+  ],
+  "metric_refs": [
+    "org.role_count"
+  ],
+  "related_object_types": [
+    "Role"
+  ],
+  "owner": "org-platform-team"
+}

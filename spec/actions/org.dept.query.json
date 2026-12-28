@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "object_type": "Dept",
   "display_name": "查询部门",
-  "risk": "L1",
+  "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "permissions": [
@@ -26,11 +26,14 @@
   "audit": {
     "required": true,
     "include_diff": false,
-    "pii_fields": []
+    "pii_fields": [
+      "phone",
+      "email"
+    ]
   },
   "agent_allowed": true,
   "capability_type": "QUERY",
-  "business_definition": "以当前登录员工身份查询查询部门，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "只读查询当前租户部门详情或列表：校验 system:dept:query/system:dept:list 与部门数据范围，返回部门属性并对 phone/email 按 PII 脱敏，不修改状态",
   "audience": [
     "dept_admin"
   ],

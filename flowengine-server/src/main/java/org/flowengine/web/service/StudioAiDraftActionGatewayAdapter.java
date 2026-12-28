@@ -20,7 +20,8 @@ public class StudioAiDraftActionGatewayAdapter implements StudioAiDraftActionPor
     private final ActionGatewayActionPort actionGateway;
 
     @Override
-    public Map<String, Object> apply(String draftId, Integer revision, String versionLabel, String requestKey) {
+    public Map<String, Object> apply(String draftId, Integer revision, String versionLabel, String requestKey,
+                                     String confirmCode) {
         Map<String, Object> args = new LinkedHashMap<>();
         args.put("draftId", draftId);
         if (revision != null) {
@@ -29,20 +30,22 @@ public class StudioAiDraftActionGatewayAdapter implements StudioAiDraftActionPor
         if (versionLabel != null && !versionLabel.isBlank()) {
             args.put("versionLabel", versionLabel);
         }
-        return invoke("studio.ai.draft.apply", args, requestKey);
+        return invoke("studio.ai.draft.apply", args, requestKey, confirmCode);
     }
 
     @Override
-    public Map<String, Object> rollback(String draftId, String requestKey) {
+    public Map<String, Object> rollback(String draftId, String requestKey, String confirmCode) {
         Map<String, Object> args = new LinkedHashMap<>();
         args.put("draftId", draftId);
-        return invoke("studio.ai.draft.rollback", args, requestKey);
+        return invoke("studio.ai.draft.rollback", args, requestKey, confirmCode);
     }
 
-    private Map<String, Object> invoke(String actionCode, Map<String, Object> args, String requestKey) {
+    private Map<String, Object> invoke(String actionCode, Map<String, Object> args, String requestKey,
+                                       String confirmCode) {
         // REST 调用方未传 requestKey 时由服务端生成，避免旧客户端复用固定键导致幂等冲突。
         String key = requestKey == null || requestKey.isBlank()
                 ? "studio-rest:" + UUID.randomUUID() : requestKey;
-        return actionGateway.invoke(actionCode, null, args, key, "studio-rest", false, null, false);
+        return actionGateway.invoke(actionCode, null, args, key, "studio-rest", false,
+                confirmCode == null || confirmCode.isBlank() ? null : confirmCode, false);
     }
 }

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["enabled"],
+  "properties": {
+    "enabled": {"type": "boolean", "description": "是否开启定时摘要，必填"},
+    "runHour": {"type": "integer", "minimum": 0, "maximum": 23, "description": "执行小时 0-23，可空，默认 9"}
+  },
+  "additionalProperties": false
+}

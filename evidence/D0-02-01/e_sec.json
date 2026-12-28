@@ -7,5 +7,27 @@
     "missing tenant context denied ([TENANT_CONTEXT_MISSING])",
     "permission required for createUser and enforced via menuPermission",
     "all writes append tenant-scoped Outbox events"
-  ]
+  ],
+  "check": "E-SEC",
+  "feature": "ORG-GOVERNANCE",
+  "allow": [
+    "super_admin 或同时具备目标权限码的用户经 OrgGovernanceActionPort 正常执行写动作",
+    "具备 system:dept:list / system:post:list / system:user:list / system:role:list 的租户内用户可查询"
+  ],
+  "deny": [
+    "未登录（LoginHelper.getUserId()==null）拒绝并抛 [ORG_FORBIDDEN]",
+    "非超管且 menuPermission 不包含目标权限码时拒绝，写前 fail-closed（单测 createUser_withoutPermission 验证 never insert/never outbox）",
+    "L4 删除动作 agent_allowed=false，Agent 调用应被网关拒绝"
+  ],
+  "crossTenant": [
+    "TenantIsolationGuard.requireTenantId() 缺失时抛 TENANT_CONTEXT_MISSING（单测 missingTenantContext 验证 never insertDept）",
+    "所有写动作 Outbox tenantId 取当前租户；只读能力 SQL 均带 tenant_id = ctx.tenantId() 过滤",
+    "部门/用户/角色数据范围由 checkDeptDataScope / checkUserDataScope / checkRoleDataScope 强制"
+  ],
+  "boundary": [
+    "删除默认部门/存在下级部门/存在用户/存在岗位时拒绝",
+    "不能删除当前登录用户；不能把部门上级设为自身；停用含未停用子部门/用户的部门或含用户的岗位时拒绝",
+    "部门/岗位/角色名称或编码唯一性冲突拒绝；重置密码 BCrypt 哈希落库且不回显明文"
+  ],
+  "measurement": "静态核对 OrgGovernanceActionService.authorize/TenantIsolationGuard/数据范围校验 + OrgGovernanceActionServiceTest 5 个单测源码（缺权限、缺租户、正常授权、事件、中文名称）；后端 8083 当前未监听，未重跑实时越权 HTTP 用例"
 }

@@ -1,0 +1,453 @@
+﻿{
+  "counts": {
+    ".ant-menu": {
+      "total": 2,
+      "visible": 2
+    },
+    "ul.ant-menu": {
+      "total": 2,
+      "visible": 2
+    },
+    "aside": {
+      "total": 0,
+      "visible": 0
+    },
+    "nav": {
+      "total": 0,
+      "visible": 0
+    },
+    "[role=tablist]": {
+      "total": 0,
+      "visible": 0
+    },
+    ".ant-tabs": {
+      "total": 0,
+      "visible": 0
+    },
+    ".ant-pagination": {
+      "total": 37,
+      "visible": 37
+    },
+    ".ant-select": {
+      "total": 6,
+      "visible": 6
+    },
+    "a[href*=docs]": {
+      "total": 10,
+      "visible": 10
+    }
+  },
+  "samples": {
+    ".ant-menu": [
+      {
+        "tag": "UL",
+        "cls": "ant-menu ant-menu-root ant-menu-horizontal ant-menu-light acss-1rf5lq3 css-ewzz7",
+        "role": "menu",
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "DesignDevelopmentComponentsBlogResources",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          674,
+          0,
+          406,
+          63
+        ],
+        "text": "DesignDevelopmentComponentsBlogResources"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-menu ant-menu-root ant-menu-inline ant-menu-light acss-xrvryz css-ewzz7c css",
+        "role": "menu",
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Components OverviewChangelogv6.7.5GeneralButtonFloatButtonIc",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          96,
+          290,
+          3821
+        ],
+        "text": "Components Overview Changelog v6.7.5 General Button FloatButton Icon Typography "
+      }
+    ],
+    "ul.ant-menu": [
+      {
+        "tag": "UL",
+        "cls": "ant-menu ant-menu-root ant-menu-horizontal ant-menu-light acss-1rf5lq3 css-ewzz7",
+        "role": "menu",
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "DesignDevelopmentComponentsBlogResources",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          674,
+          0,
+          406,
+          63
+        ],
+        "text": "DesignDevelopmentComponentsBlogResources"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-menu ant-menu-root ant-menu-inline ant-menu-light acss-xrvryz css-ewzz7c css",
+        "role": "menu",
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Components OverviewChangelogv6.7.5GeneralButtonFloatButtonIc",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          96,
+          290,
+          3821
+        ],
+        "text": "Components Overview Changelog v6.7.5 General Button FloatButton Icon Typography "
+      }
+    ],
+    "aside": [],
+    "nav": [],
+    "[role=tablist]": [],
+    ".ant-tabs": [],
+    ".ant-pagination": [
+      {
+        "tag": "UL",
+        "cls": "ant-pagination ant-table-pagination ant-table-pagination-end css-ewzz7c css-var-",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "1",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          373,
+          2072,
+          878,
+          32
+        ],
+        "text": "1"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-pagination ant-table-pagination ant-table-pagination-end css-ewzz7c css-var-",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "1",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          373,
+          2620,
+          878,
+          32
+        ],
+        "text": "1"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-pagination ant-table-pagination ant-table-pagination-end css-ewzz7c css-var-",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "1",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          373,
+          3284,
+          878,
+          32
+        ],
+        "text": "1"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-pagination ant-table-pagination ant-table-pagination-end css-ewzz7c css-var-",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "12345",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          373,
+          4303,
+          878,
+          32
+        ],
+        "text": "1 2 3 4 5"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-pagination ant-table-pagination ant-table-pagination-end css-ewzz7c css-var-",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "12345",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          373,
+          5182,
+          878,
+          32
+        ],
+        "text": "1 2 3 4 5"
+      },
+      {
+        "tag": "UL",
+        "cls": "ant-pagination ant-table-pagination ant-table-pagination-end css-ewzz7c css-var-",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "1",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          373,
+          5731,
+          878,
+          32
+        ],
+        "text": "1"
+      }
+    ],
+    ".ant-select": [
+      {
+        "tag": "DIV",
+        "cls": "ant-select ant-select-sm ant-select-filled acss-1p3uiiz css-var-_R_afsua_ ant-se",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "6.7.5",
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1190,
+          20,
+          88,
+          24
+        ],
+        "text": "6.7.5"
+      },
+      {
+        "tag": "DIV",
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer-select ant-pa",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "10 / page",
+        "display": "inline-flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1144,
+          9953,
+          107,
+          32
+        ],
+        "text": "10 / page"
+      },
+      {
+        "tag": "DIV",
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer-select ant-pa",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "50 / page",
+        "display": "inline-flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1144,
+          14899,
+          107,
+          32
+        ],
+        "text": "50 / page"
+      },
+      {
+        "tag": "DIV",
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer-select ant-pa",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "10 / page",
+        "display": "inline-flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1144,
+          17141,
+          107,
+          32
+        ],
+        "text": "10 / page"
+      },
+      {
+        "tag": "DIV",
+        "cls": "ant-select ant-select-sm ant-select-outlined ant-pagination-options-size-changer",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "10 / page",
+        "display": "inline-flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1152,
+          18507,
+          99,
+          24
+        ],
+        "text": "10 / page"
+      },
+      {
+        "tag": "DIV",
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer-select ant-pa",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "10 / page",
+        "display": "inline-flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1144,
+          19888,
+          107,
+          32
+        ],
+        "text": "10 / page"
+      }
+    ],
+    "a[href*=docs]": [
+      {
+        "tag": "A",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Design",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          682,
+          21,
+          46,
+          22
+        ],
+        "text": "Design"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Development",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          743,
+          21,
+          89,
+          22
+        ],
+        "text": "Development"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Blog",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          954,
+          21,
+          30,
+          22
+        ],
+        "text": "Blog"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Resources",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1005,
+          21,
+          67,
+          22
+        ],
+        "text": "Resources"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "Common props",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          486,
+          28818,
+          102,
+          22
+        ],
+        "text": "Common props"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "table-layout",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          543,
+          31701,
+          71,
+          35
+        ],
+        "text": "table-layout"
+      }
+    ]
+  },
+  "regexHits": []
+}

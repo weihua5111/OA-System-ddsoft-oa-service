@@ -1,0 +1,216 @@
+{
+  "object_type": "MenuType",
+  "version": "1.0.0",
+  "display_name": "菜单类型（菜单套）",
+  "module": "flowengine-system",
+  "table": "sys_menu_type",
+  "primary_key": "typeId",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "typeId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "isDefault",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "orderNum",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "displayType",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "effectPage",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "pushType",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "pointUrl",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "windowWidth",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "windowHeight",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isMovable",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isCollapsed",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "delFlag",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "updateBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "DISABLED",
+    "DELETED"
+  ],
+  "transitions": [
+    {
+      "from": "ACTIVE",
+      "to": "ACTIVE",
+      "action": "menu.type.save"
+    },
+    {
+      "from": "DISABLED",
+      "to": "ACTIVE",
+      "action": "menu.type.save"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "DISABLED",
+      "action": "menu.type.save"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "ACTIVE",
+      "action": "menu.type.set-default"
+    },
+    {
+      "from": "DISABLED",
+      "to": "DISABLED",
+      "action": "menu.type.set-default"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "ACTIVE",
+      "action": "menu.type.copy"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "DELETED",
+      "action": "menu.type.delete"
+    },
+    {
+      "from": "DISABLED",
+      "to": "DELETED",
+      "action": "menu.type.delete"
+    }
+  ],
+  "actions": [
+    "menu.type.list",
+    "menu.type.save",
+    "menu.type.delete",
+    "menu.type.set-default",
+    "menu.type.copy"
+  ],
+  "events": [
+    "MenuTypeSaved",
+    "MenuTypeDeleted",
+    "MenuTypeDefaultChanged",
+    "MenuTypeCopied"
+  ],
+  "context_providers": [
+    "context.menu.type.standard",
+    "context.menu.type.tenant",
+    "context.menu.type.config"
+  ],
+  "relations": [
+    {
+      "name": "menus",
+      "target": "MenuNode",
+      "cardinality": "one-to-many"
+    }
+  ],
+  "owner": "system-platform-team"
+}

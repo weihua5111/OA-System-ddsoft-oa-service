@@ -1,0 +1,371 @@
+{
+  "task": "STUDIO-BE-05",
+  "kind": "real_postgresql_probe_r1",
+  "startedAt": "2026-12-27 13:49:22",
+  "baseUrl": "http://127.0.0.1:8083",
+  "checks": [
+    {
+      "name": "login_admin_success",
+      "pass": true,
+      "detail": "HTTP 200 code=200 hasToken=True"
+    },
+    {
+      "name": "rest_project_create_success",
+      "pass": true,
+      "detail": "HTTP 200 code=200 projectId=2137063269306609665 msg=操作成功"
+    },
+    {
+      "name": "db_project_created",
+      "pass": true,
+      "detail": "[2137063269306609665, \"BE05探针-20261227134922\", \"design\", 1280, 800, \"0\", \"0\", 0, \"{\\\"probe\\\":true,\\\"step\\\":1}\", \"1\"]"
+    },
+    {
+      "name": "db_project_default_canvas_and_first_page",
+      "pass": true,
+      "detail": "canvases=[(2137063269331775489, '画布', 0, 1280, 800)] pages=[(2137063269369524226, '页面 1', 1, 2137063269331775489, 0)]"
+    },
+    {
+      "name": "rest_project_update_success_revision_1",
+      "pass": true,
+      "detail": "HTTP 200 code=200 newRevision='1' type=str msg=操作成功"
+    },
+    {
+      "name": "db_project_updated",
+      "pass": true,
+      "detail": "[\"BE05探针-20261227134922-更新\", 1366, 768, 1, \"{\\\"probe\\\":true,\\\"step\\\":2}\"]"
+    },
+    {
+      "name": "rest_project_update_stale_revision_conflict",
+      "pass": true,
+      "detail": "HTTP 200 code=500 msg=该项目已被其他会话修改，请刷新后重试"
+    },
+    {
+      "name": "rest_page_create_success",
+      "pass": true,
+      "detail": "HTTP 200 code=200 pageId=2137063270560706562 msg=操作成功"
+    },
+    {
+      "name": "db_page_fields_match_request",
+      "pass": true,
+      "detail": "{\"page\": [2137063270560706562, 2137063269306609665, \"探针页\", 5, 1000, 600, \"#f8fafc\", 0, 2137063269331775489], \"contentHasProbeNode\": true}"
+    },
+    {
+      "name": "rest_version_create_client_snapshot_no_page_success",
+      "pass": true,
+      "detail": "HTTP 200 code=200 versionId=2137063270975942658 msg=操作成功"
+    },
+    {
+      "name": "db_version_no_page_snapshot_verbatim",
+      "pass": true,
+      "detail": "{\"id\": 2137063270975942658, \"pageId\": null, \"label\": \"探针客户端快照-无pageId\", \"nodeCount\": 2, \"snapshotEqual\": true}"
+    },
+    {
+      "name": "rest_version_create_client_snapshot_with_page_success",
+      "pass": true,
+      "detail": "HTTP 200 code=200 versionId=2137063271382790146 msg=操作成功"
+    },
+    {
+      "name": "db_version_with_page_snapshot_verbatim",
+      "pass": true,
+      "detail": "{\"id\": 2137063271382790146, \"pageId\": 2137063270560706562, \"label\": \"探针客户端快照-带pageId\", \"nodeCount\": 1, \"snapshotEqual\": true}"
+    },
+    {
+      "name": "audit_invocations_recorded_for_r1_actions",
+      "pass": true,
+      "detail": "count=6 codes=['studio.page.create', 'studio.project.create', 'studio.project.update', 'studio.version.create'] statuses=['FAILED', 'SUCCESS']"
+    },
+    {
+      "name": "audit_request_key_user_scoped",
+      "pass": true,
+      "detail": "prefix=studio-rest:1: allMatched=True samples=['studio-rest:1:a89c9497-2141-4723-be25-6a13523562d1', 'studio-rest:1:26f856a3-e11e-43ea-8361-265ada5d1bef']"
+    },
+    {
+      "name": "audit_caller_studio_rest",
+      "pass": true,
+      "detail": "callers=['studio-rest']"
+    },
+    {
+      "name": "audit_invocations_success_auto_confirmed",
+      "pass": true,
+      "detail": "success=5 failed=1 successCodes=['studio.page.create', 'studio.project.create', 'studio.project.update', 'studio.version.create', 'studio.version.create']"
+    },
+    {
+      "name": "audit_conflict_invocation_failed",
+      "pass": true,
+      "detail": "failed=[('studio.project.update', '该项目已被其他会话修改，请刷新后重试')]"
+    },
+    {
+      "name": "hitl_confirmation_approved_for_each_success",
+      "pass": true,
+      "detail": "hitl=6 states=['APPROVED']"
+    },
+    {
+      "name": "outbox_events_eventId_correlationId_match_invocations",
+      "pass": true,
+      "detail": "events=5 matchedCorrelation=5 distinctCorrelation=5 types=['StudioPageCreated', 'StudioProjectCreated', 'StudioProjectUpdated', 'StudioVersionCreated']"
+    },
+    {
+      "name": "baseline_restored_after_cleanup",
+      "pass": true,
+      "detail": "residual={\"studio_project\": 0, \"studio_page\": 0, \"studio_canvas\": 0, \"studio_variable\": 0, \"studio_ai_draft\": 0, \"studio_ai_provider\": 0, \"studio_version\": 0, \"sys_action_invocation\": 0, \"sys_action_hitl\": 0, \"sys_event_outbox\": 0} residualDetail={\"invocation\": 0, \"hitl\": 0, \"outbox\": 0, \"project\": 0, \"page\": 0, \"canvas\": 0, \"version\": 0}"
+    }
+  ],
+  "cleanup": {
+    "deleted": {
+      "sys_event_outbox": 5,
+      "sys_action_hitl": 6,
+      "sys_action_invocation": 6,
+      "studio_version": 2,
+      "studio_page": 2,
+      "studio_canvas": 1,
+      "studio_project": 1
+    },
+    "projectIds": [
+      2137063269306609665
+    ],
+    "invocationIds": [
+      3335,
+      3336,
+      3337,
+      3338,
+      3339,
+      3340
+    ],
+    "outboxIds": [
+      934,
+      935,
+      936,
+      937,
+      938
+    ],
+    "hitlIds": [
+      160,
+      161,
+      156,
+      157,
+      158,
+      159
+    ]
+  },
+  "residual": {
+    "studio_project": 0,
+    "studio_page": 0,
+    "studio_canvas": 0,
+    "studio_variable": 0,
+    "studio_ai_draft": 0,
+    "studio_ai_provider": 0,
+    "studio_version": 0,
+    "sys_action_invocation": 0,
+    "sys_action_hitl": 0,
+    "sys_event_outbox": 0
+  },
+  "adminUserId": "1",
+  "baseline": {
+    "counts": {
+      "studio_project": 39,
+      "studio_page": 246,
+      "studio_canvas": 130,
+      "studio_variable": 3,
+      "studio_ai_draft": 1,
+      "studio_ai_provider": 1,
+      "studio_version": 791,
+      "sys_action_invocation": 3073,
+      "sys_action_hitl": 115,
+      "sys_event_outbox": 592
+    },
+    "maxIds": {
+      "studio_version": 2136383657874550786,
+      "studio_ai_draft": 1,
+      "sys_action_invocation": 3316,
+      "sys_action_hitl": 137,
+      "sys_event_outbox": 928
+    }
+  },
+  "invocations": [
+    {
+      "invocationId": 3335,
+      "requestKey": "studio-rest:1:a89c9497-2141-4723-be25-6a13523562d1",
+      "actionCode": "studio.project.create",
+      "caller": "studio-rest",
+      "agentAllowed": false,
+      "status": "SUCCESS",
+      "error": "",
+      "traceId": "studio-rest:1:a89c9497-2141-4723-be25-6a13523562d1",
+      "risk": "L2"
+    },
+    {
+      "invocationId": 3336,
+      "requestKey": "studio-rest:1:26f856a3-e11e-43ea-8361-265ada5d1bef",
+      "actionCode": "studio.project.update",
+      "caller": "studio-rest",
+      "agentAllowed": false,
+      "status": "SUCCESS",
+      "error": "",
+      "traceId": "studio-rest:1:26f856a3-e11e-43ea-8361-265ada5d1bef",
+      "risk": "L2"
+    },
+    {
+      "invocationId": 3337,
+      "requestKey": "studio-rest:1:de2252f6-895a-4528-8154-fd63d02bb107",
+      "actionCode": "studio.project.update",
+      "caller": "studio-rest",
+      "agentAllowed": false,
+      "status": "FAILED",
+      "error": "该项目已被其他会话修改，请刷新后重试",
+      "traceId": "studio-rest:1:de2252f6-895a-4528-8154-fd63d02bb107",
+      "risk": "L2"
+    },
+    {
+      "invocationId": 3338,
+      "requestKey": "studio-rest:1:8c300bbb-f8a4-4efc-a2b6-63f59207150b",
+      "actionCode": "studio.page.create",
+      "caller": "studio-rest",
+      "agentAllowed": false,
+      "status": "SUCCESS",
+      "error": "",
+      "traceId": "studio-rest:1:8c300bbb-f8a4-4efc-a2b6-63f59207150b",
+      "risk": "L2"
+    },
+    {
+      "invocationId": 3339,
+      "requestKey": "studio-rest:1:7d044b7c-c793-4d74-8532-d514b4e409df",
+      "actionCode": "studio.version.create",
+      "caller": "studio-rest",
+      "agentAllowed": false,
+      "status": "SUCCESS",
+      "error": "",
+      "traceId": "studio-rest:1:7d044b7c-c793-4d74-8532-d514b4e409df",
+      "risk": "L2"
+    },
+    {
+      "invocationId": 3340,
+      "requestKey": "studio-rest:1:335eeb1b-1f5c-47f3-97c8-e6bafad2df21",
+      "actionCode": "studio.version.create",
+      "caller": "studio-rest",
+      "agentAllowed": false,
+      "status": "SUCCESS",
+      "error": "",
+      "traceId": "studio-rest:1:335eeb1b-1f5c-47f3-97c8-e6bafad2df21",
+      "risk": "L2"
+    }
+  ],
+  "hitl": [
+    {
+      "hitlId": 156,
+      "invocationId": 3335,
+      "actionCode": "studio.project.create",
+      "state": "APPROVED",
+      "firstApproverId": 1,
+      "risk": "L2"
+    },
+    {
+      "hitlId": 157,
+      "invocationId": 3336,
+      "actionCode": "studio.project.update",
+      "state": "APPROVED",
+      "firstApproverId": 1,
+      "risk": "L2"
+    },
+    {
+      "hitlId": 158,
+      "invocationId": 3337,
+      "actionCode": "studio.project.update",
+      "state": "APPROVED",
+      "firstApproverId": 1,
+      "risk": "L2"
+    },
+    {
+      "hitlId": 159,
+      "invocationId": 3338,
+      "actionCode": "studio.page.create",
+      "state": "APPROVED",
+      "firstApproverId": 1,
+      "risk": "L2"
+    },
+    {
+      "hitlId": 160,
+      "invocationId": 3339,
+      "actionCode": "studio.version.create",
+      "state": "APPROVED",
+      "firstApproverId": 1,
+      "risk": "L2"
+    },
+    {
+      "hitlId": 161,
+      "invocationId": 3340,
+      "actionCode": "studio.version.create",
+      "state": "APPROVED",
+      "firstApproverId": 1,
+      "risk": "L2"
+    }
+  ],
+  "outbox": [
+    {
+      "outboxId": 934,
+      "eventId": "d191879d-79e8-4fcc-8532-4f079cb62aa9",
+      "eventType": "StudioProjectCreated",
+      "correlationId": "studio-rest:1:a89c9497-2141-4723-be25-6a13523562d1",
+      "aggregateType": "StudioProject",
+      "aggregateId": "2137063269306609665"
+    },
+    {
+      "outboxId": 935,
+      "eventId": "0f443351-03f8-4ffc-8605-841c78977d50",
+      "eventType": "StudioProjectUpdated",
+      "correlationId": "studio-rest:1:26f856a3-e11e-43ea-8361-265ada5d1bef",
+      "aggregateType": "StudioProject",
+      "aggregateId": "2137063269306609665"
+    },
+    {
+      "outboxId": 936,
+      "eventId": "8c2a5eac-3ac0-4858-9f0a-199eb531c511",
+      "eventType": "StudioPageCreated",
+      "correlationId": "studio-rest:1:8c300bbb-f8a4-4efc-a2b6-63f59207150b",
+      "aggregateType": "StudioPage",
+      "aggregateId": "2137063269306609665"
+    },
+    {
+      "outboxId": 937,
+      "eventId": "b66a5ab6-57a7-4674-ad9c-dfa75b0e0497",
+      "eventType": "StudioVersionCreated",
+      "correlationId": "studio-rest:1:7d044b7c-c793-4d74-8532-d514b4e409df",
+      "aggregateType": "StudioPage",
+      "aggregateId": "2137063269306609665"
+    },
+    {
+      "outboxId": 938,
+      "eventId": "ed4e0250-d8a5-4c21-b8fe-dcdd0fbebc0d",
+      "eventType": "StudioVersionCreated",
+      "correlationId": "studio-rest:1:335eeb1b-1f5c-47f3-97c8-e6bafad2df21",
+      "aggregateType": "StudioPage",
+      "aggregateId": "2137063269306609665"
+    }
+  ],
+  "after": {
+    "counts": {
+      "studio_project": 39,
+      "studio_page": 246,
+      "studio_canvas": 130,
+      "studio_variable": 3,
+      "studio_ai_draft": 1,
+      "studio_ai_provider": 1,
+      "studio_version": 791,
+      "sys_action_invocation": 3073,
+      "sys_action_hitl": 115,
+      "sys_event_outbox": 592
+    }
+  },
+  "residualDetail": {
+    "invocation": 0,
+    "hitl": 0,
+    "outbox": 0,
+    "project": 0,
+    "page": 0,
+    "canvas": 0,
+    "version": 0
+  },
+  "passed": 21,
+  "total": 21,
+  "status": "passed",
+  "finishedAt": "2026-12-27 13:49:23"
+}

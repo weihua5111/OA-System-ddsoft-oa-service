@@ -1,0 +1,232 @@
+{
+  "startedAt": "2026-12-27T19:48:13.029Z",
+  "projectId": "2136374347903791105",
+  "steps": [
+    {
+      "at": "2026-12-27T19:48:50.904Z",
+      "name": "image-uploaded",
+      "uploaded": true,
+      "asset": "受管资产已登记\nassetId 2137273360085553154\nPNG · 1440×900 · 7.2 KB\nEXIF 剥离 是 · 元数据剥离 是 · 安全扫描 CLEAN"
+    },
+    {
+      "at": "2026-12-27T19:48:50.952Z",
+      "name": "image-clone-submitted"
+    },
+    {
+      "at": "2026-12-27T19:48:58.244Z",
+      "name": "image-clone-done",
+      "cloneDone": true,
+      "state": {
+        "statusText": "生成完成",
+        "runId": "runId 6f23c48b-910d-40e1-8e7b-7f1fc99275fb",
+        "degraded": "",
+        "errorCode": "",
+        "errorText": "",
+        "sirMeta": "",
+        "comparePresent": true,
+        "compareText": "并排对比视口1440 · 桌面768 · 平板390 · 手机参考图片preview-light.png生成页面视口 1440px · 只读预览 后端本次 run 未返回可渲染预览（无 previewToken / 草稿 HTML），无法在 iframe 中渲染生成页；以下为结构化结果摘要。  状态 SUCCEEDED   · 节点 5 Catalog 映射 5/5（覆盖率 100.0%）  SSIM 0.993 → 0.993 · 轮次 0差异高亮 SSIM 0.993 → 0.993 · 已收敛 · threshold-reached· 渲染 playwright后端未返回视觉 diff 轮次（可能未开启预览渲染或渲染失败），不伪造差异高亮。区块级操作共 4 项（来自映射类型 / 未映射元素 / diff 命中节点）frame × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 flex × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 card × 2 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 text × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 应用",
+        "viewportSwitch": true,
+        "viewportButtons": [
+          "1440 · 桌面",
+          "768 · 平板",
+          "390 · 手机"
+        ],
+        "iframePresent": false,
+        "applyUnavailable": "本次克隆 run 未创建草稿（后端仅返回结构化摘要，无 draftId），无法经 studio.ai.draft.apply 应用；不会伪造成功。",
+        "applyDisabled": true,
+        "rollbackDisabled": true,
+        "blockCount": 4
+      }
+    },
+    {
+      "at": "2026-12-27T19:49:01.009Z",
+      "name": "theme",
+      "before": {
+        "theme": "dark",
+        "bg": "rgb(30, 30, 30)"
+      },
+      "after": {
+        "theme": "light",
+        "bg": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "at": "2026-12-27T19:49:34.757Z",
+      "name": "url-valid",
+      "invalid": "仅支持 http / https 协议（URL_SCHEME_NOT_ALLOWED）",
+      "valid": "",
+      "disabled": false
+    },
+    {
+      "at": "2026-12-27T19:49:34.802Z",
+      "name": "url-clone-submitted"
+    },
+    {
+      "at": "2026-12-27T19:49:37.588Z",
+      "name": "url-clone-done",
+      "urlDone": true,
+      "state": {
+        "statusText": "生成失败",
+        "runId": "",
+        "degraded": "",
+        "errorCode": "URL_BLOCKED_PRIVATE_ADDRESS",
+        "errorText": "生成失败URL_BLOCKED_PRIVATE_ADDRESS内网 / 本机 / 元数据地址已被拦截，请输入公网页面地址：拒绝访问内网/环回/元数据地址: example.com服务端信息：拒绝访问内网/环回/元数据地址: example.com不可重试（请调整输入）",
+        "sirMeta": "",
+        "comparePresent": false,
+        "compareText": "",
+        "viewportSwitch": false,
+        "viewportButtons": [],
+        "iframePresent": false,
+        "applyUnavailable": "",
+        "applyDisabled": null,
+        "rollbackDisabled": null,
+        "blockCount": 0
+      }
+    }
+  ],
+  "assertions": {
+    "imageEntryExists": true,
+    "imageEntryFocusable": true,
+    "imageSelected": true,
+    "uploadSubmitDisabledBeforeConsent": true,
+    "imageUploadFinished": true,
+    "imageAssetText": "受管资产已登记\nassetId 2137273360085553154\nPNG · 1440×900 · 7.2 KB\nEXIF 剥离 是 · 元数据剥离 是 · 安全扫描 CLEAN",
+    "imageErrorText": "",
+    "imageCloneDone": true,
+    "imageCloneState": {
+      "statusText": "生成完成",
+      "runId": "runId 6f23c48b-910d-40e1-8e7b-7f1fc99275fb",
+      "degraded": "",
+      "errorCode": "",
+      "errorText": "",
+      "sirMeta": "",
+      "comparePresent": true,
+      "compareText": "并排对比视口1440 · 桌面768 · 平板390 · 手机参考图片preview-light.png生成页面视口 1440px · 只读预览 后端本次 run 未返回可渲染预览（无 previewToken / 草稿 HTML），无法在 iframe 中渲染生成页；以下为结构化结果摘要。  状态 SUCCEEDED   · 节点 5 Catalog 映射 5/5（覆盖率 100.0%）  SSIM 0.993 → 0.993 · 轮次 0差异高亮 SSIM 0.993 → 0.993 · 已收敛 · threshold-reached· 渲染 playwright后端未返回视觉 diff 轮次（可能未开启预览渲染或渲染失败），不伪造差异高亮。区块级操作共 4 项（来自映射类型 / 未映射元素 / diff 命中节点）frame × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 flex × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 card × 2 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 text × 1 已映射Catalog 映射类型统计（区块级应用无后端契约，接受时按整份草稿走 studio.ai.draft.apply） 接受  重生成  调整 应用",
+      "viewportSwitch": true,
+      "viewportButtons": [
+        "1440 · 桌面",
+        "768 · 平板",
+        "390 · 手机"
+      ],
+      "iframePresent": false,
+      "applyUnavailable": "本次克隆 run 未创建草稿（后端仅返回结构化摘要，无 draftId），无法经 studio.ai.draft.apply 应用；不会伪造成功。",
+      "applyDisabled": true,
+      "rollbackDisabled": true,
+      "blockCount": 4
+    },
+    "imagePanelA11y": {
+      "controls": 29,
+      "unnamed": [
+        "input[data-role=image-file-input]",
+        "input[data-role=image-notice-ack]"
+      ]
+    },
+    "viewportSwitches": [
+      {
+        "label": "1440 · 桌面",
+        "frameWidth": ""
+      },
+      {
+        "label": "768 · 平板",
+        "frameWidth": ""
+      },
+      {
+        "label": "390 · 手机",
+        "frameWidth": ""
+      }
+    ],
+    "themeChanged": true,
+    "themePair": {
+      "before": {
+        "theme": "dark",
+        "bg": "rgb(30, 30, 30)"
+      },
+      "after": {
+        "theme": "light",
+        "bg": "rgb(255, 255, 255)"
+      }
+    },
+    "urlPanel": {
+      "panelKind": "url",
+      "disabledHint": "",
+      "inputDisabled": false,
+      "compliance": "抓取合规须知仅抓取公开或已授权的 http/https 页面；服务端以只读 GET 渲染并遵守 robots.txt，不代填凭据、不提交表单；可用时会将截图发送至平台配置的视觉模型（VISION 能力位）补充页面语义与图表，不可用时自动降级为纯 DOM 模式并如实标注；外部图片/图标以占位替换，不热链外网。仅抓取公开或已授权页面（只读 GET，遵守 robots.txt），不抓取内网 / 本机 /"
+    },
+    "urlPanelA11y": {
+      "controls": 4,
+      "unnamed": []
+    },
+    "urlInvalidValidation": "仅支持 http / https 协议（URL_SCHEME_NOT_ALLOWED）",
+    "urlValidValidation": "",
+    "urlSubmitDisabledForValid": false,
+    "urlCloneDone": true,
+    "urlCloneState": {
+      "statusText": "生成失败",
+      "runId": "",
+      "degraded": "",
+      "errorCode": "URL_BLOCKED_PRIVATE_ADDRESS",
+      "errorText": "生成失败URL_BLOCKED_PRIVATE_ADDRESS内网 / 本机 / 元数据地址已被拦截，请输入公网页面地址：拒绝访问内网/环回/元数据地址: example.com服务端信息：拒绝访问内网/环回/元数据地址: example.com不可重试（请调整输入）",
+      "sirMeta": "",
+      "comparePresent": false,
+      "compareText": "",
+      "viewportSwitch": false,
+      "viewportButtons": [],
+      "iframePresent": false,
+      "applyUnavailable": "",
+      "applyDisabled": null,
+      "rollbackDisabled": null,
+      "blockCount": 0
+    },
+    "externalPreference429": {
+      "console": [],
+      "http": []
+    },
+    "p3ConsoleErrors": [],
+    "p3HttpErrors": []
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "requests": {
+    "visual": [
+      {
+        "at": "2026-12-27T19:48:17.272Z",
+        "method": "GET",
+        "url": "/dev-api/studio/ai/vision/config"
+      },
+      {
+        "at": "2026-12-27T19:48:19.877Z",
+        "method": "POST",
+        "url": "/dev-api/studio/ai/vision/upload",
+        "body": ""
+      },
+      {
+        "at": "2026-12-27T19:48:50.951Z",
+        "method": "POST",
+        "url": "/dev-api/studio/ai/vision/clone",
+        "body": "{\"assetId\":\"2137273360085553154\",\"generateDraftPreview\":true,\"multiViewport\":true,\"projectId\":\"2136374347903791105\",\"pageId\":\"2136374348373553154\"}"
+      },
+      {
+        "at": "2026-12-27T19:49:01.999Z",
+        "method": "GET",
+        "url": "/dev-api/studio/ai/url/config"
+      },
+      {
+        "at": "2026-12-27T19:49:34.802Z",
+        "method": "POST",
+        "url": "/dev-api/studio/ai/url/clone",
+        "body": "{\"url\":\"https://example.com/\",\"generateDraftPreview\":true,\"multiViewport\":true,\"projectId\":\"2136374347903791105\",\"pageId\":\"2136374348373553154\"}"
+      }
+    ]
+  },
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/vision2-01-image-clone-result.png",
+    "D:/dev/.tmp-fe-p3/shots/vision2-02-viewports.png",
+    "D:/dev/.tmp-fe-p3/shots/vision2-03-panel-dark.png",
+    "D:/dev/.tmp-fe-p3/shots/vision2-04-panel-light.png",
+    "D:/dev/.tmp-fe-p3/shots/vision2-05-url-valid.png",
+    "D:/dev/.tmp-fe-p3/shots/vision2-06-url-clone-result.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-27T19:49:37.588Z"
+}

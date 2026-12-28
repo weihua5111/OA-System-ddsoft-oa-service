@@ -1,0 +1,3260 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "URL",
+    "assetId" : "https://playwright.dev/docs/intro",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "HTML",
+    "sha256" : "7584e2d8d20658290a49fbdcc985654734c4ea202befcbea32f8cf4605072228"
+  },
+  "page" : {
+    "title" : "Installation | Playwright",
+    "archetype" : "detail"
+  },
+  "tokens" : {
+    "colors" : [ "#1c1e21", "#606770", "#525860", "#ffffff", "#1a7e1f", "#ebedf0", "#f6f7f8", "#f6f8fa", "#2e2e2c", "#5e6a75" ],
+    "fontFamily" : "system-ui",
+    "fontSizes" : [ ],
+    "radius" : 0
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "mode" : "DOM_PLUS_VLM",
+    "domPrimary" : true,
+    "source" : "URL",
+    "url" : {
+      "requestedUrl" : "https://playwright.dev/docs/intro",
+      "finalUrl" : "https://playwright.dev/docs/intro",
+      "httpStatus" : 200,
+      "contentType" : "text/html; charset=utf-8",
+      "title" : "Installation | Playwright",
+      "engine" : "chromium-headless+playwright",
+      "durationMs" : 13004,
+      "loadTimedOut" : false,
+      "redirectCount" : 0,
+      "redirectChain" : [ "https://playwright.dev/docs/intro" ],
+      "robots" : {
+        "allowed" : true,
+        "status" : 200,
+        "rule" : "no matching disallow",
+        "note" : null
+      },
+      "screenshotMeta" : {
+        "390" : {
+          "width" : 390,
+          "height" : 900,
+          "bytes" : 44881
+        },
+        "768" : {
+          "width" : 768,
+          "height" : 900,
+          "bytes" : 57119
+        },
+        "1440" : {
+          "width" : 1440,
+          "height" : 900,
+          "bytes" : 108547
+        }
+      },
+      "markers" : {
+        "iframesCount" : 0,
+        "shadowDom" : {
+          "openHosts" : 0,
+          "extractedElements" : 0,
+          "hosts" : [ ]
+        },
+        "hiddenTextsCount" : 0,
+        "duplicateTextsCount" : 12,
+        "canvasesCount" : 0,
+        "svgChartsCount" : 0,
+        "chartImagesCount" : 0,
+        "pseudoTextsCount" : 0,
+        "forms" : "0",
+        "tables" : "0",
+        "charts" : "0",
+        "images" : "3",
+        "icons" : "0",
+        "links" : "115",
+        "buttons" : "8",
+        "inputs" : "0",
+        "loginPasswordFields" : "0"
+      },
+      "unmappedCount" : 0,
+      "metrics" : {
+        "durationMs" : 13004,
+        "requestCount" : 58,
+        "blockedNonGet" : 0,
+        "blockedHosts" : 0,
+        "blockedSchemes" : 0,
+        "downloadsBlocked" : 0,
+        "popupsClosed" : 0,
+        "dialogsDismissed" : 0,
+        "totalBytes" : 2207635,
+        "subresourceBytes" : 2151701,
+        "mainBytes" : 55934,
+        "blockedRequests" : [ ],
+        "blockedFormSubmits" : 0
+      },
+      "warnings" : [ "elements truncated to 180 (dropped 52)" ]
+    },
+    "externalAssetPolicy" : "placeholder-no-hotlink",
+    "markers" : {
+      "iframes" : [ ],
+      "shadowDom" : {
+        "openHosts" : 0,
+        "extractedElements" : 0,
+        "hosts" : [ ]
+      },
+      "hiddenTexts" : [ ],
+      "duplicateTexts" : [ {
+        "text" : "npm",
+        "count" : 18
+      }, {
+        "text" : "yarn",
+        "count" : 6
+      }, {
+        "text" : "pnpm",
+        "count" : 6
+      }, {
+        "text" : "getting started",
+        "count" : 4
+      }, {
+        "text" : "installation",
+        "count" : 4
+      }, {
+        "text" : "playwright",
+        "count" : 3
+      }, {
+        "text" : "getting startedinstallationwriting testsgenerating testsrunn",
+        "count" : 3
+      }, {
+        "text" : "ui mode",
+        "count" : 3
+      }, {
+        "text" : "trace viewer",
+        "count" : 2
+      }, {
+        "text" : "playwright test",
+        "count" : 2
+      }, {
+        "text" : "guides",
+        "count" : 2
+      }, {
+        "text" : "what's installed",
+        "count" : 2
+      } ],
+      "canvases" : [ ],
+      "svgCharts" : [ ],
+      "chartImages" : [ ],
+      "pseudoTexts" : [ ],
+      "forms" : 0,
+      "tables" : 0,
+      "charts" : 0,
+      "images" : 3,
+      "icons" : 0,
+      "links" : 115,
+      "buttons" : 8,
+      "inputs" : 0,
+      "loginPasswordFields" : 0
+    },
+    "flaggedElements" : [ {
+      "id" : "dom-2",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-14",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-3",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-13",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-5",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-6",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-7",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-8",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-4",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-10",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-12",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-1",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-11",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-9",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-15",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-16",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-17",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-18",
+      "flags" : [ "button" ]
+    }, {
+      "id" : "dom-92",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-204",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-205",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-19",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-96",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-95",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-206",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-20",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-207",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-21",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-208",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-97",
+      "flags" : [ "heading" ]
+    }, {
+      "id" : "dom-209",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-22",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-210",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-23",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-211",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-24",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-212",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-25",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-213",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-26",
+      "flags" : [ "link" ]
+    } ],
+    "layoutTreeSize" : 10,
+    "accessibilityNodeCount" : 1186,
+    "resourceSummary" : [ {
+      "url" : "https://playwright.dev/js/redirection.js",
+      "type" : "script",
+      "transferSize" : 6975
+    }, {
+      "url" : "https://playwright.dev/assets/css/styles.3714015c.css",
+      "type" : "link",
+      "transferSize" : 193300
+    }, {
+      "url" : "https://playwright.dev/assets/js/runtime~main.8ec38132.js",
+      "type" : "script",
+      "transferSize" : 23237
+    }, {
+      "url" : "https://playwright.dev/assets/js/main.cdfefbda.js",
+      "type" : "script",
+      "transferSize" : 620209
+    }, {
+      "url" : "https://playwright.dev/img/playwright-logo.svg",
+      "type" : "img",
+      "transferSize" : 5333
+    }, {
+      "url" : "https://playwright.dev/assets/images/run-tests-cli-6e7e3119a14239c9021b406d7109dc44.png",
+      "type" : "img",
+      "transferSize" : 62618
+    }, {
+      "url" : "https://playwright.dev/assets/js/5e95c892.b2597e2d.js",
+      "type" : "script",
+      "transferSize" : 667
+    }, {
+      "url" : "https://playwright.dev/assets/js/aba21aa0.f4b26fa7.js",
+      "type" : "script",
+      "transferSize" : 493
+    }, {
+      "url" : "https://playwright.dev/assets/js/a7bd4aaa.c0966a1a.js",
+      "type" : "script",
+      "transferSize" : 1435
+    }, {
+      "url" : "https://playwright.dev/assets/js/0058b4c6.f874bcec.js",
+      "type" : "script",
+      "transferSize" : 44799
+    }, {
+      "url" : "https://playwright.dev/assets/js/a94703ab.eae5ffb6.js",
+      "type" : "script",
+      "transferSize" : 18156
+    }, {
+      "url" : "https://playwright.dev/assets/js/common.9c4c211a.js",
+      "type" : "script",
+      "transferSize" : 8506
+    }, {
+      "url" : "https://playwright.dev/assets/js/9720.ce53a51b.js",
+      "type" : "script",
+      "transferSize" : 77793
+    }, {
+      "url" : "https://playwright.dev/assets/js/17896441.47b4fc42.js",
+      "type" : "script",
+      "transferSize" : 1583
+    }, {
+      "url" : "https://playwright.dev/assets/js/4cf51b27.549edd06.js",
+      "type" : "script",
+      "transferSize" : 13245
+    }, {
+      "url" : "https://playwright.dev/img/playwright-logo.ico",
+      "type" : "other",
+      "transferSize" : 113614
+    }, {
+      "url" : "https://playwright.dev/assets/js/5e95c892.b2597e2d.js",
+      "type" : "link",
+      "transferSize" : 667
+    }, {
+      "url" : "https://playwright.dev/assets/js/aba21aa0.f4b26fa7.js",
+      "type" : "link",
+      "transferSize" : 493
+    }, {
+      "url" : "https://playwright.dev/assets/js/a7bd4aaa.c0966a1a.js",
+      "type" : "link",
+      "transferSize" : 1435
+    }, {
+      "url" : "https://playwright.dev/assets/js/a94703ab.eae5ffb6.js",
+      "type" : "link",
+      "transferSize" : 18156
+    }, {
+      "url" : "https://playwright.dev/assets/js/0058b4c6.f874bcec.js",
+      "type" : "link",
+      "transferSize" : 44799
+    }, {
+      "url" : "https://playwright.dev/assets/js/17896441.47b4fc42.js",
+      "type" : "link",
+      "transferSize" : 1583
+    }, {
+      "url" : "https://playwright.dev/assets/js/0b6ffbee.8b982f29.js",
+      "type" : "link",
+      "transferSize" : 40640
+    }, {
+      "url" : "https://playwright.dev/assets/js/90f396e5.cdbe4289.js",
+      "type" : "link",
+      "transferSize" : 10388
+    }, {
+      "url" : "https://playwright.dev/assets/js/47bc1922.60b57544.js",
+      "type" : "link",
+      "transferSize" : 13523
+    }, {
+      "url" : "https://playwright.dev/assets/js/8aa416eb.be0ea3e2.js",
+      "type" : "link",
+      "transferSize" : 45459
+    }, {
+      "url" : "https://playwright.dev/assets/js/1df93b7f.d71b7c1b.js",
+      "type" : "link",
+      "transferSize" : 10524
+    }, {
+      "url" : "https://playwright.dev/assets/js/a7456010.97ed42dc.js",
+      "type" : "link",
+      "transferSize" : 494
+    }, {
+      "url" : "https://playwright.dev/assets/js/eee4a0ae.eaa218fc.js",
+      "type" : "link",
+      "transferSize" : 23518
+    }, {
+      "url" : "https://playwright.dev/assets/js/4cf51b27.549edd06.js",
+      "type" : "link",
+      "transferSize" : 13245
+    }, {
+      "url" : "https://playwright.dev/assets/js/14429742.75482c1a.js",
+      "type" : "link",
+      "transferSize" : 23273
+    }, {
+      "url" : "https://playwright.dev/assets/js/1b15ab86.b3256a97.js",
+      "type" : "link",
+      "transferSize" : 15752
+    }, {
+      "url" : "https://playwright.dev/assets/js/ba8686d4.d9ba6ac6.js",
+      "type" : "link",
+      "transferSize" : 53221
+    }, {
+      "url" : "https://playwright.dev/assets/js/95a0e322.e97b4d56.js",
+      "type" : "link",
+      "transferSize" : 14444
+    }, {
+      "url" : "https://playwright.dev/assets/js/f28a5c4c.2f9dfb09.js",
+      "type" : "link",
+      "transferSize" : 19549
+    }, {
+      "url" : "https://playwright.dev/assets/js/a3e555ef.570c9c48.js",
+      "type" : "link",
+      "transferSize" : 19233
+    }, {
+      "url" : "https://playwright.dev/assets/js/b9c22686.49a81011.js",
+      "type" : "link",
+      "transferSize" : 488
+    }, {
+      "url" : "https://playwright.dev/assets/js/1f929c45.e9955866.js",
+      "type" : "link",
+      "transferSize" : 10875
+    }, {
+      "url" : "https://playwright.dev/assets/js/aa415147.1426792f.js",
+      "type" : "link",
+      "transferSize" : 19144
+    }, {
+      "url" : "https://playwright.dev/assets/js/efc02652.aa815bae.js",
+      "type" : "link",
+      "transferSize" : 16578
+    } ],
+    "interactiveElements" : 82,
+    "interactiveMapped" : 82,
+    "truncatedElements" : 52,
+    "textSource" : "dom",
+    "vlm" : {
+      "used" : true,
+      "degraded" : false,
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "calls" : 1,
+      "promptTokens" : 1114,
+      "completionTokens" : 241,
+      "chartsAdded" : 0,
+      "note" : "Playwright 安装文档页面，三栏文档布局：左侧导航、中间正文（含包管理器标签页）、右侧页内目录；无图表。",
+      "errorCode" : null,
+      "unmappedRemoved" : 0,
+      "archetypeUpdated" : false,
+      "semantics" : {
+        "icons" : [ "Playwright 品牌标志", "GitHub 仓库入口", "Discord 社区入口", "主题切换（明暗）", "搜索放大镜", "顶部导航下拉指示箭头", "面包屑首页图标", "侧边栏分组展开/折叠箭头" ],
+        "sections" : [ "顶部全局导航：Docs / MCP / CLI / API / Node.js", "左侧文档导航树：Getting Started 分组与 Installation 当前项、Release notes、P", "主体文章：页面标题 Installation、Introduction 简介、You will learn 要点列表、I", "包管理器切换标签：npm / yarn / pnpm 及对应命令代码块", "右侧本页目录（On this page）：Introduction 到 What's next 的锚点导航" ]
+      },
+      "candidateCount" : 0
+    }
+  },
+  "sections" : [ {
+    "id" : "sec-1-nav",
+    "role" : "nav",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 5289.0 ],
+    "children" : [ {
+      "id" : "dom-2",
+      "catalogType" : "pageHeader",
+      "text" : "Playwright",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 0.0, 1440.0, 60.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-3",
+      "catalogType" : "pageHeader",
+      "text" : "Playwright",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 8.0, 1096.0, 44.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-13",
+      "catalogType" : "button",
+      "text" : "Search Ctrl K",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1252.0, 11.0, 172.0, 38.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(94, 106, 117)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-5",
+      "catalogType" : "link",
+      "text" : "Docs",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 158.0, 13.0, 62.0, 34.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-6",
+      "catalogType" : "link",
+      "text" : "MCP",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 220.0, 13.0, 60.0, 34.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-7",
+      "catalogType" : "link",
+      "text" : "CLI",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 280.0, 13.0, 48.0, 34.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-8",
+      "catalogType" : "link",
+      "text" : "API",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 328.0, 13.0, 50.0, 34.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-4",
+      "catalogType" : "link",
+      "text" : "Playwright",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 14.0, 126.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-10",
+      "catalogType" : "link",
+      "text" : "GitHub repository",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1112.0, 14.0, 48.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-12",
+      "catalogType" : "button",
+      "text" : "Switch between dark and light mode (currently system mode)",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1208.0, 14.0, 32.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-11",
+      "catalogType" : "link",
+      "text" : "Discord server",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1160.0, 17.0, 48.0, 27.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-9",
+      "catalogType" : "button",
+      "text" : "Node.js",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 390.0, 20.0, 75.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-15",
+      "catalogType" : "menu",
+      "text" : "Getting StartedInstallationWriting testsGenerating testsRunn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 60.0, 300.0, 840.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-16",
+      "catalogType" : "menu",
+      "text" : "Getting StartedInstallationWriting testsGenerating testsRunn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 68.0, 282.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-17",
+      "catalogType" : "menu",
+      "text" : "Getting Started",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 68.0, 282.0, 284.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-18",
+      "catalogType" : "button",
+      "text" : "Getting Started",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 68.0, 282.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-92",
+      "catalogType" : "link",
+      "text" : "Home page",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 76.0, 38.0, 31.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-91",
+      "catalogType" : "breadcrumb",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 76.0, 823.0, 31.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-93",
+      "catalogType" : "text",
+      "text" : "Getting Started",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 378.0, 76.0, 114.0, 31.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-94",
+      "catalogType" : "text",
+      "text" : "Installation",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 516.0, 76.0, 88.0, 31.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fill" : "rgba(0, 0, 0, 0.05)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-19",
+      "catalogType" : "link",
+      "text" : "Installation",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 104.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fill" : "rgba(0, 0, 0, 0.05)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-20",
+      "catalogType" : "link",
+      "text" : "Writing tests",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 140.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-21",
+      "catalogType" : "link",
+      "text" : "Generating tests",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 176.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-22",
+      "catalogType" : "link",
+      "text" : "Running and debugging tests",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 212.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-23",
+      "catalogType" : "link",
+      "text" : "Trace viewer",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 248.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-24",
+      "catalogType" : "link",
+      "text" : "Setting up CI",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 284.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-25",
+      "catalogType" : "link",
+      "text" : "VS Code",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 320.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-26",
+      "catalogType" : "link",
+      "text" : "Release notes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 356.0, 282.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-27",
+      "catalogType" : "link",
+      "text" : "Canary releases",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 392.0, 282.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-28",
+      "catalogType" : "menu",
+      "text" : "Playwright Test",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 428.0, 282.0, 680.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-29",
+      "catalogType" : "button",
+      "text" : "Playwright Test",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 428.0, 282.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-30",
+      "catalogType" : "link",
+      "text" : "Agents",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 464.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-31",
+      "catalogType" : "link",
+      "text" : "Annotations",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 500.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-32",
+      "catalogType" : "link",
+      "text" : "Command line",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 536.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-33",
+      "catalogType" : "link",
+      "text" : "Configuration",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 572.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-34",
+      "catalogType" : "link",
+      "text" : "Configuration (use)",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 608.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-35",
+      "catalogType" : "link",
+      "text" : "Emulation",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 644.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-36",
+      "catalogType" : "link",
+      "text" : "Fixtures",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 680.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-37",
+      "catalogType" : "link",
+      "text" : "Global setup and teardown",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 716.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-38",
+      "catalogType" : "link",
+      "text" : "Parallelism",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 752.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-39",
+      "catalogType" : "link",
+      "text" : "Parameterize tests",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 788.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-40",
+      "catalogType" : "link",
+      "text" : "Projects",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 824.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-41",
+      "catalogType" : "link",
+      "text" : "Reporters",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 860.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-42",
+      "catalogType" : "link",
+      "text" : "Retries",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 896.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-43",
+      "catalogType" : "link",
+      "text" : "Sharding",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 932.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-44",
+      "catalogType" : "link",
+      "text" : "Timeouts",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 968.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-45",
+      "catalogType" : "link",
+      "text" : "TypeScript",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1004.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-46",
+      "catalogType" : "link",
+      "text" : "UI Mode",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1040.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-47",
+      "catalogType" : "link",
+      "text" : "Web server",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1076.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-48",
+      "catalogType" : "menu",
+      "text" : "Guides",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 1112.0, 282.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-50",
+      "catalogType" : "link",
+      "text" : "Library",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1148.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-51",
+      "catalogType" : "link",
+      "text" : "Accessibility testing",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1184.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-52",
+      "catalogType" : "link",
+      "text" : "Actions",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1220.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-53",
+      "catalogType" : "link",
+      "text" : "Assertions",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1256.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-54",
+      "catalogType" : "link",
+      "text" : "API testing",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1292.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-55",
+      "catalogType" : "link",
+      "text" : "Authentication",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1328.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-56",
+      "catalogType" : "link",
+      "text" : "Auto-waiting",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1364.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-57",
+      "catalogType" : "link",
+      "text" : "Best Practices",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1400.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-58",
+      "catalogType" : "link",
+      "text" : "Browsers",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1436.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-59",
+      "catalogType" : "link",
+      "text" : "Chrome extensions",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1472.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-60",
+      "catalogType" : "link",
+      "text" : "Clock",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1508.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-61",
+      "catalogType" : "link",
+      "text" : "Component testing",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1544.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-62",
+      "catalogType" : "link",
+      "text" : "Debugging Tests",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1580.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-63",
+      "catalogType" : "link",
+      "text" : "Dialogs",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1616.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-64",
+      "catalogType" : "link",
+      "text" : "Downloads",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1652.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-65",
+      "catalogType" : "link",
+      "text" : "Evaluating JavaScript",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1688.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-66",
+      "catalogType" : "link",
+      "text" : "Events",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1724.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-67",
+      "catalogType" : "link",
+      "text" : "Extensibility",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1760.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-68",
+      "catalogType" : "link",
+      "text" : "Frames",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1796.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-69",
+      "catalogType" : "link",
+      "text" : "Handles",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1832.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-70",
+      "catalogType" : "link",
+      "text" : "Isolation",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1868.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-71",
+      "catalogType" : "link",
+      "text" : "Locators",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1904.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-72",
+      "catalogType" : "link",
+      "text" : "Mock APIs",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 20.0, 1940.0, 270.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(96, 103, 112)",
+        "fontSize" : 16.0,
+        "fontWeight" : 500
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-202",
+      "catalogType" : "pagination",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 5213.0, 823.0, 76.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-2-aside",
+    "role" : "aside",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 0.0, 300.0, 1200.0 ],
+    "children" : [ {
+      "id" : "dom-14",
+      "catalogType" : "menu",
+      "text" : "Getting StartedInstallationWriting testsGenerating testsRunn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 0.0, 300.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-3-content",
+    "role" : "content",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 1439.0, 16.0, 1.0, 95.0 ],
+    "children" : [ {
+      "id" : "dom-1",
+      "catalogType" : "link",
+      "text" : "Skip to main content",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1439.0, 16.0, 1.0, 95.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-4-main",
+    "role" : "main",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 1171.0, 76.0, 253.0, 365.0 ],
+    "children" : [ {
+      "id" : "dom-204",
+      "catalogType" : "menu",
+      "text" : "Introduction",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1171.0, 76.0, 253.0, 365.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-205",
+      "catalogType" : "link",
+      "text" : "Introduction",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 92.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-206",
+      "catalogType" : "link",
+      "text" : "Installing Playwright",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 121.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-207",
+      "catalogType" : "link",
+      "text" : "Using npm, yarn or pnpm",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 150.0, 204.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-208",
+      "catalogType" : "link",
+      "text" : "Using the VS Code Extension",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1204.0, 179.0, 204.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-209",
+      "catalogType" : "link",
+      "text" : "What's Installed",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 208.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-210",
+      "catalogType" : "link",
+      "text" : "Running the Example Test",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 238.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-211",
+      "catalogType" : "link",
+      "text" : "HTML Test Reports",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 267.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-212",
+      "catalogType" : "link",
+      "text" : "Running the Example Test in UI Mode",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 296.0, 228.0, 42.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-213",
+      "catalogType" : "link",
+      "text" : "Updating Playwright",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 346.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-214",
+      "catalogType" : "link",
+      "text" : "System requirements",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 375.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-215",
+      "catalogType" : "link",
+      "text" : "What's next",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 1188.0, 404.0, 228.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 12.8,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-5-header",
+    "role" : "header",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 316.0, 120.0, 823.0, 60.0 ],
+    "children" : [ {
+      "id" : "dom-96",
+      "catalogType" : "text",
+      "text" : "Installation",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 120.0, 823.0, 60.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 48.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-95",
+      "catalogType" : "pageHeader",
+      "text" : "Installation",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 120.0, 823.0, 60.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-6-article",
+    "role" : "article",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 316.0, 205.0, 823.0, 4822.0 ],
+    "children" : [ {
+      "id" : "dom-97",
+      "catalogType" : "text",
+      "text" : "Introduction​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 205.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-98",
+      "catalogType" : "text",
+      "text" : "Playwright Test is an end-to-end test framework for modern web apps. It bundles test runner, assertions, isolation, parallelization and rich tooling. Playwright supports Chromium, WebKit and Firefox on Windows, Linux and macOS, locally or in CI, headless or headed, with native mobile emulation for Chrome (Android) and Mobile Safari.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 265.0, 823.0, 106.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-99",
+      "catalogType" : "text",
+      "text" : "You will learn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 394.0, 108.0, 20.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-100",
+      "catalogType" : "link",
+      "text" : "How to install Playwright",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 440.0, 191.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-101",
+      "catalogType" : "link",
+      "text" : "What's installed",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 470.0, 121.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-102",
+      "catalogType" : "link",
+      "text" : "How to run the example test",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 501.0, 218.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-103",
+      "catalogType" : "link",
+      "text" : "How to open the HTML test report",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 531.0, 265.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-104",
+      "catalogType" : "text",
+      "text" : "Installing Playwright​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 595.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-105",
+      "catalogType" : "text",
+      "text" : "Get started by installing Playwright using one of the following methods.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 655.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-106",
+      "catalogType" : "text",
+      "text" : "Using npm, yarn or pnpm​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 711.0, 823.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 24.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-107",
+      "catalogType" : "text",
+      "text" : "The command below either initializes a new project or adds Playwright to an existing one.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 761.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-108",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 807.0, 823.0, 131.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-109",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 807.0, 823.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-110",
+      "catalogType" : "text",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 807.0, 69.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-111",
+      "catalogType" : "text",
+      "text" : "yarn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 807.0, 68.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-112",
+      "catalogType" : "text",
+      "text" : "pnpm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 452.0, 807.0, 79.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-113",
+      "catalogType" : "codeBlock",
+      "text" : "npm init playwright@latest",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 885.0, 823.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-114",
+      "catalogType" : "text",
+      "text" : "When prompted, choose / confirm:",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 959.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-115",
+      "catalogType" : "text",
+      "text" : "TypeScript or JavaScript (default: TypeScript)",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 1005.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-116",
+      "catalogType" : "text",
+      "text" : "Tests folder name (default: , or if already exists)",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 1036.0, 791.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-117",
+      "catalogType" : "text",
+      "text" : "tests",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 555.0, 1038.0, 47.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(246, 247, 248)",
+        "fontSize" : 15.2,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-118",
+      "catalogType" : "text",
+      "text" : "e2e",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 632.0, 1038.0, 30.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(246, 247, 248)",
+        "fontSize" : 15.2,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-119",
+      "catalogType" : "text",
+      "text" : "tests",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 681.0, 1038.0, 47.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(246, 247, 248)",
+        "fontSize" : 15.2,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-120",
+      "catalogType" : "text",
+      "text" : "Add a GitHub Actions workflow (recommended for CI)",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 1067.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-121",
+      "catalogType" : "text",
+      "text" : "Install Playwright browsers (default: yes)",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 1097.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-122",
+      "catalogType" : "text",
+      "text" : "You can re-run the command later; it does not overwrite existing tests.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1144.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-123",
+      "catalogType" : "text",
+      "text" : "Using the VS Code Extension​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1200.0, 823.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 24.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-124",
+      "catalogType" : "text",
+      "text" : "You can also create and run tests with the .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1250.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-125",
+      "catalogType" : "link",
+      "text" : "VS Code Extension",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 639.0, 1253.0, 143.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-126",
+      "catalogType" : "text",
+      "text" : "What's Installed​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1316.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-127",
+      "catalogType" : "text",
+      "text" : "Playwright downloads required browser binaries and creates the scaffold below.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1376.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-128",
+      "catalogType" : "codeBlock",
+      "text" : "playwright.config.ts # Test configuration package.json package-lock.json # Or yarn.lock / pnpm-lock.yaml tests/ example.spec.ts # Minimal example test",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1423.0, 823.0, 142.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-129",
+      "catalogType" : "text",
+      "text" : "The centralizes configuration: target browsers, timeouts, retries, projects, reporters and more. In existing projects dependencies are added to your current .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1585.0, 823.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-130",
+      "catalogType" : "link",
+      "text" : "playwright.config",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 349.0, 1588.0, 133.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-131",
+      "catalogType" : "text",
+      "text" : "package.json",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 826.0, 1614.0, 105.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(246, 247, 248)",
+        "fontSize" : 15.2,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-132",
+      "catalogType" : "text",
+      "text" : "contains a minimal starter test.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1659.0, 823.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-133",
+      "catalogType" : "text",
+      "text" : "tests/",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1661.0, 55.0, 23.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(246, 247, 248)",
+        "fontSize" : 15.2,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-134",
+      "catalogType" : "text",
+      "text" : "Running the Example Test​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1726.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-135",
+      "catalogType" : "text",
+      "text" : "By default tests run headless in parallel across Chromium, Firefox and WebKit (configurable in ). Output and aggregated results display in the terminal.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1786.0, 823.0, 53.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-136",
+      "catalogType" : "link",
+      "text" : "playwright.config",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1815.0, 133.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-137",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1859.0, 823.0, 131.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-138",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1859.0, 823.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-139",
+      "catalogType" : "text",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1859.0, 69.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-140",
+      "catalogType" : "text",
+      "text" : "yarn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 1859.0, 68.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-141",
+      "catalogType" : "text",
+      "text" : "pnpm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 452.0, 1859.0, 79.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-142",
+      "catalogType" : "codeBlock",
+      "text" : "npx playwright test",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 1936.0, 823.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-144",
+      "catalogType" : "text",
+      "text" : "Tips:",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2351.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-145",
+      "catalogType" : "text",
+      "text" : "See the browser window: add .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 2398.0, 791.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-147",
+      "catalogType" : "text",
+      "text" : "Run a single project/browser: .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 2429.0, 791.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-149",
+      "catalogType" : "text",
+      "text" : "Run one file: .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 2460.0, 791.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-151",
+      "catalogType" : "text",
+      "text" : "Open testing UI: .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 2491.0, 791.0, 27.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-153",
+      "catalogType" : "text",
+      "text" : "See for details on filtering, headed mode, sharding and retries.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2539.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-155",
+      "catalogType" : "text",
+      "text" : "HTML Test Reports​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2605.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-156",
+      "catalogType" : "text",
+      "text" : "After a test run, the provides a dashboard filterable by the browser, passed, failed, skipped, flaky and more. Click a test to inspect errors, attachments and steps. It auto-opens only when failures occur; open manually with the command below.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2665.0, 823.0, 79.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-158",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2764.0, 823.0, 131.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-159",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2764.0, 823.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-160",
+      "catalogType" : "text",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2764.0, 69.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-161",
+      "catalogType" : "text",
+      "text" : "yarn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 2764.0, 68.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-162",
+      "catalogType" : "text",
+      "text" : "pnpm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 452.0, 2764.0, 79.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-163",
+      "catalogType" : "codeBlock",
+      "text" : "npx playwright show-report",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 2842.0, 823.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-165",
+      "catalogType" : "text",
+      "text" : "Running the Example Test in UI Mode​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 3421.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-166",
+      "catalogType" : "text",
+      "text" : "Run tests with for watch mode, live step view, time travel debugging and more.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 3481.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-168",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 3527.0, 823.0, 131.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-169",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 3527.0, 823.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-170",
+      "catalogType" : "text",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 3527.0, 69.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-171",
+      "catalogType" : "text",
+      "text" : "yarn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 3527.0, 68.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-172",
+      "catalogType" : "text",
+      "text" : "pnpm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 452.0, 3527.0, 79.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-173",
+      "catalogType" : "codeBlock",
+      "text" : "npx playwright test --ui",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 3605.0, 823.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-175",
+      "catalogType" : "text",
+      "text" : "See the for watch filters, step details and trace integration.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4206.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-177",
+      "catalogType" : "text",
+      "text" : "Updating Playwright​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4272.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-178",
+      "catalogType" : "text",
+      "text" : "Update Playwright and download new browser binaries and their dependencies:",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4332.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-179",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4379.0, 823.0, 153.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-180",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4379.0, 823.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-181",
+      "catalogType" : "text",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4379.0, 69.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-182",
+      "catalogType" : "text",
+      "text" : "yarn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 4379.0, 68.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-183",
+      "catalogType" : "text",
+      "text" : "pnpm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 452.0, 4379.0, 79.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-184",
+      "catalogType" : "codeBlock",
+      "text" : "npm install -D @playwright/test@latest npx playwright install --with-deps",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4456.0, 823.0, 76.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-185",
+      "catalogType" : "text",
+      "text" : "Check your installed version:",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4552.0, 823.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-186",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4598.0, 823.0, 131.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-187",
+      "catalogType" : "tabs",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4598.0, 823.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-188",
+      "catalogType" : "text",
+      "text" : "npm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4598.0, 69.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(26, 126, 31)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-189",
+      "catalogType" : "text",
+      "text" : "yarn",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 385.0, 4598.0, 68.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-190",
+      "catalogType" : "text",
+      "text" : "pnpm",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 452.0, 4598.0, 79.0, 61.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(82, 88, 96)",
+        "fontSize" : 16.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-191",
+      "catalogType" : "codeBlock",
+      "text" : "npx playwright --version",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4676.0, 823.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(46, 46, 44)",
+        "fill" : "rgb(246, 248, 250)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-192",
+      "catalogType" : "text",
+      "text" : "System requirements​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4770.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-193",
+      "catalogType" : "text",
+      "text" : "Node.js: latest 22.x, 24.x or 26.x.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 4830.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-194",
+      "catalogType" : "text",
+      "text" : "Windows 11+, Windows Server 2019+ or Windows Subsystem for Linux (WSL).",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 4860.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-195",
+      "catalogType" : "text",
+      "text" : "macOS 14 (Sonoma) or later.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 4891.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-196",
+      "catalogType" : "text",
+      "text" : "Debian 12 / 13, Ubuntu 22.04 / 24.04 / 26.04 (x86-64 or arm64).",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 348.0, 4921.0, 791.0, 26.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-197",
+      "catalogType" : "text",
+      "text" : "What's next​",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 316.0, 4987.0, 823.0, 40.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(28, 30, 33)",
+        "fontSize" : 32.0,
+        "fontWeight" : 700
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  } ]
+}

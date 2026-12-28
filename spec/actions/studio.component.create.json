@@ -1,7 +1,7 @@
 {
   "action": "studio.component.create",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "创建设计组件",
   "business_definition": "登记主组件定义（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_component created by studio.component.create",
-    "emit D3StudioSaved"
+    "emit StudioComponentCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioComponentCreated"
   ],
   "audit": {
     "required": true,

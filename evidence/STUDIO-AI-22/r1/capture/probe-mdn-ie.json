@@ -1,0 +1,3014 @@
+﻿{
+  "ie": [
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-PLAY-CONTROLLER",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": true,
+      "text": "HTML Demo: <form> Reset HTML JavaScript CSS OUTPUT"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "DIV",
+      "cls": "template-tabbed",
+      "display": "grid",
+      "rect": [
+        329,
+        576,
+        768,
+        423
+      ],
+      "shadow": false,
+      "text": "HTML Demo: <form> Reset HTML JavaScript CSS OUTPUT"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "HEADER",
+      "cls": "",
+      "display": "flex",
+      "rect": [
+        330,
+        577,
+        766,
+        51
+      ],
+      "shadow": false,
+      "text": "HTML Demo: <form> Reset"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "H4",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        346,
+        592,
+        159,
+        19
+      ],
+      "shadow": false,
+      "text": "HTML Demo: <form>"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-BUTTON",
+      "cls": "",
+      "display": "flex",
+      "rect": [
+        1032,
+        585,
+        55,
+        34
+      ],
+      "shadow": true,
+      "text": "Reset"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB-WRAPPER",
+      "cls": "",
+      "display": "flex",
+      "rect": [
+        330,
+        628,
+        460,
+        371
+      ],
+      "shadow": true,
+      "text": "HTML JavaScript CSS"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        330,
+        628,
+        97,
+        41
+      ],
+      "shadow": true,
+      "text": "HTML"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB-PANEL",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ],
+      "shadow": true,
+      "text": ""
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-PLAY-EDITOR",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ],
+      "shadow": true,
+      "text": ""
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        434,
+        628,
+        124,
+        41
+      ],
+      "shadow": true,
+      "text": "JavaScript"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB-PANEL",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": true,
+      "text": ""
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-PLAY-EDITOR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": true,
+      "text": ""
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        566,
+        628,
+        86,
+        41
+      ],
+      "shadow": true,
+      "text": "CSS"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-IX-TAB-PANEL",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": true,
+      "text": ""
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-PLAY-EDITOR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": true,
+      "text": ""
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "DIV",
+      "cls": "output-wrapper",
+      "display": "block",
+      "rect": [
+        789,
+        628,
+        306,
+        371
+      ],
+      "shadow": false,
+      "text": "OUTPUT"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "H4",
+      "cls": "",
+      "display": "block",
+      "rect": [
+        1002,
+        628,
+        93,
+        28
+      ],
+      "shadow": false,
+      "text": "OUTPUT"
+    },
+    {
+      "path": "ie",
+      "depth": 0,
+      "tag": "MDN-PLAY-RUNNER",
+      "cls": "",
+      "display": "inline",
+      "rect": [
+        790,
+        982,
+        305,
+        20
+      ],
+      "shadow": true,
+      "text": ""
+    }
+  ],
+  "nested": [
+    {
+      "path": "ie>shadow:MDN-PLAY-CONTROLLER",
+      "note": "shadowRoot enter",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "ie>MDN-PLAY-CONTROLLER",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-BUTTON",
+      "note": "shadowRoot enter",
+      "display": "flex",
+      "rect": [
+        1032,
+        585,
+        55,
+        34
+      ]
+    },
+    {
+      "path": "ie>MDN-BUTTON",
+      "depth": 1,
+      "tag": "BUTTON",
+      "cls": "button",
+      "display": "flex",
+      "rect": [
+        1032,
+        585,
+        55,
+        34
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-BUTTON",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "label",
+      "display": "block",
+      "rect": [
+        1040,
+        593,
+        39,
+        18
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-BUTTON",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB-WRAPPER",
+      "note": "shadowRoot enter",
+      "display": "flex",
+      "rect": [
+        330,
+        628,
+        460,
+        371
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB-WRAPPER",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "",
+      "display": "flex",
+      "rect": [
+        330,
+        628,
+        460,
+        42
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-IX-TAB-WRAPPER",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-IX-TAB-WRAPPER",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB",
+      "note": "shadowRoot enter",
+      "display": "block",
+      "rect": [
+        330,
+        628,
+        97,
+        41
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB-PANEL",
+      "note": "shadowRoot enter",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB-PANEL",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-PLAY-EDITOR",
+      "note": "shadowRoot enter",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ]
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "editor",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ],
+      "shadow": false,
+      "text": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 <form action=\"\" method=\"get"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-editor ͼ1 ͼ2 ͼ4",
+      "display": "flex",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ],
+      "shadow": false,
+      "text": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 <form action=\"\" method=\"get"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-announced",
+      "display": "block",
+      "rect": [
+        330,
+        -10000,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-scroller",
+      "display": "flex",
+      "rect": [
+        330,
+        670,
+        460,
+        328
+      ],
+      "shadow": false,
+      "text": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 <form action=\"\" method=\"get"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutters cm-gutters-before",
+      "display": "flex",
+      "rect": [
+        330,
+        670,
+        27,
+        433
+      ],
+      "shadow": false,
+      "text": "1 2 3 4 5 6 7 8 9 10 11 12 13 14"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutter cm-lineNumbers",
+      "display": "flex",
+      "rect": [
+        330,
+        670,
+        26,
+        433
+      ],
+      "shadow": false,
+      "text": "1 2 3 4 5 6 7 8 9 10 11 12 13 14"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        26,
+        0
+      ],
+      "shadow": false,
+      "text": "99"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        674,
+        26,
+        45
+      ],
+      "shadow": false,
+      "text": "1"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        718,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "2"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        741,
+        26,
+        45
+      ],
+      "shadow": false,
+      "text": "3"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        786,
+        26,
+        45
+      ],
+      "shadow": false,
+      "text": "4"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        830,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "5"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        853,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "6"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        875,
+        26,
+        45
+      ],
+      "shadow": false,
+      "text": "7"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        920,
+        26,
+        45
+      ],
+      "shadow": false,
+      "text": "8"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        965,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "9"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        987,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "10"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        1010,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "11"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        1032,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "12"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        1054,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "13"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "block",
+      "rect": [
+        330,
+        1077,
+        26,
+        22
+      ],
+      "shadow": false,
+      "text": "14"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-content cm-lineWrapping",
+      "display": "block",
+      "rect": [
+        357,
+        670,
+        432,
+        433
+      ],
+      "shadow": false,
+      "text": "<form action=\"\" method=\"get\" class=\"form-example\"> <div clas"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line cm-activeLine",
+      "display": "block",
+      "rect": [
+        357,
+        674,
+        432,
+        45
+      ],
+      "shadow": false,
+      "text": "<form action=\"\" method=\"get\" class=\"form-example\">"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "cm-matchingBracket",
+      "display": "inline",
+      "rect": [
+        363,
+        674,
+        9,
+        21
+      ],
+      "shadow": false,
+      "text": "<"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        372,
+        674,
+        36,
+        21
+      ],
+      "shadow": false,
+      "text": "form"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        481,
+        674,
+        18,
+        21
+      ],
+      "shadow": false,
+      "text": "\"\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        573,
+        674,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "\"get\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        363,
+        674,
+        374,
+        43
+      ],
+      "shadow": false,
+      "text": "\"form-example\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "cm-matchingBracket",
+      "display": "inline",
+      "rect": [
+        436,
+        696,
+        9,
+        21
+      ],
+      "shadow": false,
+      "text": ">"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        718,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "<div class=\"form-example\">"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        390,
+        718,
+        27,
+        21
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        481,
+        718,
+        128,
+        21
+      ],
+      "shadow": false,
+      "text": "\"form-example\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        741,
+        432,
+        45
+      ],
+      "shadow": false,
+      "text": "<label for=\"name\">Enter your name: </label>"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        408,
+        741,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "label"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        500,
+        741,
+        55,
+        21
+      ],
+      "shadow": false,
+      "text": "\"name\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        381,
+        763,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "label"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        786,
+        432,
+        45
+      ],
+      "shadow": false,
+      "text": "<input type=\"text\" name=\"name\" id=\"name\" required />"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        408,
+        786,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "input"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        509,
+        786,
+        55,
+        21
+      ],
+      "shadow": false,
+      "text": "\"text\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        618,
+        786,
+        55,
+        21
+      ],
+      "shadow": false,
+      "text": "\"name\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        709,
+        786,
+        55,
+        21
+      ],
+      "shadow": false,
+      "text": "\"name\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        830,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "</div>"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        399,
+        830,
+        27,
+        21
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        853,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "<div class=\"form-example\">"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        390,
+        853,
+        27,
+        21
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        481,
+        853,
+        128,
+        21
+      ],
+      "shadow": false,
+      "text": "\"form-example\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        875,
+        432,
+        45
+      ],
+      "shadow": false,
+      "text": "<label for=\"email\">Enter your email: </label>"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        408,
+        875,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "label"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        500,
+        875,
+        64,
+        21
+      ],
+      "shadow": false,
+      "text": "\"email\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        381,
+        898,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "label"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        920,
+        432,
+        45
+      ],
+      "shadow": false,
+      "text": "<input type=\"email\" name=\"email\" id=\"email\" required />"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        408,
+        920,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "input"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        509,
+        920,
+        64,
+        21
+      ],
+      "shadow": false,
+      "text": "\"email\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        627,
+        920,
+        64,
+        21
+      ],
+      "shadow": false,
+      "text": "\"email\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        390,
+        942,
+        64,
+        21
+      ],
+      "shadow": false,
+      "text": "\"email\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        965,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "</div>"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        399,
+        965,
+        27,
+        21
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        987,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "<div class=\"form-example\">"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        390,
+        987,
+        27,
+        21
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        481,
+        987,
+        128,
+        21
+      ],
+      "shadow": false,
+      "text": "\"form-example\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        1010,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "<input type=\"submit\" value=\"Subscribe!\" />"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        408,
+        1010,
+        46,
+        21
+      ],
+      "shadow": false,
+      "text": "input"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        509,
+        1010,
+        73,
+        21
+      ],
+      "shadow": false,
+      "text": "\"submit\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "inline",
+      "rect": [
+        646,
+        1010,
+        109,
+        21
+      ],
+      "shadow": false,
+      "text": "\"Subscribe!\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        1032,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "</div>"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        399,
+        1032,
+        27,
+        21
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        1054,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": "</form>"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "inline",
+      "rect": [
+        381,
+        1054,
+        36,
+        21
+      ],
+      "shadow": false,
+      "text": "form"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "block",
+      "rect": [
+        357,
+        1077,
+        432,
+        22
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "BR",
+      "cls": "",
+      "display": "inline",
+      "rect": [
+        363,
+        1077,
+        0,
+        21
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-layer cm-layer-above cm-cursorLayer",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-cursor cm-cursor-primary",
+      "display": "none",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-layer cm-selectionLayer",
+      "display": "block",
+      "rect": [
+        330,
+        670,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB",
+      "note": "shadowRoot enter",
+      "display": "block",
+      "rect": [
+        434,
+        628,
+        124,
+        41
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB-PANEL",
+      "note": "shadowRoot enter",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB-PANEL",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-PLAY-EDITOR",
+      "note": "shadowRoot enter",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "editor",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "91234document.querySelector(\"form\").addEventListener(\"submit"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-editor ͼ1 ͼ2 ͼ4",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "91234document.querySelector(\"form\").addEventListener(\"submit"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-announced",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-scroller",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "91234document.querySelector(\"form\").addEventListener(\"submit"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutters cm-gutters-before",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "91234"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutter cm-lineNumbers",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "91234"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "9"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "1"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "2"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "3"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "4"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-content cm-lineWrapping",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "document.querySelector(\"form\").addEventListener(\"submit\", (e"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line cm-activeLine",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "document.querySelector(\"form\").addEventListener(\"submit\", (e"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "\"form\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼe",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "\"submit\""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼg",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "event"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "event.preventDefault();"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "});"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "BR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-layer cm-layer-above cm-cursorLayer",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-layer cm-selectionLayer",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB",
+      "note": "shadowRoot enter",
+      "display": "block",
+      "rect": [
+        566,
+        628,
+        86,
+        41
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "contents",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-IX-TAB-PANEL",
+      "note": "shadowRoot enter",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "ie>MDN-IX-TAB-PANEL",
+      "depth": 1,
+      "tag": "SLOT",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-PLAY-EDITOR",
+      "note": "shadowRoot enter",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "editor",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "99123456789101112131415161718form.form-example { display: ta"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-editor ͼ1 ͼ2 ͼ4",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "99123456789101112131415161718form.form-example { display: ta"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-announced",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-scroller",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "99123456789101112131415161718form.form-example { display: ta"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutters cm-gutters-before",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "99123456789101112131415161718"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutter cm-lineNumbers",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "99123456789101112131415161718"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "99"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "1"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "2"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "3"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "4"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "5"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "6"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "7"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "8"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "9"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "10"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "11"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "12"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "13"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "14"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "15"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "16"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "17"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-gutterElement",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "18"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-content cm-lineWrapping",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "form.form-example { display: table;}div.form-example { displ"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line cm-activeLine",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "form.form-example {"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "form"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼj",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "form-example"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "display: table;"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼc",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "table"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "}"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "BR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "div.form-example {"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "div"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼj",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "form-example"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "display: table-row;"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼc",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "table-row"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "}"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "BR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "label,"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "label"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "input {"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "input"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "display: table-cell;"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼc",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "table-cell"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "margin-bottom: 10px;"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼd",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "10"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼb",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "px"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "}"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "BR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "label {"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼi",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "label"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "padding-right: 10px;"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼd",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "10"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "SPAN",
+      "cls": "ͼb",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "px"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": "}"
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-line",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "BR",
+      "cls": "",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-layer cm-layer-above cm-cursorLayer",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>MDN-PLAY-EDITOR",
+      "depth": 1,
+      "tag": "DIV",
+      "cls": "cm-layer cm-selectionLayer",
+      "display": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow": false,
+      "text": ""
+    },
+    {
+      "path": "ie>shadow:MDN-PLAY-RUNNER",
+      "note": "shadowRoot enter",
+      "display": "inline",
+      "rect": [
+        790,
+        982,
+        305,
+        20
+      ]
+    },
+    {
+      "path": "ie>MDN-PLAY-RUNNER",
+      "depth": 1,
+      "tag": "IFRAME",
+      "cls": "",
+      "display": "inline",
+      "rect": [
+        790,
+        628,
+        305,
+        371
+      ],
+      "shadow": false,
+      "text": ""
+    }
+  ]
+}

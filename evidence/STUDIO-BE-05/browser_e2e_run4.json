@@ -1,0 +1,177 @@
+{
+  "task": "STUDIO-BE-05",
+  "kind": "browser_e2e_real_backend",
+  "startedAt": "2026-12-27T06:04:30.825Z",
+  "editorUrl": "http://localhost:9527/studio/editor/2136374347903791105",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [
+    {
+      "name": "open_editor_real_backend",
+      "detail": {
+        "url": "http://localhost:9527/studio/editor/2136374347903791105",
+        "nodeCount": 3,
+        "nodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "name": "ai_panel_models_loaded",
+      "detail": {
+        "options": [
+          "S6本地Mock · s6-mock"
+        ]
+      }
+    },
+    {
+      "name": "ai_apply_invoke_state",
+      "detail": {
+        "applyState": "timeout"
+      }
+    },
+    {
+      "name": "ai_apply_after_confirm",
+      "detail": {
+        "afterApprove": "timeout"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "editor_loaded_with_baseline_page",
+      "pass": true,
+      "detail": {
+        "count": 3
+      }
+    },
+    {
+      "name": "ai_model_provider_available",
+      "pass": true,
+      "detail": [
+        "S6本地Mock · s6-mock"
+      ]
+    },
+    {
+      "name": "ai_draft_generated_with_preview_node",
+      "pass": true,
+      "detail": {
+        "stageAfterDraft": "草稿已生成，等待确认",
+        "previewText": "预览节点 1\n确认应用到画布\nRECT · AI回归卡片 280×140"
+      }
+    },
+    {
+      "name": "ai_draft_applied_and_canvas_renders_ai_node",
+      "pass": false,
+      "detail": {
+        "aiVisible": false,
+        "nodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "stageAfterApply": "待人工确认后应用"
+      }
+    },
+    {
+      "name": "ai_canvas_page_mode_replaces_with_ai_node",
+      "pass": false,
+      "detail": {
+        "count": 3
+      }
+    },
+    {
+      "name": "run_completed_without_exception",
+      "pass": false,
+      "detail": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.studio-ai button').filter({ hasText: '回退本次应用' }) to be visible\u001b[22m\n\n    at D:\\dev\\.tmp-be05-e2e.cjs:161:23"
+    }
+  ],
+  "screenshots": [
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-00-editor-baseline.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-01-ai-draft-preview.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\ai-apply-canvas.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-03-ai-applied-full.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-error.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedResponses": [],
+  "checks": {
+    "baselineNodes": [
+      {
+        "id": "n_g2hsj3k65",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 140,
+          "h": 100
+        }
+      },
+      {
+        "id": "n_g2hsj3k69",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 140,
+          "h": 100
+        }
+      },
+      {
+        "id": "tx_g2hsj3k6b",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "文字内容",
+        "rect": {
+          "w": 200,
+          "h": 32
+        }
+      }
+    ],
+    "preferenceSyncStatus": 200,
+    "previewText": "预览节点 1\n确认应用到画布\nRECT · AI回归卡片 280×140",
+    "stageAfterGeneration": "草稿已生成，等待确认",
+    "applyStateAfterConfirm": "timeout",
+    "nodesAfterApply": [
+      {
+        "id": "n_g2hsj3k65",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 140,
+          "h": 100
+        }
+      },
+      {
+        "id": "n_g2hsj3k69",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 140,
+          "h": 100
+        }
+      },
+      {
+        "id": "tx_g2hsj3k6b",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "文字内容",
+        "rect": {
+          "w": 200,
+          "h": 32
+        }
+      }
+    ],
+    "aiNodeVisible": false,
+    "aiNodeBox": null,
+    "stageAfterApply": "待人工确认后应用"
+  },
+  "failed": true,
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.studio-ai button').filter({ hasText: '回退本次应用' }) to be visible\u001b[22m\n\n    at D:\\dev\\.tmp-be05-e2e.cjs:161:23",
+  "finishedAt": "2026-12-27T06:06:26.336Z",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "failedResponseCount": 0,
+  "passedAssertions": 3,
+  "totalAssertions": 6,
+  "status": "failed"
+}

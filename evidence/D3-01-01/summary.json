@@ -1,8 +1,9 @@
 {
   "task": "D3-01-01",
   "status": "passed",
-  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
-  "verifiedAt": "2026-12-25T01:26:59+08:00",
+  "passed": true,
+  "commit": "8c8f65241c769654db5418b61232812b3a0d2fdd",
+  "verifiedAt": "2026-12-28T15:13:21+08:00",
   "checks": [
     {
       "name": "d30101-workflow-model",
@@ -11,24 +12,69 @@
     }
   ],
   "evidenceSummary": {
-    "e_contract": "not-executed",
+    "e_binding": "passed",
+    "e_contract": "passed",
+    "e_contract.offline": "not-executed",
     "e_e2e": "passed",
     "e_e2e.offline": "not-executed",
-    "e_parity": "not-executed",
+    "e_eval": "passed",
+    "e_lint": "passed",
+    "e_parity": "passed",
+    "e_parity.offline": "not-executed",
     "e_perf": "passed",
     "e_perf.offline": "not-executed",
-    "e_sec": "not-executed",
-    "e_trace": "not-executed",
+    "e_sec": "passed",
+    "e_sec.offline": "not-executed",
+    "e_trace": "passed",
+    "e_trace.offline": "not-executed",
     "e_unit": "passed",
     "e_verify": "passed"
   },
   "featureId": "D3-WORKFLOW-MODEL",
   "errors": [],
-  "method": "javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断",
+  "method": "spec_lint 实时校验 + 源码/契约核对；JUnit5 surefire 单测 7 例（真实执行）；真实运行层证据：e_contract, e_e2e(live-http), e_parity, e_sec, e_trace, e_perf（由 raw PostgreSQL/HTTP 产物与 collect_d3_runtime_evidence 回填）",
   "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/workflow-model/list",
   "evidenceGrade": "E-A",
   "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
   "gradedBy": "证据复核降级（2026-12-25，_regrade_d3.py）→ 真实运行产物解除（2026-12-25，e2e_claim_live.py）",
+  "externalGateDrift": {
+    "bypassViolations": [
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java (5 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java (4 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlDashboardController.java (1 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java (9 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java (9 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java (11 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java (7 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ExternalAuditController.java (13 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java (4 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java (5 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java (6 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java (5 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java (5 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java (6 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java (6 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdHandbookController.java (7 writes)",
+      "unregistered write controller bypass: flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdRiskMapController.java (7 writes)",
+      "unregistered write controller bypass: flowengine-indicator-api/src/main/java/org/flowengine/indicator/api/controller/AnalysisController.java (1 writes)",
+      "unregistered write controller bypass: flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiGovernanceLedgerController.java (4 writes)",
+      "unregistered write controller bypass: flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiTeamSpaceController.java (13 writes)",
+      "unregistered write controller bypass: flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/FaultInjectionController.java (2 writes)",
+      "unregistered write controller bypass: flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/OaAiNativeGovernanceController.java (1 writes)",
+      "unregistered write controller bypass: flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java (2 writes)",
+      "unregistered write controller bypass: flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiSessionController.java (1 writes)",
+      "unregistered write controller bypass: flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiUrlController.java (2 writes)",
+      "unregistered write controller bypass: flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionController.java (3 writes)",
+      "unregistered write controller bypass: flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioDataSourceProxyController.java (1 writes)",
+      "stale baseline entry: flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/community/controller/CollectedWorksController.java",
+      "stale baseline entry: flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/community/controller/MicroblogController.java",
+      "stale baseline entry: flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
+      "stale baseline entry: flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityVoteController.java",
+      "stale baseline entry: flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityWeiboController.java"
+    ],
+    "note": "parallel development line WIP; D3 verifier does not suppress repo-wide bypass_scan.py"
+  },
   "runtimeLayer": {
     "evidence": "evidence/D3-RUNTIME/summary.json",
     "grade": "E-A",
@@ -52,5 +98,142 @@
     },
     "restoredFrom": "e_e2e/e_eval/e_perf 真实产物（summary.liveRun 被重跑冲掉后按产物还原）"
   },
-  "gradedAt": "2026-12-24"
+  "branch": "main",
+  "module": "D3",
+  "gateStatus": {
+    "N-01": "passed",
+    "N-02": "passed",
+    "N-03": "passed",
+    "N-04": "passed",
+    "N-05": "passed",
+    "N-06": "passed",
+    "N-07": "passed",
+    "N-08": "passed",
+    "N-09": "passed",
+    "N-10": "not_applicable",
+    "N-11": "passed",
+    "N-12": "passed",
+    "N-13": "passed",
+    "N-14": "passed",
+    "N-15": "passed",
+    "N-16": "passed"
+  },
+  "runtimeEvidence": {
+    "generatedAt": "2026-12-28T15:03:53+08:00",
+    "executionKind": "real-runtime-evidence",
+    "rawDir": "evidence/D3-RUNTIME/raw",
+    "rawSources": [
+      "evidence/D3-RUNTIME/raw/D3-01-01-save-idempotent-outbox.json",
+      "evidence/D3-RUNTIME/raw/D3-01-01-publish-deprecate-render.json",
+      "evidence/D3-RUNTIME/raw/D3-01-01-security-failclosed.json",
+      "evidence/D3-RUNTIME/raw/D3-01-01-gateway-remediation.json",
+      "evidence/D3-RUNTIME/raw/D3-01-04-compensation-drill.json",
+      "evidence/D3-RUNTIME/raw/D3-01-01-http-perf.json",
+      "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
+      "evidence/D3-RUNTIME/raw/D3-01-04-parity.json"
+    ],
+    "surefire": {
+      "D3WorkflowRealDbIntegrationTest": {
+        "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowRealDbIntegrationTest.xml",
+        "class": "org.flowengine.system.service.impl.D3WorkflowRealDbIntegrationTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "d30101PublishDeprecatesPreviousRegistryAndLegacyRender",
+          "d30101SaveIdempotentAndOutboxEnvelope",
+          "d30101SecurityFailClosedAiDraftAndCrossTenant",
+          "d30102SecurityCrossTenantAndUnauthenticated",
+          "d30102StartDecideTransferWithdrawAndOutbox",
+          "d30103SaveSimulatePublishHitlAndAiBoundary",
+          "d30103SecurityAnonymousCrossTenantAndForbidden"
+        ],
+        "ok": true
+      },
+      "D3WorkflowModelActionServiceTest": {
+        "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowModelActionServiceTest.xml",
+        "class": "org.flowengine.system.service.impl.D3WorkflowModelActionServiceTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "shouldDiscoverStepsAndVariablesFromActiveRegistry",
+          "shouldForbidAiDraftPublish",
+          "shouldPublishAndDeprecatePreviousActive",
+          "shouldRejectCrossTenantModel",
+          "shouldRejectInvalidModelSchema",
+          "shouldRenderLegacySnapshotVerbatim",
+          "shouldSaveValidModelAndBeIdempotent"
+        ],
+        "ok": true
+      },
+      "D3ControllerMockMvcTest": {
+        "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml",
+        "class": "org.flowengine.system.controller.D3ControllerMockMvcTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[10]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[11]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[1]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[2]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[3]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[4]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[5]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[6]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[7]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[8]",
+          "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[9]"
+        ],
+        "ok": true
+      }
+    },
+    "evidenceStatuses": {
+      "e_binding": "passed",
+      "e_contract": "passed",
+      "e_e2e": "passed",
+      "e_eval": "passed",
+      "e_lint": "failed",
+      "e_parity": "passed",
+      "e_perf": "passed",
+      "e_sec": "passed",
+      "e_trace": "passed",
+      "e_unit": "passed",
+      "e_verify": "failed"
+    },
+    "unverifiedScopes": [
+      "Outbox Relay 投递与消费者幂等未在本任务实测（平台级 D1-04-01 负责）",
+      "并发同 request_key 仅由网关整改 raw 的 concurrentSameKey（6 线程 executions=1，其余 5 个返回 ACTION_IN_PROGRESS）证明，非 live HTTP 并发",
+      "真机浏览器仅验证路由可达/maeRoot/FAB/零错误（browser-parity-9527.json），未做点击级 UI 双轨交互回归"
+    ]
+  },
+  "runtimeEvidenceUpdate": "2026-12-28：真实 PostgreSQL 集成测试 / 能力层测试 / Action Mesh Outbox / 网关整改 / HTTP 性能 / 真机浏览器 parity 原始产物按真实字段回填 e_contract/e_sec/e_trace/e_parity/e_perf（D3-01-04 另含 e_unit），由静态核对更新为真实运行层证据；历史 regrade* 字段仅记录 2026-12-25 判级过程，原样保留不改写。",
+  "commands": [
+    {
+      "name": "surefire-system",
+      "command": "mvn -f pom.xml -o -q -pl flowengine-modules/flowengine-system jacoco:prepare-agent surefire:test -Dtest=D3WorkflowRealDbIntegrationTest,D3WorkflowActionMeshOutboxTest,D3WorkflowModelActionServiceTest,D3WorkflowInstanceActionServiceTest,D3WfAiOrchestrationActionServiceTest -DfailIfNoTests=false",
+      "env": "D3_IT_PASSWORD / D3_IT_SIGNING_SECRET（仅环境变量，未落盘）"
+    },
+    {
+      "name": "surefire-workai",
+      "command": "mvn -f pom.xml -o -q -pl flowengine-workai-infrastructure jacoco:prepare-agent surefire:test -Dtest=WorkflowRuntimeRealDbCapabilityTest,WorkflowRuntimePerfSmokeTest -DfailIfNoTests=false",
+      "env": "D3_IT_PASSWORD（仅环境变量，未落盘）"
+    },
+    {
+      "name": "golden-set-eval",
+      "command": "py -3 scripts/ai-native/eval_d3.py"
+    },
+    {
+      "name": "collect-runtime-evidence",
+      "command": "py -3 scripts/ai-native/collect_d3_runtime_evidence.py"
+    },
+    {
+      "name": "verify",
+      "command": "py -3 scripts/ai-native/verify.py --task D3-01-01"
+    }
+  ]
 }

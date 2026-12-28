@@ -230,7 +230,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
                 group.updateAvatar(avatar);
                 changes.put("avatar", avatar);
             }
-            groupRepository.save(group);
+            groupRepository.update(group);
             log.info("[Group] 群信息已更新: groupId={}, name={}, avatar={}", groupId, name, avatar);
             
             if (!changes.isEmpty()) {
@@ -450,7 +450,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         if (newOwnerName != null && !newOwnerName.isBlank()) {
             group.setCreateUserName(newOwnerName);
         }
-        groupRepository.save(group);
+        groupRepository.update(group);
 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         syncSseGroupMembers(groupId);
@@ -479,7 +479,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             return;
         }
         group.setAllMuted(allMuted);
-        groupRepository.save(group);
+        groupRepository.update(group);
 
         Map<String, Object> data = new HashMap<>();
         data.put("allMuted", allMuted);

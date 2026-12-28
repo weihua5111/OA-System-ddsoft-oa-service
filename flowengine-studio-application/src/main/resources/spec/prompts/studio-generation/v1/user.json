@@ -1,0 +1,7 @@
+{
+  "id": "studio.generation.user",
+  "version": "v1",
+  "description": "Studio 页面结构生成 user prompt 模板：生成范围/意图/用户需求/页面上下文摘要/选区上下文摘要。占位符：intent/prompt/pageSummary/selectionSummary。",
+  "template": "生成范围：PAGE\n生成意图：{{intent}}\n用户需求：\n{{prompt}}\n\n页面上下文摘要：\n{{pageSummary}}\n\n选区上下文摘要：\n{{selectionSummary}}",
+  "sha256": "830af8ad1f8e1c11a371554c785c38b0783f04bf29f97ab5ab0726cd43ccee12"
+}

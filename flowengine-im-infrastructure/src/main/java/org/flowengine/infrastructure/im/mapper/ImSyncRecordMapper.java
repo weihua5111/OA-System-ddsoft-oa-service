@@ -26,7 +26,8 @@ public interface ImSyncRecordMapper extends BaseMapper<ImSyncRecordPO> {
 
     int deleteOldRecords(@Param("retentionDays") int retentionDays);
 
-    int deleteByUserIdAndDeviceId(@Param("userId") String userId, @Param("deviceId") String deviceId);
+    /** 20261227-chenweihua：im_sync_record.user_id 是 bigint，参数类型与列对齐。 */
+    int deleteByUserIdAndDeviceId(@Param("userId") Long userId, @Param("deviceId") String deviceId);
 
     // 原 selectPublicKeyByUserId / selectPublicKeysByUserIds 两个公钥查询已删除。
     //

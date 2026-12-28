@@ -1,0 +1,533 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1005",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2059,
+        "completionTokens" : 2313,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 600,
+        "textAuditItems" : 36,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "部门管理",
+    "archetype" : "list"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f5f7fa", "#ffffff", "#e5e7eb", "#1f2329", "#8c8c8c" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 14, 16, 20 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3577,
+      "completionTokens" : 2913,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 0.0, 1440.0, 72.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "部门管理",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 24.0, 32.0, 88.0, 26.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "button",
+          "text" : "新增部门",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 1248.0, 28.0, 72.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "avatar",
+          "text" : "张",
+          "props" : { },
+          "confidence" : 0.9,
+          "bbox" : [ 1354.0, 34.0, 24.0, 24.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n6",
+          "catalogType" : "text",
+          "text" : "张三",
+          "props" : { },
+          "confidence" : 0.92,
+          "bbox" : [ 1386.0, 34.0, 40.0, 22.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n7",
+        "catalogType" : "two-column",
+        "props" : { },
+        "bbox" : [ 26.0, 80.0, 1386.0, 572.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n8",
+          "catalogType" : "card",
+          "text" : "组织架构",
+          "props" : { },
+          "bbox" : [ 26.0, 80.0, 318.0, 556.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n9",
+            "catalogType" : "text",
+            "text" : "组织架构",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 42.0, 100.0, 80.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n10",
+            "catalogType" : "text",
+            "text" : "部门名称",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 42.0, 132.0, 60.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n11",
+            "catalogType" : "input",
+            "text" : "搜索部门",
+            "props" : {
+              "placeholder" : "搜索部门"
+            },
+            "confidence" : 0.95,
+            "bbox" : [ 42.0, 154.0, 286.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n12",
+            "catalogType" : "tree",
+            "props" : { },
+            "bbox" : [ 38.0, 196.0, 294.0, 152.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n13",
+              "catalogType" : "text",
+              "text" : "总部",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 62.0, 212.0, 40.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n14",
+              "catalogType" : "text",
+              "text" : "研发中心",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 62.0, 248.0, 60.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n15",
+              "catalogType" : "text",
+              "text" : "财务部",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 62.0, 286.0, 50.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n16",
+              "catalogType" : "text",
+              "text" : "人力资源部",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 62.0, 322.0, 80.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n17",
+          "catalogType" : "stack",
+          "props" : { },
+          "bbox" : [ 364.0, 80.0, 1048.0, 572.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n18",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 364.0, 82.0, 1048.0, 54.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n19",
+              "catalogType" : "text",
+              "text" : "关键字",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 368.0, 82.0, 45.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n20",
+              "catalogType" : "input",
+              "text" : "请输入部门名称",
+              "props" : {
+                "placeholder" : "请输入部门名称"
+              },
+              "confidence" : 0.95,
+              "bbox" : [ 368.0, 104.0, 902.0, 32.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n21",
+              "catalogType" : "button",
+              "text" : "查询",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 1286.0, 100.0, 56.0, 32.0 ],
+              "interactive" : true,
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n22",
+              "catalogType" : "button",
+              "text" : "重置",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 1362.0, 100.0, 56.0, 32.0 ],
+              "interactive" : true,
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n23",
+            "catalogType" : "card",
+            "text" : "部门列表",
+            "props" : { },
+            "bbox" : [ 364.0, 156.0, 1048.0, 496.0 ],
+            "style" : { },
+            "textSource" : "vlm",
+            "children" : [ {
+              "id" : "n24",
+              "catalogType" : "text",
+              "text" : "部门列表",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 380.0, 174.0, 72.0, 22.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n25",
+              "catalogType" : "table",
+              "text" : "部门列表",
+              "props" : { },
+              "bbox" : [ 380.0, 204.0, 1016.0, 424.0 ],
+              "style" : { },
+              "textSource" : "vlm",
+              "children" : [ {
+                "id" : "n26",
+                "catalogType" : "row",
+                "props" : { },
+                "bbox" : [ 380.0, 204.0, 1016.0, 42.0 ],
+                "style" : { },
+                "children" : [ {
+                  "id" : "n27",
+                  "catalogType" : "text",
+                  "text" : "部门名称",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 392.0, 216.0, 60.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n28",
+                  "catalogType" : "text",
+                  "text" : "负责人",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 720.0, 216.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n29",
+                  "catalogType" : "text",
+                  "text" : "人数",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 952.0, 216.0, 32.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n30",
+                  "catalogType" : "text",
+                  "text" : "操作",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 1102.0, 216.0, 32.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                } ]
+              }, {
+                "id" : "n31",
+                "catalogType" : "row",
+                "props" : { },
+                "bbox" : [ 380.0, 246.0, 1016.0, 42.0 ],
+                "style" : { },
+                "children" : [ {
+                  "id" : "n32",
+                  "catalogType" : "text",
+                  "text" : "研发中心",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 392.0, 258.0, 60.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n33",
+                  "catalogType" : "text",
+                  "text" : "王经理",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 720.0, 258.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n34",
+                  "catalogType" : "text",
+                  "text" : "48",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 952.0, 258.0, 20.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n35",
+                  "catalogType" : "text",
+                  "text" : "编辑 / 删除",
+                  "props" : { },
+                  "confidence" : 0.93,
+                  "bbox" : [ 1102.0, 258.0, 88.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                } ]
+              }, {
+                "id" : "n36",
+                "catalogType" : "row",
+                "props" : { },
+                "bbox" : [ 380.0, 288.0, 1016.0, 42.0 ],
+                "style" : { },
+                "children" : [ {
+                  "id" : "n37",
+                  "catalogType" : "text",
+                  "text" : "产品部",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 392.0, 300.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n38",
+                  "catalogType" : "text",
+                  "text" : "李经理",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 720.0, 300.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n39",
+                  "catalogType" : "text",
+                  "text" : "16",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 952.0, 300.0, 20.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n40",
+                  "catalogType" : "text",
+                  "text" : "编辑 / 删除",
+                  "props" : { },
+                  "confidence" : 0.93,
+                  "bbox" : [ 1102.0, 300.0, 88.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                } ]
+              }, {
+                "id" : "n41",
+                "catalogType" : "row",
+                "props" : { },
+                "bbox" : [ 380.0, 330.0, 1016.0, 42.0 ],
+                "style" : { },
+                "children" : [ {
+                  "id" : "n42",
+                  "catalogType" : "text",
+                  "text" : "财务部",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 392.0, 342.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n43",
+                  "catalogType" : "text",
+                  "text" : "赵经理",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 720.0, 342.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n44",
+                  "catalogType" : "text",
+                  "text" : "8",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 952.0, 342.0, 12.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n45",
+                  "catalogType" : "text",
+                  "text" : "编辑 / 删除",
+                  "props" : { },
+                  "confidence" : 0.93,
+                  "bbox" : [ 1102.0, 342.0, 88.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                } ]
+              }, {
+                "id" : "n46",
+                "catalogType" : "row",
+                "props" : { },
+                "bbox" : [ 380.0, 372.0, 1016.0, 42.0 ],
+                "style" : { },
+                "children" : [ {
+                  "id" : "n47",
+                  "catalogType" : "text",
+                  "text" : "人力资源部",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 392.0, 384.0, 80.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n48",
+                  "catalogType" : "text",
+                  "text" : "钱经理",
+                  "props" : { },
+                  "confidence" : 0.94,
+                  "bbox" : [ 720.0, 384.0, 50.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n49",
+                  "catalogType" : "text",
+                  "text" : "6",
+                  "props" : { },
+                  "confidence" : 0.95,
+                  "bbox" : [ 952.0, 384.0, 12.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                }, {
+                  "id" : "n50",
+                  "catalogType" : "text",
+                  "text" : "编辑 / 删除",
+                  "props" : { },
+                  "confidence" : 0.93,
+                  "bbox" : [ 1102.0, 384.0, 88.0, 20.0 ],
+                  "style" : { },
+                  "textSource" : "vlm"
+                } ]
+              } ]
+            } ]
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

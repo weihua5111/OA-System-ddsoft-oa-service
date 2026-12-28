@@ -1,0 +1,20 @@
+{
+  "rule": "im.ai.todo.confirm_required",
+  "version": "1.0.0",
+  "display_name": "IM AI 待办写操作必须经确认单",
+  "scope": {"domain": "D2", "org": "*", "effective_from": "2026-12-28"},
+  "kind": "POLICY",
+  "facts": ["action.code", "action.risk", "action.capability_type", "action.requires_confirmation", "subject.confirmed"],
+  "condition": "action in ('im.todo.persist','im.todo.complete','im.todo.remove','im.todo.schedule') -> requiresConfirmation == true",
+  "consequences": [
+    {"require": ["hitl.confirmation", "action_gateway.invoke"]},
+    {"forbid": ["direct_table_write", "auto_confirm"]}
+  ],
+  "priority": 200,
+  "owner": "d2-workbench-team",
+  "tests": [
+    {"given": {"action": "im.todo.persist", "risk": "L2", "requires_confirmation": true}, "expect": {"hitl": true, "requires_confirmation": true}},
+    {"given": {"action": "im.todo.schedule", "risk": "L2", "requires_confirmation": true}, "expect": {"hitl": true, "requires_confirmation": true}}
+  ],
+  "rollback": {"previous_version": "1.0.0", "strategy": "version_switch"}
+}

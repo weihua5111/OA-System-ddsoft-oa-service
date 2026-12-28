@@ -1,0 +1,116 @@
+{
+  "status": "passed",
+  "errors": [],
+  "executionKind": "derived-evidence",
+  "suites": {
+    "WorkflowRuntimeRealDbCapabilityTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimeRealDbCapabilityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowCapabilityBranchesAndEmptySemanticsAgainstRealPostgres",
+        "workflowReadCapabilitiesAgainstRealPostgres",
+        "workflowWriteCapabilitiesValidateArgsAndDispatchToGateway"
+      ],
+      "ok": true
+    },
+    "D3WorkflowActionMeshOutboxTest": {
+      "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest.xml",
+      "class": "org.flowengine.system.service.impl.D3WorkflowActionMeshOutboxTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowApproveRejectTransferWithdrawPublishDeclaredOutboxEvents",
+        "workflowInstanceStartConfirmAndPublishOutboxThroughActionGateway"
+      ],
+      "ok": true
+    },
+    "WorkflowRuntimePerfSmokeTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.WorkflowRuntimePerfSmokeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "workflowReadCapabilitiesPerfSmokeOnRealPostgres"
+      ],
+      "ok": true
+    },
+    "OaD3WorkflowSliceACapabilitiesTest": {
+      "report": "flowengine-workai-infrastructure/target/surefire-reports/TEST-org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest.xml",
+      "class": "org.flowengine.workai.infrastructure.capability.handlers.OaD3WorkflowSliceACapabilitiesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "allFifteenBeansRegisterUniqueWriteCapabilitiesMatchingContractCodes",
+        "allFifteenHandlersDelegateThroughGatewayWithEmptyArgsFallback",
+        "executeDelegatesWithActionCodeAndKernelRequestKey",
+        "missingGatewayFailsFast"
+      ],
+      "ok": true
+    },
+    "D3ControllerMockMvcTest": {
+      "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml",
+      "class": "org.flowengine.system.controller.D3ControllerMockMvcTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[10]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[11]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[1]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[2]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[3]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[4]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[5]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[6]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[7]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[8]",
+        "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[9]"
+      ],
+      "ok": true
+    }
+  },
+  "tests": 21,
+  "failures": 0,
+  "errorsCount": 0,
+  "cases": [
+    "allFifteenBeansRegisterUniqueWriteCapabilitiesMatchingContractCodes",
+    "allFifteenHandlersDelegateThroughGatewayWithEmptyArgsFallback",
+    "executeDelegatesWithActionCodeAndKernelRequestKey",
+    "missingGatewayFailsFast",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[10]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[11]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[1]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[2]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[3]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[4]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[5]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[6]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[7]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[8]",
+    "sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[9]",
+    "workflowApproveRejectTransferWithdrawPublishDeclaredOutboxEvents",
+    "workflowCapabilityBranchesAndEmptySemanticsAgainstRealPostgres",
+    "workflowInstanceStartConfirmAndPublishOutboxThroughActionGateway",
+    "workflowReadCapabilitiesAgainstRealPostgres",
+    "workflowReadCapabilitiesPerfSmokeOnRealPostgres",
+    "workflowWriteCapabilitiesValidateArgsAndDispatchToGateway"
+  ],
+  "method": "JUnit surefire 真实执行：流程运行层真实 PG 能力测试 + Action Mesh Outbox 真实 PG 链路测试 + 并发压测冒烟（若存在）+ MockMvc 路由契约",
+  "task": "D3-01-04",
+  "check": "E_UNIT",
+  "executed": true,
+  "runtimeVerified": false,
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:54+08:00"
+}

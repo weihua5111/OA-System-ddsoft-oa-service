@@ -1,0 +1,102 @@
+{
+  "uiSchemaId": "portal-carousel",
+  "version": "1.0.0",
+  "featureId": "PORTAL-CAROUSEL",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "Carousel",
+    "metrics": [
+      "carousel.total_count",
+      "carousel.enabled_count",
+      "carousel.image_count"
+    ],
+    "terms": [
+      "portal_carousel",
+      "carousel_image",
+      "carousel_style"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/portal/portal/carousel",
+    "component": "src/views/_business/portal/portal/carousel/index.vue"
+  },
+  "components": [
+    {
+      "type": "CarouselPreview",
+      "source": "carousel.detail",
+      "columns": [
+        "name",
+        "styleId",
+        "status",
+        "imageCount",
+        "images"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "carousel.list",
+      "columns": [
+        "id",
+        "name",
+        "styleId",
+        "status",
+        "imageCount"
+      ]
+    },
+    {
+      "type": "ImageGrid",
+      "source": "carousel.detail",
+      "bindings": [
+        "images"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "carousel.list",
+        "carousel.detail",
+        "carousel.create",
+        "carousel.update",
+        "carousel.image.add",
+        "carousel.image.sort"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "carousel.create",
+        "carousel.update",
+        "carousel.delete",
+        "carousel.image.add",
+        "carousel.image.update",
+        "carousel.image.delete",
+        "carousel.image.sort"
+      ]
+    },
+    {
+      "type": "ApprovalPanel",
+      "bindings": [
+        "approval"
+      ],
+      "actions": [
+        "carousel.delete",
+        "carousel.image.delete"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "carousel.list",
+    "detail": "carousel.detail",
+    "create": "carousel.create",
+    "update": "carousel.update",
+    "remove": "carousel.delete",
+    "addImage": "carousel.image.add",
+    "updateImage": "carousel.image.update",
+    "deleteImage": "carousel.image.delete",
+    "sortImages": "carousel.image.sort"
+  }
+}

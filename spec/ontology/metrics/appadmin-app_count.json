@@ -1,0 +1,40 @@
+{
+  "metric": "appadmin.app_count",
+  "version": "1.0.0",
+  "display_name": "应用目录条目数",
+  "business_definition": "全局应用目录 fe_app 中未逻辑删除（del_flag='0'）的应用条目数",
+  "formula": "count(fe_app where del_flag = '0' and tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "appGroup",
+    "appShowStatus"
+  ],
+  "source": {
+    "object_types": [
+      "App"
+    ],
+    "service": "app.list"
+  },
+  "exclusions": [
+    "del_flag='1' 的逻辑删除应用"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "app-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "apps": [
+          { "id": "1", "delFlag": "0", "appShowStatus": 1 },
+          { "id": "2", "delFlag": "0", "appShowStatus": 0 },
+          { "id": "3", "delFlag": "1", "appShowStatus": 1 }
+        ]
+      },
+      "expect": {
+        "count": 2
+      }
+    }
+  ]
+}

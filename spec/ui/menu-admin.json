@@ -1,0 +1,99 @@
+{
+  "uiSchemaId": "menu-admin",
+  "version": "1.0.0",
+  "featureId": "MENU-ADMIN",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "MenuType",
+    "metrics": [
+      "menu.type_count",
+      "menu.node_count"
+    ],
+    "terms": [
+      "menu_type",
+      "menu_node",
+      "menu_default_type"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/menu-admin/home",
+    "component": "src/views/_common/menu-admin/Home/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "menu.type.list",
+      "columns": [
+        "typeId",
+        "name",
+        "status",
+        "isDefault",
+        "orderNum",
+        "displayType"
+      ]
+    },
+    {
+      "type": "MenuTree",
+      "source": "menu.node.list",
+      "fields": [
+        "menuId",
+        "menuName",
+        "parentId",
+        "type",
+        "sort",
+        "path",
+        "component",
+        "perms",
+        "isShow"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "menu.type.save",
+        "menu.type.set-default",
+        "menu.type.copy",
+        "menu.type.delete",
+        "menu.node.save",
+        "menu.node.sort",
+        "menu.node.delete"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "menu.type.save",
+        "menu.type.set-default",
+        "menu.type.copy",
+        "menu.node.save",
+        "menu.node.sort"
+      ]
+    },
+    {
+      "type": "HumanApprovalDialog",
+      "bindings": [
+        "approve",
+        "reject"
+      ],
+      "actions": [
+        "menu.type.delete",
+        "menu.node.delete"
+      ]
+    }
+  ],
+  "bindings": {
+    "queryTypes": "menu.type.list",
+    "queryNodes": "menu.node.list",
+    "saveType": "menu.type.save",
+    "deleteType": "menu.type.delete",
+    "setDefaultType": "menu.type.set-default",
+    "copyType": "menu.type.copy",
+    "saveNode": "menu.node.save",
+    "deleteNode": "menu.node.delete",
+    "sortNode": "menu.node.sort"
+  }
+}

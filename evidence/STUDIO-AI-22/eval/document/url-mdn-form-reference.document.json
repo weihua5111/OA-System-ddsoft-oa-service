@@ -1,0 +1,49 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-27-dom-40",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 734.0,
+    "width" : 36.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "hr",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fontSize" : 16,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<hr>"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

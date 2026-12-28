@@ -1,0 +1,11 @@
+{
+  "policy": "im.faq.hit",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiFaq"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'portal:layout:query'",
+  "require": ["audit.record", "idempotency.request_key"],
+  "deny_message": "当前用户无权记录该 FAQ 采用命中",
+  "audit": true
+}

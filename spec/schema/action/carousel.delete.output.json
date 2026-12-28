@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.delete output schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "deleted": {
+      "type": "boolean"
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "projectionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "deleted"
+  ],
+  "additionalProperties": true
+}

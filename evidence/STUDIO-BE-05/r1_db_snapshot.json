@@ -1,0 +1,109 @@
+{
+  "capturedAt": "2026-12-27 14:46:45.510206",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "counts": {
+    "studio_project": 39,
+    "studio_page": 246,
+    "studio_canvas": 130,
+    "studio_variable": 3,
+    "studio_ai_draft": 1,
+    "studio_ai_provider": 1,
+    "studio_version": 791,
+    "sys_action_invocation": 3073,
+    "sys_action_hitl": 115,
+    "sys_event_outbox": 598
+  },
+  "maxIds": {
+    "studio_version": 2136383657874550786,
+    "studio_ai_draft": 1,
+    "sys_action_invocation": 3316,
+    "sys_action_hitl": 137,
+    "sys_event_outbox": 993
+  },
+  "rows": {
+    "studio_page": {
+      "id": 2136374348373553154,
+      "project_id": 2136374347903791105,
+      "page_name": "页面 1",
+      "sort_order": 1,
+      "width": 1440,
+      "height": 900,
+      "background": null,
+      "content": "{\"nodes\":[{\"id\":\"n_g2hsj3k65\",\"type\":\"shapeRect\",\"left\":244,\"top\":314,\"width\":140,\"height\":100,\"rotate\":0,\"name\":\"矩形\",\"zIndex\":1,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"fill\":{\"type\":\"solid\",\"color\":\"#dbeafe\",\"opacity\":1},\"stroke\":{\"color\":\"#2563eb\",\"width\":2}},\"radius\":0,\"opacity\":1,\"props\":{},\"transformOriginX\":1,\"transformOriginY\":1},{\"id\":\"n_g2hsj3k69\",\"type\":\"shapeRect\",\"left\":168,\"top\":218,\"width\":140,\"height\":100,\"rotate\":0,\"name\":\"矩形\",\"zIndex\":2,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"fill\":{\"type\":\"solid\",\"color\":\"#fde68a\",\"opacity\":1},\"stroke\":{\"color\":\"#2563eb\",\"width\":2}},\"radius\":0,\"opacity\":1,\"props\":{}},{\"id\":\"tx_g2hsj3k6b\",\"type\":\"text\",\"left\":61,\"top\":233,\"width\":200,\"height\":32,\"rotate\":0,\"name\":\"文本\",\"zIndex\":3,\"locked\":false,\"hidden\":false,\"groupId\":null,\"parentId\":null,\"style\":{\"color\":\"#111827\",\"fontSize\":16,\"textAlign\":\"center\",\"vAlign\":\"middle\"},\"radius\":0,\"opacity\":1,\"props\":{\"text\":\"文字内容\"}}],\"comments\":[],\"view\":{\"x\":0,\"y\":0,\"zoom\":1},\"background\":null,\"guides\":[]}",
+      "revision": 4,
+      "create_by": "1",
+      "create_time": "2026-12-25 16:11:51.226325",
+      "update_by": "1",
+      "update_time": "2026-12-25 16:48:48.481733",
+      "del_flag": "0",
+      "canvas_id": 2136374348029620226,
+      "deleted_at": null,
+      "tenant_id": "000000"
+    },
+    "studio_project": {
+      "id": 2136374347903791105,
+      "project_name": "S6双轨回归-20261225",
+      "project_type": "design",
+      "description": null,
+      "canvas_width": 1440,
+      "canvas_height": 900,
+      "cover_url": "/dev-api/common/2026-12/32941707-8952-490a-8858-119c80b773cc.png",
+      "starred": "0",
+      "status": "0",
+      "revision": 0,
+      "create_by": "1",
+      "create_time": "2026-12-25 16:11:51.109683",
+      "update_by": "1",
+      "update_time": "2026-12-25 16:11:51.109683",
+      "del_flag": "0",
+      "library_json": null,
+      "tenant_id": "000000"
+    },
+    "studio_canvas": {
+      "id": 2136374348029620226,
+      "project_id": 2136374347903791105,
+      "canvas_name": "画布",
+      "sort_order": 0,
+      "folder_id": null,
+      "width": 1440,
+      "height": 900,
+      "background": null,
+      "deleted_at": null,
+      "revision": 0,
+      "create_by": "1",
+      "create_time": "2026-12-25 16:11:51.142479",
+      "update_by": "1",
+      "update_time": "2026-12-25 16:11:51.142479",
+      "del_flag": "0",
+      "tenant_id": "000000"
+    }
+  },
+  "recentVersions": [
+    {
+      "id": "2136383657874550786",
+      "label": "自动保存",
+      "createdAt": "2026-12-25 16:48:50.791267"
+    },
+    {
+      "id": "2136382641980567554",
+      "label": "自动保存",
+      "createdAt": "2026-12-25 16:44:48.581023"
+    },
+    {
+      "id": "2136382617171259394",
+      "label": "AI 应用：人工确认",
+      "createdAt": "2026-12-25 16:44:42.669916"
+    },
+    {
+      "id": "2136382616785383426",
+      "label": "应用前快照 · AI 应用：人工确认",
+      "createdAt": "2026-12-25 16:44:42.591174"
+    },
+    {
+      "id": "2136374916684967938",
+      "label": "恢复前自动存档",
+      "createdAt": "2026-12-25 16:14:06.728696"
+    }
+  ]
+}

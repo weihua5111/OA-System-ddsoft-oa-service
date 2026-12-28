@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.image.sort input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "carouselId": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "轮播图ID"
+    },
+    "imageIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      },
+      "description": "按目标顺序排列的图片ID列表"
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "carouselId",
+    "imageIds"
+  ],
+  "additionalProperties": true
+}

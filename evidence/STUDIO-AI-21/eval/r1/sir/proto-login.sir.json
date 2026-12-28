@@ -1,0 +1,348 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1001",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2067,
+        "completionTokens" : 1446,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 277,
+        "textAuditItems" : 16,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "企业 OA 协同平台",
+    "archetype" : "login"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f6f7fb", "#ffffff", "#1f2329", "#646a73", "#8f959e" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 13, 14, 16, 18, 28 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3585,
+      "completionTokens" : 1723,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "two-column",
+        "props" : { },
+        "bbox" : [ 288.0, 250.0, 864.0, 400.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "stack",
+          "props" : { },
+          "bbox" : [ 288.0, 278.0, 420.0, 350.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n4",
+            "catalogType" : "text",
+            "text" : "企业 OA 协同平台",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 288.0, 278.0, 232.0, 38.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n5",
+            "catalogType" : "text",
+            "text" : "高效协同 · 安全可信 · 移动办公",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 288.0, 333.0, 220.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n6",
+            "catalogType" : "image",
+            "text" : "品牌插画",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 288.0, 370.0, 420.0, 258.0 ],
+            "style" : { },
+            "textSource" : "vlm",
+            "children" : [ {
+              "id" : "n7",
+              "catalogType" : "text",
+              "text" : "品牌插画",
+              "props" : { },
+              "confidence" : 0.9,
+              "bbox" : [ 470.0, 491.0, 42.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n8",
+          "catalogType" : "card",
+          "text" : "欢迎登录",
+          "props" : { },
+          "bbox" : [ 755.0, 250.0, 397.0, 400.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n9",
+            "catalogType" : "text",
+            "text" : "欢迎登录",
+            "props" : { },
+            "confidence" : 0.98,
+            "bbox" : [ 773.0, 272.0, 64.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n10",
+            "catalogType" : "text",
+            "text" : "请输入账号信息",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 773.0, 298.0, 84.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n11",
+            "catalogType" : "input",
+            "text" : "账号",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 773.0, 349.0, 360.0, 34.0 ],
+            "style" : { },
+            "textSource" : "vlm",
+            "children" : [ {
+              "id" : "n12",
+              "catalogType" : "text",
+              "text" : "账号",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 773.0, 330.0, 28.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n13",
+              "catalogType" : "text",
+              "text" : "请输入账号",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 787.0, 357.0, 70.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n14",
+            "catalogType" : "input",
+            "text" : "密码",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 773.0, 421.0, 360.0, 34.0 ],
+            "style" : { },
+            "textSource" : "vlm",
+            "children" : [ {
+              "id" : "n15",
+              "catalogType" : "text",
+              "text" : "密码",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 773.0, 402.0, 28.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n16",
+              "catalogType" : "text",
+              "text" : "请输入密码",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 787.0, 429.0, 70.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n17",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 773.0, 474.0, 360.0, 53.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n18",
+              "catalogType" : "input",
+              "text" : "验证码",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 773.0, 493.0, 242.0, 34.0 ],
+              "style" : { },
+              "textSource" : "vlm",
+              "children" : [ {
+                "id" : "n19",
+                "catalogType" : "text",
+                "text" : "验证码",
+                "props" : { },
+                "confidence" : 0.96,
+                "bbox" : [ 773.0, 474.0, 42.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n20",
+                "catalogType" : "text",
+                "text" : "请输入验证码",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 787.0, 501.0, 84.0, 18.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n21",
+              "catalogType" : "image",
+              "text" : "验证码",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 1030.0, 485.0, 100.0, 32.0 ],
+              "style" : { },
+              "textSource" : "vlm",
+              "children" : [ {
+                "id" : "n22",
+                "catalogType" : "text",
+                "text" : "验证码",
+                "props" : { },
+                "confidence" : 0.93,
+                "bbox" : [ 1054.0, 493.0, 42.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            } ]
+          }, {
+            "id" : "n23",
+            "catalogType" : "checkbox",
+            "text" : "记住密码",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 773.0, 547.0, 80.0, 16.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm",
+            "children" : [ {
+              "id" : "n24",
+              "catalogType" : "text",
+              "text" : "记住密码",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 795.0, 547.0, 56.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n25",
+            "catalogType" : "button",
+            "text" : "登录",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 773.0, 580.0, 360.0, 21.0 ],
+            "interactive" : true,
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n26",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 867.0, 614.0, 150.0, 20.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n27",
+              "catalogType" : "text",
+              "text" : "忘记密码?",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 867.0, 617.0, 56.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n28",
+              "catalogType" : "text",
+              "text" : "注册账号",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 960.0, 617.0, 56.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

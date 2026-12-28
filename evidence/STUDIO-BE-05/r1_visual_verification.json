@@ -1,0 +1,3601 @@
+{
+  "task": "STUDIO-BE-05-R1",
+  "kind": "ai_node_visible_fill_verification",
+  "startedAt": "2026-12-27T06:49:02.574Z",
+  "editorUrl": "http://localhost:9527/studio/editor/2136374347903791105",
+  "mockProvider": "http://127.0.0.1:18080/v1",
+  "notes": "前端 paint.ts 兼容裸颜色字符串后，旧后端直出的 style.fill=\"#bbf7d0\" 应真实着色；后端归一由单测覆盖",
+  "steps": [
+    {
+      "at": "2026-12-27T06:49:02.784Z",
+      "name": "goto_editor",
+      "detail": {
+        "url": "http://localhost:9527/studio/editor/2136374347903791105"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:07.414Z",
+      "name": "baseline_loaded",
+      "detail": {
+        "nodeCount": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "prefResponses": 2
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:07.574Z",
+      "name": "ai_panel_opened",
+      "detail": {
+        "attempts": 1
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:07.584Z",
+      "name": "ai_model_selected",
+      "detail": {
+        "modelText": "S6本地Mock · s6-mock"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:07.954Z",
+      "name": "ai_generate_clicked",
+      "detail": {}
+    },
+    {
+      "at": "2026-12-27T06:49:08.024Z",
+      "name": "ai_draft_generated",
+      "detail": {
+        "stageAfterGenerate": "草稿已生成，等待确认",
+        "previewText": "RECT · AI回归卡片 280×140"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:08.118Z",
+      "name": "apply_hitl_confirm_shown",
+      "detail": {
+        "pendingText": "人工确认 · L2\n确认单 224\n\n人工确认后把草稿补丁应用到页面，并创建应用前后版本快照（写操作，需审批）\n\n确认执行\n拒绝"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:08.352Z",
+      "name": "ai_apply_succeeded",
+      "detail": {
+        "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3403"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:09.369Z",
+      "name": "ai_node_visual_inspected",
+      "detail": {
+        "rect": {
+          "x": 900,
+          "y": 368,
+          "width": 280,
+          "height": 140
+        },
+        "shapes": [],
+        "bodyBackground": "rgb(187, 247, 208)"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:09.500Z",
+      "name": "ai_node_pixel_analysis_deferred",
+      "detail": {
+        "reason": "pngjs 不可用，改由像素分析脚本用 PIL 补算"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:09.650Z",
+      "name": "rollback_hitl_confirm_shown",
+      "detail": {}
+    },
+    {
+      "at": "2026-12-27T06:49:09.949Z",
+      "name": "ai_rollback_succeeded",
+      "detail": {
+        "stageAfterRollback": "动作 studio.ai.draft.rollback 执行成功，调用单 3405"
+      }
+    },
+    {
+      "at": "2026-12-27T06:49:15.203Z",
+      "name": "reloaded_after_rollback",
+      "detail": {
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "editor_loaded_with_baseline_nodes",
+      "pass": true,
+      "detail": {
+        "count": 3,
+        "ids": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "name": "ai_draft_preview_shows_rect_node",
+      "pass": true,
+      "detail": {
+        "previewText": "RECT · AI回归卡片 280×140"
+      }
+    },
+    {
+      "name": "ai_apply_action_succeeded",
+      "pass": true,
+      "detail": {
+        "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3403"
+      }
+    },
+    {
+      "name": "ai_node_painted_with_expected_fill",
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 900,
+          "y": 368,
+          "width": 280,
+          "height": 140
+        },
+        "bodyBackground": "rgb(187, 247, 208)",
+        "shapeFills": [],
+        "expectedFill": "rgb(187, 247, 208)",
+        "matchedBy": "node-body-background"
+      }
+    },
+    {
+      "name": "ai_rollback_action_succeeded",
+      "pass": true,
+      "detail": {
+        "stageAfterRollback": "动作 studio.ai.draft.rollback 执行成功，调用单 3405"
+      }
+    },
+    {
+      "name": "rollback_restores_baseline_nodes",
+      "pass": true,
+      "detail": {
+        "baselineIds": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ],
+        "afterIds": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "name": "no_console_errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no_page_errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no_failed_http_responses",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "ai_node_screenshot_pixels_match_green_fill",
+      "pass": true,
+      "detail": {
+        "image": "e2e-r1-ai-visible-node.png",
+        "width": 280,
+        "height": 140,
+        "centerPixel": {
+          "r": 187,
+          "g": 247,
+          "b": 208,
+          "a": 255
+        },
+        "expectedRgb": [
+          187,
+          247,
+          208
+        ],
+        "matchedFillPixels": 39200,
+        "opaquePixels": 39200,
+        "totalPixels": 39200,
+        "matchedRatio": 1.0
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedResponses": [],
+  "benignHealthResponses": [],
+  "benignHealthConsoleErrors": [],
+  "network": [
+    {
+      "m": "GET",
+      "url": "/studio/editor/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/route.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/loginSettings"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/login"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/refresh/establish"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/editor/index.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/user/getInfo"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/paint.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PanelLeft.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PanelRight.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/RulerArea.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/Toolbar.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ContextMenu.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StudioErrorBoundary.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/usePanelLayout.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useResponsiveLayout.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/usePerfPanel.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useStudioDebug.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StatusCanvasSize.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/TokenModeSwitch.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StatusBreakpoint.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StatusZoom.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/CanvasDom.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/Minimap.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CollabPresence.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CollabLockHint.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PageLockHint.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/HelpMenu.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/table/intent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/intent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/structureNavIntent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/selectionDepth.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/selectionOps.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/lockHideInherit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/materials/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/index.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/bus.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useOnlineCollab.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/share/access.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/share/roster.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/vectorEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/cropsEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/eyedropper.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useDocumentSession.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useStudioPwaUpdate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useHistoryActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useHostTheme.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useShortcuts.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useContextMenu.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/arrange.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/model.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/ops.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/align.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/spacingCache.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/assistMarks.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/clipboard.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/styleClipboard.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/guides.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geometry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/zoomFit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/nudge.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/lastTransform.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/constants.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/styles/studio.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/fontStack.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useDragFromPanel.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/StructureNavigator.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/attributeRegistry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/BackgroundPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/PreviewSettingsPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/RulerCanvas.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/coords.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/unit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useFloatingMenu.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/tool.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/directives/stTooltip.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PageSwitcher.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ZoomControl.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/errorBoundary.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/panelLayout.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/prefs.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/ui.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/responsiveLayout.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/perfMonitor.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/debugMode.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/mutate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/TokenModeSwitch.vue?vue&type=style&index=0&scoped=c39f1a73&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/canvasPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/message.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/index.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/designBreakpoints.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/framePresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/minimap/map.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/Minimap.vue?vue&type=style&index=0&scoped=c6d88e08&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useCollabSync.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CollabPresence.vue?vue&type=style&index=0&scoped=46c3ebea&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/sys/menu/type/default"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/user-config/im"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useBatchDrag.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/scaleProps.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useSnapEngine.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useMeasureHover.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useMarquee.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/toolPlace.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/dragCreate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/modifierKeys.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/interactive/contextMenuPolicy.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/apply.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/resolve.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layoutGrid/bands.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/culling.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/containerQueries.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/buildContext.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/expandRepeat.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/aspectLock.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/snap.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/moveAxis.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/spatial.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/debugPaint.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/connector/route.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/connector/toolRoute.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/DebugHud.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/VectorOverlay.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CropOverlay.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/reorder.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/layout.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/altDragDuplicate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/comment/pins.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/comment/focus.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/deviceSafeArea.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/overlayPainter.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/DomNode.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/CanvasBackground.vue?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/OverlayCanvas.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/confirmDanger.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/document.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/id.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/geom.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/materials/business/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioPreferenceHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/viewport.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/selection.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/transient.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/containerNav.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/history.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/guides.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/clipboard.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/capabilities.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/contentHash.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/versionHistory/persist.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/lastLocation.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/coverCapture.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioViewSessionHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioDocumentLoad.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/persistBridge.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/savePatch.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/authRecovery.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/revisionConflict.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/documentMapper.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useAutoSave.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useTabSync.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/shortcuts.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/mask.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/wrapInFrame.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/bezier.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/flatten.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/bbox.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/simplify.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/pathSvg.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/pathFlat.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/toVector.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/bool.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/boolCost.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/fit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/pathEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/historySnapshot.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/pageMargin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/sizeMatch.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/spacing.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/transformOrigin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useCanvasActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useFolderActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/CanvasRecycleBin.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/LayerTree.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/PageNavigator.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/ColorPicker.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/PanelTitleHint.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/previewSettings.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/PreviewSettingsPanel.vue?vue&type=style&index=0&scoped=e8308e44&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ruler.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/session/list"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useZoomControl.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/usePageActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/user-config/site"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/colorFormat.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/quality/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/builtin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/resolve.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/httpStudioRepository.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioLibraryHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioCollabHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioEventHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/reflow.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/protocol.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/nodeRegistry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/measure.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/snapSticky.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/runtime.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/catalog.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/pageTemplates.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/uiPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/datasource.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/expression.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/resolveBinding.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/crop.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/sys/menu/getMenuByMenuType?type=2059538178981732354"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/zoomPercent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/selectionHistory.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/canvas.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/mindmap/spawn.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/table/cells.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/reverse.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/apply.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/role.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerTree.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/nodeLimit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/runs.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/styles.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/worker/boolClient.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/expand.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/cycle.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/library.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/override.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/variant.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/elementLink.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioVersionHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/rotateSnap.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/prototypeContext.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/triggers.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/applyBindings.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/shapePath.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/read.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/interactive/formControl.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/uploadRules.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/interactive/linkJump.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/sanitizeHtml.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/clipShape.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/penPressure.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/imageUpload.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/imageFilters.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/icons.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/selection.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/imeEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/overflow.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/wrapCached.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/businessContainer/BusinessContainerViewer.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/runtime/context.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/DomNode.vue?vue&type=style&index=0&scoped=b570096e&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/wireNormalize.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/tabSync/protocol.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/utils/biz/safeClone.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/promptText.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/PageActionMenu.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/contrast.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useLayerActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerIcons.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerThumb.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/PanelTitleHint.vue?vue&type=style&index=0&scoped=f3e4d005&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/PanelTitleHint.vue?vue&type=style&index=1&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/zoomPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/pageAccess.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/pageClone.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/constraints/solver.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/solver.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/asCreatedId.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/builtin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/actions.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/builders.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/styleClone.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/props.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/component.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/loginPage.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/affairsHall.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/appsHub.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/shared/PanelHeader.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/shared/panelHeader.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/businessContainer/viewerRegistry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/businessContainer/BusinessContainerViewer.vue?vue&type=style&index=0&scoped=c70b90e8&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerBatch.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/expression.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/debugGate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/transition.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/shared/PanelHeader.vue?vue&type=style&index=0&scoped=8176315a&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StudioAiConfigDialog.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CommandPalette.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ShortcutCheatSheet.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ShareDialog.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/preference/user"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/preference/project/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/project/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/page/list/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/canvas/list/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/folder/list/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=3&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=1&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2118591616172032002&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2118591613613506562&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/page/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useFocusTrap.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioAiHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/providerPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StudioAiConfigDialog.vue?vue&type=style&index=0&scoped=192ceb81&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/commands.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ShareDialog.vue?vue&type=style&index=0&scoped=23b345bd&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StudioAiTaskCards.vue?t=1798353709243"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/connection-ticket?scope=studio"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/connection-ticket?scope=im"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/variable/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/event/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ActionBar.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ConfirmCard.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/DiffPreview.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/MetricCards.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StatusChip.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/TaskCard.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StudioAiTaskCards.vue?vue&type=style&index=0&scoped=c23c8295&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/status/user/2123847571503804417"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/blacklist/check?targetUserId=2123847571503804417"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/im/ai-native/governance"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/variable/page/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ConfirmCard.vue?vue&type=style&index=0&scoped=84bbdae6&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ActionBar.vue?vue&type=style&index=0&scoped=146183a8&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/MetricCards.vue?vue&type=style&index=0&scoped=4651c888&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StatusChip.vue?vue&type=style&index=0&scoped=7a031abf&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/DiffPreview.vue?vue&type=style&index=0&scoped=eabab80c&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/TaskCard.vue?vue&type=style&index=0&scoped=e28825c9&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/favorite/list?page=1&pageSize=100"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/studio/preference/user"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/view-session/2136374347903791105/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/StylePanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/AutoLayoutPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConstraintPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LinkPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LayoutGridPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ComponentInspector.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConnectorPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/StickySection.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TablePanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TextPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/SpecificPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/EventPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/RuntimeVariablePanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DataPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/panelMixed.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/GradientEditor.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/NumberField.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/LiveNumberField.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DragLiveReadout.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/FramePresetPicker.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TokenBindField.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/constraints/pins.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConstraintPanel.vue?vue&type=style&index=0&scoped=402ee3d2&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LinkPanel.vue?vue&type=style&index=0&scoped=cb55a0a2&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LayoutGridPanel.vue?vue&type=style&index=0&scoped=655b17ea&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TablePanel.vue?vue&type=style&index=0&scoped=605e615c&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/whiteboard/attrs.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConnectorPanel.vue?vue&type=style&index=0&scoped=adcd6b15&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/StickySection.vue?vue&type=style&index=0&scoped=ec6bf063&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/lineHeight.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/sizing.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/actionCatalog.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/conditionBranches.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConditionBuilder.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/EventPanel.vue?vue&type=style&index=0&scoped=9b235b68&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/RuntimeVariablePanel.vue?vue&type=style&index=0&scoped=a5a2107a&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/validateField.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DataPanel.vue?vue&type=style&index=0&scoped=a94ed8eb&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/gradientPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/optionSource.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/IconPicker.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/panelNumber.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/NumberField.vue?vue&type=style&index=0&scoped=c3d1710c&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/escheresque.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/greyfloral.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/honey_im_subtle.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/nasty_fabric.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/retina_wood.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DragLiveReadout.vue?vue&type=style&index=0&scoped=3fa0b48b&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConditionBuilder.vue?vue&type=style&index=0&scoped=06c2e5f8&lang.css"
+    },
+    {
+      "m": "PUT",
+      "url": "/dev-api/system/user/settings"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/AIAssistantPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/client.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/AIAssistantPanel.vue?vue&type=style&index=0&scoped=bbc91d97&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/sseParse.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/validate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/ai/models"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/studio/ai/generate"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/studio/preference/user"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/action/invoke"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/action/hitl/224/confirm"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/action/invoke"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/studio/version"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/page/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/transport/sse/connect?ticket=d4b047e86d644ee495a7897df2f20ba1&instanceId=af094a3c-3814-482c-a48c-238a50d79151"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&msgId=3bc1a14e-2bfd-4610-8f94-921890b6d3b9&limit=100&direction=after"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=3&type=friend&msgId=f07f8e38-c144-4e1f-b7ce-8972f9460f8d&limit=100&direction=after"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=1&type=friend&msgId=1face935-2b46-4037-bd83-e350ccc87830&limit=100&direction=after"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2118591616172032002&type=friend&msgId=3e0d676a-0480-4017-8c8b-1c64f6d91286&limit=100&direction=after"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2118591613613506562&type=friend&msgId=f14b39c9-b9cb-4c09-aee5-f65db8b0ffa4&limit=100&direction=after"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/offline"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/fe/im/devices/register?deviceId=af094a3c-3814-482c-a48c-238a50d79151&deviceType=WEB"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/action/invoke"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/action/hitl/226/confirm"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/action/invoke"
+    },
+    {
+      "m": "GET",
+      "url": "/studio/editor/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/route.ts"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/login"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/refresh/establish"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/editor/index.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/user/getInfo"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/paint.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PanelLeft.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PanelRight.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/RulerArea.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/Toolbar.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ContextMenu.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StudioErrorBoundary.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/usePanelLayout.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useResponsiveLayout.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/usePerfPanel.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useStudioDebug.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StatusCanvasSize.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/TokenModeSwitch.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StatusBreakpoint.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StatusZoom.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/CanvasDom.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/Minimap.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CollabPresence.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CollabLockHint.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PageLockHint.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/HelpMenu.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/table/intent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/intent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/structureNavIntent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/selectionDepth.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/selectionOps.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/lockHideInherit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/materials/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/index.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/bus.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useOnlineCollab.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/share/access.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/share/roster.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/vectorEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/cropsEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/eyedropper.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useDocumentSession.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useStudioPwaUpdate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useHistoryActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useHostTheme.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useShortcuts.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useContextMenu.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/arrange.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/model.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/ops.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/align.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/spacingCache.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/assistMarks.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/clipboard.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/styleClipboard.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/guides.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geometry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/zoomFit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/nudge.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/lastTransform.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/constants.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/styles/studio.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/fontStack.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useDragFromPanel.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/StructureNavigator.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/RulerCanvas.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/coords.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/unit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/attributeRegistry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/BackgroundPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/PreviewSettingsPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/tool.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/directives/stTooltip.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/PageSwitcher.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ZoomControl.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useFloatingMenu.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/errorBoundary.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/panelLayout.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/prefs.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/ui.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/responsiveLayout.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/perfMonitor.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/debugMode.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/canvasPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/message.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/index.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/mutate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/TokenModeSwitch.vue?vue&type=style&index=0&scoped=c39f1a73&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/designBreakpoints.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/framePresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useBatchDrag.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/scaleProps.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useSnapEngine.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useMeasureHover.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useMarquee.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/toolPlace.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/dragCreate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/modifierKeys.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/interactive/contextMenuPolicy.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/apply.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/resolve.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layoutGrid/bands.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/culling.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/containerQueries.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/buildContext.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/expandRepeat.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/aspectLock.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/snap.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/moveAxis.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/spatial.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/debugPaint.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/connector/route.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/connector/toolRoute.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/DebugHud.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/VectorOverlay.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CropOverlay.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/reorder.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/layout.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/altDragDuplicate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/comment/pins.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/comment/focus.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useCollabSync.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/deviceSafeArea.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/overlayPainter.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/DomNode.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/CanvasBackground.vue?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/OverlayCanvas.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/minimap/map.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/Minimap.vue?vue&type=style&index=0&scoped=c6d88e08&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CollabPresence.vue?vue&type=style&index=0&scoped=46c3ebea&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/confirmDanger.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/document.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/capabilities.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/sys/menu/type/default"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/user-config/im"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/viewport.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/selection.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/transient.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/containerNav.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/history.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/guides.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/stores/clipboard.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/id.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/geom.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/materials/business/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioPreferenceHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/contentHash.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/versionHistory/persist.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/lastLocation.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/coverCapture.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioViewSessionHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioDocumentLoad.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/persistBridge.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/savePatch.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/authRecovery.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/revisionConflict.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/documentMapper.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useAutoSave.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useTabSync.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/shortcuts.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/session/list"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/mask.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/wrapInFrame.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/bezier.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/flatten.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/bbox.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/simplify.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/pathSvg.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/pathFlat.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/toVector.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/bool.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/boolCost.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/fit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/geom/pathEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/historySnapshot.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/system/user-config/site"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/spacing.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/pageMargin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/sizeMatch.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/transformOrigin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useCanvasActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useFolderActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/CanvasRecycleBin.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/LayerTree.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/PageNavigator.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ruler.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/ColorPicker.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/PanelTitleHint.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/previewSettings.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/PreviewSettingsPanel.vue?vue&type=style&index=0&scoped=e8308e44&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/usePageActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useZoomControl.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/sys/menu/getMenuByMenuType?type=2059538178981732354"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/colorFormat.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/quality/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/httpStudioRepository.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioLibraryHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioCollabHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioEventHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/builtin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/resolve.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/nodeRegistry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/reflow.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/measure.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/snapSticky.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/runtime.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/catalog.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/pageTemplates.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/uiPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/crop.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/datasource.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/expression.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/resolveBinding.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/protocol.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/zoomPercent.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/selectionHistory.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/index.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioVersionHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/wireNormalize.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/tabSync/protocol.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/shapePath.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/read.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/utils/biz/safeClone.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/canvas.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/library.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/promptText.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/navigator/PageActionMenu.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/PanelTitleHint.vue?vue&type=style&index=0&scoped=f3e4d005&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/PanelTitleHint.vue?vue&type=style&index=1&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useLayerActions.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerIcons.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerThumb.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/contrast.ts?t=1798353527740"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/mindmap/spawn.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/table/cells.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/reverse.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/apply.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/collab/role.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerTree.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/nodeLimit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/runs.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/styles.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/worker/boolClient.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/expand.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/cycle.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/override.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/variant.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/elementLink.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/rotateSnap.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/prototypeContext.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/triggers.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/token/applyBindings.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/interactive/formControl.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/uploadRules.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/interactive/linkJump.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/sanitizeHtml.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/clipShape.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/penPressure.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/imageUpload.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/imageFilters.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/icons.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/selection.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/imeEdit.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/overflow.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/wrapCached.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/businessContainer/BusinessContainerViewer.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/runtime/context.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/engine/dom/DomNode.vue?vue&type=style&index=0&scoped=b570096e&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/pageAccess.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/pageClone.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/zoomPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/asCreatedId.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/constraints/solver.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layout/solver.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/builtin.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/actions.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/templates/builders.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/loginPage.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/affairsHall.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/business/appsHub.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/types/component.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/layerBatch.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/styleClone.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/component/props.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/shared/PanelHeader.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/shared/panelHeader.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/businessContainer/viewerRegistry.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/businessContainer/BusinessContainerViewer.vue?vue&type=style&index=0&scoped=c70b90e8&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/expression.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/debugGate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/transition.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/biz/shared/PanelHeader.vue?vue&type=style&index=0&scoped=8176315a&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2123847571503804417&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=3&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=1&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2118591616172032002&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/message/history?toUserId=2118591613613506562&type=friend&limit=50&direction=before"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StudioAiConfigDialog.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/CommandPalette.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ShortcutCheatSheet.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ShareDialog.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/preference/user"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/preference/project/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/project/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/page/list/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/canvas/list/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/folder/list/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/composables/useFocusTrap.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/repository/remote/studioAiHttp.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/providerPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/StudioAiConfigDialog.vue?vue&type=style&index=0&scoped=192ceb81&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/commands.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/ShareDialog.vue?vue&type=style&index=0&scoped=23b345bd&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StudioAiTaskCards.vue?t=1798353709243"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/connection-ticket?scope=im"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/auth/connection-ticket?scope=studio"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ActionBar.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ConfirmCard.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/DiffPreview.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/MetricCards.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StatusChip.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/TaskCard.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StudioAiTaskCards.vue?vue&type=style&index=0&scoped=c23c8295&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/status/user/2123847571503804417"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/blacklist/check?targetUserId=2123847571503804417"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/im/ai-native/governance"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/page/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ActionBar.vue?vue&type=style&index=0&scoped=146183a8&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/DiffPreview.vue?vue&type=style&index=0&scoped=eabab80c&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/StatusChip.vue?vue&type=style&index=0&scoped=7a031abf&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/MetricCards.vue?vue&type=style&index=0&scoped=4651c888&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/TaskCard.vue?vue&type=style&index=0&scoped=e28825c9&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/_business/ai-native-shell/studio/ConfirmCard.vue?vue&type=style&index=0&scoped=84bbdae6&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/fe/im/favorite/list?page=1&pageSize=100"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/variable/2136374347903791105"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/event/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/variable/page/2136374348373553154"
+    },
+    {
+      "m": "POST",
+      "url": "/dev-api/studio/preference/user"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/AIAssistantPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/view-session/2136374347903791105/2136374348373553154"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/client.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/AIAssistantPanel.vue?vue&type=style&index=0&scoped=bbc91d97&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/sseParse.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/validate.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/ai/types.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/StylePanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/AutoLayoutPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConstraintPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LinkPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LayoutGridPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ComponentInspector.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConnectorPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/StickySection.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TablePanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TextPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/SpecificPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/EventPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/RuntimeVariablePanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DataPanel.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/dev-api/studio/ai/models"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/panelMixed.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/GradientEditor.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/NumberField.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/LiveNumberField.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DragLiveReadout.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/FramePresetPicker.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TokenBindField.vue?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/constraints/pins.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConstraintPanel.vue?vue&type=style&index=0&scoped=402ee3d2&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LayoutGridPanel.vue?vue&type=style&index=0&scoped=655b17ea&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/LinkPanel.vue?vue&type=style&index=0&scoped=cb55a0a2&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/whiteboard/attrs.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConnectorPanel.vue?vue&type=style&index=0&scoped=adcd6b15&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/StickySection.vue?vue&type=style&index=0&scoped=ec6bf063&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/TablePanel.vue?vue&type=style&index=0&scoped=605e615c&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/RuntimeVariablePanel.vue?vue&type=style&index=0&scoped=a5a2107a&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/actionCatalog.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/event/conditionBranches.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConditionBuilder.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/EventPanel.vue?vue&type=style&index=0&scoped=9b235b68&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/panelNumber.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/commons/NumberField.vue?vue&type=style&index=0&scoped=c3d1710c&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/data/validateField.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DataPanel.vue?vue&type=style&index=0&scoped=a94ed8eb&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/gradientPresets.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/escheresque.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/greyfloral.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/honey_im_subtle.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/nasty_fabric.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/assets/patterns/retina_wood.png?import"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/DragLiveReadout.vue?vue&type=style&index=0&scoped=3fa0b48b&lang.css"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/lineHeight.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/text/sizing.ts"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/core/specific/optionSource.ts?t=1798353709243"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/IconPicker.vue"
+    },
+    {
+      "m": "GET",
+      "url": "/src/views/studio/components/panels/ConditionBuilder.vue?vue&type=style&index=0&scoped=06c2e5f8&lang.css"
+    }
+  ],
+  "mockLog": [
+    "2026-12-27T06:49:07.969Z POST /v1/chat/completions",
+    "  authHeader=true bodyBytes=1374"
+  ],
+  "screenshots": [
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-r1-ai-visible-full.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-r1-ai-visible-node.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-r1-rollback-reloaded.png"
+  ],
+  "checks": {
+    "playwrightLaunchFallback": "Error: browserType.launch: Executable doesn't exist at C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔══════════════════",
+    "executablePath": "C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1243\\chrome-headless-shell-win64\\chrome-headless-shell.exe",
+    "baselineIds": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b"
+    ],
+    "aiPanelOpenAttempts": 1,
+    "modelText": "S6本地Mock · s6-mock",
+    "previewText": "RECT · AI回归卡片 280×140",
+    "stageAfterGenerate": "草稿已生成，等待确认",
+    "applyPendingText": "人工确认 · L2\n确认单 224\n\n人工确认后把草稿补丁应用到页面，并创建应用前后版本快照（写操作，需审批）\n\n确认执行\n拒绝",
+    "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3403",
+    "aiNodeVisual": {
+      "rect": {
+        "x": 900,
+        "y": 368,
+        "width": 280,
+        "height": 140
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "bodyBackground": "rgb(187, 247, 208)",
+      "bodyBackgroundImage": "none",
+      "shapes": [],
+      "outerHtmlHead": "<div data-v-b570096e=\"\" class=\"es-drager es-drager-rect studio-node\" data-node-id=\"ai_s6_card\" data-node-type=\"rect\" data-interactive=\"1\" data-revision=\"4\" draggable=\"true\" style=\"width: 280px; height: 140px; z-index: 0; transform: translateX(600px) translateY(300px) rotate(0deg) skewX(0deg) skewY(0deg); --es-drager-color: #3a7afe;\"><!--v-if--><div data-v-b570096e=\"\" class=\"studio-node__body\" style=\"background: rgb(187, 247, 208); border-radius: 0px; opacity: 1;\"><!-- 画笔/连线是矢量对象，不能按色块渲染：pen 画折线（压感分段），connector 画带箭头的线段 --><!--\n        penSegments() 模板内出现两次（v-if + v-for），这是有意设计：\n        1) penSegments 是普通函数而非 computed——节点是普通对象（非响应式 Proxy），\n           computed 缓存依赖不会因 node.props.pressure / node"
+    },
+    "stageAfterRollback": "动作 studio.ai.draft.rollback 执行成功，调用单 3405",
+    "afterReloadIds": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b"
+    ],
+    "benignHealthResponses": 0,
+    "benignHealthConsoleErrors": 0,
+    "pixelAnalysis": {
+      "image": "e2e-r1-ai-visible-node.png",
+      "width": 280,
+      "height": 140,
+      "centerPixel": {
+        "r": 187,
+        "g": 247,
+        "b": 208,
+        "a": 255
+      },
+      "expectedRgb": [
+        187,
+        247,
+        208
+      ],
+      "matchedFillPixels": 39200,
+      "opaquePixels": 39200,
+      "totalPixels": 39200,
+      "matchedRatio": 1.0
+    }
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-27T06:49:15.642Z"
+}

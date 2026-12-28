@@ -12,6 +12,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -62,6 +63,19 @@ public class SystemUserConfigServiceImpl extends ServiceImpl<SystemUserConfigMap
 
     /** 单条配置上限 1MB，超出直接拒绝 */
     private static final int MAX_CONTENT_LENGTH = 1024 * 1024;
+
+    @Override
+    public List<SystemUserConfigVo> listByCurrentUser() {
+        Long userId = LoginHelper.getUserId();
+        if (userId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<SystemUserConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SystemUserConfig::getUserId, userId);
+        wrapper.in(SystemUserConfig::getConfigType, ALLOWED_CONFIG_TYPES);
+        wrapper.orderByAsc(SystemUserConfig::getConfigType);
+        return baseMapper.selectList(wrapper).stream().map(this::convertToVo).toList();
+    }
 
     @Override
     public SystemUserConfigVo get(String configType) {

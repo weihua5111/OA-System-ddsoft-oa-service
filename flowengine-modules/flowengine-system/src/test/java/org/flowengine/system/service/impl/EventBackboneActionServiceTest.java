@@ -138,4 +138,32 @@ class EventBackboneActionServiceTest {
                 Map.of("id", "1"), "c")).getMessage().contains("EVENT_FORBIDDEN"));
         }
     }
+
+    /** 回归：ActionGateway 审计摘要以同名事件写入时也必须补齐完整 envelope，eventId 与 Outbox 行一致。 */
+    @Test
+    void publishRuntimeShouldAlwaysEnrichEnvelope() throws Exception {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            when(schemaMapper.selectOne(any())).thenReturn(null);
+            Map<String, Object> out = service().publishRuntime("D2ImReplyDrafted", "1.0.0",
+                "D2ImMessage", "1", Map.of("action", "im.reply.draft", "paramsDigest", "abc", "resultDigest", "def"),
+                "corr-draft");
+            ArgumentCaptor<SysEventOutbox> cap = ArgumentCaptor.forClass(SysEventOutbox.class);
+            verify(outboxMapper).insert(cap.capture());
+            SysEventOutbox row = cap.getValue();
+            Map<?, ?> p = new ObjectMapper().readValue(row.getPayload(), Map.class);
+            assertEquals(row.getEventId(), p.get("eventId"));
+            assertEquals("D2ImReplyDrafted", p.get("event"));
+            assertEquals("000000", p.get("tenantId"));
+            assertEquals("1", p.get("aggregateId"));
+            assertEquals("corr-draft", p.get("correlationId"));
+            assertTrue(p.containsKey("occurredAt"));
+            assertTrue(p.get("body") instanceof Map<?, ?> body
+                && "abc".equals(body.get("paramsDigest")) && "def".equals(body.get("resultDigest")));
+            assertEquals(out.get("eventId"), row.getEventId());
+        }
+    }
 }

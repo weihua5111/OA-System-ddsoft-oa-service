@@ -1,0 +1,134 @@
+{
+  "taskId": "P1-ACCEPTANCE",
+  "title": "Studio 综合设计器 AI 原生自由生成 — P1 AI 生成契约底座阶段统一验收报告",
+  "planDoc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md（v1.5 §5.0.7 P1 勾选总表 / P1 出口门禁）",
+  "date": "2026-12-27",
+  "status": "PASS_WITH_LIMITATIONS",
+  "generatedAt": "2026-12-27T20:12:00+08:00",
+  "scope": "P1 AI 生成契约底座（6 项）：STUDIO-AI-01 Catalog Registry、STUDIO-AI-02 页面组成元素/组件全量补齐（WP1/WP2/WP3）、STUDIO-AI-03 UI Document v2 协议与 v1 兼容/迁移（含整改单 STUDIO-AI-03-R1）、STUDIO-AI-04 布局生成内核 Layout DSL、STUDIO-AI-05 Block 级模板库扩充（39 个）、STUDIO-AI-06 设计系统注入。",
+  "exitGate": {
+    "criteria": "Catalog 覆盖率 100%（可生成类型均有条目与示例）；spec/studio/catalog/v1/catalog.json 与源码一致；新增组件/模板/布局单测与契约通过；UI Document v2 往返 100%；前端 check:sfc-syntax、vue-tsc 无新增错误。",
+    "results": {
+      "catalogCoverage": {
+        "status": "PASS",
+        "detail": "spec/studio/catalog/v1/catalog.json：components=188、uniqueTypes=188（100% 覆盖）、generatable=162、nonGeneratable=26（DESIGN_ONLY 2 / WHITEBOARD_ONLY 24）；162 个可生成类型全部具备 ai.examples（generatableWithoutExample=[]）与 propsSchema；byGrade GENERATABLE 84 / BUSINESS 78 / DESIGN_ONLY 2 / WHITEBOARD_ONLY 24；bytes=810067，sha256=c8bf4b60405e240c96416b8f6dbbe02ed9d89c744fba334cbd853d0851845054。"
+      },
+      "catalogSourceConsistency": {
+        "status": "PASS",
+        "detail": "pnpm --dir D:\\dev\\ddsoft-oa-web check:studio-catalog → exit 0 PASS（total=188 generatable=162 nonGeneratable=26；field validation schemaVersion/coverage/duplicates/types/serializable/actions/events PASS；bytes=810067），日志 evidence/P1-ACCEPTANCE/catalog-check.log；设计系统快照一致性 pnpm check:studio-design-system → exit 0 PASS（tokens=9 textStyles=0 themes=2 uiPresets=11 bytes=12962 sha256=e9ef23e6…5485），日志 evidence/P1-ACCEPTANCE/design-system-check.log。"
+      },
+      "unitTestsAndContracts": {
+        "status": "PASS",
+        "detail": "前端合并复跑 P1 相关 30 个测试文件（AI-01 catalog、AI-02 chart/ui/charts/B2/BasicUi/panels/blocks/capabilities、AI-03 document、AI-04 layout/dsl、AI-05 templates/blockLibrary/panels、AI-06 designSystem）→ 30 files / 286 tests passed（exit 0），日志 evidence/P1-ACCEPTANCE/vitest-p1-consolidated.log；后端 domain+application 全量 `mvn -o -pl flowengine-studio-domain,flowengine-studio-application test` → BUILD SUCCESS（domain 43 + application 239 = 282，0 failures；含 document 33、Catalog 21、ai.design 13、S6 双轨 10、性能故障 6），日志 evidence/STUDIO-AI-06/integrator-mvn-suite.log；spec_lint → PASS(exit 0)，日志 evidence/P1-ACCEPTANCE/spec-lint.log。"
+      },
+      "uiDocumentV2RoundTrip": {
+        "status": "PASS",
+        "detail": "跨端共享样本 Java/TS 复核：pnpm exec tsx docs/ai-native/evidence/STUDIO-AI-03/crosscheck-wp2-samples.ts → samples=64 mismatch=0，日志 evidence/P1-ACCEPTANCE/crosscheck-ui-document-v2.log；全量只读回放 py scripts/ai-native/replay_studio_pages_v2.py → 246/246 ok、failed=0（活跃 38 + 已删 208），只读快照 digest 前后一致 0016334e0c728ee26009c604c2f2d462cab081bafbac0b85806f3d99a1d7464e，v2→v1→v2 246/246、v2 序列化重读 246/246、decompileMatchesOriginal 232、schemaAdjustmentCandidates=0，schema 未修改，日志 evidence/P1-ACCEPTANCE/replay-ui-document-v2.log，证据 ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-03/wp2_page_replay.json。"
+      },
+      "sfcSyntax": {
+        "status": "PASS",
+        "detail": "pnpm --dir D:\\dev\\ddsoft-oa-web check:sfc-syntax → exit 0，SFC 语法检查通过（3345 个文件），日志 evidence/P1-ACCEPTANCE/sfc-syntax.log。"
+      },
+      "vueTsc": {
+        "status": "PASS_WITH_NOTE",
+        "detail": "① P1 新增/修改的 TS 源文件限定范围类型检查：node --max-old-space-size=1536 node_modules/typescript/bin/tsc -p docs/ai-native/evidence/P1-ACCEPTANCE/tsconfig.p1-ts-check.json --noEmit --skipLibCheck → exit 0，0 行输出（0 error），覆盖 core/designSystem、core/document、core/layout/dsl、core/ui、core/chart、templates/blockLibrary(→Builders)、blocks、core/ai/mapNodes+validate、scripts/studio/*design-system*（含 src/typings 生成声明），日志 evidence/P1-ACCEPTANCE/tsc-p1-scoped.log。② P1 新增 .vue 组件与 TemplatePanel 的限定范围 vue-tsc：4GB/7GB/8GB 堆三次 exit 134 OOM（外部并发 vue-tsc 进程占用内存）；内存空闲（约 14GB）时以 15GB 堆（node --max-old-space-size=15360 node_modules/vue-tsc/bin/vue-tsc.js -p docs/ai-native/evidence/P1-ACCEPTANCE/tsconfig.p1-vue-check.json --noEmit --skipLibCheck --pretty false）完成（日志 evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped-15g.log，exit 2 有类型错误）：发现 2 处 P1 新增面板组件真实类型错误 BasicUiPanel.vue:153 / B2UiPanel.vue:153（textarea 的 :value 绑定 string|number|boolean 不被接受），以及 1 处与 P1 无关的既有文件 FormCreate/fieldsConfig.ts(698,16) TS2664（作用域 tsconfig 未 include 该模块增强目标 @/service/api/flow，非 P1 引入）。集成者修复：两个面板新增 fieldTextValue(field): string|number（布尔转文本）并用于 textarea :value（+10 行/文件），定向 Vitest BasicUiPanel.spec + B2UiPanel.spec 11/11、ESLint 0 error（exit 0）；修复后以 15GB 堆复跑 vue-tsc（日志 evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped-15g-r2.log）→ P1 文件 0 error，仅剩无关既有 FormCreate/fieldsConfig.ts 1 条（非 P1 文件域，作用域 tsconfig include 限制所致，不阻断 P1）。"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "STUDIO-AI-01",
+      "name": "Catalog Registry 单一真源与一致性门禁",
+      "checked": true,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-01/summary.json"],
+      "summary": "WP1 前端 Catalog 导出脚本 + check:studio-catalog 一致性门禁 + 15 用例；WP2 后端 ai.catalog（Loader 路径优先级 -Dstudio.ai.catalog-path → STUDIO_CATALOG_PATH → 向上查找、fail-fast+缓存；prompt 12000 字符确定性裁剪；输出校验未知/不可生成 type 拒绝、props 未登记丢弃 WARN、类型不匹配拒绝、规范 type 归一）接入 StudioAiApplicationService/StudioAiDraftApplicationService。当前 Catalog：188 类型（162 可生成 / 26 不可生成），sha256 c8bf4b60…5054。"
+    },
+    {
+      "id": "STUDIO-AI-02",
+      "name": "页面组成元素/组件全量补齐（B1+B2，§1.1.1 清单 100%）",
+      "checked": true,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-02/summary.json"],
+      "summary": "WP1 图表族 12 类（统一 chart + chartType 12 枚举 + optionValidator 声明式白名单 + StudioChart 状态机 blocked 不调用 echarts）；WP2 B1 28 类 Naive UI 组件（StudioBasicUi 4 Kit + BasicUiPanel + core/ui 单数据模型 + validate.ts 动态白名单 + capabilities.spec 动态派生）；WP3 B2 13 类缺件（StudioB2Ui 3 Kit + B2UiPanel）+ 7 个页面级组合 Block + mapNodes 兼容 Catalog 小写类型。集成者复跑：WP1 42/42、WP2 53/53 + 回归 71/71、WP3 48/48 + 回归 181/181；ESLint 0 error。局限：真实浏览器双主题截图/预览交互未做（jsdom）；date 与 time/dateRange 重叠；mapNodes 未消费 Catalog ai.examples 与自动布局；qrcode 用 NQrCode 内置 qrcodegen。"
+    },
+    {
+      "id": "STUDIO-AI-03",
+      "name": "UI Document v2 协议与 v1 兼容/迁移（含 R1）",
+      "checked": true,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-03/summary.json"],
+      "rectifications": ["STUDIO-AI-03-R1"],
+      "summary": "Schema 唯一真源 spec/studio/ui-document-v2.schema.json（30693B，sha256 2c4d5810…0ced，未修改）；WP1 前端 core/document（JSON Schema 子集解释器 + 校验/升级/映射/theme/catalogIndex，v1 自动升级、v2 无损）；WP2 后端 application.document（同源 Java 解释器/校验器/映射器/域映射器/只读回放 CLI）；跨端共享样本 64 条 Java/TS mismatch=0；R1 在 v1→v2 升级器（TS+Java 等价）归一化历史形态（缺 groupId→null、字符串 background→solid、guides:{}→[]、preview 补 contentMode 且 center→centered、null activeBreakpointId 删键、数字 version:1 视为旧 v1、v1 空 breakpoints 省略），v2 不做归一化（负向样本仍报错）。246 页只读回放 246/246 ok、只读 digest 一致、往返 246/246。局限：映射器纯函数尚未接入保存写链路（StudioPageContentSanitizer 仍剥离 content 内 events/variables，接入属 P2 编排）；8083 未重启。"
+    },
+    {
+      "id": "STUDIO-AI-04",
+      "name": "布局生成内核 Layout DSL → ComponentSchema",
+      "checked": true,
+      "status": "PASS",
+      "evidence": ["ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-04/summary.json"],
+      "summary": "新增 src/views/studio/core/layout/dsl/（未改既有文件）：7 语义容器（page/stack/row/grid/split/card/tabs）、39 叶子 + widget 白名单、9 内置骨架 block、12 类页面原型全部可生成并过 v2 strict 校验与 writeDocumentV2→readDocument 往返；复用既有 core/layout/{solver,reflow}；autoLayout 子节点坐标剥离/归一 + 混用检测；validateLayoutGeometry 块级越界/重叠校验（12 原型 issues=[]）；bench 200 节点 pure-solve median 0.1079ms / max 0.374ms、compile+solve median 0.7098ms / max 1.4459ms（阈值 100ms PASS）。局限：grid 列宽编译期固化、响应式为容器宽度重排；性能为 Node CLI 实测；未做真实浏览器视觉验收。"
+    },
+    {
+      "id": "STUDIO-AI-05",
+      "name": "Block 级模板库扩充（39 个 Block）",
+      "checked": true,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-05/summary.json"],
+      "summary": "templates/blockLibrary.ts + blockLibraryBuilders.ts 共 39 个 Block（7 复用 blocks.ts + 32 新增，17 分类），确定性受管缩略图描述（regions + 内联 SVG，无外链），dependencies 均为已注册 ComponentType，全部通过 validateUiDocument(strict)；BlockTemplatePanel.vue（219 行）+ TemplatePanel.vue 最小接线（+14 行）；fe_studio_template 只读核对 0 行/15 列，结论保留用户自建/静态 Block（不写表、不建平行表）。集成者复跑：定向 4 文件 21/21、回归 7 文件 40/40、ESLint 0 error。局限：缩略图为结构预览非真实图片；仅点击插入未接拖拽；blockLibraryPromptLines() 待 P2 编排消费；未做真实浏览器截图。"
+    },
+    {
+      "id": "STUDIO-AI-06",
+      "name": "设计系统注入（Tokens / TextStyles / 主题 / UI Preset）",
+      "checked": true,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": ["ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-06/summary.json", "evidence/STUDIO-AI-06/integrator-mvn-suite.log"],
+      "summary": "前端 core/designSystem/（7 模块 + 5 spec 27 用例）+ 快照 spec/studio/design-system/v1/design-system.json（tokens=9、textStyles=0、themes=2 light/dark、uiPresets=11/5 组，bytes=12962，sha256 e9ef23e6…5485）+ gen/check:studio-design-system 门禁；后端 ai.design 包（Loader + 2400 字符确定性裁剪 PromptBuilder），StudioAiApplicationService 仅 UI_GENERATION 在 Catalog 段后注入设计系统段。离线评测：正例 token 引用率 1.00（344/344，例外 2，字面量 0）≥90%；负向样本 0.2105 被检出；双主题对比度 blocking=0、warning=4（light 非阻断）。集成者复跑：前端 5 文件 27/27、ESLint 0 error、check PASS 且导出到临时路径 sha256 与入库一致；后端全量 BUILD SUCCESS（282，含新增 13 用例）；spec_lint PASS；证据无密钥。集成者修复既有 StudioCatalogPromptTrimmerTest 硬编码 20000 预算失效（改按 Catalog 实际行长度动态计算，5/5 PASS）。局限：parseNodes 尚未解析节点级 tokenBindings 与 props.tokenException*（legacy 扁平协议不支持，属 P2 输出协议扩展）；离线评测非真实 LLM；渲染层默认样式未改；快照独立于 catalog.json；light 4 条非阻断 warning；8083 未重启。"
+    }
+  ],
+  "artifacts": [
+    "evidence/P1-ACCEPTANCE/summary.json",
+    "evidence/P1-ACCEPTANCE/catalog-check.log",
+    "evidence/P1-ACCEPTANCE/design-system-check.log",
+    "evidence/P1-ACCEPTANCE/vitest-p1-consolidated.log",
+    "evidence/P1-ACCEPTANCE/spec-lint.log",
+    "evidence/P1-ACCEPTANCE/crosscheck-ui-document-v2.log",
+    "evidence/P1-ACCEPTANCE/replay-ui-document-v2.log",
+    "evidence/P1-ACCEPTANCE/sfc-syntax.log",
+    "evidence/P1-ACCEPTANCE/tsc-p1-scoped.log",
+    "evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped.log",
+    "evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped-7g.log",
+    "evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped-8g.log",
+    "evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped-15g.log",
+    "evidence/P1-ACCEPTANCE/vue-tsc-p1-scoped-15g-r2.log",
+    "evidence/P1-ACCEPTANCE/tsconfig.p1-ts-check.json",
+    "evidence/P1-ACCEPTANCE/tsconfig.p1-vue-check.json",
+    "evidence/STUDIO-AI-06/integrator-mvn-suite.log",
+    "evidence/STUDIO-AI-06/integrator-spec-lint.log",
+    "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-01/summary.json",
+    "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-02/summary.json",
+    "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-03/summary.json",
+    "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-04/summary.json",
+    "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-05/summary.json",
+    "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-AI-06/summary.json"
+  ],
+  "externalBlockers": [
+    {
+      "item": "仓库级 pnpm check:ai-gate（前端）",
+      "state": "BLOCKED_EXTERNAL（exit 1）",
+      "detail": "被他人未提交的 scripts/check-type-baseline.mjs 调试残留阻断；各任务文件域单独 ESLint/单测校验 PASS，未修改外部文件或放宽门禁。"
+    },
+    {
+      "item": "全量 vue-tsc（前端）",
+      "state": "BASELINE_DIRTY + LOCAL_OOM（exit 134）",
+      "detail": "全量 vue-tsc 需约 14GB+ 堆且本机验收期间存在外部并发 vue-tsc 进程（pid 54080）占用数 GB，可用内存约 8GB；限定范围 vue-tsc（4GB/7GB 堆）两次均 exit 134 OOM；P1 TS 源文件限定 tsc exit 0（0 error）；该仓全量 vue-tsc 存在既有基线错误（15:28 日志 211 行，涉及 audit/_im/okr 等无关模块）。"
+    }
+  ],
+  "limitations": [
+    "P1 新增 .vue 的限定范围 vue-tsc 已补跑完成（15GB 堆，内存空闲窗口）：修复 BasicUiPanel.vue / B2UiPanel.vue 的 2 处 textarea :value 类型错误后，P1 文件 0 error；仅剩 1 条与 P1 无关的既有文件 FormCreate/fieldsConfig.ts TS2664（作用域 tsconfig 未 include @/service/api/flow，非 P1 引入，不阻断 P1）。全量 vue-tsc 未重跑（需 24GB 堆 + 仓库存在外部既有基线错误）。",
+    "P1 各任务局限按其 summary.json 登记：AI-02 未做真实浏览器双主题截图；AI-03 映射器尚未接入保存写链路；AI-04 未做真实浏览器视觉验收；AI-05 缩略图为结构预览非真实图片、仅点击插入未接拖拽；AI-06 未做真实 LLM 在线评测（归 STUDIO-AI-14）、legacy parseNodes 尚未解析 tokenBindings 与 props.tokenException*（归 P2 输出协议扩展）、渲染层默认样式未改。",
+    "8083 后端运行进程（pid 20180，P0 时由集成者以 target/classes 启动）在 P1 期间未重启，P1 新增的 Catalog 校验、设计系统 prompt 注入等仅由单测与离线回放覆盖，未做运行态真实生成验证（真实模型链路归 P2 STUDIO-AI-07/08）。",
+    "设计系统快照独立于 Catalog 快照（spec/studio/design-system/v1/design-system.json 与 spec/studio/catalog/v1/catalog.json 双快照各自门禁），未合并以保持 AI-01 已验收的 188 类型 catalog 字节契约不变。",
+    "P1 期间共享工作区持续有外部并发会话改动（audit/*.vue 等）；验收均为集成者独立复跑，未覆盖任何外部改动，未做任何 git 写操作。"
+  ]
+}

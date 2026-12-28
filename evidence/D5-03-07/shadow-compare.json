@@ -3,7 +3,7 @@
   "task": "D5-03-07",
   "module": "okr",
   "feature": "OKR-DASHBOARDS",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "action": "d50301.okr.align",
   "classic": "POST /okr/relation",
   "fieldsCompared": [

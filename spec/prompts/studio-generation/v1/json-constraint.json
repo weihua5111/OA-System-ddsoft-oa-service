@@ -1,0 +1,7 @@
+{
+  "id": "studio.generation.json-constraint",
+  "version": "v1",
+  "description": "提示词侧 JSON 输出约束模板（配合模型网关 responseFormat 缺位）：顶层 nodes 结构摘要、禁止 markdown、字段白名单与解析失败修复兜底说明。占位符：maxNodes。",
+  "template": "输出 JSON 约束（必须严格遵守）：\n1. 只输出一个 JSON 对象，禁止 markdown 代码围栏、禁止前后解释文本、禁止注释。\n2. 顶层唯一字段为 \"nodes\"，值为非空数组，节点数不超过 {{maxNodes}}：{\"nodes\":[...]}。\n3. 节点字段白名单：id(string),type(string),parentId(string|null),name(string),left(number),top(number),width(number),height(number),rotate(number),style(object),props(object)。\n4. 坐标与尺寸必须是有限正数；parentId 必须引用已存在的节点 id 或为 null，且不得成环。\n5. 禁止 HTML、脚本、事件属性与 javascript: 内容。\n6. 若响应格式约束（responseFormat）缺位或输出解析失败（非法 JSON / 缺 nodes），不静默丢弃：解析器产出 INVALID_JSON 校验问题并进入修复轮（repair 提示词回喂错误与上次输出），修复轮上限 2 次。",
+  "sha256": "d238614f645dc0697e077109a996eb1b4fae97d0dda4d6c05363b4689e5ec867"
+}

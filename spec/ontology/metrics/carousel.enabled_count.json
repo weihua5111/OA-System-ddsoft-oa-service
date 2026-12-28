@@ -1,0 +1,58 @@
+{
+  "metric": "carousel.enabled_count",
+  "version": "1.0.0",
+  "display_name": "启用状态轮播图数",
+  "business_definition": "当前租户未逻辑删除且 status=1（启用）的轮播图数量",
+  "formula": "count(sys_carousel where del_flag = '0' and status = 1 and tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "styleId"
+  ],
+  "source": {
+    "object_types": [
+      "Carousel"
+    ],
+    "service": "carousel.list"
+  },
+  "exclusions": [
+    "status=0 禁用记录",
+    "逻辑删除记录"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "portal-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "delFlag": "0",
+            "status": 1
+          },
+          {
+            "delFlag": "0",
+            "status": 0
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    },
+    {
+      "given": {
+        "rows": [
+          {
+            "delFlag": "1",
+            "status": 1
+          }
+        ]
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

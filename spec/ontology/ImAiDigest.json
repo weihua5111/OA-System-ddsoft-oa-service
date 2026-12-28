@@ -1,0 +1,29 @@
+{
+  "object_type": "ImAiDigest",
+  "version": "1.0.0",
+  "display_name": "IM AI 未读摘要记录",
+  "module": "flowengine-system",
+  "table": "im_ai_digest",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "userId", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "digestDate", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "content", "type": "string", "required": true, "pii": true, "sensitive": true},
+    {"name": "createdAt", "type": "string", "required": true, "pii": false, "sensitive": false}
+  ],
+  "states": ["GENERATED"],
+  "transitions": [],
+  "actions": [
+    "im.digest.history",
+    "im.digest.generate",
+    "im.digest.check"
+  ],
+  "events": ["ImAiDigestChanged"],
+  "context_providers": ["im.digest.history"],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

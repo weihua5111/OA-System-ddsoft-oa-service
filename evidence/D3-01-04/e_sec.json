@@ -1,0 +1,146 @@
+{
+  "status": "passed",
+  "errors": [],
+  "allowedAndDenied": {
+    "readUserScope": {
+      "initiatedStarterVisible": true,
+      "initiatedOtherHidden": true,
+      "todoOwnVisible": true,
+      "todoDoneExcluded": true,
+      "todoOtherHidden": true,
+      "doneOwnVisible": true,
+      "doneTodoExcluded": true,
+      "detailParticipantAllowed": true
+    },
+    "crossTenantIsolation": {
+      "crossTenantInitiatedHidden": true,
+      "crossTenantTodoHidden": true,
+      "crossTenantDoneHidden": true,
+      "crossTenantDetailRejected": "流程实例不存在：IT-WF-284a22cc-FX",
+      "crossTenantStepHidden": true,
+      "crossTenantOpinionHidden": true
+    },
+    "denied": {
+      "detailNonParticipantRejected": "无权查看该流程实例：IT-WF-284a22cc-I1",
+      "detailMissingRequiredRejected": "instId 不能为空"
+    },
+    "writeGuards": {
+      "gatewayMissingFailClosed": "流程写操作网关未装配，请确认部署在 server 模块",
+      "argumentGuards": [
+        "start requires procId|procKey",
+        "start requires title",
+        "approve requires taskId",
+        "reject rejects blank taskId",
+        "withdraw requires instId",
+        "transfer requires numeric targetUserId",
+        "variables must be object with <=50 keys"
+      ]
+    },
+    "hitlGate": {
+      "firstCallStatus": "PENDING_CONFIRMATION",
+      "hitlState": "APPROVED",
+      "eventsBeforeConfirm": 0,
+      "secondCallStatus": "SUCCESS",
+      "idempotentReplay": true
+    },
+    "anonymousAndPermissionDenied": {
+      "anonymousRejected": "[ACTION_FORBIDDEN] 未登录",
+      "missingPermissionStatus": "FAILED",
+      "missingPermissionCode": "ACTION_FORBIDDEN",
+      "missingPermissionMessage": "无权调用 Action: workflow.instance.start（Policy: no permission）",
+      "executorCalls": 0,
+      "businessRowsBefore": 0,
+      "businessRowsAfter": 0,
+      "invocationRowsBefore": 0,
+      "invocationRowsAfter": 0
+    },
+    "crossTenantWriteDenied": {
+      "deniedActions": {
+        "approveTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
+        "rejectTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
+        "transferTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
+        "withdrawProcess(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-155dd913-I999",
+        "execute(approve, tenant=999)": "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
+        "execute(withdraw, tenant=999)": "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
+        "execute(start, tenant=999)": "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
+        "execute(approve, tenant=000000, foreignTask)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
+        "nonParticipant.approve": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-TO",
+        "nonParticipant.withdraw": "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-155dd913-I3",
+        "crossTenantTransferTarget": "[WORKFLOW_FORBIDDEN] 转办目标员工不存在或不属于当前租户: 999904147882"
+      },
+      "crossTenantRowsUnchanged": true,
+      "missingTenantDenied": true,
+      "missingTenantMessages": {
+        "approve": "[TENANT_CONTEXT_MISSING] 缺少租户上下文，已拒绝访问",
+        "start": "[TENANT_CONTEXT_MISSING] 缺少租户上下文，已拒绝访问"
+      },
+      "sameTenantParticipantAllowed": true,
+      "domainServiceNotInvokedForDenied": true,
+      "startRowsBefore": 0,
+      "startRowsAfter": 0,
+      "transactionRolledBack": true
+    }
+  },
+  "dataScope": {
+    "manifestDataScope": [
+      "tenant",
+      "tenant_and_participant"
+    ],
+    "actions": {
+      "workflow.todo.list": "tenant_and_participant",
+      "workflow.done.list": "tenant_and_participant",
+      "workflow.initiated.list": "tenant_and_participant",
+      "workflow.inst.detail": "tenant_and_participant",
+      "workflow.instance.start": "tenant_and_participant",
+      "workflow.task.approve": "tenant_and_participant",
+      "workflow.task.reject": "tenant_and_participant",
+      "workflow.task.transfer": "tenant_and_participant",
+      "workflow.instance.withdraw": "tenant_and_participant",
+      "workflow.ai.step": "tenant"
+    },
+    "semantics": "Action Manifest data_scope=tenant_and_participant（workflow.ai.step=tenant）；真实 PG 断言读能力按用户范围（starter/assignee/参与人，本人可见/他人不可见）与跨租户隔离（tenant_id=999/'999' 探针对当前租户不可见，inst.detail 跨租户不存在）；写能力跨租户由 OaActionGatewayImpl 真实 SQL 守卫拒绝（write-cross-tenant raw）。"
+  },
+  "accessControlModel": "读能力按用户范围（starter/assignee/参与人）过滤并以真实 PG 断言越权不可见；写能力全部 L2/L3 需人工确认，确认前零事件；网关缺失 fail-closed；写路径跨租户由 OaActionGatewayImpl 真实 SQL 守卫拒绝",
+  "tenantIsolation": "真实 PG 断言跨租户隔离：workflow.* 四个读能力 SQL 附加 tenant_id 谓词（fe_wf_inst_info/fe_wf_task/fe_wf_opinion bigint 映射上下文租户、fe_wf_inst_step varchar 原值比较）+ 本人范围检查；触发 tenant_id=999/'999' 探针数据对上下文 '000000' 不可见，inst.detail 跨租户返回不存在；写路径跨租户/非参与人/缺租户由 write-cross-tenant raw 真实 SQL 守卫拒绝且业务行未变（crossTenantRowsUnchanged=true）",
+  "http401": {
+    "proven": true,
+    "liveGetD3WorkflowInstanceListStatus": 401,
+    "livePostActionInvokeStatus": 401,
+    "bodySample": "{\"code\":401,\"data\":null,\"msg\":\"认证失败，无法访问系统资源\",\"success\":false}",
+    "live401Proven": true,
+    "liveProbeBlocker": null,
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-http-security.json"
+  },
+  "http403": {
+    "proven": false,
+    "live403Proven": false,
+    "live403Blocker": "未持有 8083 有效登录凭据，无法在 live 上构造「已登录但缺权限」请求；不猜密码、不绕过登录",
+    "mapped403HttpStatus": 403,
+    "mapped403Proof": "真实控制器 @SaCheckPermission 注解核对(urge=workflow:step:edit, print=workflow:task:query) + GlobalExceptionHandler NotPermissionException→HTTP 403 MockMvc",
+    "mockMvc401HttpStatus": 401,
+    "mockMvc401Proof": "GlobalExceptionHandler NotLoginException→HTTP 401 MockMvc",
+    "dryRunUnsupportedHttpStatus": 422,
+    "dryRunUnsupportedBodyCode": "ACTION_DRY_RUN_UNSUPPORTED",
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-http-security.json"
+  },
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-04-read-capabilities.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-write-capabilities.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-action-mesh-outbox.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-security.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-write-cross-tenant.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-http-security.json"
+  ],
+  "executed": true,
+  "executionKind": "real-runtime-evidence",
+  "runtimeVerified": true,
+  "method": "真实 PostgreSQL 能力层越权/参数护栏/跨租户写守卫断言 + Action Mesh 人工确认门禁断言 + live HTTP 401 探测（live 403 如实标注仅 MockMvc/注解映射证明）",
+  "unverifiedScopes": [
+    "live HTTP 401 已由 D3-01-04-http-security.json 与 e_e2e 证明；已登录但缺权限的 live 403 未证明（由控制器 @SaCheckPermission 注解与 GlobalExceptionHandler MockMvc 映射证明）",
+    "未做提示注入（prompt injection）红队用例（本任务为能力层，不含模型调用）"
+  ],
+  "task": "D3-01-04",
+  "check": "E_SEC",
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:54+08:00"
+}

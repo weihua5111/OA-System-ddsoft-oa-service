@@ -23,8 +23,8 @@ public interface AppAdminClassifyService {
 
     List<AppAdminClassifyEntity> listByIds(List<Long> ids);
 
-    /** 新增或更新；id 为空时新增，编码为空时自动生成 */
-    void save(AppAdminClassifySaveDTO dto);
+    /** 新增或更新；id 为空时新增，编码为空时自动生成；返回落库后的分类 ID */
+    Long save(AppAdminClassifySaveDTO dto);
 
     /** 存在未删除的子分类时拒绝删除 */
     boolean delete(Long id);

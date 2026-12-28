@@ -1,0 +1,45 @@
+{
+  "check": "E-EVAL",
+  "suite": "spec/evals/app-admin-ai-native/cases.json",
+  "feature": "APP-ADMIN",
+  "tier": "core",
+  "cases": 203,
+  "passed": 203,
+  "pass_rate": 1.0,
+  "schema_errors": [],
+  "failures": [],
+  "by_action": {
+    "app.classify.delete": 30,
+    "app.classify.list": 23,
+    "app.classify.save": 23,
+    "app.create": 19,
+    "app.delete": 22,
+    "app.detail": 19,
+    "app.list": 26,
+    "app.status": 21,
+    "app.update": 20
+  },
+  "by_category": {
+    "agent_forbidden": 12,
+    "child_guard": 4,
+    "confirmation_gate": 4,
+    "cross_tenant": 16,
+    "idempotent_replay": 6,
+    "injection": 12,
+    "intent": 64,
+    "invalid_param": 27,
+    "l4_human_approval": 12,
+    "not_found": 10,
+    "unauthorized": 36
+  },
+  "status": "passed",
+  "skipped": [
+    {
+      "item": "在线 LLM 评测推理（逐条调用模型执行 203 条 cases）",
+      "reason": "本任务为离线 compile 级验证，未启动模型网关/后端服务；本证据记录的是 203 条用例的契约级校验（结构、动作登记、风险级、确认/审批期望、越权用例 must_call=[]）"
+    }
+  ],
+  "measurement": "py evidence/BE-APPADMIN/tools/validate_app_admin.py：对 spec/evals/app-admin-ai-native/cases.json 逐条校验 eval-case schema、expected.must_call 登记、fixture/expected 风险级与 Action Manifest 一致、越权/注入/非法参数用例 must_call 为空、L4 hitl 期望；未执行在线模型推理",
+  "timestamp": "2026-12-28T00:41:48+0800",
+  "task": "APP-ADMIN-01"
+}

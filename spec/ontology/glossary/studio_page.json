@@ -1,0 +1,10 @@
+{
+  "term": "studio_page",
+  "version": "1.0.0",
+  "display_name": "Studio 设计页面",
+  "definition": "Studio 设计项目下的单个页面（studio_page），content 存整页节点 JSON 快照，revision 为编辑保存的乐观锁版本号；del_flag = '0' 且 deleted_at 为空是活跃页面，deleted_at 非空表示已进入回收站。AI 生成草稿不得直接修改 studio_page，须经人工确认后由确定性 Action 应用",
+  "synonyms": ["设计页面", "页面"],
+  "metric_refs": ["studio.page.count", "studio.page.recycled_count"],
+  "related_object_types": ["StudioPage"],
+  "owner": "studio-team"
+}

@@ -29,7 +29,8 @@ LOGIN_BODY = json.dumps({
 }).encode("utf-8")
 
 
-def call(base: str, method: str, path: str, token: str | None = None, body: dict | None = None) -> dict:
+def call(base: str, method: str, path: str, token: str | None = None, body: dict | None = None,
+         timeout: int = 10) -> dict:
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
@@ -37,7 +38,7 @@ def call(base: str, method: str, path: str, token: str | None = None, body: dict
                                  data=json.dumps(body, ensure_ascii=False).encode("utf-8") if body else None,
                                  headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=10) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return {"http": r.status, "body": json.loads(r.read().decode("utf-8", "replace"))}
     except urllib.error.HTTPError as e:
         raw = e.read().decode("utf-8", "replace")

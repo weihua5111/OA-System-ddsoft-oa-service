@@ -1,0 +1,50 @@
+{
+  "uiSchemaId": "studio-release",
+  "version": "1.0.0",
+  "featureId": "STUDIO-RELEASE",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "StudioRelease",
+    "metrics": ["studio.release.count", "studio.release.active_count"],
+    "terms": ["studio_release"]
+  },
+  "fallback": {
+    "classicRoute": "/studio/editor/:projectId",
+    "component": "src/views/studio/editor/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "studio.release.list",
+      "columns": ["id", "projectId", "kind", "versionNo", "status", "createdAt"]
+    },
+    {
+      "type": "StatusChip",
+      "source": "studio.release.detail",
+      "field": "status",
+      "values": ["ACTIVE", "SUPERSEDED", "EXPORTED"]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "studio.release.list",
+        "studio.release.detail",
+        "studio.release.create"
+      ]
+    },
+    {
+      "type": "ConfirmCard",
+      "actions": [
+        "studio.release.create",
+        "studio.release.rollback"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "studio.release.list",
+    "detail": "studio.release.detail",
+    "create": "studio.release.create",
+    "rollback": "studio.release.rollback",
+    "fallback": "/studio/editor/:projectId"
+  }
+}

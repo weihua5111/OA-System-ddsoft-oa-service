@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "object_type": "Role",
   "display_name": "查询角色",
-  "risk": "L1",
+  "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "permissions": [
@@ -30,7 +30,7 @@
   },
   "agent_allowed": true,
   "capability_type": "QUERY",
-  "business_definition": "以当前登录员工身份查询查询角色，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "只读查询当前租户角色详情或列表：校验 system:role:query/system:role:list 与 tenant_id 过滤，返回角色名称/权限字符/数据范围/状态，不修改状态",
   "audience": [
     "role_admin"
   ],

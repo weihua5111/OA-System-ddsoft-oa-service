@@ -1,0 +1,42 @@
+{
+  "object_type": "StudioAiSession",
+  "version": "1.0.0",
+  "display_name": "Studio AI 多轮编辑会话",
+  "module": "flowengine-studio",
+  "table": "studio_ai_session",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false },
+    { "name": "sessionId", "type": "string", "required": true, "pii": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false },
+    { "name": "projectId", "type": "long", "required": false, "pii": false },
+    { "name": "pageId", "type": "long", "required": false, "pii": false },
+    { "name": "userId", "type": "string", "required": true, "pii": false },
+    { "name": "title", "type": "string", "required": false, "pii": false },
+    { "name": "selectedNodeIdsJson", "type": "string", "required": false, "sensitive": true },
+    { "name": "selectionJson", "type": "string", "required": false, "sensitive": true },
+    { "name": "baseRevision", "type": "int", "required": false, "pii": false },
+    { "name": "lastDraftId", "type": "long", "required": false, "pii": false },
+    { "name": "lastPatchJson", "type": "string", "required": false, "sensitive": true },
+    { "name": "historyJson", "type": "string", "required": false, "sensitive": true },
+    { "name": "turnCount", "type": "int", "required": true, "pii": false },
+    { "name": "status", "type": "enum", "values": ["ACTIVE"], "required": true, "pii": false },
+    { "name": "lastErrorCode", "type": "string", "required": false, "pii": false },
+    { "name": "createdBy", "type": "string", "required": true, "pii": false },
+    { "name": "createdAt", "type": "datetime", "required": true, "pii": false },
+    { "name": "updatedAt", "type": "datetime", "required": true, "pii": false }
+  ],
+  "states": ["ACTIVE"],
+  "transitions": [],
+  "actions": [
+    "studio.ai.session.list",
+    "studio.ai.session.detail",
+    "studio.ai.session.reset"
+  ],
+  "events": ["StudioAiSessionReset"],
+  "context_providers": ["studio.ai.session.context"],
+  "relations": [],
+  "owner": "studio-team"
+}

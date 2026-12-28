@@ -1,9 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "workflow.done.list output schema（B-11：dataReady/notice/sourceRefs）",
   "required": [
     "count",
-    "items"
+    "items",
+    "dataReady",
+    "sourceRefs"
   ],
   "properties": {
     "count": {
@@ -30,6 +33,43 @@
             "type": "string"
           }
         }
+      }
+    },
+    "dataReady": {
+      "type": "boolean",
+      "description": "是否查询到有效数据；false 时必须提供非空 notice"
+    },
+    "notice": {
+      "type": "string",
+      "description": "空数据或受限时的提示文案，不得编造数据"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "description": "可追溯来源引用（§6.4）",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "metricKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
       }
     }
   },

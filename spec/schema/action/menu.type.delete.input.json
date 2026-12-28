@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "typeId": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "菜单类型ID（必填）"
+    },
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "typeId 别名"
+    }
+  },
+  "required": [
+    "typeId"
+  ],
+  "additionalProperties": false
+}

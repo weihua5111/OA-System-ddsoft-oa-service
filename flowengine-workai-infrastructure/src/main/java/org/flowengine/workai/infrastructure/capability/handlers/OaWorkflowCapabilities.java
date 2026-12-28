@@ -25,9 +25,11 @@ public class OaWorkflowCapabilities {
                     int limit = OaCapabilitySupport.limit(args, 10);
                     var rows = jdbc.query("SELECT inst_id, name, process_name, sn, status, current_step_name, "
                                     + "start_time, business_type, business_key FROM fe_wf_inst_info "
-                                    + "WHERE starter = :uidText AND COALESCE(del_flag, 0) = 0 AND COALESCE(delete_status, 0) = 0 "
+                                    + "WHERE starter = :uidText AND tenant_id = :tenantNum "
+                                    + "AND COALESCE(del_flag, 0) = 0 AND COALESCE(delete_status, 0) = 0 "
                                     + "ORDER BY start_time DESC, id DESC LIMIT :lim",
-                            OaCapabilitySupport.params(ctx).addValue("lim", limit), (rs, i) -> {
+                            OaCapabilitySupport.params(ctx).addValue("lim", limit)
+                                    .addValue("tenantNum", OaCapabilitySupport.tenantIdNumeric(ctx)), (rs, i) -> {
                                 Map<String, Object> item = new LinkedHashMap<>();
                                 item.put("instId", rs.getString("inst_id"));
                                 item.put("name", rs.getString("name"));
@@ -40,7 +42,9 @@ public class OaWorkflowCapabilities {
                                 item.put("startTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("start_time")));
                                 return item;
                             });
-                    return OaCapabilitySupport.result("items", rows);
+                    return OaCapabilitySupport.queryResult("items", rows, "暂无我发起的流程",
+                            OaCapabilitySupport.sourceRef("query", "workflow.initiated.list",
+                                    "我发起的流程", "/workflow/workflow/task", null));
                 });
     }
 
@@ -56,9 +60,11 @@ public class OaWorkflowCapabilities {
                     List<Map<String, Object>> heads = jdbc.query(
                             "SELECT inst_id, name, process_name, sn, starter, status, current_step_name, "
                                     + "start_time, business_type, business_key FROM fe_wf_inst_info "
-                                    + "WHERE inst_id = :inst AND COALESCE(del_flag, 0) = 0 "
+                                    + "WHERE inst_id = :inst AND tenant_id = :tenantNum "
+                                    + "AND COALESCE(del_flag, 0) = 0 "
                                     + "AND COALESCE(delete_status, 0) = 0 LIMIT 1",
-                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId), (rs, i) -> {
+                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId)
+                                    .addValue("tenantNum", OaCapabilitySupport.tenantIdNumeric(ctx)), (rs, i) -> {
                                 Map<String, Object> item = new LinkedHashMap<>();
                                 item.put("instId", rs.getString("inst_id"));
                                 item.put("name", rs.getString("name"));
@@ -78,16 +84,20 @@ public class OaWorkflowCapabilities {
                     Map<String, Object> head = heads.get(0);
                     boolean starter = uid.equals(String.valueOf(head.get("starter")));
                     Long taskCount = jdbc.queryForObject("SELECT count(*) FROM fe_wf_task WHERE proc_inst_id = :inst "
-                                    + "AND assignee = :uidText AND (del_flag = 0 OR del_flag IS NULL)",
+                                    + "AND assignee = :uidText AND tenant_id = :tenantNum "
+                                    + "AND (del_flag = 0 OR del_flag IS NULL)",
                             new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId)
-                                    .addValue("uidText", uid), Long.class);
+                                    .addValue("uidText", uid)
+                                    .addValue("tenantNum", OaCapabilitySupport.tenantIdNumeric(ctx)), Long.class);
                     if (!ctx.admin() && !starter && (taskCount == null || taskCount == 0)) {
                         throw new IllegalArgumentException("无权查看该流程实例：" + instId);
                     }
                     List<Map<String, Object>> steps = jdbc.query(
                             "SELECT step_name, sort_no, receive_time, deal_time, deal_user FROM fe_wf_inst_step "
-                                    + "WHERE inst_id = :inst AND del_flag = 0 ORDER BY sort_no ASC, id ASC LIMIT 50",
-                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId), (rs, i) -> {
+                                    + "WHERE inst_id = :inst AND tenant_id = :tenantText AND del_flag = 0 "
+                                    + "ORDER BY sort_no ASC, id ASC LIMIT 50",
+                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId)
+                                    .addValue("tenantText", ctx.tenantId() == null ? "" : ctx.tenantId()), (rs, i) -> {
                                 Map<String, Object> item = new LinkedHashMap<>();
                                 item.put("stepName", rs.getString("step_name"));
                                 item.put("sortNo", rs.getInt("sort_no"));
@@ -98,9 +108,10 @@ public class OaWorkflowCapabilities {
                             });
                     List<Map<String, Object>> opinions = jdbc.query(
                             "SELECT user_name, step_name, content, approval_result, post_time FROM fe_wf_opinion "
-                                    + "WHERE inst_id = :inst AND COALESCE(del_flag, 0) = 0 "
+                                    + "WHERE inst_id = :inst AND tenant_id = :tenantNum AND COALESCE(del_flag, 0) = 0 "
                                     + "ORDER BY post_time ASC, id ASC LIMIT 100",
-                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId), (rs, i) -> {
+                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource("inst", instId)
+                                    .addValue("tenantNum", OaCapabilitySupport.tenantIdNumeric(ctx)), (rs, i) -> {
                                 Map<String, Object> item = new LinkedHashMap<>();
                                 item.put("userName", rs.getString("user_name"));
                                 item.put("stepName", rs.getString("step_name"));
@@ -113,6 +124,10 @@ public class OaWorkflowCapabilities {
                     out.put("instance", head);
                     out.put("steps", new ArrayList<>(steps));
                     out.put("opinions", new ArrayList<>(opinions));
+                    out.put("dataReady", true);
+                    out.put("sourceRefs", List.of(OaCapabilitySupport.sourceRef("D3WorkflowInstance",
+                            String.valueOf(head.get("instId")), OaCapabilitySupport.objStr(head.get("name")),
+                            "/workflow/workflow/task", null)));
                     return out;
                 });
     }

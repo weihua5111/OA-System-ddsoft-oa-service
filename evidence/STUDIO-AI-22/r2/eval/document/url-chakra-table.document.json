@@ -1,0 +1,8122 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 13924.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-1-sec-1-content",
+    "type" : "flex",
+    "left" : 484.0,
+    "top" : 8.0,
+    "width" : 472.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-2-dom-2",
+    "type" : "text",
+    "left" : 857.0,
+    "top" : 8.0,
+    "width" : 99.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Learn more",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-content",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgba(255, 255, 255, 0.92)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgba(0, 0, 0, 0.16)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Learn more"
+    }
+  }, {
+    "id" : "v-3-dom-1",
+    "type" : "text",
+    "left" : 484.0,
+    "top" : 12.0,
+    "width" : 349.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Build faster with Premium Chakra UI Components \uD83D\uDC8E",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-content",
+    "style" : {
+      "color" : "rgb(255, 255, 255)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Build faster with Premium Chakra UI Components \uD83D\uDC8E"
+    }
+  }, {
+    "id" : "v-4-sec-2-header",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 44.0,
+    "width" : 1440.0,
+    "height" : 104.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-5-dom-3",
+    "type" : "pageHeader",
+    "left" : 0.0,
+    "top" : 44.0,
+    "width" : 1440.0,
+    "height" : 104.0,
+    "rotate" : 0.0,
+    "name" : "pageHeader 3",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 24.0,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-6-dom-4",
+    "type" : "text",
+    "left" : 32.0,
+    "top" : 58.0,
+    "width" : 128.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Chakra UI, Back to homepage",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Chakra UI, Back to homepage"
+    }
+  }, {
+    "id" : "v-7-dom-9",
+    "type" : "text",
+    "left" : 853.0,
+    "top" : 58.0,
+    "width" : 110.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Sponsor",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(39, 39, 42)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sponsor"
+    }
+  }, {
+    "id" : "v-8-dom-10",
+    "type" : "button",
+    "left" : 971.0,
+    "top" : 58.0,
+    "width" : 85.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "3.38.0",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "3.38.0",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-9-dom-11",
+    "type" : "button",
+    "left" : 1064.0,
+    "top" : 58.0,
+    "width" : 256.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Search... ⌘K",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "color" : "rgb(82, 82, 91)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Search... ⌘K",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-10-dom-12",
+    "type" : "icon",
+    "left" : 1328.0,
+    "top" : 58.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "icon 8",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "icon" : "github link"
+    }
+  }, {
+    "id" : "v-11-dom-13",
+    "type" : "button",
+    "left" : 1372.0,
+    "top" : 58.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "button 9",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "按钮",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-12-dom-5",
+    "type" : "text",
+    "left" : 192.0,
+    "top" : 66.0,
+    "width" : 33.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Docs",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Docs"
+    }
+  }, {
+    "id" : "v-13-dom-6",
+    "type" : "text",
+    "left" : 257.0,
+    "top" : 66.0,
+    "width" : 67.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Showcase",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Showcase"
+    }
+  }, {
+    "id" : "v-14-dom-7",
+    "type" : "text",
+    "left" : 356.0,
+    "top" : 66.0,
+    "width" : 30.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Blog",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Blog"
+    }
+  }, {
+    "id" : "v-15-dom-8",
+    "type" : "text",
+    "left" : 418.0,
+    "top" : 66.0,
+    "width" : 46.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Guides",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-4-sec-2-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Guides"
+    }
+  }, {
+    "id" : "v-16-sec-3-nav",
+    "type" : "flex",
+    "left" : 32.0,
+    "top" : 108.0,
+    "width" : 1318.0,
+    "height" : 8877.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-17-dom-14",
+    "type" : "text",
+    "left" : 32.0,
+    "top" : 108.0,
+    "width" : 76.0,
+    "height" : 39.0,
+    "rotate" : 0.0,
+    "name" : "Get Started",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Get Started"
+    }
+  }, {
+    "id" : "v-18-dom-15",
+    "type" : "text",
+    "left" : 132.0,
+    "top" : 108.0,
+    "width" : 86.0,
+    "height" : 39.0,
+    "rotate" : 0.0,
+    "name" : "Components",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Components"
+    }
+  }, {
+    "id" : "v-19-dom-16",
+    "type" : "text",
+    "left" : 242.0,
+    "top" : 108.0,
+    "width" : 50.0,
+    "height" : 39.0,
+    "rotate" : 0.0,
+    "name" : "Utilities",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Utilities"
+    }
+  }, {
+    "id" : "v-20-dom-17",
+    "type" : "text",
+    "left" : 315.0,
+    "top" : 108.0,
+    "width" : 43.0,
+    "height" : 39.0,
+    "rotate" : 0.0,
+    "name" : "Charts",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Charts"
+    }
+  }, {
+    "id" : "v-21-dom-18",
+    "type" : "text",
+    "left" : 383.0,
+    "top" : 108.0,
+    "width" : 46.0,
+    "height" : 39.0,
+    "rotate" : 0.0,
+    "name" : "Styling",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Styling"
+    }
+  }, {
+    "id" : "v-22-dom-19",
+    "type" : "text",
+    "left" : 453.0,
+    "top" : 108.0,
+    "width" : 58.0,
+    "height" : 39.0,
+    "rotate" : 0.0,
+    "name" : "Theming",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Theming"
+    }
+  }, {
+    "id" : "v-23-dom-279",
+    "type" : "menu",
+    "left" : 1160.0,
+    "top" : 180.0,
+    "width" : 190.0,
+    "height" : 663.0,
+    "rotate" : 0.0,
+    "name" : "Usage",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 21.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-24-dom-280",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 180.0,
+    "width" : 190.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "On this page",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 600,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "On this page"
+    }
+  }, {
+    "id" : "v-25-dom-281",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 213.0,
+    "width" : 190.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Usage",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Usage"
+    }
+  }, {
+    "id" : "v-26-dom-282",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 242.0,
+    "width" : 190.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Examples",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Examples"
+    }
+  }, {
+    "id" : "v-27-dom-283",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 271.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Sizes",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sizes"
+    }
+  }, {
+    "id" : "v-28-dom-284",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 300.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Variants",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Variants"
+    }
+  }, {
+    "id" : "v-29-dom-285",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 329.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Striped",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Striped"
+    }
+  }, {
+    "id" : "v-30-dom-286",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 358.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Caption",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Caption"
+    }
+  }, {
+    "id" : "v-31-dom-287",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 387.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Caption Top",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Caption Top"
+    }
+  }, {
+    "id" : "v-32-dom-288",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 416.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Column Border",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Column Border"
+    }
+  }, {
+    "id" : "v-33-dom-289",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 445.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Overflow",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Overflow"
+    }
+  }, {
+    "id" : "v-34-dom-290",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 474.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Sticky Header",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sticky Header"
+    }
+  }, {
+    "id" : "v-35-dom-291",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 503.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Sticky Column",
+    "zIndex" : 36,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sticky Column"
+    }
+  }, {
+    "id" : "v-36-dom-292",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 532.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Sticky Header and Column",
+    "zIndex" : 37,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sticky Header and Column"
+    }
+  }, {
+    "id" : "v-37-dom-293",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 561.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Highlight on Hover",
+    "zIndex" : 38,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Highlight on Hover"
+    }
+  }, {
+    "id" : "v-38-dom-294",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 590.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Pagination",
+    "zIndex" : 39,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Pagination"
+    }
+  }, {
+    "id" : "v-39-dom-295",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 619.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Selection",
+    "zIndex" : 40,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Selection"
+    }
+  }, {
+    "id" : "v-40-dom-296",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 648.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Action Bar",
+    "zIndex" : 41,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Action Bar"
+    }
+  }, {
+    "id" : "v-41-dom-297",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 677.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Column Group",
+    "zIndex" : 42,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Column Group"
+    }
+  }, {
+    "id" : "v-42-dom-298",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 706.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Native Mode",
+    "zIndex" : 43,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Native Mode"
+    }
+  }, {
+    "id" : "v-43-dom-299",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 735.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "TanStack Table",
+    "zIndex" : 44,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "TanStack Table"
+    }
+  }, {
+    "id" : "v-44-dom-300",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 764.0,
+    "width" : 190.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Props",
+    "zIndex" : 45,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Props"
+    }
+  }, {
+    "id" : "v-45-dom-301",
+    "type" : "text",
+    "left" : 1176.0,
+    "top" : 793.0,
+    "width" : 174.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Root",
+    "zIndex" : 46,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Root"
+    }
+  }, {
+    "id" : "v-46-dom-302",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 822.0,
+    "width" : 190.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Explorer",
+    "zIndex" : 47,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Explorer"
+    }
+  }, {
+    "id" : "v-47-dom-201",
+    "type" : "pagination",
+    "left" : 365.0,
+    "top" : 8949.0,
+    "width" : 698.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "pagination 44",
+    "zIndex" : 48,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-48-dom-202",
+    "type" : "button",
+    "left" : 365.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "previous page",
+    "zIndex" : 49,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "previous page",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-49-dom-203",
+    "type" : "button",
+    "left" : 409.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "1",
+    "zIndex" : 50,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "1",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-50-dom-204",
+    "type" : "button",
+    "left" : 453.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "2",
+    "zIndex" : 51,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "2",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-51-dom-205",
+    "type" : "button",
+    "left" : 497.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "3",
+    "zIndex" : 52,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "3",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-52-dom-206",
+    "type" : "button",
+    "left" : 541.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "4",
+    "zIndex" : 53,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "4",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-53-dom-207",
+    "type" : "button",
+    "left" : 585.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "5",
+    "zIndex" : 54,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "5",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-54-dom-208",
+    "type" : "button",
+    "left" : 629.0,
+    "top" : 8949.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "next page",
+    "zIndex" : 55,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-16-sec-3-nav",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "next page",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-55-sec-4-aside",
+    "type" : "flex",
+    "left" : 20.0,
+    "top" : 148.0,
+    "width" : 1388.0,
+    "height" : 796.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 56,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-56-dom-20",
+    "type" : "menu",
+    "left" : 20.0,
+    "top" : 148.0,
+    "width" : 256.0,
+    "height" : 796.0,
+    "rotate" : 0.0,
+    "name" : "Overview",
+    "zIndex" : 57,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 21.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-57-dom-278",
+    "type" : "menu",
+    "left" : 1152.0,
+    "top" : 148.0,
+    "width" : 256.0,
+    "height" : 796.0,
+    "rotate" : 0.0,
+    "name" : "Usage",
+    "zIndex" : 58,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-58-dom-21",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 160.0,
+    "width" : 236.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Data Display",
+    "zIndex" : 59,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 600,
+      "color" : "rgb(9, 9, 11)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Data Display"
+    }
+  }, {
+    "id" : "v-59-dom-22",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 189.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Avatar",
+    "zIndex" : 60,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Avatar"
+    }
+  }, {
+    "id" : "v-60-dom-23",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 223.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Badge",
+    "zIndex" : 61,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Badge"
+    }
+  }, {
+    "id" : "v-61-dom-24",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 257.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Card",
+    "zIndex" : 62,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Card"
+    }
+  }, {
+    "id" : "v-62-dom-25",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 291.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Clipboard",
+    "zIndex" : 63,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Clipboard"
+    }
+  }, {
+    "id" : "v-63-dom-26",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 325.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Image",
+    "zIndex" : 64,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Image"
+    }
+  }, {
+    "id" : "v-64-dom-27",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 359.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Data List",
+    "zIndex" : 65,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Data List"
+    }
+  }, {
+    "id" : "v-65-dom-28",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 393.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Icon",
+    "zIndex" : 66,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Icon"
+    }
+  }, {
+    "id" : "v-66-dom-29",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 427.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Marquee",
+    "zIndex" : 67,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Marquee"
+    }
+  }, {
+    "id" : "v-67-dom-30",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 461.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "QR Code",
+    "zIndex" : 68,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "QR Code"
+    }
+  }, {
+    "id" : "v-68-dom-31",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 495.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Stat",
+    "zIndex" : 69,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stat"
+    }
+  }, {
+    "id" : "v-69-dom-32",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 529.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Table",
+    "zIndex" : 70,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 500,
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(204, 251, 241)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0,
+      "color" : "rgb(12, 93, 86)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Table"
+    }
+  }, {
+    "id" : "v-70-dom-33",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 563.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Tag",
+    "zIndex" : 71,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Tag"
+    }
+  }, {
+    "id" : "v-71-dom-34",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 597.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Timeline",
+    "zIndex" : 72,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Timeline"
+    }
+  }, {
+    "id" : "v-72-dom-35",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 654.0,
+    "width" : 236.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Internationalization",
+    "zIndex" : 73,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 600,
+      "color" : "rgb(9, 9, 11)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Internationalization"
+    }
+  }, {
+    "id" : "v-73-dom-36",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 683.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "LocaleProvider",
+    "zIndex" : 74,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "LocaleProvider"
+    }
+  }, {
+    "id" : "v-74-dom-37",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 717.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "FormatNumber",
+    "zIndex" : 75,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "FormatNumber"
+    }
+  }, {
+    "id" : "v-75-dom-38",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 751.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "FormatByte",
+    "zIndex" : 76,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "FormatByte"
+    }
+  }, {
+    "id" : "v-76-dom-39",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 808.0,
+    "width" : 236.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Utilities",
+    "zIndex" : 77,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 600,
+      "color" : "rgb(9, 9, 11)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Utilities"
+    }
+  }, {
+    "id" : "v-77-dom-40",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 837.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Checkmark",
+    "zIndex" : 78,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Checkmark"
+    }
+  }, {
+    "id" : "v-78-dom-303",
+    "type" : "card",
+    "left" : 1160.0,
+    "top" : 859.0,
+    "width" : 173.0,
+    "height" : 63.0,
+    "rotate" : 0.0,
+    "name" : "card 74",
+    "zIndex" : 79,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-79-dom-41",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 871.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "ClientOnly",
+    "zIndex" : 80,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "ClientOnly"
+    }
+  }, {
+    "id" : "v-80-dom-304",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 876.0,
+    "width" : 173.0,
+    "height" : 19.0,
+    "rotate" : 0.0,
+    "name" : "Edit page on GitHub",
+    "zIndex" : 81,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 16.0,
+      "lineHeight" : 24.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Edit page on GitHub"
+    }
+  }, {
+    "id" : "v-81-dom-305",
+    "type" : "button",
+    "left" : 1160.0,
+    "top" : 903.0,
+    "width" : 98.0,
+    "height" : 19.0,
+    "rotate" : 0.0,
+    "name" : "Scroll to top",
+    "zIndex" : 82,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 24.0,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Scroll to top",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-82-dom-42",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 905.0,
+    "width" : 236.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "EnvironmentProvider",
+    "zIndex" : 83,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "fontSize" : 14.0,
+      "lineHeight" : 21.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "EnvironmentProvider"
+    }
+  }, {
+    "id" : "v-83-dom-306",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 938.0,
+    "width" : 240.0,
+    "height" : 6.0,
+    "rotate" : 0.0,
+    "name" : "Master Chakra UI Learn how to build design systems with hands-on examples and expert guidance Watch Now",
+    "zIndex" : 84,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 24.0,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Master Chakra UI Learn how to build design systems with hands-on examples and expert guidance Watch Now"
+    }
+  }, {
+    "id" : "v-84-dom-43",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 939.0,
+    "width" : 236.0,
+    "height" : 5.0,
+    "rotate" : 0.0,
+    "name" : "For",
+    "zIndex" : 85,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-55-sec-4-aside",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "For"
+    }
+  }, {
+    "id" : "v-85-sec-5-main",
+    "type" : "flex",
+    "left" : 324.0,
+    "top" : 188.0,
+    "width" : 780.0,
+    "height" : 13736.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 86,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-86-dom-44",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 188.0,
+    "width" : 780.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "Table",
+    "zIndex" : 87,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 38.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 600,
+      "fontSize" : 30.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Table"
+    }
+  }, {
+    "id" : "v-87-dom-52",
+    "type" : "button",
+    "left" : 945.0,
+    "top" : 188.0,
+    "width" : 125.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Copy Page",
+    "zIndex" : 88,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Copy Page",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-88-dom-53",
+    "type" : "button",
+    "left" : 1068.0,
+    "top" : 188.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "More Markdown options",
+    "zIndex" : 89,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "More Markdown options",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-89-dom-45",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 242.0,
+    "width" : 780.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "Used to display data in a tabular format.",
+    "zIndex" : 90,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Used to display data in a tabular format."
+    }
+  }, {
+    "id" : "v-90-dom-46",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 282.0,
+    "width" : 91.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Source",
+    "zIndex" : 91,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Source"
+    }
+  }, {
+    "id" : "v-91-dom-47",
+    "type" : "text",
+    "left" : 439.0,
+    "top" : 282.0,
+    "width" : 114.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Storybook",
+    "zIndex" : 92,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Storybook"
+    }
+  }, {
+    "id" : "v-92-dom-48",
+    "type" : "text",
+    "left" : 576.0,
+    "top" : 282.0,
+    "width" : 89.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Recipe",
+    "zIndex" : 93,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Recipe"
+    }
+  }, {
+    "id" : "v-93-dom-49",
+    "type" : "text",
+    "left" : 332.0,
+    "top" : 339.0,
+    "width" : 45.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "AI Tip",
+    "zIndex" : 94,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(255, 255, 255)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(234, 88, 12)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 12.0,
+      "lineHeight" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "AI Tip"
+    }
+  }, {
+    "id" : "v-94-dom-50",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 339.0,
+    "width" : 295.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Want to skip the docs? Use our",
+    "zIndex" : 95,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(146, 49, 10)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Want to skip the docs? Use our"
+    }
+  }, {
+    "id" : "v-95-dom-51",
+    "type" : "text",
+    "left" : 590.0,
+    "top" : 339.0,
+    "width" : 79.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Agent Skills",
+    "zIndex" : 96,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(146, 49, 10)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Agent Skills"
+    }
+  }, {
+    "id" : "v-96-dom-54",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 407.0,
+    "width" : 780.0,
+    "height" : 356.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 97,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-97-dom-55",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 407.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 98,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-98-dom-56",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 407.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 99,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-99-dom-57",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 407.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 100,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-100-dom-58",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 407.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 101,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-101-dom-59",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 459.0,
+    "width" : 780.0,
+    "height" : 304.0,
+    "rotate" : 0.0,
+    "name" : "card 96",
+    "zIndex" : 102,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-102-dom-60",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 500.0,
+    "width" : 698.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 103,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-103-dom-61",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 500.0,
+    "width" : 244.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Product",
+    "zIndex" : 104,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Product"
+    }
+  }, {
+    "id" : "v-104-dom-62",
+    "type" : "text",
+    "left" : 609.0,
+    "top" : 500.0,
+    "width" : 308.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Category",
+    "zIndex" : 105,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Category"
+    }
+  }, {
+    "id" : "v-105-dom-63",
+    "type" : "text",
+    "left" : 917.0,
+    "top" : 500.0,
+    "width" : 146.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Price",
+    "zIndex" : 106,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Price"
+    }
+  }, {
+    "id" : "v-106-dom-64",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 537.0,
+    "width" : 244.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Laptop",
+    "zIndex" : 107,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Laptop"
+    }
+  }, {
+    "id" : "v-107-dom-65",
+    "type" : "text",
+    "left" : 609.0,
+    "top" : 537.0,
+    "width" : 308.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Electronics",
+    "zIndex" : 108,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Electronics"
+    }
+  }, {
+    "id" : "v-108-dom-66",
+    "type" : "text",
+    "left" : 917.0,
+    "top" : 537.0,
+    "width" : 146.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "999.99",
+    "zIndex" : 109,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "999.99"
+    }
+  }, {
+    "id" : "v-109-dom-67",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 574.0,
+    "width" : 244.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Coffee Maker",
+    "zIndex" : 110,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Coffee Maker"
+    }
+  }, {
+    "id" : "v-110-dom-68",
+    "type" : "text",
+    "left" : 609.0,
+    "top" : 574.0,
+    "width" : 308.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Home Appliances",
+    "zIndex" : 111,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Home Appliances"
+    }
+  }, {
+    "id" : "v-111-dom-69",
+    "type" : "text",
+    "left" : 917.0,
+    "top" : 574.0,
+    "width" : 146.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "49.99",
+    "zIndex" : 112,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "49.99"
+    }
+  }, {
+    "id" : "v-112-dom-70",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 611.0,
+    "width" : 244.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Desk Chair",
+    "zIndex" : 113,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Desk Chair"
+    }
+  }, {
+    "id" : "v-113-dom-71",
+    "type" : "text",
+    "left" : 609.0,
+    "top" : 611.0,
+    "width" : 308.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Furniture",
+    "zIndex" : 114,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Furniture"
+    }
+  }, {
+    "id" : "v-114-dom-72",
+    "type" : "text",
+    "left" : 917.0,
+    "top" : 611.0,
+    "width" : 146.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "150",
+    "zIndex" : 115,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "150"
+    }
+  }, {
+    "id" : "v-115-dom-73",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 648.0,
+    "width" : 244.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Smartphone",
+    "zIndex" : 116,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Smartphone"
+    }
+  }, {
+    "id" : "v-116-dom-74",
+    "type" : "text",
+    "left" : 609.0,
+    "top" : 648.0,
+    "width" : 308.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Electronics",
+    "zIndex" : 117,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Electronics"
+    }
+  }, {
+    "id" : "v-117-dom-75",
+    "type" : "text",
+    "left" : 917.0,
+    "top" : 648.0,
+    "width" : 146.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "799.99",
+    "zIndex" : 118,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "799.99"
+    }
+  }, {
+    "id" : "v-118-dom-76",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 685.0,
+    "width" : 244.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Headphones",
+    "zIndex" : 119,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Headphones"
+    }
+  }, {
+    "id" : "v-119-dom-77",
+    "type" : "text",
+    "left" : 609.0,
+    "top" : 685.0,
+    "width" : 308.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Accessories",
+    "zIndex" : 120,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Accessories"
+    }
+  }, {
+    "id" : "v-120-dom-78",
+    "type" : "text",
+    "left" : 917.0,
+    "top" : 685.0,
+    "width" : 146.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "199.99",
+    "zIndex" : 121,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "199.99"
+    }
+  }, {
+    "id" : "v-121-dom-79",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 827.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Usage",
+    "zIndex" : 122,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 29.12,
+      "fontWeight" : 600,
+      "fontSize" : 20.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Usage"
+    }
+  }, {
+    "id" : "v-122-dom-80",
+    "type" : "codeBlock",
+    "left" : 324.0,
+    "top" : 882.0,
+    "width" : 780.0,
+    "height" : 76.0,
+    "rotate" : 0.0,
+    "name" : "import { Table } from \"@chakra-ui/react\"",
+    "zIndex" : 123,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(212, 212, 212)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(30, 30, 30)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 18.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "import { Table } from \"@chakra-ui/react\"",
+      "showHeader" : false,
+      "language" : "text"
+    }
+  }, {
+    "id" : "v-123-dom-81",
+    "type" : "button",
+    "left" : 1054.0,
+    "top" : 894.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "button 118",
+    "zIndex" : 124,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(228, 228, 231)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "按钮",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-124-dom-82",
+    "type" : "codeBlock",
+    "left" : 324.0,
+    "top" : 983.0,
+    "width" : 780.0,
+    "height" : 382.0,
+    "rotate" : 0.0,
+    "name" : "<Table.Root> <Table.Caption /> <Table.Header> <Table.Row> <Table.ColumnHeader /> </Table.Row> </Table.Header> <Table.Bod",
+    "zIndex" : 125,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(212, 212, 212)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(30, 30, 30)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 18.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "<Table.Root>\n<Table.Caption />\n<Table.Header>\n<Table.Row>\n<Table.ColumnHeader />\n</Table.Row>\n</Table.Header>\n<Table.Body>\n<Table.Row>\n<Table.Cell />\n</Table.Row>\n</Table.Body>\n<Table.Footer>\n<Table.Row>\n<Table.Cell />\n</Table.Row>\n</Table.Footer>\n</Table.Root>",
+      "showHeader" : false,
+      "language" : "text"
+    }
+  }, {
+    "id" : "v-125-dom-83",
+    "type" : "button",
+    "left" : 1054.0,
+    "top" : 995.0,
+    "width" : 36.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "button 120",
+    "zIndex" : 126,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(228, 228, 231)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "按钮",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-126-dom-84",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 1398.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Examples",
+    "zIndex" : 127,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 29.12,
+      "fontWeight" : 600,
+      "fontSize" : 20.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Examples"
+    }
+  }, {
+    "id" : "v-127-dom-85",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 1456.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Sizes",
+    "zIndex" : 128,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sizes"
+    }
+  }, {
+    "id" : "v-128-dom-86",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 1492.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the size prop to change the size of the table.",
+    "zIndex" : 129,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the size prop to change the size of the table."
+    }
+  }, {
+    "id" : "v-129-dom-87",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 1552.0,
+    "width" : 780.0,
+    "height" : 1000.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 130,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-130-dom-88",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 1552.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 131,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-131-dom-89",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 1552.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 132,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-132-dom-90",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 1552.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 133,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-133-dom-91",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 1552.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 134,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-134-dom-92",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 1604.0,
+    "width" : 780.0,
+    "height" : 948.0,
+    "rotate" : 0.0,
+    "name" : "card 129",
+    "zIndex" : 135,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-135-dom-93",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 1645.0,
+    "width" : 698.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 136,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-136-dom-94",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 1907.0,
+    "width" : 698.0,
+    "height" : 270.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 137,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-137-dom-95",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 2217.0,
+    "width" : 698.0,
+    "height" : 294.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 138,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-138-dom-96",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 2616.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Variants",
+    "zIndex" : 139,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Variants"
+    }
+  }, {
+    "id" : "v-139-dom-97",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 2661.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the variant prop to change the appearance of the table.",
+    "zIndex" : 140,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the variant prop to change the appearance of the table."
+    }
+  }, {
+    "id" : "v-140-dom-98",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 2721.0,
+    "width" : 780.0,
+    "height" : 617.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 141,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-141-dom-99",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 2721.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 142,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-142-dom-100",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 2721.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 143,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-143-dom-101",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 2721.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 144,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-144-dom-102",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 2721.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 145,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-145-dom-103",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 2773.0,
+    "width" : 780.0,
+    "height" : 565.0,
+    "rotate" : 0.0,
+    "name" : "card 140",
+    "zIndex" : 146,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-146-dom-104",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 2814.0,
+    "width" : 698.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 147,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-147-dom-105",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 3076.0,
+    "width" : 698.0,
+    "height" : 221.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 148,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-148-dom-106",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 3402.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Striped",
+    "zIndex" : 149,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Striped"
+    }
+  }, {
+    "id" : "v-149-dom-107",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 3447.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the striped prop to add zebra-stripes to the table.",
+    "zIndex" : 150,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the striped prop to add zebra-stripes to the table."
+    }
+  }, {
+    "id" : "v-150-dom-108",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 3507.0,
+    "width" : 780.0,
+    "height" : 356.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 151,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-151-dom-109",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 3507.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 152,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-152-dom-110",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 3507.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 153,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-153-dom-111",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 3507.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 154,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-154-dom-112",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 3507.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 155,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-155-dom-113",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 3559.0,
+    "width" : 780.0,
+    "height" : 304.0,
+    "rotate" : 0.0,
+    "name" : "card 150",
+    "zIndex" : 156,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-156-dom-114",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 3600.0,
+    "width" : 698.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 157,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-157-dom-115",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 3927.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Caption",
+    "zIndex" : 158,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Caption"
+    }
+  }, {
+    "id" : "v-158-dom-116",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 3972.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the Table.Caption component to add a caption to the table.",
+    "zIndex" : 159,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the Table.Caption component to add a caption to the table."
+    }
+  }, {
+    "id" : "v-159-dom-117",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 4032.0,
+    "width" : 780.0,
+    "height" : 372.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 160,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-160-dom-118",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 4032.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 161,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-161-dom-119",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 4032.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 162,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-162-dom-120",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 4032.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 163,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-163-dom-121",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 4032.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 164,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-164-dom-122",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 4084.0,
+    "width" : 780.0,
+    "height" : 320.0,
+    "rotate" : 0.0,
+    "name" : "card 159",
+    "zIndex" : 165,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-165-dom-123",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 4125.0,
+    "width" : 698.0,
+    "height" : 238.0,
+    "rotate" : 0.0,
+    "name" : "Product inventory and pricing information Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home",
+    "zIndex" : 166,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-166-dom-124",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 4468.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Caption Top",
+    "zIndex" : 167,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Caption Top"
+    }
+  }, {
+    "id" : "v-167-dom-125",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 4512.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the side prop on Table.Caption to position the caption at the top of the table.",
+    "zIndex" : 168,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the side prop on Table.Caption to position the caption at the top of the table."
+    }
+  }, {
+    "id" : "v-168-dom-126",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 4572.0,
+    "width" : 780.0,
+    "height" : 372.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 169,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-169-dom-127",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 4572.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 170,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-170-dom-128",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 4572.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 171,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-171-dom-129",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 4572.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 172,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-172-dom-130",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 4572.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 173,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-173-dom-131",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 4624.0,
+    "width" : 780.0,
+    "height" : 320.0,
+    "rotate" : 0.0,
+    "name" : "card 168",
+    "zIndex" : 174,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-174-dom-132",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 4665.0,
+    "width" : 698.0,
+    "height" : 238.0,
+    "rotate" : 0.0,
+    "name" : "Product inventory and pricing information Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home",
+    "zIndex" : 175,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-175-dom-133",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 5008.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Column Border",
+    "zIndex" : 176,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Column Border"
+    }
+  }, {
+    "id" : "v-176-dom-134",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 5053.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the showColumnBorder prop to add borders between columns.",
+    "zIndex" : 177,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the showColumnBorder prop to add borders between columns."
+    }
+  }, {
+    "id" : "v-177-dom-135",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 5113.0,
+    "width" : 780.0,
+    "height" : 356.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 178,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-178-dom-136",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 5113.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 179,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-179-dom-137",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 5113.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 180,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-180-dom-138",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 5113.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 181,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-181-dom-139",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 5113.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 182,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-182-dom-140",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 5165.0,
+    "width" : 780.0,
+    "height" : 304.0,
+    "rotate" : 0.0,
+    "name" : "card 177",
+    "zIndex" : 183,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-183-dom-141",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 5206.0,
+    "width" : 698.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 184,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-184-dom-142",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 5533.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Overflow",
+    "zIndex" : 185,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Overflow"
+    }
+  }, {
+    "id" : "v-185-dom-143",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 5578.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Render the Table.ScrollArea component to enable horizontal scrolling.",
+    "zIndex" : 186,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Render the Table.ScrollArea component to enable horizontal scrolling."
+    }
+  }, {
+    "id" : "v-186-dom-144",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 5638.0,
+    "width" : 780.0,
+    "height" : 357.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 187,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-187-dom-145",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 5638.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 188,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-188-dom-146",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 5638.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 189,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-189-dom-147",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 5638.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 190,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-190-dom-148",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 5638.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 191,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-191-dom-149",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 5690.0,
+    "width" : 780.0,
+    "height" : 305.0,
+    "rotate" : 0.0,
+    "name" : "card 186",
+    "zIndex" : 192,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-192-dom-150",
+    "type" : "card",
+    "left" : 365.0,
+    "top" : 5731.0,
+    "width" : 576.0,
+    "height" : 223.0,
+    "rotate" : 0.0,
+    "name" : "card 187",
+    "zIndex" : 193,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-193-dom-151",
+    "type" : "table",
+    "left" : 366.0,
+    "top" : 5732.0,
+    "width" : 575.0,
+    "height" : 221.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 194,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-194-dom-152",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 6059.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Sticky Header",
+    "zIndex" : 195,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sticky Header"
+    }
+  }, {
+    "id" : "v-195-dom-153",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 6104.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the stickyHeader prop to make the table header sticky.",
+    "zIndex" : 196,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the stickyHeader prop to make the table header sticky."
+    }
+  }, {
+    "id" : "v-196-dom-154",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 6164.0,
+    "width" : 780.0,
+    "height" : 294.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 197,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-197-dom-155",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 6164.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 198,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-198-dom-156",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 6164.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 199,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-199-dom-157",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 6164.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 200,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-200-dom-158",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 6164.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 201,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-201-dom-159",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 6216.0,
+    "width" : 780.0,
+    "height" : 242.0,
+    "rotate" : 0.0,
+    "name" : "card 196",
+    "zIndex" : 202,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-202-dom-160",
+    "type" : "card",
+    "left" : 365.0,
+    "top" : 6257.0,
+    "width" : 698.0,
+    "height" : 160.0,
+    "rotate" : 0.0,
+    "name" : "card 197",
+    "zIndex" : 203,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-203-dom-161",
+    "type" : "table",
+    "left" : 366.0,
+    "top" : 6258.0,
+    "width" : 696.0,
+    "height" : 159.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 204,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-204-dom-162",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 6522.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Sticky Column",
+    "zIndex" : 205,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sticky Column"
+    }
+  }, {
+    "id" : "v-205-dom-163",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 6567.0,
+    "width" : 780.0,
+    "height" : 56.0,
+    "rotate" : 0.0,
+    "name" : "Here's an example what uses data-sticky attributes to make table columns sticky during horizontal scrolling.",
+    "zIndex" : 206,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Here's an example what uses data-sticky attributes to make table columns sticky during horizontal scrolling."
+    }
+  }, {
+    "id" : "v-206-dom-164",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 6655.0,
+    "width" : 780.0,
+    "height" : 358.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 207,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-207-dom-165",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 6655.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 208,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-208-dom-166",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 6655.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 209,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-209-dom-167",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 6655.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 210,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-210-dom-168",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 6655.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 211,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-211-dom-169",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 6707.0,
+    "width" : 780.0,
+    "height" : 306.0,
+    "rotate" : 0.0,
+    "name" : "card 206",
+    "zIndex" : 212,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-212-dom-170",
+    "type" : "card",
+    "left" : 365.0,
+    "top" : 6748.0,
+    "width" : 672.0,
+    "height" : 224.0,
+    "rotate" : 0.0,
+    "name" : "card 207",
+    "zIndex" : 213,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-213-dom-171",
+    "type" : "table",
+    "left" : 366.0,
+    "top" : 6749.0,
+    "width" : 671.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 214,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-214-dom-172",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 7077.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Sticky Header and Column",
+    "zIndex" : 215,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sticky Header and Column"
+    }
+  }, {
+    "id" : "v-215-dom-173",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 7121.0,
+    "width" : 780.0,
+    "height" : 84.0,
+    "rotate" : 0.0,
+    "name" : "Combine stickyHeader with data-sticky attributes to create a table with both a sticky header and sticky columns. When us",
+    "zIndex" : 216,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Combine stickyHeader with data-sticky attributes to create a table with both a sticky header and sticky columns. When using both features together, ensure the header row has a higher z-index to keep sticky column headers visible."
+    }
+  }, {
+    "id" : "v-216-dom-174",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 7237.0,
+    "width" : 780.0,
+    "height" : 634.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 217,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-217-dom-175",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 7237.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 218,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-218-dom-176",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 7237.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 219,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-219-dom-177",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 7237.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 220,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-220-dom-178",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 7237.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 221,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-221-dom-179",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 7289.0,
+    "width" : 780.0,
+    "height" : 582.0,
+    "rotate" : 0.0,
+    "name" : "card 216",
+    "zIndex" : 222,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-222-dom-180",
+    "type" : "card",
+    "left" : 365.0,
+    "top" : 7330.0,
+    "width" : 672.0,
+    "height" : 500.0,
+    "rotate" : 0.0,
+    "name" : "card 217",
+    "zIndex" : 223,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-223-dom-181",
+    "type" : "table",
+    "left" : 366.0,
+    "top" : 7331.0,
+    "width" : 671.0,
+    "height" : 499.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Headphones | Electronics | 834.12 | Desk Chair | Furniture | 245.88 | Microwave | Home Applia",
+    "zIndex" : 224,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-224-dom-182",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 7935.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Highlight on Hover",
+    "zIndex" : 225,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Highlight on Hover"
+    }
+  }, {
+    "id" : "v-225-dom-183",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 7980.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the interactive prop to highlight rows on hover.",
+    "zIndex" : 226,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the interactive prop to highlight rows on hover."
+    }
+  }, {
+    "id" : "v-226-dom-184",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 8040.0,
+    "width" : 780.0,
+    "height" : 356.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 227,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-227-dom-185",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 8040.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 228,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-228-dom-186",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 8040.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 229,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-229-dom-187",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 8040.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 230,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-230-dom-188",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 8040.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 231,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-231-dom-189",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 8092.0,
+    "width" : 780.0,
+    "height" : 304.0,
+    "rotate" : 0.0,
+    "name" : "card 226",
+    "zIndex" : 232,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-232-dom-190",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 8133.0,
+    "width" : 698.0,
+    "height" : 222.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 233,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-233-dom-191",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 8460.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Pagination",
+    "zIndex" : 234,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Pagination"
+    }
+  }, {
+    "id" : "v-234-dom-192",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 8505.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Here's an example of how to compose a table with pagination.",
+    "zIndex" : 235,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Here's an example of how to compose a table with pagination."
+    }
+  }, {
+    "id" : "v-235-dom-193",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 8565.0,
+    "width" : 780.0,
+    "height" : 461.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 236,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-236-dom-194",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 8565.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 237,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-237-dom-195",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 8565.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 238,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-238-dom-196",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 8565.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 239,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-239-dom-197",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 8565.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 240,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-240-dom-198",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 8617.0,
+    "width" : 780.0,
+    "height" : 409.0,
+    "rotate" : 0.0,
+    "name" : "card 235",
+    "zIndex" : 241,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-241-dom-199",
+    "type" : "text",
+    "left" : 365.0,
+    "top" : 8658.0,
+    "width" : 698.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Products",
+    "zIndex" : 242,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 30.0,
+      "fontWeight" : 600,
+      "fontSize" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Products"
+    }
+  }, {
+    "id" : "v-242-dom-200",
+    "type" : "table",
+    "left" : 365.0,
+    "top" : 8708.0,
+    "width" : 698.0,
+    "height" : 221.0,
+    "rotate" : 0.0,
+    "name" : "Product | Category | Price Laptop | Electronics | 999.99 | Coffee Maker | Home Appliances | 49.99 | Desk Chair | Furnitu",
+    "zIndex" : 243,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-243-dom-209",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 9090.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Selection",
+    "zIndex" : 244,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Selection"
+    }
+  }, {
+    "id" : "v-244-dom-210",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 9135.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Here's an example of how to add row selection with checkboxes to your table.",
+    "zIndex" : 245,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Here's an example of how to add row selection with checkboxes to your table."
+    }
+  }, {
+    "id" : "v-245-dom-211",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 9195.0,
+    "width" : 780.0,
+    "height" : 404.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 246,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-246-dom-212",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 9195.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 247,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-247-dom-213",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 9195.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 248,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-248-dom-214",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 9195.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 249,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-249-dom-215",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 9195.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 250,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-250-dom-216",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 9247.0,
+    "width" : 780.0,
+    "height" : 352.0,
+    "rotate" : 0.0,
+    "name" : "card 245",
+    "zIndex" : 251,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-251-dom-217",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 9663.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Action Bar",
+    "zIndex" : 252,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Action Bar"
+    }
+  }, {
+    "id" : "v-252-dom-218",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 9708.0,
+    "width" : 780.0,
+    "height" : 56.0,
+    "rotate" : 0.0,
+    "name" : "Here's an example of how to compose a table with an action bar and checkboxes. This is useful for showing actions for se",
+    "zIndex" : 253,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Here's an example of how to compose a table with an action bar and checkboxes. This is useful for showing actions for selected table rows."
+    }
+  }, {
+    "id" : "v-253-dom-219",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 9796.0,
+    "width" : 780.0,
+    "height" : 404.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 254,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-254-dom-220",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 9796.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 255,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-255-dom-221",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 9796.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 256,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-256-dom-222",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 9796.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 257,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-257-dom-223",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 9796.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 258,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-258-dom-224",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 9848.0,
+    "width" : 780.0,
+    "height" : 352.0,
+    "rotate" : 0.0,
+    "name" : "card 253",
+    "zIndex" : 259,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-259-dom-225",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 10264.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Column Group",
+    "zIndex" : 260,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Column Group"
+    }
+  }, {
+    "id" : "v-260-dom-226",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 10308.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Use the Table.ColumnGroup component to distribute the column widths using the html colgroup element.",
+    "zIndex" : 261,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the Table.ColumnGroup component to distribute the column widths using the html colgroup element."
+    }
+  }, {
+    "id" : "v-261-dom-229",
+    "type" : "text",
+    "left" : 332.0,
+    "top" : 10352.0,
+    "width" : 73.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "warning",
+    "zIndex" : 262,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "color" : "rgb(250, 250, 250)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(24, 24, 27)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 12.0,
+      "lineHeight" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "warning"
+    }
+  }, {
+    "id" : "v-262-dom-230",
+    "type" : "icon",
+    "left" : 338.0,
+    "top" : 10356.0,
+    "width" : 12.0,
+    "height" : 12.0,
+    "rotate" : 0.0,
+    "name" : "icon 257",
+    "zIndex" : 263,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 30.0,
+      "color" : "rgb(250, 250, 250)",
+      "fontWeight" : 500,
+      "fontSize" : 12.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "icon" : "icon"
+    }
+  }, {
+    "id" : "v-263-dom-227",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 10360.0,
+    "width" : 780.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "card 258",
+    "zIndex" : 264,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(39, 39, 42)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-264-dom-228",
+    "type" : "text",
+    "left" : 352.0,
+    "top" : 10376.0,
+    "width" : 378.0,
+    "height" : 25.0,
+    "rotate" : 0.0,
+    "name" : "The only prop that works for this component is",
+    "zIndex" : 265,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 22.75,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The only prop that works for this component is"
+    }
+  }, {
+    "id" : "v-265-dom-231",
+    "type" : "text",
+    "left" : 657.0,
+    "top" : 10380.0,
+    "width" : 73.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "htmlWidth",
+    "zIndex" : 266,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 12.6,
+      "lineHeight" : 20.48
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "htmlWidth"
+    }
+  }, {
+    "id" : "v-266-dom-232",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 10433.0,
+    "width" : 780.0,
+    "height" : 355.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 267,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-267-dom-233",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 10433.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 268,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-268-dom-234",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 10433.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 269,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-269-dom-235",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 10433.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 270,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-270-dom-236",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 10433.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 271,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-271-dom-237",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 10485.0,
+    "width" : 780.0,
+    "height" : 303.0,
+    "rotate" : 0.0,
+    "name" : "card 266",
+    "zIndex" : 272,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-272-dom-238",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 10852.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Native Mode",
+    "zIndex" : 273,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Native Mode"
+    }
+  }, {
+    "id" : "v-273-dom-239",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 10897.0,
+    "width" : 780.0,
+    "height" : 56.0,
+    "rotate" : 0.0,
+    "name" : "Use the native prop to render table descendants using native HTML elements (<thead>, <tbody>, <tr>, <td>, <th>) instead ",
+    "zIndex" : 274,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Use the native prop to render table descendants using native HTML elements (<thead>, <tbody>, <tr>, <td>, <th>) instead of Chakra's styled components."
+    }
+  }, {
+    "id" : "v-274-dom-240",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 10973.0,
+    "width" : 736.0,
+    "height" : 56.0,
+    "rotate" : 0.0,
+    "name" : "This is a great way to improve performance for large tables by eliminating the runtime styling and React Context overhea",
+    "zIndex" : 275,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This is a great way to improve performance for large tables by eliminating the runtime styling and React Context overhead."
+    }
+  }, {
+    "id" : "v-275-dom-241",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 11050.0,
+    "width" : 780.0,
+    "height" : 356.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 276,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-276-dom-242",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 11050.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 277,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-277-dom-243",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 11050.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 278,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-278-dom-244",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 11050.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 279,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-279-dom-245",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 11050.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 280,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-280-dom-246",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 11102.0,
+    "width" : 780.0,
+    "height" : 304.0,
+    "rotate" : 0.0,
+    "name" : "card 275",
+    "zIndex" : 281,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-281-dom-247",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 11470.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "TanStack Table",
+    "zIndex" : 282,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "TanStack Table"
+    }
+  }, {
+    "id" : "v-282-dom-248",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 11515.0,
+    "width" : 780.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Chakra UI works seamlessly with TanStack Table for advanced table features.",
+    "zIndex" : 283,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Chakra UI works seamlessly with TanStack Table for advanced table features."
+    }
+  }, {
+    "id" : "v-283-dom-249",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 11575.0,
+    "width" : 780.0,
+    "height" : 355.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 284,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-284-dom-250",
+    "type" : "tabs",
+    "left" : 324.0,
+    "top" : 11575.0,
+    "width" : 780.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 285,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "Preview"
+      } ]
+    }
+  }, {
+    "id" : "v-285-dom-251",
+    "type" : "button",
+    "left" : 324.0,
+    "top" : 11575.0,
+    "width" : 76.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Preview",
+    "zIndex" : 286,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 500,
+      "textAlign" : "center",
+      "color" : "rgb(39, 39, 42)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(244, 244, 245)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Preview",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-286-dom-252",
+    "type" : "button",
+    "left" : 400.0,
+    "top" : 11575.0,
+    "width" : 60.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Code",
+    "zIndex" : 287,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Code",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-287-dom-253",
+    "type" : "button",
+    "left" : 984.0,
+    "top" : 11575.0,
+    "width" : 120.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Stackblitz",
+    "zIndex" : 288,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(39, 39, 42)",
+      "lineHeight" : 20.0,
+      "textAlign" : "center",
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stackblitz",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-288-dom-254",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 11627.0,
+    "width" : 780.0,
+    "height" : 303.0,
+    "rotate" : 0.0,
+    "name" : "card 283",
+    "zIndex" : 289,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-289-dom-255",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 11994.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Props",
+    "zIndex" : 290,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 29.12,
+      "fontWeight" : 600,
+      "fontSize" : 20.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Props"
+    }
+  }, {
+    "id" : "v-290-dom-256",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 12052.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Root",
+    "zIndex" : 291,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 28.8,
+      "fontWeight" : 600,
+      "fontSize" : 19.2
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Root"
+    }
+  }, {
+    "id" : "v-291-dom-257",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 12112.0,
+    "width" : 780.0,
+    "height" : 817.0,
+    "rotate" : 0.0,
+    "name" : "card 286",
+    "zIndex" : 292,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(9, 9, 11)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-292-dom-258",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 12962.0,
+    "width" : 780.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Explorer",
+    "zIndex" : 293,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 29.12,
+      "fontWeight" : 600,
+      "fontSize" : 20.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Explorer"
+    }
+  }, {
+    "id" : "v-293-dom-259",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 13008.0,
+    "width" : 780.0,
+    "height" : 56.0,
+    "rotate" : 0.0,
+    "name" : "Explore the Table component parts interactively. Click on parts in the sidebar to highlight them in the preview.",
+    "zIndex" : 294,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 28.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Explore the Table component parts interactively. Click on parts in the sidebar to highlight them in the preview."
+    }
+  }, {
+    "id" : "v-294-dom-260",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 13080.0,
+    "width" : 504.0,
+    "height" : 480.0,
+    "rotate" : 0.0,
+    "name" : "card 289",
+    "zIndex" : 295,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(250, 250, 250)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-295-dom-261",
+    "type" : "card",
+    "left" : 844.0,
+    "top" : 13080.0,
+    "width" : 260.0,
+    "height" : 480.0,
+    "rotate" : 0.0,
+    "name" : "card 290",
+    "zIndex" : 296,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-296-dom-262",
+    "type" : "text",
+    "left" : 865.0,
+    "top" : 13101.0,
+    "width" : 218.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Component Anatomy",
+    "zIndex" : 297,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 600,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Component Anatomy"
+    }
+  }, {
+    "id" : "v-297-dom-263",
+    "type" : "text",
+    "left" : 865.0,
+    "top" : 13129.0,
+    "width" : 218.0,
+    "height" : 42.0,
+    "rotate" : 0.0,
+    "name" : "Hover to highlight, click to select parts",
+    "zIndex" : 298,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(82, 82, 91)",
+      "lineHeight" : 21.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Hover to highlight, click to select parts"
+    }
+  }, {
+    "id" : "v-298-dom-264",
+    "type" : "text",
+    "left" : 886.0,
+    "top" : 13196.0,
+    "width" : 31.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "root",
+    "zIndex" : 299,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "root"
+    }
+  }, {
+    "id" : "v-299-dom-265",
+    "type" : "text",
+    "left" : 967.0,
+    "top" : 13196.0,
+    "width" : 49.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "header",
+    "zIndex" : 300,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "header"
+    }
+  }, {
+    "id" : "v-300-dom-266",
+    "type" : "text",
+    "left" : 886.0,
+    "top" : 13242.0,
+    "width" : 35.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "body",
+    "zIndex" : 301,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "body"
+    }
+  }, {
+    "id" : "v-301-dom-267",
+    "type" : "text",
+    "left" : 971.0,
+    "top" : 13242.0,
+    "width" : 29.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 302,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "row"
+    }
+  }, {
+    "id" : "v-302-dom-268",
+    "type" : "text",
+    "left" : 886.0,
+    "top" : 13288.0,
+    "width" : 100.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "columnHeader",
+    "zIndex" : 303,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "columnHeader"
+    }
+  }, {
+    "id" : "v-303-dom-269",
+    "type" : "text",
+    "left" : 886.0,
+    "top" : 13334.0,
+    "width" : 25.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "cell",
+    "zIndex" : 304,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "cell"
+    }
+  }, {
+    "id" : "v-304-dom-270",
+    "type" : "text",
+    "left" : 961.0,
+    "top" : 13334.0,
+    "width" : 43.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "footer",
+    "zIndex" : 305,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "footer"
+    }
+  }, {
+    "id" : "v-305-dom-271",
+    "type" : "text",
+    "left" : 886.0,
+    "top" : 13380.0,
+    "width" : 52.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "caption",
+    "zIndex" : 306,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "caption"
+    }
+  }, {
+    "id" : "v-306-dom-272",
+    "type" : "card",
+    "left" : 324.0,
+    "top" : 13576.0,
+    "width" : 780.0,
+    "height" : 190.0,
+    "rotate" : 0.0,
+    "name" : "card 301",
+    "zIndex" : 307,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-307-dom-274",
+    "type" : "text",
+    "left" : 361.0,
+    "top" : 13585.0,
+    "width" : 115.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "table .recipe.ts",
+    "zIndex" : 308,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "table .recipe.ts"
+    }
+  }, {
+    "id" : "v-308-dom-273",
+    "type" : "icon",
+    "left" : 341.0,
+    "top" : 13589.0,
+    "width" : 12.0,
+    "height" : 12.0,
+    "rotate" : 0.0,
+    "name" : "icon 303",
+    "zIndex" : 309,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "lineHeight" : 24.0,
+      "color" : "rgb(49, 120, 198)",
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "icon" : "icon"
+    }
+  }, {
+    "id" : "v-309-dom-275",
+    "type" : "codeBlock",
+    "left" : 325.0,
+    "top" : 13613.0,
+    "width" : 778.0,
+    "height" : 152.0,
+    "rotate" : 0.0,
+    "name" : "import { tableAnatomy } from \"@chakra-ui/react/anatomy\"; import { defineSlotRecipe } from \"@chakra-ui/react\"; export con",
+    "zIndex" : 310,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(212, 212, 212)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(30, 30, 30)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "import { tableAnatomy } from \"@chakra-ui/react/anatomy\";\nimport { defineSlotRecipe } from \"@chakra-ui/react\";\n\nexport const tableSlotRecipe = defineSlotRecipe({\nslots: tableAnatomy.keys()\n});",
+      "showHeader" : false,
+      "language" : "text"
+    }
+  }, {
+    "id" : "v-310-dom-276",
+    "type" : "text",
+    "left" : 324.0,
+    "top" : 13846.0,
+    "width" : 374.0,
+    "height" : 78.0,
+    "rotate" : 0.0,
+    "name" : "Previous Stat",
+    "zIndex" : 311,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 24.0,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Previous Stat"
+    }
+  }, {
+    "id" : "v-311-dom-277",
+    "type" : "text",
+    "left" : 730.0,
+    "top" : 13846.0,
+    "width" : 374.0,
+    "height" : 78.0,
+    "rotate" : 0.0,
+    "name" : "Next Tag",
+    "zIndex" : 312,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-85-sec-5-main",
+    "style" : {
+      "color" : "rgb(9, 9, 11)",
+      "lineHeight" : 24.0,
+      "fontWeight" : 400,
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Next Tag"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

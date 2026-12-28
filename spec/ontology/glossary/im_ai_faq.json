@@ -1,0 +1,10 @@
+{
+  "term": "im_ai_faq",
+  "version": "1.0.0",
+  "display_name": "IM AI FAQ 推荐回复知识库",
+  "definition": "维护推荐回复所用的 FAQ 问答条目集合，支持关键词/分类/启用与采用命中计数；AI 起草仅返回草稿文本，必须人工保存后生效",
+  "synonyms": ["推荐回复知识库", "FAQ", "FAQ 知识条目"],
+  "metric_refs": ["im.ai.faq.hit_count"],
+  "related_object_types": ["ImAiFaq"],
+  "owner": "d2-workbench-team"
+}

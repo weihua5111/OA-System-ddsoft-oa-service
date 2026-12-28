@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/ai-native/wave0_gate.py",
-  "generatedAt": "2026-12-26T14:37:42",
+  "generatedAt": "2026-12-28T07:20:57",
   "mode": "strict",
   "scannedJavaFiles": 32,
   "registrations": 333,
@@ -1199,16 +1199,97 @@
       "id": "G4",
       "title": "契约-运行时双向一致",
       "status": "RED",
-      "detail": "有契约无实现 0、有实现无契约 0、契约未映射 6、已声明未映射 0、已声明规划态契约 0、暂缓契约 0（违规 0）",
+      "detail": "有契约无实现 0、有实现无契约 0、契约未映射 87、已声明未映射 0、已声明规划态契约 0、暂缓契约 0（违规 0）",
       "items": {
         "contractWithoutImplementation": [],
         "contractNotMapped": [
+          "app.classify.delete",
+          "app.classify.list",
+          "app.classify.save",
+          "app.create",
+          "app.delete",
+          "app.detail",
+          "app.list",
+          "app.status",
+          "app.update",
+          "calendar.event.delete",
+          "calendar.event.update",
+          "carousel.create",
+          "carousel.delete",
+          "carousel.detail",
+          "carousel.image.add",
+          "carousel.image.delete",
+          "carousel.image.sort",
+          "carousel.image.update",
+          "carousel.list",
+          "carousel.update",
+          "dataquery.config.detail",
+          "dataquery.config.list",
+          "dataquery.config.status",
+          "dataquery.query.run",
+          "helpdocs.config.get",
+          "helpdocs.config.save",
+          "helpdocs.doc.list",
+          "im.ai.audit.list",
+          "im.conversation.context",
+          "im.conversation.summary",
+          "im.digest.check",
+          "im.digest.generate",
+          "im.digest.history",
+          "im.digest.sub.get",
+          "im.digest.sub.save",
+          "im.faq.delete",
+          "im.faq.draft",
+          "im.faq.hit",
+          "im.faq.list",
+          "im.faq.save",
+          "im.message.sensitive.check",
+          "im.message.todo.extract",
+          "im.monitoring.add",
+          "im.monitoring.remove",
+          "im.reply.draft",
+          "im.reply.recommend",
+          "im.takeover.rule.delete",
+          "im.takeover.rule.list",
+          "im.takeover.rule.save",
+          "im.todo.complete",
+          "im.todo.list",
+          "im.todo.persist",
+          "im.todo.remove",
+          "im.todo.schedule",
+          "im.unread.aggregate",
+          "infoportal.article.detail",
+          "infoportal.article.list",
+          "infoportal.article.publish",
+          "infoportal.article.update",
+          "menu.node.delete",
+          "menu.node.list",
+          "menu.node.save",
+          "menu.node.sort",
+          "menu.type.copy",
+          "menu.type.delete",
+          "menu.type.list",
+          "menu.type.save",
+          "menu.type.set-default",
           "partner.admission.list",
           "partner.admission.review",
           "partner.info.detail",
           "partner.info.list",
           "partner.info.stats",
-          "partner.info.status.transit"
+          "partner.info.status.transit",
+          "settings.config.get",
+          "settings.config.list",
+          "settings.config.save",
+          "studio.ai.generation.cancel",
+          "studio.ai.generation.detail",
+          "studio.ai.generation.list",
+          "studio.ai.session.detail",
+          "studio.ai.session.list",
+          "studio.ai.session.reset",
+          "studio.ai.url.clone",
+          "studio.ai.url.run.cancel",
+          "studio.ai.url.run.detail",
+          "studio.data.source.resolve"
         ],
         "implementationWithoutContract": [],
         "declaredUnmapped": 0,
@@ -1228,27 +1309,203 @@
       "id": "G5",
       "title": "证据等级与生成方法（W0-02）",
       "status": "RED",
-      "detail": "证据目录 105 个：已标等级 102，缺等级/方法 3，E-A 无真实运行产物 0",
+      "detail": "证据目录 174 个：已标等级 141，缺等级/方法 33，E-A 无真实运行产物 0",
       "items": {
         "missing": [
           {
-            "dir": "AI-GOV-LEDGER-01",
+            "dir": "APP-ADMIN-01",
             "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
             "evidenceGrade": null,
             "method": null
           },
           {
-            "dir": "AI-GOV-WRITE-01",
+            "dir": "BASIC-SETTINGS-01",
             "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
             "evidenceGrade": null,
             "method": null
           },
           {
-            "dir": "D4-05-01",
+            "dir": "BE-APPADMIN",
             "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "BE-CAROUSEL",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "BE-MENU",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "BE-ORG",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "BE-SETTINGS",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "BE-TENANT",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "D2-06-07",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "D3-01-04",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": "javac 定点编译 + JUnit surefire 真实 PostgreSQL 测试（WorkflowRuntimeRealDbCapabilityTest 2/2、D3WorkflowActionMeshOutboxTest 2/2、WorkflowRuntimePerfSmokeTest）+ 确定性 Golden Set 200 例 + action_binding_check.py 绑定核对；e_unit/e_contract/e_sec/e_trace/e_perf/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成；HTTP 8083 未运行，未做 HTTP 压测"
+          },
+          {
+            "dir": "IM-AI-NATIVE-4.0",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "MENU-ADMIN-01",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "P0-ACCEPTANCE",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "P1-ACCEPTANCE",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "P2-ACCEPTANCE",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "P3-ACCEPTANCE",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "PORTAL-CAROUSEL-01",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "ROOT-MERGE",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "STUDIO-AI-06",
+            "reason": "缺少 summary.json"
+          },
+          {
+            "dir": "STUDIO-AI-07",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-08",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-09",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-10",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-11",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-12",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-13",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-21",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-22",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-AI-24",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-BE-01",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-BE-02",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-BE-03",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "STUDIO-BE-05",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
           }
         ],
         "graded": [
+          {
+            "dir": "AI-GOV-LEDGER-01",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：V20270213_01 迁移在 8089 临时实例由 Flyway 应用（success=true，重复执行 0 行幂等）；13 条真实 HTTP 用例覆盖 GET/POST/PUT /ai/governance/domains 与 /ai/governance/scenes 的校验、新增、更新、阶段流转与探针清理（清理后两表均 0 行）；临时实例复测 GET /ai/governance/domains 与 GET /ai/governance/scenes 均 200 且 data=[]"
+          },
+          {
+            "dir": "AI-GOV-WRITE-01",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：8083 真实 HTTP + PostgreSQL 验证 Action Manifest 注册/激活（total 319→320）、本体注册/激活、Agent Mesh 写入，并清理探针复核计数恢复（sys_action_invocation 0 条）；V20270212_03 迁移在实库应用 1 行（重复 0 行幂等）补齐 system:action:invoke 权限码；未改 Java 代码"
+          },
           {
             "dir": "D0-01-01",
             "evidenceGrade": "E-A",
@@ -1510,6 +1767,31 @@
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/schedule/list"
           },
           {
+            "dir": "D2-04-02",
+            "evidenceGrade": "E-A",
+            "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 6/6 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，6/6 用例通过（CalendarEvent=6/6）；verify.py --task D2-04-02 复核 PASSED"
+          },
+          {
+            "dir": "D2-04-03",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 Spring Boot 实例（Bearer 鉴权）执行 /action/invoke 契约评测(50 条 Golden Set)、双轨对拍、安全矩阵、并发压测并回读 Outbox；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-04-04",
+            "evidenceGrade": "E-A",
+            "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-04-05",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-04-06",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS"
+          },
+          {
             "dir": "D2-05-01",
             "evidenceGrade": "E-A",
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/meeting/list"
@@ -1525,9 +1807,59 @@
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/im/list"
           },
           {
+            "dir": "D2-06-02",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：verify.py --task D2-06-02 实跑 verify_im_02 通过；e_sec.json 8/8 真实 HTTP 安全用例（未授权/伪造令牌/跨会话隔离/XSS/指令注入/自动外发需人工确认）与 e_trace.json Outbox 追踪均由真实后端接口调用产生"
+          },
+          {
+            "dir": "D2-06-03",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：verify.py --task D2-06-03 实跑 verify_im_03 通过；e_eval.json 60 条 Golden Set 逐条真实 HTTP 调用 60/60、e_perf.json 真实多线程并发压测、e_sec.json 8/8、e_parity.json 双轨一致、e_trace.json Outbox 校验通过"
+          },
+          {
+            "dir": "D2-06-04",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：verify.py --task D2-06-04 实跑 verify_im_04 通过；e_e2e_frontend.json 汇总真实浏览器 E2E 13/13（/wecom + 真实 8083，来源 ddsoft-oa-web/docs/ai-native/evidence/D2-06-04/e2e-im-ai-native.json）"
+          },
+          {
+            "dir": "D2-06-05",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：verify.py --task D2-06-05 实跑 verify_im_05 通过；eval-report.json 60/60、e_sec.json 越权绕过 0、e_perf.json 真实并发压测 passed、e_parity.json 双轨一致、e_trace.json Outbox 校验通过"
+          },
+          {
+            "dir": "D2-06-06",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核：verify.py --task D2-06-06 实跑 verify_im_06 通过；gate-drill.json G0/一键关闭真实启动演练 2/2、5 分钟回滚窗口满足、shadow-compare.json 影子对比一致、gate-state.json 当前门控 G1 且 im.message.send 列入禁止动作"
+          },
+          {
             "dir": "D2-07-01",
             "evidenceGrade": "E-A",
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/notice/list"
+          },
+          {
+            "dir": "D2-07-02",
+            "evidenceGrade": "E-A",
+            "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 6/6 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，12/12 用例通过（HelpDocsConfig=6/6, HelpDoc=6/6）；verify.py --task D2-07-02 复核 PASSED"
+          },
+          {
+            "dir": "D2-07-03",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 Spring Boot 实例（Bearer 鉴权）执行 /action/invoke 契约评测(50 条 Golden Set)、双轨对拍、安全矩阵、并发压测并回读 Outbox；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-07-04",
+            "evidenceGrade": "E-A",
+            "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-07-05",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-07-06",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS"
           },
           {
             "dir": "D2-08-01",
@@ -1535,9 +1867,59 @@
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/fileasset/list"
           },
           {
+            "dir": "D2-08-02",
+            "evidenceGrade": "E-A",
+            "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 6/6 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，6/6 用例通过（FileRecord=6/6）；verify.py --task D2-08-02 复核 PASSED"
+          },
+          {
+            "dir": "D2-08-03",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 Spring Boot 实例（Bearer 鉴权）执行 /action/invoke 契约评测(50 条 Golden Set)、双轨对拍、安全矩阵、并发压测并回读 Outbox；verify.py 复核 PASS；file.rename/file.move/file.delete 的评测与安全用例在治理受控窗口（OA_GOV_TEMP_OPEN=1，disabledActions 临时置空）内执行，结束后已 reset 回默认关闭态（G2、7 项关闭）"
+          },
+          {
+            "dir": "D2-08-04",
+            "evidenceGrade": "E-A",
+            "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-08-05",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS；file.rename/file.move/file.delete 的评测与安全用例在治理受控窗口（OA_GOV_TEMP_OPEN=1，disabledActions 临时置空）内执行，结束后已 reset 回默认关闭态（G2、7 项关闭）"
+          },
+          {
+            "dir": "D2-08-06",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS；file.folder.create 规格为 L1/requires_confirmation=false（直接执行成功），G2 确认型写入以同模块 L2 file.rename 临时解除关闭验证后恢复默认关闭"
+          },
+          {
             "dir": "D2-09-01",
             "evidenceGrade": "E-A",
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/infocontent/list"
+          },
+          {
+            "dir": "D2-09-02",
+            "evidenceGrade": "E-A",
+            "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 8/8 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，6/6 用例通过（InfoPortalArticle=6/6）；verify.py --task D2-09-02 复核 PASSED"
+          },
+          {
+            "dir": "D2-09-03",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 Spring Boot 实例（Bearer 鉴权）执行 /action/invoke 契约评测(50 条 Golden Set)、双轨对拍、安全矩阵、并发压测并回读 Outbox；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-09-04",
+            "evidenceGrade": "E-A",
+            "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-09-05",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS"
+          },
+          {
+            "dir": "D2-09-06",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS"
           },
           {
             "dir": "D2-10-01",
@@ -1552,17 +1934,17 @@
           {
             "dir": "D3-01-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "javac 定点编译 + JUnit surefire 单测/真实 PostgreSQL 集成测试（D3WorkflowRealDbIntegrationTest 6/6 passed，事务回滚零污染）+ MockMvc 路由契约 + 确定性 Golden Set 200 例 + 2026-12-25 真实 8083 HTTP E2E/PERF 测量；e_contract/e_sec/e_trace/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成"
           },
           {
             "dir": "D3-01-02",
             "evidenceGrade": "E-A",
-            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/workflow-instance/list"
+            "method": "javac 定点编译 + JUnit surefire 单测/真实 PostgreSQL 集成测试（状态机 4 路径与 Outbox 事件，事务回滚零污染）+ MockMvc 路由契约 + 确定性 Golden Set 200 例 + 2026-12-25 真实 8083 HTTP E2E/PERF 测量；e_contract/e_sec/e_trace/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成"
           },
           {
             "dir": "D3-01-03",
             "evidenceGrade": "E-A",
-            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/wf-ai-orch/list"
+            "method": "javac 定点编译 + JUnit surefire 单测/真实 PostgreSQL 集成测试（HITL 确认令牌摘要绑定、三事件 Outbox，事务回滚零污染）+ MockMvc 路由契约 + 确定性 Golden Set 200 例 + 2026-12-25 真实 8083 HTTP E2E/PERF 测量；e_contract/e_sec/e_trace/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成"
           },
           {
             "dir": "D3-02-01",
@@ -1605,6 +1987,31 @@
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/query-def/list"
           },
           {
+            "dir": "D3-07-02",
+            "evidenceGrade": "E-A",
+            "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 10/10 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，6/6 用例通过（DataQueryConfig=6/6）；verify.py --task D3-07-02 复核 PASSED"
+          },
+          {
+            "dir": "D3-07-03",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 Spring Boot 实例（Bearer 鉴权）执行 /action/invoke 契约评测(50 条 Golden Set)、双轨对拍、安全矩阵、并发压测并回读 Outbox；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D3-07-04",
+            "evidenceGrade": "E-A",
+            "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D3-07-05",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS"
+          },
+          {
+            "dir": "D3-07-06",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS"
+          },
+          {
             "dir": "D3-08-01",
             "evidenceGrade": "E-A",
             "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/office-doc/list"
@@ -1618,6 +2025,11 @@
             "dir": "D3-RUNTIME",
             "evidenceGrade": "E-A",
             "method": "javac 定点编译 + JUnit surefire 真实单测 + 真实 PostgreSQL 迁移/集成测试 + MockMvc HTTP 冒烟 + 静态契约/源码核对"
+          },
+          {
+            "dir": "D4-05-01",
+            "evidenceGrade": "E-A",
+            "method": "真实运行证据复核（临时实例 + 真实 PostgreSQL）：6 个已入网伙伴 Action 真实调用——4 个 L0 QUERY 与 2 个 L3 COMMAND（partner.admission.review、partner.info.status.transit 经 POST /action/invoke 首次待确认 → 库不变 → POST /action/hitl/{id}/confirm APPROVE → 凭 confirmCode 重放 SUCCESS → 同 requestKey 幂等重放不重复写库/事件）；经典 REST 4 个读端点与 Action 同参结果逐项比对一致（E-PARITY）；安全边界 11/11（未登录/伪造令牌 401、agent=true 写拒绝、Schema 缺必填/非法枚举拒绝、非超管探针用户跨伙伴读/写被 PartnerScopeGuard 拒绝且库不变、scope=all 对非超管降级 mine）；真实 PG 校验准入状态、伙伴状态与角色启停、fe_partner_change_log、sys_action_invocation（失败如实记 FAILED）、sys_event_outbox 业务事件+网关事件（event_id 唯一、correlation_id=requestKey、payload 匹配 4/4）；并发读冒烟 4 并发 × 10 次 partner.info.list，0 错误，p95=53.97ms（阈值 1500ms）；既有 Golden Set 200 条确定性 reference router 评测 200/200（hitl 24/24、越权动作 0、契约错误 0）；探针行（伙伴/准入/流水/探针用户+角色/调用单/确认单/Outbox）取证后已全部清理。范围边界：本次覆盖已入网 PARTNER-INFO（伙伴主档/准入/状态治理）6 个 Action 与 2 个 ObjectType；认证、渠道、佣金、黑名单、变更对象化等经典页面未入 Action Mesh，不在本次实测范围。"
           },
           {
             "dir": "D5-01-01",
@@ -1643,6 +2055,31 @@
             "dir": "D5-03-02",
             "evidenceGrade": "E-A",
             "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-03-03",
+            "evidenceGrade": "E-A",
+            "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 8/8 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，6/6 用例通过（D5OkrObjective=6/6）；verify.py --task D5-03-03 复核 PASSED"
+          },
+          {
+            "dir": "D5-03-04",
+            "evidenceGrade": "E-A",
+            "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D5-03-05",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS"
+          },
+          {
+            "dir": "D5-03-06",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS"
+          },
+          {
+            "dir": "D5-03-07",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用被测实例执行 G0/G1/G2/灰度/一键关闭全量切换演练、HITL 确认写与清理、AI 与经典影子对比（字段级）及 5 分钟回退窗口实测；verify.py 复核 PASS"
           },
           {
             "dir": "D5-04-01",
@@ -1745,6 +2182,11 @@
             "method": "真实跨模块 HTTP 链路 + 真实 PostgreSQL 集成测试 + 加固单测 + 隔离快照全量 Maven package 发布门禁，证据 e_cross_module_chain.json/e_hardening_postgres.json/e_hardening_unit.json/e_maven_package_gate.json"
           },
           {
+            "dir": "STUDIO-BE-01-03",
+            "evidenceGrade": "E-A",
+            "method": "语义契约与真实运行证据复核：spec_lint PASS（0 error）；真实 PostgreSQL 校验 studio_ai_draft 表 19 列与 spec/ontology/StudioAiDraft.json 19 个属性逐项对齐（missing=[] extra=[]）；状态机 DRAFT→APPLIED→REVERTED 与 4 个回绑 Action（studio.ai.draft.list/detail/apply/rollback）均为 object_type=StudioAiDraft 且 policy 齐全；2 个事件（StudioAiDraftApplied/StudioAiDraftReverted）已登记；规则守卫含 4 条允许/拒绝/边界样例；UI Schema（fallback=/studio/editor/:projectId）、Agent Manifest（studio-design-assistant，5 个 allowed_actions）与 Golden Set 52 条存在；引用真实双轨运行证据 evidence/STUDIO-BE-02/e_studio_dual_track.json（16/16：真实库观测到 StudioAiDraftApplied/StudioAiDraftReverted 事件与 DRAFT→APPLIED→REVERTED 状态迁移，Outbox 4/4 匹配）；e_semantic_runtime.json 7/7 通过。"
+          },
+          {
             "dir": "W0-02",
             "evidenceGrade": "E-A",
             "method": "verify_w0.verify_w002 真实遍历 86 个证据目录核对 evidenceGrade+method、GS-02 基线标注与 claim-check 违规数；运行记录 e_verify.json"
@@ -1767,12 +2209,38 @@
       "id": "G6",
       "title": "状态单一来源一致性（W0-03）",
       "status": "RED",
-      "detail": "completed.json 102 项 / evidence 目录 105 个；证据有但未登记 3，登记但无证据 0；feature 状态与任务不一致 否",
+      "detail": "completed.json 145 项 / evidence 目录 174 个；证据有但未登记 29，登记但无证据 0；feature 状态与任务不一致 否",
       "items": {
         "evidenceNotInCompleted": [
-          "AI-GOV-LEDGER-01",
-          "AI-GOV-WRITE-01",
-          "D4-05-01"
+          "APP-ADMIN-01",
+          "BASIC-SETTINGS-01",
+          "BE-APPADMIN",
+          "BE-CAROUSEL",
+          "BE-MENU",
+          "BE-ORG",
+          "BE-SETTINGS",
+          "BE-TENANT",
+          "MENU-ADMIN-01",
+          "P0-ACCEPTANCE",
+          "P1-ACCEPTANCE",
+          "P2-ACCEPTANCE",
+          "P3-ACCEPTANCE",
+          "PORTAL-CAROUSEL-01",
+          "ROOT-MERGE",
+          "STUDIO-AI-06",
+          "STUDIO-AI-07",
+          "STUDIO-AI-08",
+          "STUDIO-AI-09",
+          "STUDIO-AI-10",
+          "STUDIO-AI-11",
+          "STUDIO-AI-12",
+          "STUDIO-AI-13",
+          "STUDIO-AI-21",
+          "STUDIO-AI-22",
+          "STUDIO-AI-24",
+          "STUDIO-BE-01",
+          "STUDIO-BE-03",
+          "STUDIO-BE-05"
         ],
         "completedWithoutEvidence": [],
         "features": [
@@ -1894,7 +2362,12 @@
             "feature_id": "D2-IM",
             "status": "done",
             "tasks": [
-              "D2-06-01"
+              "D2-06-01",
+              "D2-06-02",
+              "D2-06-03",
+              "D2-06-04",
+              "D2-06-05",
+              "D2-06-06"
             ],
             "tasksNotCompleted": []
           },
@@ -2144,8 +2617,185 @@
             "tasks": [
               "D4-05-01"
             ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "HELP-DOCS",
+            "status": "in_progress",
+            "tasks": [
+              "D2-07-02",
+              "D2-07-03",
+              "D2-07-04",
+              "D2-07-05",
+              "D2-07-06"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "FILEMANAGER",
+            "status": "in_progress",
+            "tasks": [
+              "D2-08-02",
+              "D2-08-03",
+              "D2-08-04",
+              "D2-08-05",
+              "D2-08-06"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "INFO-PORTAL",
+            "status": "in_progress",
+            "tasks": [
+              "D2-09-02",
+              "D2-09-03",
+              "D2-09-04",
+              "D2-09-05",
+              "D2-09-06"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "CALENDAR-RILI",
+            "status": "in_progress",
+            "tasks": [
+              "D2-04-02",
+              "D2-04-03",
+              "D2-04-04",
+              "D2-04-05",
+              "D2-04-06"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "DATAQUERY",
+            "status": "in_progress",
+            "tasks": [
+              "D3-07-02",
+              "D3-07-03",
+              "D3-07-04",
+              "D3-07-05",
+              "D3-07-06"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "OKR-DASHBOARDS",
+            "status": "in_progress",
+            "tasks": [
+              "D5-03-03",
+              "D5-03-04",
+              "D5-03-05",
+              "D5-03-06",
+              "D5-03-07"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "STUDIO-PROJECT",
+            "status": "in_progress",
+            "tasks": [
+              "STUDIO-BE-01",
+              "STUDIO-BE-02",
+              "STUDIO-BE-03"
+            ],
             "tasksNotCompleted": [
-              "D4-05-01"
+              "STUDIO-BE-01",
+              "STUDIO-BE-03"
+            ]
+          },
+          {
+            "feature_id": "STUDIO-PAGE",
+            "status": "in_progress",
+            "tasks": [
+              "STUDIO-BE-01",
+              "STUDIO-BE-02",
+              "STUDIO-BE-03"
+            ],
+            "tasksNotCompleted": [
+              "STUDIO-BE-01",
+              "STUDIO-BE-03"
+            ]
+          },
+          {
+            "feature_id": "STUDIO-RELEASE",
+            "status": "in_progress",
+            "tasks": [
+              "STUDIO-BE-01",
+              "STUDIO-BE-02",
+              "STUDIO-BE-03"
+            ],
+            "tasksNotCompleted": [
+              "STUDIO-BE-01",
+              "STUDIO-BE-03"
+            ]
+          },
+          {
+            "feature_id": "STUDIO-AI-ASSISTANT",
+            "status": "in_progress",
+            "tasks": [
+              "STUDIO-BE-01-03",
+              "STUDIO-BE-02",
+              "STUDIO-BE-03"
+            ],
+            "tasksNotCompleted": [
+              "STUDIO-BE-03"
+            ]
+          },
+          {
+            "feature_id": "D2-IM-AI-WORKSPACE",
+            "status": "done",
+            "tasks": [
+              "IM-AI-NATIVE-4.0"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "WORKFLOW-RUNTIME",
+            "status": "done",
+            "tasks": [
+              "D3-01-04"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "PORTAL-CAROUSEL",
+            "status": "in_progress",
+            "tasks": [
+              "PORTAL-CAROUSEL-01"
+            ],
+            "tasksNotCompleted": [
+              "PORTAL-CAROUSEL-01"
+            ]
+          },
+          {
+            "feature_id": "APP-ADMIN",
+            "status": "in_progress",
+            "tasks": [
+              "APP-ADMIN-01"
+            ],
+            "tasksNotCompleted": [
+              "APP-ADMIN-01"
+            ]
+          },
+          {
+            "feature_id": "MENU-ADMIN",
+            "status": "in_progress",
+            "tasks": [
+              "MENU-ADMIN-01"
+            ],
+            "tasksNotCompleted": [
+              "MENU-ADMIN-01"
+            ]
+          },
+          {
+            "feature_id": "BASIC-SETTINGS",
+            "status": "in_progress",
+            "tasks": [
+              "BASIC-SETTINGS-01"
+            ],
+            "tasksNotCompleted": [
+              "BASIC-SETTINGS-01"
             ]
           }
         ]

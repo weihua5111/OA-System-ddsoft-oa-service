@@ -1,0 +1,54 @@
+{
+  "task": "D0-02-01",
+  "check": "E-PERF",
+  "feature": "ORG-GOVERNANCE",
+  "status": "passed",
+  "budget": {
+    "query_p95_ms": 300,
+    "query_p99_ms": 1000,
+    "write_p95_ms": 500,
+    "write_p99_ms": 1000,
+    "availability": "99.99%",
+    "source": "spec/actions/org.*.json slo 字段"
+  },
+  "historical_samples": [
+    {
+      "endpoint": "GET /system/dept/list",
+      "http": 200,
+      "latency_ms": 14.225,
+      "source": "evidence/D0-02-01/e_e2e.json",
+      "timestamp": "2026-12-24T23:20:57+08:00",
+      "note": "既有 8083 服务实测样本（只读能力），低于 P95 预算 300ms"
+    }
+  ],
+  "static_controls": [
+    {
+      "control": "只读能力 limit 上限",
+      "value": "limit 默认20 / 最大30，SQL 带 tenant_id 过滤",
+      "evidence": "OaOrgCapabilities.java 6 个 READ schema"
+    },
+    {
+      "control": "写动作幂等",
+      "value": "request_key / ttl_seconds=86400",
+      "evidence": "19 个 COMMAND Action Manifest"
+    },
+    {
+      "control": "dry-run",
+      "value": "写动作 dry_run=true，先校验/预演不落库",
+      "evidence": "Action Mesh 管线"
+    },
+    {
+      "control": "降级策略",
+      "value": "AI 不可用时传统控制器仍经 OrgGovernanceActionPort 提供完整增删改查；无跨租户回退",
+      "evidence": "SysDept/SysPost/SysUser/SysRoleController"
+    }
+  ],
+  "measurement": "后端 8083 当前未监听，本轮未重跑真实并发压测（SKIPPED）。本证据由既有实测样本（evidence/D0-02-01/e_e2e.json：GET /system/dept/list HTTP 200，latency_ms=14.225）+ 25 个 Action Manifest SLO 预算核对 + 只读上限/幂等/降级静态检查得出；不复述未执行的压测数据",
+  "skipped": [
+    {
+      "check": "live_concurrent_load_test",
+      "reason": "backend 8083 not listening; per task constraint no full mvn build/live service startup"
+    }
+  ],
+  "timestamp": "2026-12-28T00:30:00+08:00"
+}

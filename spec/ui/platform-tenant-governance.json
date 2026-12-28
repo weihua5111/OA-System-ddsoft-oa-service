@@ -3,20 +3,33 @@
   "version": "1.0.0",
   "featureId": "PLATFORM-TENANT-GOVERNANCE",
   "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "Tenant",
+    "metrics": [
+      "tenant.active_user_count",
+      "tenant.quota_utilization"
+    ],
+    "terms": [
+      "tenant_quota",
+      "tenant_package",
+      "tenant_context"
+    ]
+  },
   "fallback": {
-    "classicRoute": "/system/tenant",
-    "component": "src/views/system/tenant/index.vue"
+    "classicRoute": "/system/system/temp/migrate/tenant",
+    "component": "src/views/_common/system/system_temp_migrate/tenant/index.vue"
   },
   "components": [
     {
-      "type": "Table",
+      "type": "DataTable",
       "source": "platform.tenant.query",
       "columns": [
         "tenantId",
         "companyName",
         "packageId",
         "accountCount",
-        "status"
+        "status",
+        "expireTime"
       ]
     },
     {
@@ -35,14 +48,40 @@
         "platform.tenant.create",
         "platform.tenant.update",
         "platform.tenant.status",
+        "platform.tenant.switch",
+        "platform.package.save",
+        "platform.package.status",
+        "platform.package.sync",
+        "platform.quota.update"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "platform.tenant.create",
+        "platform.tenant.update",
+        "platform.tenant.status",
+        "platform.tenant.switch",
+        "platform.package.save",
+        "platform.package.status",
+        "platform.package.sync",
         "platform.quota.update"
       ]
     }
   ],
   "bindings": {
+    "query": "platform.tenant.query",
     "create": "platform.tenant.create",
     "edit": "platform.tenant.update",
     "changeStatus": "platform.tenant.status",
+    "switchTenant": "platform.tenant.switch",
+    "packageSave": "platform.package.save",
+    "packageStatus": "platform.package.status",
+    "packageSync": "platform.package.sync",
     "quota": "platform.quota.get",
     "quotaUpdate": "platform.quota.update"
   }

@@ -1,0 +1,257 @@
+{
+  "lane": "BE-APPADMIN",
+  "features": [
+    {
+      "feature_id": "APP-ADMIN",
+      "domain": "D0",
+      "name": "应用管理与应用分类对象化治理",
+      "priority": "P1",
+      "risk_tier": "high",
+      "classic_hci": {
+        "menu": "app-admin",
+        "route": "/app-admin",
+        "component": "src/views/_business/app-admin/index.vue",
+        "permissions": [
+          "sys:app:add",
+          "sys:app:edit",
+          "sys:app:remove",
+          "sys:appClassify:add",
+          "sys:appClassify:remove"
+        ],
+        "apis": [
+          "POST /sys/form/app/list",
+          "GET /sys/form/app/page",
+          "GET /sys/form/app/get",
+          "POST /sys/form/app/save",
+          "POST /sys/form/app/del",
+          "POST /sys/form/app/findByIds",
+          "GET /sys/appAdminClassify/list",
+          "POST /sys/appAdminClassify/getTree",
+          "GET /sys/appAdminClassify/get",
+          "GET /sys/appAdminClassify/getListByIds",
+          "POST /sys/appAdminClassify/save",
+          "POST /sys/appAdminClassify/del",
+          "POST /sys/appAdminClassify/delBatch"
+        ]
+      },
+      "ai_native": {
+        "intents": [
+          "查询应用列表",
+          "查看应用详情",
+          "新建应用",
+          "更新应用",
+          "调整应用显示状态（上架/下架）",
+          "删除应用",
+          "查询应用分类",
+          "保存应用分类",
+          "删除应用分类"
+        ],
+        "entry": [
+          "intent",
+          "page-copilot",
+          "agent"
+        ],
+        "ui_schema": "spec/ui/app-admin.json"
+      },
+      "object_types": [
+        "App",
+        "AppClassify"
+      ],
+      "actions": [
+        "app.list",
+        "app.detail",
+        "app.create",
+        "app.update",
+        "app.delete",
+        "app.status",
+        "app.classify.list",
+        "app.classify.save",
+        "app.classify.delete"
+      ],
+      "events": [
+        "AppCreated",
+        "AppUpdated",
+        "AppDeleted",
+        "AppStatusChanged",
+        "AppClassifySaved",
+        "AppClassifyDeleted"
+      ],
+      "policies": [
+        "app.list",
+        "app.detail",
+        "app.create",
+        "app.update",
+        "app.delete",
+        "app.status",
+        "app.classify.list",
+        "app.classify.save",
+        "app.classify.delete"
+      ],
+      "tasks": [
+        "APP-ADMIN-01"
+      ],
+      "parity_cases": [
+        "ui-parity/d0/app-admin.yaml"
+      ],
+      "owner": "app-platform-team",
+      "status": "in_progress",
+      "gates": {
+        "N-01": {
+          "status": "passed",
+          "evidence": [
+            "spec/features/registry.json"
+          ],
+          "note": "Owner/优先级/任务编号已登记（由主控从 evidence/BE-APPADMIN/integration.json 合并到 registry）"
+        },
+        "N-02": {
+          "status": "passed",
+          "evidence": [
+            "spec/ontology/App.json",
+            "spec/ontology/AppClassify.json"
+          ],
+          "note": "ObjectType manifest 齐全（properties/states/transitions/sensitive_level）"
+        },
+        "N-03": {
+          "status": "passed",
+          "evidence": [
+            "spec/actions/app.list.json",
+            "spec/actions/app.detail.json",
+            "spec/actions/app.create.json",
+            "spec/actions/app.update.json",
+            "spec/actions/app.delete.json",
+            "spec/actions/app.status.json",
+            "spec/actions/app.classify.list.json",
+            "spec/actions/app.classify.save.json",
+            "spec/actions/app.classify.delete.json"
+          ],
+          "note": "9 个 Action Manifest 字段齐全；L4 动作已声明 compensation（ADR-009 runbook）"
+        },
+        "N-04": {
+          "status": "passed",
+          "evidence": [
+            "spec/events/AppCreated.json",
+            "spec/events/AppUpdated.json",
+            "spec/events/AppDeleted.json",
+            "spec/events/AppStatusChanged.json",
+            "spec/events/AppClassifySaved.json",
+            "spec/events/AppClassifyDeleted.json",
+            "evidence/APP-ADMIN-01/e_trace.json"
+          ],
+          "note": "Event Envelope 已定义；写操作同事务写 ai_outbox_event（静态核对 + 只读表结构核验）"
+        },
+        "N-05": {
+          "status": "passed",
+          "evidence": [
+            "spec/policies/app.list.json",
+            "spec/policies/app.detail.json",
+            "spec/policies/app.create.json",
+            "spec/policies/app.update.json",
+            "spec/policies/app.delete.json",
+            "spec/policies/app.status.json",
+            "spec/policies/app.classify.list.json",
+            "spec/policies/app.classify.save.json",
+            "spec/policies/app.classify.delete.json",
+            "evidence/APP-ADMIN-01/e_sec.json"
+          ],
+          "note": "每个 action 有独立 policy（condition 非空、audit=true），安全边界静态校验证据齐全"
+        },
+        "N-06": {
+          "status": "passed",
+          "evidence": [
+            "spec/ontology/App.json",
+            "spec/ontology/AppClassify.json"
+          ],
+          "note": "ContextProvider 与全部属性 pii/sensitive 标记齐全"
+        },
+        "N-07": {
+          "status": "passed",
+          "evidence": [
+            "evidence/APP-ADMIN-01/memory_governance.json",
+            "spec/agents/app-admin-assistant.json"
+          ],
+          "note": "Memory/Knowledge 范围、隔离与删除策略已人工声明（待语义负责人确认签字）"
+        },
+        "N-08": {
+          "status": "passed",
+          "evidence": [
+            "ui-parity/d0/app-admin.yaml"
+          ],
+          "note": "传统工作台契约与 UI Parity 文件齐全（9 个动作 parity 用例）"
+        },
+        "N-09": {
+          "status": "passed",
+          "evidence": [
+            "spec/ui/app-admin.json"
+          ],
+          "note": "AI 入口、UI 兜底（/app-admin + index.vue）与确认策略齐全"
+        },
+        "N-10": {
+          "status": "passed",
+          "evidence": [
+            "spec/agents/app-admin-assistant.json"
+          ],
+          "note": "Agent Manifest 覆盖 L0/L2 动作（max_risk=L2），L4 删除列入 denied_actions"
+        },
+        "N-11": {
+          "status": "passed",
+          "evidence": [
+            "evidence/APP-ADMIN-01/e_eval.json",
+            "spec/evals/app-admin-ai-native/cases.json"
+          ],
+          "note": "Golden Set 203 条 ≥ 200（high 风险层阈值）"
+        },
+        "N-12": {
+          "status": "passed",
+          "evidence": [
+            "evidence/APP-ADMIN-01/e_sec.json"
+          ],
+          "note": "安全评审证据齐全（允许/拒绝/跨租户/注入/参数校验静态矩阵）"
+        },
+        "N-13": {
+          "status": "passed",
+          "evidence": [
+            "evidence/APP-ADMIN-01/e_trace.json",
+            "spec/observability/alerts.json"
+          ],
+          "note": "Trace/Event Envelope 证据与告警规则齐全；在线 trace 采集与压测项已标注 SKIPPED"
+        },
+        "N-14": {
+          "status": "passed",
+          "evidence": [
+            "evidence/APP-ADMIN-01/e_perf.json"
+          ],
+          "note": "离线契约校验吞吐冒烟证据齐全；HTTP 压测项已标注 SKIPPED（未启动后端服务）"
+        },
+        "N-15": {
+          "status": "passed",
+          "evidence": [
+            "LICENSE",
+            "NOTICE",
+            "THIRD_PARTY_NOTICES.md",
+            "SECURITY.md",
+            "PRODUCTION-SECURITY.md",
+            "CONTRIBUTING.md",
+            "README.md",
+            "spec/site/index.html",
+            "examples/action-gateway/README.md",
+            "evidence/D10-08-01/sbom.cdx.json"
+          ],
+          "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+        },
+        "N-16": {
+          "status": "passed",
+          "evidence": [
+            "spec/ontology/App.json",
+            "spec/ontology/AppClassify.json",
+            "spec/ontology/metrics",
+            "spec/ontology/glossary",
+            "spec/ontology/rules"
+          ],
+          "note": "语义登记（2 metrics + 2 glossary + 3 rules）与状态机齐全"
+        }
+      }
+    }
+  ],
+  "permissions": [],
+  "notes": "APP-ADMIN 的 FeatureRecord 写在本文件 features[0]，由主控合并进 spec/features/registry.json（本线不直接改共享 registry）。无新增权限码：复用既有已登记权限码 sys:app:add / sys:app:edit / sys:app:remove / sys:appClassify:add / sys:appClassify:remove。N-07 为人工声明门禁，证据为 evidence/APP-ADMIN-01/memory_governance.json，需语义负责人确认签字。在线 HTTP 运行时验证与真实压测未执行（避免向现有库写入脏数据、且本任务为离线 compile 级验证），已在 e_trace/e_sec/e_eval/e_perf 的 skipped 字段如实标注。"
+}

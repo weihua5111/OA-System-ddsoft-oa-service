@@ -1,0 +1,69 @@
+{
+  "rule": "carousel.image.sort.guard",
+  "version": "1.0.0",
+  "display_name": "轮播图片排序权限与非空校验",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "imageIds"
+  ],
+  "condition": "carousel.image.sort invoked",
+  "consequences": [
+    {
+      "require_permission": "carousel:manage"
+    },
+    {
+      "require_non_empty": "imageIds"
+    }
+  ],
+  "priority": 100,
+  "owner": "portal-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "carousel:manage"
+        ],
+        "imageIds": [
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "carousel:manage"
+        ],
+        "imageIds": []
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "imageIds": [
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退上一个规则版本并重跑 carousel 规则测试"
+  }
+}

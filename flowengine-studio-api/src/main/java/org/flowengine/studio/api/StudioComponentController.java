@@ -3,13 +3,16 @@ package org.flowengine.studio.api;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioComponentApplicationService;
 import org.flowengine.studio.application.StudioComponentSetApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioComponent;
 import org.flowengine.studio.domain.model.entity.StudioComponentSet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
@@ -30,6 +33,7 @@ public class StudioComponentController {
 
     private final StudioComponentApplicationService studioComponentService;
     private final StudioComponentSetApplicationService studioComponentSetService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     // ===================== 组件 =====================
 
@@ -47,15 +51,39 @@ public class StudioComponentController {
     /** 创建主组件（返回字符串 ID，避免前端 JSON Number 精度丢失） */
     @PostMapping
     public R<String> add(@RequestBody StudioComponent entity) {
-        Long id = studioComponentService.insert(entity);
-        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        // 20261227-chenweihua：创建组件统一委派 Action Gateway（studio.component.create）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        StudioRestActionSupport.putIfNotNull(args, "componentName", entity.getComponentName());
+        StudioRestActionSupport.putIfNotNull(args, "mainNodeId", entity.getMainNodeId());
+        StudioRestActionSupport.putIfNotNull(args, "description", entity.getDescription());
+        StudioRestActionSupport.putIfNotNull(args, "variantValues", entity.getVariantValues());
+        StudioRestActionSupport.putIfNotNull(args, "propDefs", entity.getPropDefs());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.component.create", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String componentId = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "componentId");
+        return R.ok("操作成功", componentId);
     }
 
     /** 更新组件定义 */
     @PutMapping
     public R<Void> edit(@RequestBody StudioComponent entity) {
-        studioComponentService.update(entity);
+        // 20261227-chenweihua：更新组件统一委派 Action Gateway（studio.component.update）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "componentId", StudioRestActionSupport.text(entity.getId()));
+        StudioRestActionSupport.putIfNotNull(args, "componentName", entity.getComponentName());
+        StudioRestActionSupport.putIfNotNull(args, "mainNodeId", entity.getMainNodeId());
+        StudioRestActionSupport.putIfNotNull(args, "description", entity.getDescription());
+        StudioRestActionSupport.putIfNotNull(args, "variantValues", entity.getVariantValues());
+        StudioRestActionSupport.putIfNotNull(args, "propDefs", entity.getPropDefs());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.component.update", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 
@@ -67,7 +95,13 @@ public class StudioComponentController {
             log.warn("[StudioComponent] 批量删除时ID列表为空: {}", ids);
             return R.fail("请选择要删除的组件");
         }
-        studioComponentService.deleteByIds(idList);
+        // 20261227-chenweihua：删除组件统一委派 Action Gateway（studio.component.delete）。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.component.delete",
+                Map.of("ids", StudioRestActionSupport.stringList(idList)),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 

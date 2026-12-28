@@ -1,0 +1,4470 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 5590.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-1-sec-1-nav",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 5289.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-2-dom-2",
+    "type" : "pageHeader",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 60.0,
+    "rotate" : 0.0,
+    "name" : "Playwright",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "color" : "rgb(28, 30, 33)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "Playwright"
+    }
+  }, {
+    "id" : "v-3-dom-3",
+    "type" : "pageHeader",
+    "left" : 16.0,
+    "top" : 8.0,
+    "width" : 1096.0,
+    "height" : 44.0,
+    "rotate" : 0.0,
+    "name" : "Playwright",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "Playwright"
+    }
+  }, {
+    "id" : "v-4-dom-13",
+    "type" : "button",
+    "left" : 1252.0,
+    "top" : 11.0,
+    "width" : 172.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "Search Ctrl K",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 26.4,
+      "fontWeight" : 400,
+      "fontSize" : 16.0,
+      "color" : "rgb(94, 106, 117)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Search Ctrl K"
+    }
+  }, {
+    "id" : "v-5-dom-5",
+    "type" : "text",
+    "left" : 158.0,
+    "top" : 13.0,
+    "width" : 62.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "Docs",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Docs"
+    }
+  }, {
+    "id" : "v-6-dom-6",
+    "type" : "text",
+    "left" : 220.0,
+    "top" : 13.0,
+    "width" : 60.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "MCP",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "MCP"
+    }
+  }, {
+    "id" : "v-7-dom-7",
+    "type" : "text",
+    "left" : 280.0,
+    "top" : 13.0,
+    "width" : 48.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "CLI",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "CLI"
+    }
+  }, {
+    "id" : "v-8-dom-8",
+    "type" : "text",
+    "left" : 328.0,
+    "top" : 13.0,
+    "width" : 50.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "API",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "API"
+    }
+  }, {
+    "id" : "v-9-dom-4",
+    "type" : "text",
+    "left" : 16.0,
+    "top" : 14.0,
+    "width" : 126.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Playwright",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Playwright"
+    }
+  }, {
+    "id" : "v-10-dom-10",
+    "type" : "text",
+    "left" : 1112.0,
+    "top" : 14.0,
+    "width" : 48.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "GitHub repository",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "GitHub repository"
+    }
+  }, {
+    "id" : "v-11-dom-12",
+    "type" : "button",
+    "left" : 1208.0,
+    "top" : 14.0,
+    "width" : 32.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Switch between dark and light mode (currently system mode)",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 13.33,
+      "fontWeight" : 400,
+      "textAlign" : "center",
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Switch between dark and light mode (currently system mode)"
+    }
+  }, {
+    "id" : "v-12-dom-11",
+    "type" : "text",
+    "left" : 1160.0,
+    "top" : 17.0,
+    "width" : 48.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "Discord server",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Discord server"
+    }
+  }, {
+    "id" : "v-13-dom-9",
+    "type" : "button",
+    "left" : 390.0,
+    "top" : 20.0,
+    "width" : 75.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Node.js",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Node.js"
+    }
+  }, {
+    "id" : "v-14-dom-15",
+    "type" : "menu",
+    "left" : 0.0,
+    "top" : 60.0,
+    "width" : 300.0,
+    "height" : 840.0,
+    "rotate" : 0.0,
+    "name" : "Getting StartedInstallationWriting testsGenerating testsRunn",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-15-dom-16",
+    "type" : "menu",
+    "left" : 8.0,
+    "top" : 68.0,
+    "width" : 282.0,
+    "height" : 832.0,
+    "rotate" : 0.0,
+    "name" : "Getting StartedInstallationWriting testsGenerating testsRunn",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-16-dom-17",
+    "type" : "menu",
+    "left" : 8.0,
+    "top" : 68.0,
+    "width" : 282.0,
+    "height" : 284.0,
+    "rotate" : 0.0,
+    "name" : "Getting Started",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-17-dom-18",
+    "type" : "button",
+    "left" : 8.0,
+    "top" : 68.0,
+    "width" : 282.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Getting Started",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Getting Started"
+    }
+  }, {
+    "id" : "v-18-dom-43",
+    "type" : "breadcrumb",
+    "left" : 316.0,
+    "top" : 76.0,
+    "width" : 823.0,
+    "height" : 31.0,
+    "rotate" : 0.0,
+    "name" : "Getting StartedInstallation",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ "Getting StartedInstallation" ]
+    }
+  }, {
+    "id" : "v-19-dom-44",
+    "type" : "text",
+    "left" : 378.0,
+    "top" : 76.0,
+    "width" : 114.0,
+    "height" : 31.0,
+    "rotate" : 0.0,
+    "name" : "Getting Started",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(28, 30, 33)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Getting Started"
+    }
+  }, {
+    "id" : "v-20-dom-45",
+    "type" : "text",
+    "left" : 516.0,
+    "top" : 76.0,
+    "width" : 88.0,
+    "height" : 31.0,
+    "rotate" : 0.0,
+    "name" : "Installation",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "lineHeight" : 21.12,
+      "fontSize" : 12.8,
+      "color" : "rgb(26, 126, 31)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgba(0, 0, 0, 0.05)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Installation"
+    }
+  }, {
+    "id" : "v-21-dom-19",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 104.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Installation",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgba(0, 0, 0, 0.05)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontWeight" : 500,
+      "fontSize" : 16.0,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Installation"
+    }
+  }, {
+    "id" : "v-22-dom-20",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 140.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Writing tests",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Writing tests"
+    }
+  }, {
+    "id" : "v-23-dom-21",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 176.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Generating tests",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Generating tests"
+    }
+  }, {
+    "id" : "v-24-dom-22",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 212.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Running and debugging tests",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Running and debugging tests"
+    }
+  }, {
+    "id" : "v-25-dom-23",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 248.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Trace viewer",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Trace viewer"
+    }
+  }, {
+    "id" : "v-26-dom-24",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 284.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Setting up CI",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Setting up CI"
+    }
+  }, {
+    "id" : "v-27-dom-25",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 320.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "VS Code",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "VS Code"
+    }
+  }, {
+    "id" : "v-28-dom-26",
+    "type" : "text",
+    "left" : 8.0,
+    "top" : 356.0,
+    "width" : 282.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Release notes",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Release notes"
+    }
+  }, {
+    "id" : "v-29-dom-27",
+    "type" : "text",
+    "left" : 8.0,
+    "top" : 392.0,
+    "width" : 282.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Canary releases",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Canary releases"
+    }
+  }, {
+    "id" : "v-30-dom-28",
+    "type" : "menu",
+    "left" : 8.0,
+    "top" : 428.0,
+    "width" : 282.0,
+    "height" : 472.0,
+    "rotate" : 0.0,
+    "name" : "Playwright Test",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 500,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-31-dom-29",
+    "type" : "button",
+    "left" : 8.0,
+    "top" : 428.0,
+    "width" : 282.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Playwright Test",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Playwright Test"
+    }
+  }, {
+    "id" : "v-32-dom-30",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 464.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Agents",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Agents"
+    }
+  }, {
+    "id" : "v-33-dom-31",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 500.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Annotations",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Annotations"
+    }
+  }, {
+    "id" : "v-34-dom-32",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 536.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Command line",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Command line"
+    }
+  }, {
+    "id" : "v-35-dom-33",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 572.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Configuration",
+    "zIndex" : 36,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Configuration"
+    }
+  }, {
+    "id" : "v-36-dom-34",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 608.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Configuration (use)",
+    "zIndex" : 37,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Configuration (use)"
+    }
+  }, {
+    "id" : "v-37-dom-35",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 644.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Emulation",
+    "zIndex" : 38,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Emulation"
+    }
+  }, {
+    "id" : "v-38-dom-36",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 680.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Fixtures",
+    "zIndex" : 39,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Fixtures"
+    }
+  }, {
+    "id" : "v-39-dom-37",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 716.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Global setup and teardown",
+    "zIndex" : 40,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Global setup and teardown"
+    }
+  }, {
+    "id" : "v-40-dom-38",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 752.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Parallelism",
+    "zIndex" : 41,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Parallelism"
+    }
+  }, {
+    "id" : "v-41-dom-39",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 788.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Parameterize tests",
+    "zIndex" : 42,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Parameterize tests"
+    }
+  }, {
+    "id" : "v-42-dom-40",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 824.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Projects",
+    "zIndex" : 43,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Projects"
+    }
+  }, {
+    "id" : "v-43-dom-41",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 860.0,
+    "width" : 270.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Reporters",
+    "zIndex" : 44,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 500,
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "color" : "rgb(96, 103, 112)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Reporters"
+    }
+  }, {
+    "id" : "v-44-dom-42",
+    "type" : "text",
+    "left" : 20.0,
+    "top" : 896.0,
+    "width" : 270.0,
+    "height" : 4.0,
+    "rotate" : 0.0,
+    "name" : "Retries",
+    "zIndex" : 45,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 20.0,
+      "color" : "rgb(96, 103, 112)",
+      "fontWeight" : 500
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Retries"
+    }
+  }, {
+    "id" : "v-45-dom-137",
+    "type" : "pagination",
+    "left" : 316.0,
+    "top" : 5213.0,
+    "width" : 823.0,
+    "height" : 76.0,
+    "rotate" : 0.0,
+    "name" : "pagination 44",
+    "zIndex" : 46,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-46-dom-138",
+    "type" : "text",
+    "left" : 736.0,
+    "top" : 5213.0,
+    "width" : 404.0,
+    "height" : 76.0,
+    "rotate" : 0.0,
+    "name" : "Next Writing tests",
+    "zIndex" : 47,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "textAlign" : "right",
+      "color" : "rgb(26, 126, 31)",
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Next Writing tests"
+    }
+  }, {
+    "id" : "v-47-sec-2-aside",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 300.0,
+    "height" : 1200.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 48,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-48-dom-14",
+    "type" : "menu",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 300.0,
+    "height" : 1200.0,
+    "rotate" : 0.0,
+    "name" : "Getting StartedInstallationWriting testsGenerating testsRunn",
+    "zIndex" : 49,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-47-sec-2-aside",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-49-sec-3-content",
+    "type" : "flex",
+    "left" : 1439.0,
+    "top" : 16.0,
+    "width" : 1.0,
+    "height" : 95.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 50,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-50-dom-1",
+    "type" : "text",
+    "left" : 1439.0,
+    "top" : 16.0,
+    "width" : 1.0,
+    "height" : 95.0,
+    "rotate" : 0.0,
+    "name" : "Skip to main content",
+    "zIndex" : 51,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-49-sec-3-content",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 26.4,
+      "fontWeight" : 400,
+      "fontSize" : 16.0,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Skip to main content"
+    }
+  }, {
+    "id" : "v-51-sec-4-main",
+    "type" : "flex",
+    "left" : 1171.0,
+    "top" : 76.0,
+    "width" : 253.0,
+    "height" : 365.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 52,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-52-dom-139",
+    "type" : "menu",
+    "left" : 1171.0,
+    "top" : 76.0,
+    "width" : 253.0,
+    "height" : 365.0,
+    "rotate" : 0.0,
+    "name" : "Introduction",
+    "zIndex" : 53,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-53-dom-140",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 92.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Introduction",
+    "zIndex" : 54,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Introduction"
+    }
+  }, {
+    "id" : "v-54-dom-141",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 121.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Installing Playwright",
+    "zIndex" : 55,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Installing Playwright"
+    }
+  }, {
+    "id" : "v-55-dom-142",
+    "type" : "text",
+    "left" : 1204.0,
+    "top" : 150.0,
+    "width" : 204.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Using npm, yarn or pnpm",
+    "zIndex" : 56,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Using npm, yarn or pnpm"
+    }
+  }, {
+    "id" : "v-56-dom-143",
+    "type" : "text",
+    "left" : 1204.0,
+    "top" : 179.0,
+    "width" : 204.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Using the VS Code Extension",
+    "zIndex" : 57,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Using the VS Code Extension"
+    }
+  }, {
+    "id" : "v-57-dom-144",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 208.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "What's Installed",
+    "zIndex" : 58,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "What's Installed"
+    }
+  }, {
+    "id" : "v-58-dom-145",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 238.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Running the Example Test",
+    "zIndex" : 59,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Running the Example Test"
+    }
+  }, {
+    "id" : "v-59-dom-146",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 267.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "HTML Test Reports",
+    "zIndex" : 60,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "HTML Test Reports"
+    }
+  }, {
+    "id" : "v-60-dom-147",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 296.0,
+    "width" : 228.0,
+    "height" : 42.0,
+    "rotate" : 0.0,
+    "name" : "Running the Example Test in UI Mode",
+    "zIndex" : 61,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Running the Example Test in UI Mode"
+    }
+  }, {
+    "id" : "v-61-dom-148",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 346.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "Updating Playwright",
+    "zIndex" : 62,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Updating Playwright"
+    }
+  }, {
+    "id" : "v-62-dom-149",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 375.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "System requirements",
+    "zIndex" : 63,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "System requirements"
+    }
+  }, {
+    "id" : "v-63-dom-150",
+    "type" : "text",
+    "left" : 1188.0,
+    "top" : 404.0,
+    "width" : 228.0,
+    "height" : 21.0,
+    "rotate" : 0.0,
+    "name" : "What's next",
+    "zIndex" : 64,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-51-sec-4-main",
+    "style" : {
+      "fontSize" : 12.8,
+      "lineHeight" : 21.12,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "What's next"
+    }
+  }, {
+    "id" : "v-64-sec-5-header",
+    "type" : "flex",
+    "left" : 316.0,
+    "top" : 120.0,
+    "width" : 823.0,
+    "height" : 60.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 65,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-65-dom-47",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 120.0,
+    "width" : 823.0,
+    "height" : 60.0,
+    "rotate" : 0.0,
+    "name" : "Installation",
+    "zIndex" : 66,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-64-sec-5-header",
+    "style" : {
+      "lineHeight" : 60.0,
+      "fontSize" : 48.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Installation"
+    }
+  }, {
+    "id" : "v-66-dom-46",
+    "type" : "pageHeader",
+    "left" : 316.0,
+    "top" : 120.0,
+    "width" : 823.0,
+    "height" : 60.0,
+    "rotate" : 0.0,
+    "name" : "Installation",
+    "zIndex" : 67,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-64-sec-5-header",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "Installation"
+    }
+  }, {
+    "id" : "v-67-sec-6-article",
+    "type" : "flex",
+    "left" : 316.0,
+    "top" : 205.0,
+    "width" : 823.0,
+    "height" : 4957.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 68,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-68-dom-48",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 205.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Introduction​",
+    "zIndex" : 69,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Introduction​"
+    }
+  }, {
+    "id" : "v-69-dom-49",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 265.0,
+    "width" : 823.0,
+    "height" : 106.0,
+    "rotate" : 0.0,
+    "name" : "Playwright Test is an end-to-end test framework for modern web apps. It bundles test runner, assertions, isolation, para",
+    "zIndex" : 70,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Playwright Test is an end-to-end test framework for modern web apps. It bundles test runner, assertions, isolation, parallelization and rich tooling. Playwright supports Chromium, WebKit and Firefox on Windows, Linux and macOS, locally or in CI, headless or headed, with native mobile emulation for Chrome (Android) and Mobile Safari."
+    }
+  }, {
+    "id" : "v-70-dom-50",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 394.0,
+    "width" : 108.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "You will learn",
+    "zIndex" : 71,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "You will learn"
+    }
+  }, {
+    "id" : "v-71-dom-51",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 440.0,
+    "width" : 191.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "How to install Playwright",
+    "zIndex" : 72,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "How to install Playwright"
+    }
+  }, {
+    "id" : "v-72-dom-52",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 470.0,
+    "width" : 121.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "What's installed",
+    "zIndex" : 73,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "What's installed"
+    }
+  }, {
+    "id" : "v-73-dom-53",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 501.0,
+    "width" : 218.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "How to run the example test",
+    "zIndex" : 74,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "How to run the example test"
+    }
+  }, {
+    "id" : "v-74-dom-54",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 531.0,
+    "width" : 265.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "How to open the HTML test report",
+    "zIndex" : 75,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "How to open the HTML test report"
+    }
+  }, {
+    "id" : "v-75-dom-55",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 595.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Installing Playwright​",
+    "zIndex" : 76,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Installing Playwright​"
+    }
+  }, {
+    "id" : "v-76-dom-56",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 655.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Get started by installing Playwright using one of the following methods.",
+    "zIndex" : 77,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Get started by installing Playwright using one of the following methods."
+    }
+  }, {
+    "id" : "v-77-dom-57",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 711.0,
+    "width" : 823.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Using npm, yarn or pnpm​",
+    "zIndex" : 78,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 30.0,
+      "fontSize" : 24.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Using npm, yarn or pnpm​"
+    }
+  }, {
+    "id" : "v-78-dom-58",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 761.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "The command below either initializes a new project or adds Playwright to an existing one.",
+    "zIndex" : 79,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The command below either initializes a new project or adds Playwright to an existing one."
+    }
+  }, {
+    "id" : "v-79-dom-59",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 807.0,
+    "width" : 823.0,
+    "height" : 131.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 80,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-80-dom-60",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 807.0,
+    "width" : 823.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 81,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(82, 88, 96)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-81-dom-61",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 807.0,
+    "width" : 69.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 82,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "npm"
+    }
+  }, {
+    "id" : "v-82-dom-62",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 807.0,
+    "width" : 68.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "yarn",
+    "zIndex" : 83,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "yarn"
+    }
+  }, {
+    "id" : "v-83-dom-63",
+    "type" : "text",
+    "left" : 452.0,
+    "top" : 807.0,
+    "width" : 79.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "pnpm",
+    "zIndex" : 84,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pnpm"
+    }
+  }, {
+    "id" : "v-84-dom-64",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 885.0,
+    "width" : 823.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "npm init playwright@latest",
+    "zIndex" : 85,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "npm init playwright@latest",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-85-dom-65",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 959.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "When prompted, choose / confirm:",
+    "zIndex" : 86,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "When prompted, choose / confirm:"
+    }
+  }, {
+    "id" : "v-86-dom-66",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 1005.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "TypeScript or JavaScript (default: TypeScript)",
+    "zIndex" : 87,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "TypeScript or JavaScript (default: TypeScript)"
+    }
+  }, {
+    "id" : "v-87-dom-67",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 1036.0,
+    "width" : 791.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "Tests folder name (default: tests, or e2e if tests already exists)",
+    "zIndex" : 88,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Tests folder name (default: tests, or e2e if tests already exists)"
+    }
+  }, {
+    "id" : "v-88-dom-68",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 1067.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Add a GitHub Actions workflow (recommended for CI)",
+    "zIndex" : 89,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Add a GitHub Actions workflow (recommended for CI)"
+    }
+  }, {
+    "id" : "v-89-dom-69",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 1097.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Install Playwright browsers (default: yes)",
+    "zIndex" : 90,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Install Playwright browsers (default: yes)"
+    }
+  }, {
+    "id" : "v-90-dom-70",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1144.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "You can re-run the command later; it does not overwrite existing tests.",
+    "zIndex" : 91,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "You can re-run the command later; it does not overwrite existing tests."
+    }
+  }, {
+    "id" : "v-91-dom-71",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1200.0,
+    "width" : 823.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Using the VS Code Extension​",
+    "zIndex" : 92,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 30.0,
+      "fontSize" : 24.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Using the VS Code Extension​"
+    }
+  }, {
+    "id" : "v-92-dom-72",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1250.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "You can also create and run tests with the VS Code Extension.",
+    "zIndex" : 93,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "You can also create and run tests with the VS Code Extension."
+    }
+  }, {
+    "id" : "v-93-dom-73",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1316.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "What's Installed​",
+    "zIndex" : 94,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "What's Installed​"
+    }
+  }, {
+    "id" : "v-94-dom-74",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1376.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Playwright downloads required browser binaries and creates the scaffold below.",
+    "zIndex" : 95,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Playwright downloads required browser binaries and creates the scaffold below."
+    }
+  }, {
+    "id" : "v-95-dom-75",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 1423.0,
+    "width" : 823.0,
+    "height" : 142.0,
+    "rotate" : 0.0,
+    "name" : "playwright.config.ts # Test configuration package.json package-lock.json # Or yarn.lock / pnpm-lock.yaml tests/ example.",
+    "zIndex" : 96,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "playwright.config.ts # Test configuration\n\npackage.json\n\npackage-lock.json # Or yarn.lock / pnpm-lock.yaml\n\ntests/\n\nexample.spec.ts # Minimal example test",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-96-dom-76",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1585.0,
+    "width" : 823.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "The playwright.config centralizes configuration: target browsers, timeouts, retries, projects, reporters and more. In ex",
+    "zIndex" : 97,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The playwright.config centralizes configuration: target browsers, timeouts, retries, projects, reporters and more. In existing projects dependencies are added to your current package.json."
+    }
+  }, {
+    "id" : "v-97-dom-77",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1659.0,
+    "width" : 823.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "tests/ contains a minimal starter test.",
+    "zIndex" : 98,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(28, 30, 33)",
+      "fontWeight" : 400
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "tests/ contains a minimal starter test."
+    }
+  }, {
+    "id" : "v-98-dom-78",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1726.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Running the Example Test​",
+    "zIndex" : 99,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Running the Example Test​"
+    }
+  }, {
+    "id" : "v-99-dom-79",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1786.0,
+    "width" : 823.0,
+    "height" : 53.0,
+    "rotate" : 0.0,
+    "name" : "By default tests run headless in parallel across Chromium, Firefox and WebKit (configurable in playwright.config). Outpu",
+    "zIndex" : 100,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "By default tests run headless in parallel across Chromium, Firefox and WebKit (configurable in playwright.config). Output and aggregated results display in the terminal."
+    }
+  }, {
+    "id" : "v-100-dom-80",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 1859.0,
+    "width" : 823.0,
+    "height" : 131.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 101,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-101-dom-81",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 1859.0,
+    "width" : 823.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 102,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(82, 88, 96)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-102-dom-82",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 1859.0,
+    "width" : 69.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 103,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "npm"
+    }
+  }, {
+    "id" : "v-103-dom-83",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 1859.0,
+    "width" : 68.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "yarn",
+    "zIndex" : 104,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "yarn"
+    }
+  }, {
+    "id" : "v-104-dom-84",
+    "type" : "text",
+    "left" : 452.0,
+    "top" : 1859.0,
+    "width" : 79.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "pnpm",
+    "zIndex" : 105,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pnpm"
+    }
+  }, {
+    "id" : "v-105-dom-85",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 1936.0,
+    "width" : 823.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "npx playwright test",
+    "zIndex" : 106,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "npx playwright test",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-106-dom-86",
+    "type" : "image",
+    "left" : 316.0,
+    "top" : 2010.0,
+    "width" : 823.0,
+    "height" : 314.0,
+    "rotate" : 0.0,
+    "name" : "tests running in command line",
+    "zIndex" : 107,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "fit" : "cover",
+      "alt" : "tests running in command line"
+    }
+  }, {
+    "id" : "v-107-dom-87",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 2351.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Tips:",
+    "zIndex" : 108,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Tips:"
+    }
+  }, {
+    "id" : "v-108-dom-88",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 2398.0,
+    "width" : 791.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "See the browser window: add --headed.",
+    "zIndex" : 109,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "See the browser window: add --headed."
+    }
+  }, {
+    "id" : "v-109-dom-89",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 2429.0,
+    "width" : 791.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "Run a single project/browser: --project=chromium.",
+    "zIndex" : 110,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Run a single project/browser: --project=chromium."
+    }
+  }, {
+    "id" : "v-110-dom-90",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 2460.0,
+    "width" : 791.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "Run one file: npx playwright test tests/example.spec.ts.",
+    "zIndex" : 111,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Run one file: npx playwright test tests/example.spec.ts."
+    }
+  }, {
+    "id" : "v-111-dom-91",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 2491.0,
+    "width" : 791.0,
+    "height" : 27.0,
+    "rotate" : 0.0,
+    "name" : "Open testing UI: --ui.",
+    "zIndex" : 112,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Open testing UI: --ui."
+    }
+  }, {
+    "id" : "v-112-dom-92",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 2539.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "See Running Tests for details on filtering, headed mode, sharding and retries.",
+    "zIndex" : 113,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "See Running Tests for details on filtering, headed mode, sharding and retries."
+    }
+  }, {
+    "id" : "v-113-dom-93",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 2605.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "HTML Test Reports​",
+    "zIndex" : 114,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "HTML Test Reports​"
+    }
+  }, {
+    "id" : "v-114-dom-94",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 2665.0,
+    "width" : 823.0,
+    "height" : 79.0,
+    "rotate" : 0.0,
+    "name" : "After a test run, the HTML Reporter provides a dashboard filterable by the browser, passed, failed, skipped, flaky and m",
+    "zIndex" : 115,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "After a test run, the HTML Reporter provides a dashboard filterable by the browser, passed, failed, skipped, flaky and more. Click a test to inspect errors, attachments and steps. It auto-opens only when failures occur; open manually with the command below."
+    }
+  }, {
+    "id" : "v-115-dom-95",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 2764.0,
+    "width" : 823.0,
+    "height" : 131.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 116,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-116-dom-96",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 2764.0,
+    "width" : 823.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 117,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(82, 88, 96)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-117-dom-97",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 2764.0,
+    "width" : 69.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 118,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "npm"
+    }
+  }, {
+    "id" : "v-118-dom-98",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2764.0,
+    "width" : 68.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "yarn",
+    "zIndex" : 119,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "yarn"
+    }
+  }, {
+    "id" : "v-119-dom-99",
+    "type" : "text",
+    "left" : 452.0,
+    "top" : 2764.0,
+    "width" : 79.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "pnpm",
+    "zIndex" : 120,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pnpm"
+    }
+  }, {
+    "id" : "v-120-dom-100",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 2842.0,
+    "width" : 823.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "npx playwright show-report",
+    "zIndex" : 121,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "npx playwright show-report",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-121-dom-101",
+    "type" : "image",
+    "left" : 316.0,
+    "top" : 2916.0,
+    "width" : 823.0,
+    "height" : 458.0,
+    "rotate" : 0.0,
+    "name" : "HTML Report",
+    "zIndex" : 122,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "fit" : "cover",
+      "alt" : "HTML Report"
+    }
+  }, {
+    "id" : "v-122-dom-102",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 3421.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Running the Example Test in UI Mode​",
+    "zIndex" : 123,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Running the Example Test in UI Mode​"
+    }
+  }, {
+    "id" : "v-123-dom-103",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 3481.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Run tests with UI Mode for watch mode, live step view, time travel debugging and more.",
+    "zIndex" : 124,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Run tests with UI Mode for watch mode, live step view, time travel debugging and more."
+    }
+  }, {
+    "id" : "v-124-dom-104",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 3527.0,
+    "width" : 823.0,
+    "height" : 131.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 125,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-125-dom-105",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 3527.0,
+    "width" : 823.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 126,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(82, 88, 96)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-126-dom-106",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 3527.0,
+    "width" : 69.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 127,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "npm"
+    }
+  }, {
+    "id" : "v-127-dom-107",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 3527.0,
+    "width" : 68.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "yarn",
+    "zIndex" : 128,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "yarn"
+    }
+  }, {
+    "id" : "v-128-dom-108",
+    "type" : "text",
+    "left" : 452.0,
+    "top" : 3527.0,
+    "width" : 79.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "pnpm",
+    "zIndex" : 129,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pnpm"
+    }
+  }, {
+    "id" : "v-129-dom-109",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 3605.0,
+    "width" : 823.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "npx playwright test --ui",
+    "zIndex" : 130,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "npx playwright test --ui",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-130-dom-110",
+    "type" : "image",
+    "left" : 316.0,
+    "top" : 3679.0,
+    "width" : 823.0,
+    "height" : 500.0,
+    "rotate" : 0.0,
+    "name" : "UI Mode",
+    "zIndex" : 131,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "fit" : "cover",
+      "alt" : "UI Mode"
+    }
+  }, {
+    "id" : "v-131-dom-111",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4206.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "See the detailed guide on UI Mode for watch filters, step details and trace integration.",
+    "zIndex" : 132,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "See the detailed guide on UI Mode for watch filters, step details and trace integration."
+    }
+  }, {
+    "id" : "v-132-dom-112",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4272.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Updating Playwright​",
+    "zIndex" : 133,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Updating Playwright​"
+    }
+  }, {
+    "id" : "v-133-dom-113",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4332.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Update Playwright and download new browser binaries and their dependencies:",
+    "zIndex" : 134,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Update Playwright and download new browser binaries and their dependencies:"
+    }
+  }, {
+    "id" : "v-134-dom-114",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 4379.0,
+    "width" : 823.0,
+    "height" : 153.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 135,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-135-dom-115",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 4379.0,
+    "width" : 823.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 136,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(82, 88, 96)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-136-dom-116",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4379.0,
+    "width" : 69.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 137,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "npm"
+    }
+  }, {
+    "id" : "v-137-dom-117",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 4379.0,
+    "width" : 68.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "yarn",
+    "zIndex" : 138,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "yarn"
+    }
+  }, {
+    "id" : "v-138-dom-118",
+    "type" : "text",
+    "left" : 452.0,
+    "top" : 4379.0,
+    "width" : 79.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "pnpm",
+    "zIndex" : 139,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pnpm"
+    }
+  }, {
+    "id" : "v-139-dom-119",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 4456.0,
+    "width" : 823.0,
+    "height" : 76.0,
+    "rotate" : 0.0,
+    "name" : "npm install -D @playwright/test@latest npx playwright install --with-deps",
+    "zIndex" : 140,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "npm install -D @playwright/test@latest\n\nnpx playwright install --with-deps",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-140-dom-120",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4552.0,
+    "width" : 823.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Check your installed version:",
+    "zIndex" : 141,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Check your installed version:"
+    }
+  }, {
+    "id" : "v-141-dom-121",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 4598.0,
+    "width" : 823.0,
+    "height" : 131.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 142,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-142-dom-122",
+    "type" : "tabs",
+    "left" : 316.0,
+    "top" : 4598.0,
+    "width" : 823.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 143,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(82, 88, 96)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ {
+        "label" : "npm"
+      } ]
+    }
+  }, {
+    "id" : "v-143-dom-123",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4598.0,
+    "width" : 69.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "npm",
+    "zIndex" : 144,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(26, 126, 31)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "npm"
+    }
+  }, {
+    "id" : "v-144-dom-124",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 4598.0,
+    "width" : 68.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "yarn",
+    "zIndex" : 145,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "yarn"
+    }
+  }, {
+    "id" : "v-145-dom-125",
+    "type" : "text",
+    "left" : 452.0,
+    "top" : 4598.0,
+    "width" : 79.0,
+    "height" : 61.0,
+    "rotate" : 0.0,
+    "name" : "pnpm",
+    "zIndex" : 146,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "lineHeight" : 26.4,
+      "color" : "rgb(82, 88, 96)",
+      "fontWeight" : 700
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pnpm"
+    }
+  }, {
+    "id" : "v-146-dom-126",
+    "type" : "codeBlock",
+    "left" : 316.0,
+    "top" : 4676.0,
+    "width" : 823.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "npx playwright --version",
+    "zIndex" : 147,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(246, 248, 250)",
+        "opacity" : 1.0
+      },
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "lineHeight" : 26.4,
+      "color" : "rgb(46, 46, 44)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "code" : "npx playwright --version",
+      "language" : "text",
+      "showHeader" : false
+    }
+  }, {
+    "id" : "v-147-dom-127",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4770.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "System requirements​",
+    "zIndex" : 148,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "System requirements​"
+    }
+  }, {
+    "id" : "v-148-dom-128",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 4830.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Node.js: latest 22.x, 24.x or 26.x.",
+    "zIndex" : 149,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Node.js: latest 22.x, 24.x or 26.x."
+    }
+  }, {
+    "id" : "v-149-dom-129",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 4860.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Windows 11+, Windows Server 2019+ or Windows Subsystem for Linux (WSL).",
+    "zIndex" : 150,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Windows 11+, Windows Server 2019+ or Windows Subsystem for Linux (WSL)."
+    }
+  }, {
+    "id" : "v-150-dom-130",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 4891.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "macOS 14 (Sonoma) or later.",
+    "zIndex" : 151,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "macOS 14 (Sonoma) or later."
+    }
+  }, {
+    "id" : "v-151-dom-131",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 4921.0,
+    "width" : 791.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Debian 12 / 13, Ubuntu 22.04 / 24.04 / 26.04 (x86-64 or arm64).",
+    "zIndex" : 152,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(28, 30, 33)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Debian 12 / 13, Ubuntu 22.04 / 24.04 / 26.04 (x86-64 or arm64)."
+    }
+  }, {
+    "id" : "v-152-dom-132",
+    "type" : "text",
+    "left" : 316.0,
+    "top" : 4987.0,
+    "width" : 823.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "What's next​",
+    "zIndex" : 153,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 40.0,
+      "fontSize" : 32.0,
+      "fontWeight" : 700,
+      "color" : "rgb(28, 30, 33)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "What's next​"
+    }
+  }, {
+    "id" : "v-153-dom-133",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 5050.0,
+    "width" : 447.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Write tests using web-first assertions, fixtures and locators",
+    "zIndex" : 154,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Write tests using web-first assertions, fixtures and locators"
+    }
+  }, {
+    "id" : "v-154-dom-134",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 5081.0,
+    "width" : 324.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Run single or multiple tests; headed mode",
+    "zIndex" : 155,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Run single or multiple tests; headed mode"
+    }
+  }, {
+    "id" : "v-155-dom-135",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 5111.0,
+    "width" : 222.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Generate tests with Codegen",
+    "zIndex" : 156,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Generate tests with Codegen"
+    }
+  }, {
+    "id" : "v-156-dom-136",
+    "type" : "text",
+    "left" : 348.0,
+    "top" : 5142.0,
+    "width" : 193.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "View a trace of your tests",
+    "zIndex" : 157,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-6-article",
+    "style" : {
+      "lineHeight" : 26.4,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(26, 126, 31)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "View a trace of your tests"
+    }
+  }, {
+    "id" : "v-157-sec-7-footer",
+    "type" : "flex",
+    "left" : 76.0,
+    "top" : 5352.0,
+    "width" : 1288.0,
+    "height" : 238.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 158,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-158-dom-151",
+    "type" : "text",
+    "left" : 76.0,
+    "top" : 5352.0,
+    "width" : 408.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Learn",
+    "zIndex" : 159,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(255, 255, 255)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Learn"
+    }
+  }, {
+    "id" : "v-159-dom-156",
+    "type" : "text",
+    "left" : 516.0,
+    "top" : 5352.0,
+    "width" : 408.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Community",
+    "zIndex" : 160,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(255, 255, 255)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Community"
+    }
+  }, {
+    "id" : "v-160-dom-161",
+    "type" : "text",
+    "left" : 956.0,
+    "top" : 5352.0,
+    "width" : 408.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "More",
+    "zIndex" : 161,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 20.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(255, 255, 255)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "More"
+    }
+  }, {
+    "id" : "v-161-dom-152",
+    "type" : "text",
+    "left" : 76.0,
+    "top" : 5394.0,
+    "width" : 116.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Getting started",
+    "zIndex" : 162,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Getting started"
+    }
+  }, {
+    "id" : "v-162-dom-157",
+    "type" : "text",
+    "left" : 516.0,
+    "top" : 5394.0,
+    "width" : 133.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Stack Overflow",
+    "zIndex" : 163,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stack Overflow"
+    }
+  }, {
+    "id" : "v-163-dom-162",
+    "type" : "text",
+    "left" : 956.0,
+    "top" : 5394.0,
+    "width" : 73.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "GitHub",
+    "zIndex" : 164,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "GitHub"
+    }
+  }, {
+    "id" : "v-164-dom-153",
+    "type" : "text",
+    "left" : 76.0,
+    "top" : 5426.0,
+    "width" : 165.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Playwright Training",
+    "zIndex" : 165,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Playwright Training"
+    }
+  }, {
+    "id" : "v-165-dom-158",
+    "type" : "text",
+    "left" : 516.0,
+    "top" : 5426.0,
+    "width" : 76.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Discord",
+    "zIndex" : 166,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Discord"
+    }
+  }, {
+    "id" : "v-166-dom-163",
+    "type" : "text",
+    "left" : 956.0,
+    "top" : 5426.0,
+    "width" : 83.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "YouTube",
+    "zIndex" : 167,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "YouTube"
+    }
+  }, {
+    "id" : "v-167-dom-154",
+    "type" : "text",
+    "left" : 76.0,
+    "top" : 5458.0,
+    "width" : 99.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Learn Videos",
+    "zIndex" : 168,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Learn Videos"
+    }
+  }, {
+    "id" : "v-168-dom-159",
+    "type" : "icon",
+    "left" : 516.0,
+    "top" : 5458.0,
+    "width" : 29.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "icon 161",
+    "zIndex" : 169,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "icon" : "theme-svg-external-link"
+    }
+  }, {
+    "id" : "v-169-dom-164",
+    "type" : "icon",
+    "left" : 956.0,
+    "top" : 5458.0,
+    "width" : 53.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "icon 162",
+    "zIndex" : 170,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "icon" : "theme-svg-external-link"
+    }
+  }, {
+    "id" : "v-170-dom-155",
+    "type" : "text",
+    "left" : 76.0,
+    "top" : 5490.0,
+    "width" : 114.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Feature Videos",
+    "zIndex" : 171,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Feature Videos"
+    }
+  }, {
+    "id" : "v-171-dom-160",
+    "type" : "text",
+    "left" : 516.0,
+    "top" : 5490.0,
+    "width" : 83.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "LinkedIn",
+    "zIndex" : 172,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "LinkedIn"
+    }
+  }, {
+    "id" : "v-172-dom-165",
+    "type" : "text",
+    "left" : 956.0,
+    "top" : 5490.0,
+    "width" : 103.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Ambassadors",
+    "zIndex" : 173,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Ambassadors"
+    }
+  }, {
+    "id" : "v-173-dom-166",
+    "type" : "text",
+    "left" : 956.0,
+    "top" : 5522.0,
+    "width" : 233.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Microsoft Privacy Statement",
+    "zIndex" : 174,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "lineHeight" : 32.0,
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(235, 237, 240)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Microsoft Privacy Statement"
+    }
+  }, {
+    "id" : "v-174-dom-167",
+    "type" : "text",
+    "left" : 76.0,
+    "top" : 5564.0,
+    "width" : 1288.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "Copyright © 2026 Microsoft",
+    "zIndex" : 175,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-157-sec-7-footer",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "textAlign" : "center",
+      "color" : "rgb(235, 237, 240)",
+      "lineHeight" : 26.4
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Copyright © 2026 Microsoft"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

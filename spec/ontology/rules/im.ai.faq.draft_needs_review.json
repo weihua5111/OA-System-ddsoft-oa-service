@@ -1,0 +1,20 @@
+{
+  "rule": "im.ai.faq.draft_needs_review",
+  "version": "1.0.0",
+  "display_name": "FAQ 模型起草仅返回草稿文本，必须人工保存生效",
+  "scope": {"domain": "D2", "org": "*", "effective_from": "2026-12-28"},
+  "kind": "POLICY",
+  "facts": ["action.code", "action.capability_type", "action.risk", "action.writes_business_table", "subject.saved"],
+  "condition": "action.code == 'im.faq.draft' -> writesBusinessTable == false && requiresManualSave == true",
+  "consequences": [
+    {"require": ["im.faq.draft", "human_review", "manual_save_via_im.faq.save"]},
+    {"forbid": ["write_im_ai_faq", "auto_publish_faq"]}
+  ],
+  "priority": 180,
+  "owner": "d2-workbench-team",
+  "tests": [
+    {"given": {"action": "im.faq.draft", "capability_type": "DRAFT", "risk": "L1"}, "expect": {"writes_business_table": false, "requires_manual_save": true}},
+    {"given": {"action": "im.faq.save", "capability_type": "COMMAND", "risk": "L2"}, "expect": {"requires_confirmation": true}}
+  ],
+  "rollback": {"previous_version": "1.0.0", "strategy": "version_switch"}
+}

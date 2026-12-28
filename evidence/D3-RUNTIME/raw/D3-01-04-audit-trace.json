@@ -1,0 +1,79 @@
+{
+  "test" : "D3-01-04-audit-trace",
+  "tenant" : "D3WFRM",
+  "recordedAt" : "2026-12-28T11:33:54.279019500",
+  "traceId" : "TRACE-D3-30c932ee",
+  "auditId" : "043b917e-543c-4563-8981-9db3df22ac7e",
+  "feAiAuditLogId" : 1798428799074047,
+  "chain" : {
+    "actionInvocationHits" : 1,
+    "runHits" : 1,
+    "stepHits" : 1,
+    "approvalHits" : 1,
+    "feAiAuditLogHits" : 1,
+    "outboxHits" : 1,
+    "auditOperationLogHits" : 2
+  },
+  "chainView" : {
+    "steps" : 1,
+    "feAiAuditLogs" : 2,
+    "actionInvocations" : 1,
+    "runs" : 1,
+    "approvals" : 1,
+    "outboxEvents" : 1
+  },
+  "chainQuery" : "D3AuditTrailService.traceChain(traceId) / GET /workai/admin/ai-native/audit/{traceId}",
+  "requiredFieldsMissing" : [ ],
+  "auditDetailSample" : {
+    "auditId" : "043b917e-543c-4563-8981-9db3df22ac7e",
+    "traceId" : "TRACE-D3-30c932ee",
+    "tenantId" : "D3WFRM",
+    "runId" : null,
+    "stepId" : null,
+    "action" : "workflow.instance.start",
+    "actionVersion" : "1.0.0",
+    "capabilityType" : "COMMAND",
+    "risk" : "L2",
+    "channel" : "classic",
+    "actorUserId" : 101,
+    "actorRole" : "classic",
+    "onBehalfOfUserId" : 101,
+    "applicantUserId" : 101,
+    "approverUserIds" : null,
+    "actionProposalId" : null,
+    "idempotencyKey" : "TRACE-D3-30c932ee",
+    "idempotentReplay" : false,
+    "inputHash" : "sha256:48b0b87de348a0721dd05ec6f1ca162181c65b92f3eeada1507ea6738b3d907b",
+    "input" : {
+      "procKey" : "leave",
+      "title" : "审计链路"
+    },
+    "ruleResults" : null,
+    "preconditionsResult" : "PASSED",
+    "confirmation" : {
+      "confirmCodeProvided" : true
+    },
+    "approval" : {
+      "status" : "APPROVED"
+    },
+    "before" : null,
+    "after" : {
+      "id" : 239,
+      "instanceKey" : "RM-null",
+      "status" : "RUNNING"
+    },
+    "diff" : [ ],
+    "eventIds" : [ "aa837cbc-edc0-4ac5-9997-85acf3d50b30" ],
+    "outboxEventIds" : [ "aa837cbc-edc0-4ac5-9997-85acf3d50b30" ],
+    "outcome" : "SUCCESS",
+    "errorCode" : null,
+    "errorMessage" : null,
+    "durationMs" : 71,
+    "modelMeta" : null,
+    "feAiAuditLogId" : 1798428799074047,
+    "createdAt" : "2026-12-28T11:33:54.141813200",
+    "requestKey" : "TRACE-D3-30c932ee",
+    "eventsDeclared" : [ "D3WorkflowInstanceStarted" ]
+  },
+  "note" : "run/step/approval 行由测试通过真实 PG 插入（AI 运行时位于 workai 模块，不在本 Worker 可改范围）；action/invocation/outbox/audit 由真实 Action 网关 + EventBackbone + D3AuditTrailService 写入。现有表无 trace_id 列，run/step/approval 将 traceId 写入 state_json/input_text/params_json，action/outbox 使用 trace_id/correlation_id，审计以 audit_operation_log.biz_code=traceId 串联；可查性由 D3AuditTrailService.traceChain(traceId) 实测（chainView 各表命中数），并由 GET /workai/admin/ai-native/audit/{traceId}（AiNativeAuditController）对外暴露同一查询。"
+}

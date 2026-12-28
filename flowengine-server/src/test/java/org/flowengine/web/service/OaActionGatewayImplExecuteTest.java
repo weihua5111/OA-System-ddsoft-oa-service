@@ -1,10 +1,12 @@
 package org.flowengine.web.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -16,11 +18,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import cn.dev33.satoken.stp.StpUtil;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import org.flowengine.application.form.dto.FormDesignVO;
 import org.flowengine.application.form.service.FormDesignApplicationService;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.workai.domain.model.ai.AiModels.CapabilityContext;
+import org.flowengine.workai.domain.port.WaCapabilityHandler;
+import org.flowengine.workai.infrastructure.capability.CapabilityRegistry;
+import org.springframework.beans.factory.ObjectProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -442,11 +451,82 @@ class OaActionGatewayImplExecuteTest {
     @Test
     void readAction_stillThrowsReadDirect() {
         IllegalStateException legacy = assertThrows(IllegalStateException.class,
-                () -> execute("org.dept.query", Map.of()));
+                () -> execute("meeting.list", Map.of()));
         assertTrue(legacy.getMessage().contains("[ACTION_READ_DIRECT]"));
-        IllegalStateException mapped = assertThrows(IllegalStateException.class,
-                () -> execute("workflow.todo.list", Map.of()));
-        assertTrue(mapped.getMessage().contains("[ACTION_READ_DIRECT]"));
+        IllegalStateException stillDirect = assertThrows(IllegalStateException.class,
+                () -> execute("studio.page.list", Map.of()));
+        assertTrue(stillDirect.getMessage().contains("[ACTION_READ_DIRECT]"));
+    }
+
+    @Test
+    void workflowReadActions_areNoLongerReadDirectAndDispatchToExtension() throws Exception {
+        CapabilityRegistry registry = mock(CapabilityRegistry.class);
+        Map<String, WaCapabilityHandler> handlers = new LinkedHashMap<>();
+        for (String code : List.of("workflow.todo.list", "workflow.done.list",
+                "workflow.initiated.list", "workflow.inst.detail")) {
+            WaCapabilityHandler handler = mock(WaCapabilityHandler.class);
+            when(registry.find(code)).thenReturn(handler);
+            when(handler.execute(any(CapabilityContext.class), anyMap())).thenAnswer(inv -> {
+                CapabilityContext ctx = inv.getArgument(0);
+                Map<String, Object> out = new LinkedHashMap<>();
+                out.put("dataReady", true);
+                out.put("sourceRefs", List.of(Map.of("type", "query", "id", code)));
+                out.put("seenTenant", ctx.tenantId());
+                out.put("seenUser", ctx.userId());
+                return out;
+            });
+            handlers.put(code, handler);
+        }
+        ObjectProvider<CapabilityRegistry> provider = new ObjectProvider<>() {
+            @Override
+            public CapabilityRegistry getObject() {
+                return registry;
+            }
+
+            @Override
+            public CapabilityRegistry getIfAvailable() {
+                return registry;
+            }
+        };
+        registerExtensions(new WorkflowReadActionExtension(provider));
+
+        for (String code : handlers.keySet()) {
+            Map<String, Object> result = execute(code, Map.of("limit", 5));
+            assertEquals(Boolean.TRUE, result.get("dataReady"), code + " 应带 dataReady");
+            assertTrue(((List<?>) result.get("sourceRefs")).size() == 1, code + " 应带 sourceRefs");
+            assertEquals(TENANT, result.get("seenTenant"), code + " 应透传当前租户");
+            assertEquals(USER_ID, result.get("seenUser"), code + " 应透传当前员工");
+            verify(handlers.get(code)).execute(any(CapabilityContext.class), eq(Map.of("limit", 5)));
+        }
+    }
+
+    @Test
+    void workflowReadAction_crossTenantRequestRejected() throws Exception {
+        CapabilityRegistry registry = mock(CapabilityRegistry.class);
+        ObjectProvider<CapabilityRegistry> provider = new ObjectProvider<>() {
+            @Override
+            public CapabilityRegistry getObject() {
+                return registry;
+            }
+
+            @Override
+            public CapabilityRegistry getIfAvailable() {
+                return registry;
+            }
+        };
+        registerExtensions(new WorkflowReadActionExtension(provider));
+        ServiceException e = assertThrows(ServiceException.class,
+                () -> gateway.execute("workflow.todo.list", Map.of(), "other-tenant", USER_ID));
+        assertTrue(e.getMessage().contains("[TENANT_CROSS_DENIED]"));
+    }
+
+    @Test
+    void orgReadAction_skipsReadDirectAndFallsToExtensionDispatch() {
+        // 组织域只读已移出直供名单：无扩展注册时落到扩展分派并显式报 ACTION_EXECUTOR_NOT_WIRED
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> execute("org.dept.query", Map.of()));
+        assertTrue(e.getMessage().contains("[ACTION_EXECUTOR_NOT_WIRED]"));
+        assertTrue(e.getMessage().contains("org.dept.query"));
     }
 
     @Test

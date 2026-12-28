@@ -1,0 +1,704 @@
+{
+  "task": "STUDIO-AI-10",
+  "taskId": "STUDIO-AI-10",
+  "status": "passed",
+  "date": "2026-12-28",
+  "verifiedAt": "2026-12-28T00:06:00+08:00",
+  "worker": "Worker (STUDIO-AI-10 多轮编辑、会话上下文与按元素 id Patch 后端实现)",
+  "scope": {
+    "inScope": [
+      "会话状态管理：Studio 自建 studio_ai_session（V20270214_05 迁移 + 回滚），域实体/仓储/PO/Mapper/Converter/RepositoryImpl；按租户隔离（tenant_id varchar(20) 与 Studio 既有表一致）；记录 session_id/page_id/project_id/turn_count/history_json（最近成功轮次：instruction/ops/added/updated/removed/draftId/baseRevision）/selection_json/selected_node_ids_json/last_patch_json/last_draft_id/base_revision/status/last_error_code；失败只写 last_error_code 保留历史与 last_draft_id；reset 语义",
+      "上下文装配：SessionContextAssembler 复用 AI-13 PageSummaryBuilder 生成页面摘要（按选区/预算裁剪，不输出 style 明细、dataSource/事件处理器等未授权字段）；历史轮次按新→旧装入剩余 ContextBudget（sectionBudget(PAGE_SUMMARY)），超预算丢弃最旧轮次并记录 trims；提示词只携带白名单字段",
+      "按元素 id 的 Patch 引擎：StudioPatchParser 解析 {\"ops\":[...]}（可选 baseRevision 声明校验）；StudioPatchEngine 支持 add/update/remove(move)/props/style/layout 共 7 类 op；整页重写结构（nodes/pages/components）→ PATCH_REWRITE_REJECTED；选区作用域外 → PATCH_OUT_OF_SELECTION；目标不存在 → PATCH_TARGET_NOT_FOUND；op 不支持 → PATCH_OP_UNSUPPORTED；id 冲突 → PATCH_ID_CONFLICT；Catalog 白名单校验 + 父子图结构校验（parentId 存在/无环/深度/节点上限）；输出 upserts/deletes/changes/appliedOps 仅含变更节点，绝不整页覆盖",
+      "失败码优先级与修复轮：PATCH_REWRITE_REJECTED > PATCH_OUT_OF_SELECTION > PATCH_TARGET_NOT_FOUND > PATCH_OP_UNSUPPORTED > PATCH_ID_CONFLICT > REVISION_CONFLICT；UNSAFE_CONTENT → UNSAFE_OUTPUT；其余 PATCH_INVALID；校验失败进入修复轮（≤2 轮），耗尽后按优先级失败",
+      "baseRevision 冲突安全拒绝：调用模型前 verifyBaseRevision；创建草稿前 verifyRevisionUnchangedBeforeDraft 再次 loadPage 比对；createPatchDraft 内按 expectedBaseRevision 二次校验并抛 RevisionConflictException；冲突时 run=FAILED/REVISION_CONFLICT、resultSummary 携带 baseRevision/latestRevision/hint、不创建/不修改草稿、会话记录 lastErrorCode 且保留历史/选区/lastDraftId；应用草稿沿用既有 applyOwned 的 revision 校验",
+      "编排接入：GenerationRunCommand 末尾新增 Integer baseRevision（保持既有 16/21 参构造兼容：baseRevision=null 走原整页流水线）；targetType=PAGE_PATCH + pageId + baseRevision 走 runPatchPipeline；StudioAiGenerationController.RunRequest 新增 sessionId/baseRevision；run 记录增加 sessionId 与 patch resultSummary（mode/sessionId/baseRevision/latestRevision/patch/context）",
+      "落库经既有领域服务与 Action Mesh：草稿经 StudioAiDraftApplicationService.createPatchDraft（领域服务 + 幂等 + 审计沿用既有实现）；会话读写经 StudioAiSessionApplicationService（租户/归属校验、轮次追加、失败记录）；新增 Action 扩展 StudioAiSessionActionExtension（studio.ai.session.list/detail/reset，经 Action Mesh 注册与审计）与 HTTP 入口 StudioAiSessionController（@SaCheckLogin，只转发参数/身份/租户）",
+      "契约先行：新增 spec/studio/edit-protocol/v1.json；spec/studio/generation-protocol/v2.json 追加 8 个 patch/会话错误码、diff.summary.mode=patch、顶层 multiTurnEdit；Action 四件套 studio.ai.session.{list,detail,reset}（3 action + 3 policy + 6 schema）；spec/ontology/StudioAiSession.json、spec/events/StudioAiSessionReset.json、spec/schema/event/studioaissessionreset.json；spec/features/registry.json 仅在 STUDIO-AI-ASSISTANT 追加 object_type/actions/policies/events（不新增 FeatureRecord）",
+      "测试与评测：8 个新增测试类全部 @Tag(\"local\")（新增/回归/服务端 Action 扩展测试均 0 失败）；真实模型 6 场景多轮评测（turn1 标题 style+props、turn2 选区 n_title 历史上下文、turn3 选区 n_root 批量改 n_desc/n_btn、turn4 remove n_desc、turn5 过期 baseRevision=3 冲突安全拒绝、turn6 revision=7 刷新后继续编辑并校验页面/会话状态），结果写 eval-results.json 与 eval-full.log"
+    ],
+    "outOfScopeRespected": [
+      "未修改 docs/ai-native/*.md、ai/vision/**、ai/url/**、spec/studio/visual-samples/**、spec/studio/ui-document-v2.schema.json、spec/studio/blocks/v1/blocks.json、spec/studio/design-system*、既有迁移 V20270214_01/02/03、evidence/STUDIO-AI-22/24/21/**",
+      "未修改 ddsoft-oa-web 前端代码、pom.xml、package.json；未运行 pnpm/npm install、pnpm check:ai-gate；未执行任何 git 写操作、mvn clean；未打印/落盘 WORKAI_AI_API_KEY 或任何密钥/原始图片 base64"
+    ]
+  },
+  "deliverables": [
+    {
+      "name": "领域层：会话实体与仓储接口",
+      "paths": [
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/session/StudioAiSession.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/session/StudioAiSessionRepository.java"
+      ]
+    },
+    {
+      "name": "基础设施层：会话持久化（PO/Mapper/Converter/RepositoryImpl）",
+      "paths": [
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioAiSessionPO.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/mapper/StudioAiSessionMapper.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiSessionConverter.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiSessionRepositoryImpl.java"
+      ]
+    },
+    {
+      "name": "应用层：按元素 id Patch 引擎 + 会话上下文装配/会话服务",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/RevisionConflictException.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/PatchOperation.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/PatchDraftPayload.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/StudioPatchParser.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/StudioPatchEngine.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/session/SessionContextAssembler.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/session/StudioAiSessionApplicationService.java"
+      ]
+    },
+    {
+      "name": "HTTP 入口与 Action Mesh 扩展",
+      "paths": [
+        "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiSessionController.java",
+        "flowengine-server/src/main/java/org/flowengine/web/service/StudioAiSessionActionExtension.java"
+      ]
+    },
+    {
+      "name": "契约：edit-protocol v1 + Action 四件套 studio.ai.session.* + ontology/event/schema",
+      "paths": [
+        "spec/studio/edit-protocol/v1.json",
+        "spec/actions/studio.ai.session.list.json",
+        "spec/actions/studio.ai.session.detail.json",
+        "spec/actions/studio.ai.session.reset.json",
+        "spec/policies/studio.ai.session.list.json",
+        "spec/policies/studio.ai.session.detail.json",
+        "spec/policies/studio.ai.session.reset.json",
+        "spec/schema/action/studio.ai.session.list.input.json",
+        "spec/schema/action/studio.ai.session.list.output.json",
+        "spec/schema/action/studio.ai.session.detail.input.json",
+        "spec/schema/action/studio.ai.session.detail.output.json",
+        "spec/schema/action/studio.ai.session.reset.input.json",
+        "spec/schema/action/studio.ai.session.reset.output.json",
+        "spec/ontology/StudioAiSession.json",
+        "spec/events/StudioAiSessionReset.json",
+        "spec/schema/event/studioaissessionreset.json"
+      ]
+    },
+    {
+      "name": "数据库迁移与回滚",
+      "paths": [
+        "script/ddl/postgresql/migrations/V20270214_05__studio_ai_session.sql",
+        "script/ddl/postgresql/rollbacks/V20270214_05__studio_ai_session__down.sql"
+      ]
+    },
+    {
+      "name": "测试（全部 @Tag(\"local\")；纯单测/内存端口，禁止真实 LLM）",
+      "paths": [
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/patch/StudioPatchParserTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/patch/StudioPatchEngineTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/session/SessionContextAssemblerTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/session/StudioAiSessionApplicationServiceTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationMultiTurnTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiDraftPatchTest.java",
+        "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiSessionControllerTest.java",
+        "flowengine-server/src/test/java/org/flowengine/web/service/StudioAiSessionActionExtensionTest.java"
+      ]
+    },
+    {
+      "name": "真实模型评测 runner 与证据包",
+      "paths": [
+        "evidence/STUDIO-AI-10/eval/MultiTurnEvalRunner.java",
+        "evidence/STUDIO-AI-10/eval/compile.args",
+        "evidence/STUDIO-AI-10/eval/run.args",
+        "evidence/STUDIO-AI-10/eval/attempt1-eval-results.json",
+        "evidence/STUDIO-AI-10/eval/attempt1-eval-full.log",
+        "evidence/STUDIO-AI-10/eval-results.json",
+        "evidence/STUDIO-AI-10/eval-full.log",
+        "evidence/STUDIO-AI-10/ddl-verify.py",
+        "evidence/STUDIO-AI-10/ddl-verify.log",
+        "evidence/STUDIO-AI-10/spec-lint.log",
+        "evidence/STUDIO-AI-10/test-new-3.log",
+        "evidence/STUDIO-AI-10/test-regression-2.log",
+        "evidence/STUDIO-AI-10/test-server-2.log",
+        "evidence/STUDIO-AI-10/summary.json"
+      ]
+    }
+  ],
+  "filesAdded": [
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/session/StudioAiSession.java",
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/session/StudioAiSessionRepository.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioAiSessionPO.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/mapper/StudioAiSessionMapper.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiSessionConverter.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiSessionRepositoryImpl.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/RevisionConflictException.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/PatchOperation.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/PatchDraftPayload.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/StudioPatchParser.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/patch/StudioPatchEngine.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/session/SessionContextAssembler.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/session/StudioAiSessionApplicationService.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiSessionController.java",
+    "flowengine-server/src/main/java/org/flowengine/web/service/StudioAiSessionActionExtension.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/patch/StudioPatchParserTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/patch/StudioPatchEngineTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/session/SessionContextAssemblerTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/session/StudioAiSessionApplicationServiceTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationMultiTurnTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiDraftPatchTest.java",
+    "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiSessionControllerTest.java",
+    "flowengine-server/src/test/java/org/flowengine/web/service/StudioAiSessionActionExtensionTest.java",
+    "spec/studio/edit-protocol/v1.json",
+    "spec/actions/studio.ai.session.list.json",
+    "spec/actions/studio.ai.session.detail.json",
+    "spec/actions/studio.ai.session.reset.json",
+    "spec/policies/studio.ai.session.list.json",
+    "spec/policies/studio.ai.session.detail.json",
+    "spec/policies/studio.ai.session.reset.json",
+    "spec/schema/action/studio.ai.session.list.input.json",
+    "spec/schema/action/studio.ai.session.list.output.json",
+    "spec/schema/action/studio.ai.session.detail.input.json",
+    "spec/schema/action/studio.ai.session.detail.output.json",
+    "spec/schema/action/studio.ai.session.reset.input.json",
+    "spec/schema/action/studio.ai.session.reset.output.json",
+    "spec/ontology/StudioAiSession.json",
+    "spec/events/StudioAiSessionReset.json",
+    "spec/schema/event/studioaissessionreset.json",
+    "script/ddl/postgresql/migrations/V20270214_05__studio_ai_session.sql",
+    "script/ddl/postgresql/rollbacks/V20270214_05__studio_ai_session__down.sql",
+    "evidence/STUDIO-AI-10/eval/MultiTurnEvalRunner.java",
+    "evidence/STUDIO-AI-10/eval/compile.args",
+    "evidence/STUDIO-AI-10/eval/compile.log",
+    "evidence/STUDIO-AI-10/eval/run.args",
+    "evidence/STUDIO-AI-10/eval/attempt1-eval-results.json",
+    "evidence/STUDIO-AI-10/eval/attempt1-eval-full.log",
+    "evidence/STUDIO-AI-10/ddl-verify.py",
+    "evidence/STUDIO-AI-10/ddl-verify.log",
+    "evidence/STUDIO-AI-10/spec-lint.log",
+    "evidence/STUDIO-AI-10/eval-results.json",
+    "evidence/STUDIO-AI-10/eval-full.log",
+    "evidence/STUDIO-AI-10/summary.json"
+  ],
+  "filesModified": [
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiDraftApplicationService.java（新增 createPatchDraft：按 elements/id 落 patch 草稿并校验 expectedBaseRevision）",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunCommand.java（末尾新增 Integer baseRevision；旧构造保持兼容）",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java（新增 patchSystemPrompt/patchUserPrompt/patchRepairUserPrompt）",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java（新增 runPatchPipeline/会话读写/上下文装配/冲突双重校验/失败码优先级/会话轮次回写；修复纯 remove 补丁 aiResult 构造顺序）",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java（RunRequest 新增 sessionId/baseRevision 转发；view 输出 sessionId）",
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/StudioAiGeneration.java（新增 sessionId 字段）",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioAiGenerationPO.java（新增 session_id 映射字段）",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiGenerationConverter.java（sessionId 双向映射）",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiGenerationRepositoryImpl.java（updateRun 增加 setSessionId）",
+    "spec/studio/generation-protocol/v2.json（追加 patch 错误码 8 个、diff.summary.mode=patch、顶层 multiTurnEdit）",
+    "spec/features/registry.json（仅在 STUDIO-AI-ASSISTANT 追加 object_type/actions/policies/events；不新增 FeatureRecord）"
+  ],
+  "filesModifiedByOthers": [
+    "evidence/STUDIO-AI-22/**（AI-22 评测 runner 在并行运行中，未触碰其文件）",
+    "spec/features/registry.json 中其他 worker 的无关条目（合并修改）"
+  ],
+  "acceptance": [
+    {
+      "id": "AC1",
+      "criterion": "会话状态管理：Studio 自建 studio_ai_session（租户隔离/轮次/历史/选区/最近补丁/最近草稿/baseRevision/lastErrorCode/reset）",
+      "result": "passed",
+      "evidence": [
+        "StudioAiSessionApplicationServiceTest 9 用例全 PASS：会话 ID 校验、同租户复用/跨租户隔离、轮次追加与历史、失败只记录 last_error_code 保留历史与 last_draft_id、选区持久化/请求选区覆盖、列表/详情租户与归属过滤、reset",
+        "DDL 真实验证 evidence/STUDIO-AI-10/ddl-verify.log：临时 schema 单事务执行迁移与回滚，47 项断言 PASS（20 列表类型/非空/默认值、3 个业务索引、表与 11 列 COMMENT、迁移幂等、样例 CRUD/jsonb/历史追加/冲突更新、uk_studio_ai_session_sid 同租户唯一/跨租户可复用、DELETE、回滚幂等），最终 ROLLBACK 共享库无变更",
+        "StudioAiSessionControllerTest 5 用例 + StudioAiSessionActionExtensionTest 6 用例全 PASS（@SaCheckLogin/租户/状态归一/错误码映射/Action Mesh 注册）"
+      ]
+    },
+    {
+      "id": "AC2",
+      "criterion": "上下文装配：复用 PageSummaryBuilder 页面摘要，预算裁剪最旧历史，不泄露未授权字段",
+      "result": "passed",
+      "evidence": [
+        "SessionContextAssemblerTest 7 用例全 PASS：摘要复用 PageSummaryBuilder、选区范围裁剪、历史新→旧装入剩余预算、超预算丢最旧并记录 trims、不含 style 明细/dataSource/事件处理器",
+        "真实模型评测 promptChecks 全部通过（无敏感字段泄露；turn2/turn3/turn6 提示词含页面摘要与历史轮次）"
+      ]
+    },
+    {
+      "id": "AC3",
+      "criterion": "按元素 id 的 Patch 引擎：7 类 op、整页重写拒绝、选区作用域、目标存在性、Catalog 白名单与图结构校验",
+      "result": "passed",
+      "evidence": [
+        "StudioPatchParserTest 9 用例 + StudioPatchEngineTest 8 用例全 PASS：parse 合法性/ops 白名单/baseRevision 声明校验/max ops；add/update/remove(级联)/move/props/style/layout 应用；PATCH_REWRITE_REJECTED、PATCH_OUT_OF_SELECTION、PATCH_TARGET_NOT_FOUND、PATCH_OP_UNSUPPORTED、PATCH_ID_CONFLICT、Catalog 校验、图结构（parentId 不存在/环/深度）",
+        "真实模型评测：turn1/turn2/turn3/turn6 均由模型输出 ops 并按 id 更新（updated=[n_title] / [n_desc,n_btn]），未出现整页 nodes 输出；turn4 remove 仅删除 n_desc（removes=[n_desc]，upserts=[]）"
+      ]
+    },
+    {
+      "id": "AC4",
+      "criterion": "baseRevision 冲突安全拒绝并保留草稿/会话（调用模型前 + 落草稿前 + 创建时校验）",
+      "result": "passed",
+      "evidence": [
+        "StudioAiGenerationMultiTurnTest：baseRevisionConflictRejectsBeforeModelCallAndPreservesSessionHistory（不调模型/不落草稿/保留历史与 lastDraftId/resultSummary 含 baseRevision+latestRevision+hint）、revisionChangedDuringGenerationRejectsBeforeDraftCreation（loadPage 2 次）、draftCreateRevisionConflictIsReportedAsRevisionConflict（RevisionConflictException → REVISION_CONFLICT）全 PASS",
+        "真实评测 turn-5：请求 baseRevision=3 而页面实际 revision=7 → status=FAILED errorCode=REVISION_CONFLICT draftId=null modelCalls=0，revision 保持 7，会话 turnCount=4/history=4/lastDraftId=4004/lastErrorCode=REVISION_CONFLICT（历史与最近草稿引用保留），拒绝后 turn-6 以 revision=7 成功继续编辑"
+      ]
+    },
+    {
+      "id": "AC5",
+      "criterion": "契约先行：edit-protocol + generation-protocol 追加 + Action 四件套 + ontology/event/schema + registry 最小追加",
+      "result": "passed",
+      "evidence": [
+        "spec/studio/edit-protocol/v1.json 合法 JSON（mode/request/response ops 白名单/selectionScope/failureCodes/conflictPolicy/session/errorCodes）",
+        "spec/studio/generation-protocol/v2.json 追加 multiTurnEdit 与 patch 错误码；spec/actions|policies|schema/action/studio.ai.session.{list,detail,reset}* 共 12 文件；StudioAiSession ontology/事件/schema 各 1",
+        "spec/features/registry.json 仅在 STUDIO-AI-ASSISTANT 追加 object_type/actions/policies/events，不新增 FeatureRecord",
+        "py scripts/ai-native/spec_lint.py exit=0（[spec-lint] PASS，仅既有 WARN）；日志 evidence/STUDIO-AI-10/spec-lint.log"
+      ]
+    },
+    {
+      "id": "AC6",
+      "criterion": "落库与查询经既有领域服务 / Action Mesh + 幂等 + 审计；HTTP 入口只转发并 @SaCheckLogin",
+      "result": "passed",
+      "evidence": [
+        "StudioAiDraftApplicationService.createPatchDraft 在落草稿事务内按 expectedBaseRevision 复核并落 patch 预览；StudioAiDraftPatchTest 4 用例全 PASS（载荷/冲突/租户/审计/幂等）",
+        "StudioAiSessionActionExtensionTest 6 用例全 PASS（Action Mesh 注册 studio.ai.session.list/detail/reset，参数/身份/租户转发，status 大小写归一，结果与错误映射）",
+        "StudioAiSessionControllerTest 5 用例全 PASS（@SaCheckLogin、只转发、错误封套）"
+      ]
+    },
+    {
+      "id": "AC7",
+      "criterion": "真实模型 6 场景多轮评测与证据包",
+      "result": "passed",
+      "evidence": [
+        "evidence/STUDIO-AI-10/eval-results.json + eval-full.log：6/6 场景、55/55 检查点全 PASS；真实模型调用 5 次（turn5 冲突未调用模型）；promptTokens=31409、completionTokens=548、repairRounds=0；最终 revision=8、nodeCount=3",
+        "评测首轮（attempt1-eval-results.json）暴露真实缺陷：纯 remove 补丁 changedNodes 为空时在草稿已落库后构造 AiGenerationResult 抛“UI 生成结果结构无效”导致 run 误标 FAILED；已修复并补 StudioAiGenerationMultiTurnTest.removeOnlyPatchSucceedsWithoutFabricatingResultNodes，随后重跑达到 6/6",
+        "修复后回归：application 139 + api 30 + server 6 = 175 用例 0 失败，BUILD SUCCESS（evidence/STUDIO-AI-10/test-regression-2.log）"
+      ]
+    }
+  ],
+  "gates": {
+    "maven": {
+      "newTests": {
+        "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api -Dtest=StudioAiGenerationMultiTurnTest,StudioPatchEngineTest,StudioPatchParserTest,SessionContextAssemblerTest,StudioAiSessionApplicationServiceTest,StudioAiDraftPatchTest,StudioAiSessionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "tests": 52,
+        "breakdown": {
+          "StudioAiGenerationMultiTurnTest": 10,
+          "StudioPatchEngineTest": 8,
+          "StudioPatchParserTest": 9,
+          "SessionContextAssemblerTest": 7,
+          "StudioAiSessionApplicationServiceTest": 9,
+          "StudioAiDraftPatchTest": 4,
+          "StudioAiSessionControllerTest": 5,
+          "flowengine-studio-application total": 47,
+          "flowengine-studio-api total": 5
+        },
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "evidence/STUDIO-AI-10/test-new-3.log",
+        "note": "修复纯 remove 补丁缺陷后的最终结果；test-new-1.log（修测试前）/test-new-2.log（修复前，46+5）保留为过程记录"
+      },
+      "serverActionExtension": {
+        "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api,flowengine-server -Dtest=StudioAiSessionActionExtensionTest -Dsurefire.failIfNoSpecifiedTests=false test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS; Tests run: 6, Failures: 0, Errors: 0",
+        "log": "evidence/STUDIO-AI-10/test-server-2.log"
+      },
+      "regression": {
+        "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api,flowengine-server -Dtest=PageSummaryBuilderTest,StudioContextAssemblerTest,GenerationDiffCalculatorTest,GenerationOutputParserTest,GenerationProtocolContractTest,GenerationProtocolOrchestrationTest,GenerationProtocolValidatorTest,StrictGenerationValidatorAdapterTest,StudioAiDraftProtocolTest,StudioAiGenerationApplicationServiceTest,StudioAiGenerationMultiTurnTest,StudioAiGenerationTargetTest,StudioPatchEngineTest,StudioPatchParserTest,SessionContextAssemblerTest,StudioAiSessionApplicationServiceTest,StudioAiApplyPersistenceTest,StudioAiDraftApplicationServiceTest,StudioAiDraftPatchTest,StudioAiTargetDraftApplicationServiceTest,StudioAiControllerDraftTest,StudioAiGenerationControllerTest,StudioAiSessionControllerTest,StudioRestActionDelegationTest,StudioAiSessionActionExtensionTest -Dsurefire.failIfNoSpecifiedTests=false test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "moduleTotals": {
+          "flowengine-studio-application": 139,
+          "flowengine-studio-api": 30,
+          "flowengine-server": 6,
+          "total": 175
+        },
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "evidence/STUDIO-AI-10/test-regression-2.log",
+        "note": "修复纯 remove 补丁缺陷后的最终回归；test-regression.log（修复前 138+30）保留为过程记录"
+      }
+    },
+    "ddl": {
+      "command": "py evidence/STUDIO-AI-10/ddl-verify.py",
+      "exitCode": 0,
+      "result": "RESULT: PASS (all DDL checks)",
+      "checks": "47 PASS 断言",
+      "method": "PostgreSQL 127.0.0.1:5432/postgres 单连接单事务 + 临时 schema；执行迁移/校验/幂等/CRUD/唯一约束/回滚后整体 ROLLBACK，共享库无变更；口令运行时从 pgpass 读取、不打印不落盘",
+      "log": "evidence/STUDIO-AI-10/ddl-verify.log"
+    },
+    "spec_lint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "notes": "仅既有 WARN（pending 项提示，与本次无关）；未新增错误",
+      "log": "evidence/STUDIO-AI-10/spec-lint.log"
+    },
+    "realModelEval": {
+      "compileCommand": "javac @evidence/STUDIO-AI-10/eval/compile.args",
+      "compileExitCode": 0,
+      "runCommand": "java @evidence/STUDIO-AI-10/eval/run.args (working dir D:\\dev\\ddsoft-oa-service; 含 -Dstudio.ai.catalog-path/design-system-path/blocks-path/prompts-path/ui-document-v2.schema-path)",
+      "exitCode": 0,
+      "result": "6/6 scenarios passed, 55/55 checks passed",
+      "gateway": {
+        "capability": "chat",
+        "endpointCode": "chat-primary-deepseek-v4.1-flash-1214",
+        "model": "deepseek-v4.1-flash-1214",
+        "endpointStatus": "ACTIVE",
+        "apiKeyRef": "env://WORKAI_AI_API_KEY",
+        "note": "密钥仅从环境变量读取，不打印不落盘"
+      },
+      "resultFile": "evidence/STUDIO-AI-10/eval-results.json",
+      "log": "evidence/STUDIO-AI-10/eval-full.log",
+      "attempt1": {
+        "status": "FAILED_BEFORE_FIX",
+        "passedScenarios": 3,
+        "failedScenarios": 3,
+        "passedChecks": 45,
+        "totalChecks": 55,
+        "rootCause": "纯 remove 补丁 changedNodes 为空，AiGenerationResult 构造校验抛错且发生在 draftCommitted=true 之前，导致 turn-4 run 误标 FAILED 并引发 turn-5/6 级联失败",
+        "fix": "在落草稿前安全构造 aiResult（空变更集置 null），并补单测 removeOnlyPatchSucceedsWithoutFabricatingResultNodes",
+        "files": [
+          "evidence/STUDIO-AI-10/eval/attempt1-eval-results.json",
+          "evidence/STUDIO-AI-10/eval/attempt1-eval-full.log"
+        ]
+      }
+    }
+  },
+  "commands": [
+    {
+      "purpose": "新增测试（最终，修复后）",
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api -Dtest=StudioAiGenerationMultiTurnTest,StudioPatchEngineTest,StudioPatchParserTest,SessionContextAssemblerTest,StudioAiSessionApplicationServiceTest,StudioAiDraftPatchTest,StudioAiSessionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/test-new-3.log"
+    },
+    {
+      "purpose": "回归（最终，修复后）",
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api,flowengine-server -Dtest=<25 个测试类，见 gates.maven.regression> -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/test-regression-2.log"
+    },
+    {
+      "purpose": "服务端 Action 扩展测试",
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api,flowengine-server -Dtest=StudioAiSessionActionExtensionTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/test-server-2.log"
+    },
+    {
+      "purpose": "DDL 真实验证（临时 schema + 单事务 ROLLBACK）",
+      "command": "py evidence/STUDIO-AI-10/ddl-verify.py",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/ddl-verify.log"
+    },
+    {
+      "purpose": "spec 契约校验",
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/spec-lint.log"
+    },
+    {
+      "purpose": "真实模型评测 runner 编译",
+      "command": "javac @D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-AI-10\\eval\\compile.args",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/eval/compile.log"
+    },
+    {
+      "purpose": "真实模型 6 场景多轮评测",
+      "command": "java @D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-AI-10\\eval\\run.args（cwd=D:\\dev\\ddsoft-oa-service）",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-10/eval-full.log",
+      "resultFile": "evidence/STUDIO-AI-10/eval-results.json"
+    }
+  ],
+  "checks": [
+    {
+      "name": "edit-protocol v1 契约合法 JSON 且覆盖 ops/冲突/会话",
+      "status": "passed",
+      "evidence": "spec_lint PASS; spec/studio/edit-protocol/v1.json"
+    },
+    {
+      "name": "generation-protocol v2 追加错误码/multiTurnEdit 不破坏既有字段",
+      "status": "passed",
+      "evidence": "GenerationProtocolContractTest PASS; spec_lint PASS"
+    },
+    {
+      "name": "Action 四件套 studio.ai.session.{list,detail,reset} 通过 spec_lint",
+      "status": "passed",
+      "evidence": "spec-lint.log PASS"
+    },
+    {
+      "name": "V20270214_05 迁移与回滚在真实 PostgreSQL 临时 schema 中通过 47 项断言",
+      "status": "passed",
+      "evidence": "ddl-verify.log RESULT: PASS"
+    },
+    {
+      "name": "会话租户隔离/唯一约束/冲突保留历史",
+      "status": "passed",
+      "evidence": "ddl-verify.log; StudioAiSessionApplicationServiceTest"
+    },
+    {
+      "name": "Patch 引擎 7 类 op + 失败码优先级 + 整页重写拒绝",
+      "status": "passed",
+      "evidence": "StudioPatchEngineTest 8 + StudioPatchParserTest 9"
+    },
+    {
+      "name": "上下文装配预算裁剪与不泄露未授权字段",
+      "status": "passed",
+      "evidence": "SessionContextAssemblerTest 7 + 真实评测 promptChecks"
+    },
+    {
+      "name": "baseRevision 三重校验与冲突安全拒绝",
+      "status": "passed",
+      "evidence": "StudioAiGenerationMultiTurnTest + 真实评测 turn-5"
+    },
+    {
+      "name": "纯 remove 补丁成功落草稿且不伪造 aiResult",
+      "status": "passed",
+      "evidence": "StudioAiGenerationMultiTurnTest.removeOnlyPatchSucceedsWithoutFabricatingResultNodes + 真实评测 turn-4"
+    },
+    {
+      "name": "HTTP 入口 @SaCheckLogin 只转发",
+      "status": "passed",
+      "evidence": "StudioAiSessionControllerTest 5"
+    },
+    {
+      "name": "Action Mesh 注册与错误映射",
+      "status": "passed",
+      "evidence": "StudioAiSessionActionExtensionTest 6"
+    },
+    {
+      "name": "真实模型多轮连续性与元素级补丁",
+      "status": "passed",
+      "evidence": "eval-results.json 6/6 场景 55/55 检查；multiTurnContinuity=true elementIdPatchOnly=true"
+    },
+    {
+      "name": "回归不破坏既有测试",
+      "status": "passed",
+      "evidence": "test-regression-2.log 175 tests 0 failures"
+    },
+    {
+      "name": "未打印/未落盘密钥",
+      "status": "passed",
+      "evidence": "eval-full.log 仅输出 keyPresent=true 与 model 名"
+    }
+  ],
+  "artifacts": {
+    "summary": "evidence/STUDIO-AI-10/summary.json",
+    "evalResults": "evidence/STUDIO-AI-10/eval-results.json",
+    "evalLog": "evidence/STUDIO-AI-10/eval-full.log",
+    "evalRunner": "evidence/STUDIO-AI-10/eval/MultiTurnEvalRunner.java",
+    "attempt1": [
+      "evidence/STUDIO-AI-10/eval/attempt1-eval-results.json",
+      "evidence/STUDIO-AI-10/eval/attempt1-eval-full.log"
+    ],
+    "ddl": [
+      "evidence/STUDIO-AI-10/ddl-verify.py",
+      "evidence/STUDIO-AI-10/ddl-verify.log"
+    ],
+    "tests": [
+      "evidence/STUDIO-AI-10/test-new-3.log",
+      "evidence/STUDIO-AI-10/test-regression-2.log",
+      "evidence/STUDIO-AI-10/test-server-2.log"
+    ],
+    "specLint": "evidence/STUDIO-AI-10/spec-lint.log"
+  },
+  "metrics": {
+    "newTestsTotal": 58,
+    "newTestsBreakdown": {
+      "StudioPatchParserTest": 9,
+      "StudioPatchEngineTest": 8,
+      "SessionContextAssemblerTest": 7,
+      "StudioAiSessionApplicationServiceTest": 9,
+      "StudioAiGenerationMultiTurnTest": 10,
+      "StudioAiDraftPatchTest": 4,
+      "StudioAiSessionControllerTest": 5,
+      "StudioAiSessionActionExtensionTest": 6
+    },
+    "regressionTests": {
+      "flowengine-studio-application": 139,
+      "flowengine-studio-api": 30,
+      "flowengine-server": 6,
+      "total": 175,
+      "failures": 0,
+      "errors": 0
+    },
+    "ddlChecksPassed": 47,
+    "ddlExitCode": 0,
+    "specLintExitCode": 0,
+    "eval": {
+      "totalScenarios": 6,
+      "passedScenarios": 6,
+      "failedScenarios": 0,
+      "totalChecks": 55,
+      "passedChecks": 55,
+      "modelCalls": 5,
+      "promptTokens": 31409,
+      "completionTokens": 548,
+      "totalRepairRounds": 0,
+      "finalRevision": 8,
+      "finalNodeCount": 3,
+      "multiTurnContinuity": true,
+      "elementIdPatchOnly": true,
+      "conflictSafelyRejected": true,
+      "sensitiveFieldLeakFree": true,
+      "revisionProgressionMonotonic": true
+    },
+    "evalScenarioTurnByTurn": [
+      {
+        "name": "turn-1-edit-title",
+        "baseRevision": 3,
+        "revisionBefore": 3,
+        "revisionAfter": 4,
+        "status": "SUCCEEDED",
+        "draftId": 4001,
+        "modelCalls": 1,
+        "updated": [
+          "n_title"
+        ],
+        "checks": "13/13"
+      },
+      {
+        "name": "turn-2-selection-edit",
+        "baseRevision": 4,
+        "revisionBefore": 4,
+        "revisionAfter": 5,
+        "status": "SUCCEEDED",
+        "draftId": 4002,
+        "modelCalls": 1,
+        "updated": [
+          "n_title"
+        ],
+        "checks": "10/10"
+      },
+      {
+        "name": "turn-3-batch-selection-edit",
+        "baseRevision": 5,
+        "revisionBefore": 5,
+        "revisionAfter": 6,
+        "status": "SUCCEEDED",
+        "draftId": 4003,
+        "modelCalls": 1,
+        "updated": [
+          "n_desc",
+          "n_btn"
+        ],
+        "checks": "9/9"
+      },
+      {
+        "name": "turn-4-remove",
+        "baseRevision": 6,
+        "revisionBefore": 6,
+        "revisionAfter": 7,
+        "status": "SUCCEEDED",
+        "draftId": 4004,
+        "modelCalls": 1,
+        "removed": [
+          "n_desc"
+        ],
+        "checks": "8/8"
+      },
+      {
+        "name": "turn-5-stale-revision-conflict",
+        "baseRevision": 3,
+        "revisionBefore": 7,
+        "revisionAfter": 7,
+        "status": "FAILED",
+        "errorCode": "REVISION_CONFLICT",
+        "draftId": null,
+        "modelCalls": 0,
+        "checks": "7/7"
+      },
+      {
+        "name": "turn-6-refresh-and-continue",
+        "baseRevision": 7,
+        "revisionBefore": 7,
+        "revisionAfter": 8,
+        "status": "SUCCEEDED",
+        "draftId": 4005,
+        "modelCalls": 1,
+        "updated": [
+          "n_title"
+        ],
+        "checks": "8/8"
+      }
+    ]
+  },
+  "decisions": [
+    "Q9 选择 B：Studio 自建 studio_ai_session，不复用 WorkAi fe_ai_*（WorkAi 表为通用对话，studio 不依赖 workai 模块；租户列口径 varchar(20) 与 Studio 既有表一致）",
+    "多轮 patch 触发条件：targetType=PAGE_PATCH（或由 pageId 推导）+ pageId != null + baseRevision != null；旧 16/21 参构造 baseRevision=null 走原整页流水线，保证既有调用兼容",
+    "Patch 失败码优先级：PATCH_REWRITE_REJECTED > PATCH_OUT_OF_SELECTION > PATCH_TARGET_NOT_FOUND > PATCH_OP_UNSUPPORTED > PATCH_ID_CONFLICT > REVISION_CONFLICT；UNSAFE_CONTENT 映射 UNSAFE_OUTPUT；其余 PATCH_INVALID",
+    "冲突三重校验：调用模型前 verifyBaseRevision → 创建草稿前 verifyRevisionUnchangedBeforeDraft 重新 loadPage → createPatchDraft 内 expectedBaseRevision 复核；失败仅 recordFailure 保留会话历史/选区/lastDraftId",
+    "SessionContextAssembler 页面摘要复用 PageSummaryBuilder（不另起摘要实现），预算复用 ContextProperties/ContextBudget.sectionBudget(Section.PAGE_SUMMARY)；历史新→旧装入剩余预算，超预算丢最旧并记录 trims",
+    "纯 remove 补丁 changedNodes 为空时 aiResult 置 null（不伪造节点，满足 AiGenerationResult 领域不变量），且 aiResult 构造提前到草稿落库前，避免“草稿已提交但 run 标 FAILED”的不一致",
+    "registry 策略：不新增 FeatureRecord，仅在 STUDIO-AI-ASSISTANT 追加 object_type/actions/policies/events，最小化改动",
+    "评测 runner 放在 org.flowengine.studio.application.ai.generation 包以复用 package-private bindSessionService；草稿服务用本地替身模拟 createPatchDraft 的 expectedBaseRevision 冲突语义，不写真实草稿表"
+  ],
+  "limitations": [
+    "真实评测的草稿服务为本地替身（按真实 createPatchDraft 的 expectedBaseRevision 冲突语义校验并返回 DRAFT 草稿；未写 studio_ai_draft 表、未走 Action Gateway apply）",
+    "多轮页面演化由 runner 在成功后把 upserts/deletes 应用到本地页面并 revision+1 模拟；未对运行中的 Spring 服务（8083）做真实 HTTP + PostgreSQL 端到端集成",
+    "评测样本为 6 场景（含 1 个冲突场景，共 5 次成功真实模型调用），非大规模统计样本；真实模型输出受温度 0.2 与上游影响",
+    "仓库 maven 测试禁止真实 LLM 调用，MultiTurnEvalRunner 仅作为 evidence 目录下的离线评测入口，不进入 maven 测试",
+    "DDL 验证在临时 schema 单事务内完成后整体 ROLLBACK，共享库未落表（应用 8083 下次启动由 Flyway 幂等执行 V20270214_05）"
+  ],
+  "notCompleted": [
+    "未执行真实 PostgreSQL 上的 studio_ai_session 读写端到端（表结构/约束/幂等/回滚已由 ddl-verify.py 验证）",
+    "未对浏览器前端多轮交互做 E2E（本任务为后端交付）",
+    "未执行完整 Studio 四模块全量测试（仅针对 AI-10 新增 + 生成/草稿/上下文/校验/会话既有用例 175 项回归），如需全量由集成者复跑"
+  ],
+  "blockers": [],
+  "integrationPoints": {
+    "sessionService": "StudioAiSessionApplicationService 由 StudioAiGenerationApplicationService 通过 bindSessionService 注入（保持既有构造签名不变）；Spring 侧由 @Service/@Component 扫描装配时构造注入",
+    "draftService": "patch 草稿经 StudioAiDraftApplicationService.createPatchDraft(tenantId, userId, admin, pageId, baseRevision, modelKey, instruction, PatchDraftPayload)；预览为 preview.mode=patch，应用草稿沿用既有 applyOwned 的 baseRevision==当前 revision 校验",
+    "pagePort": "复用 StudioGenerationPagePort.PageSnapshot(pageId/projectId/revision/content)；冲突校验依赖 snapshot.revision()，创建草稿前再次 loadPage 比对",
+    "actionMesh": "StudioAiSessionActionExtension 注册 studio.ai.session.list/detail/reset；HTTP StudioAiSessionController 只转发；Action Mesh 审计与幂等沿用既有网关",
+    "registry": "spec/features/registry.json 的 STUDIO-AI-ASSISTANT 已追加 studio.ai.session.* 与 StudioAiSessionReset 事件；未新增 FeatureRecord，集成者可按需调整",
+    "realEval": "离线复跑：先 javac @evidence/STUDIO-AI-10/eval/compile.args，再在仓库根目录执行 java @evidence/STUDIO-AI-10/eval/run.args；依赖 WORKAI_AI_API_KEY/WORKAI_AI_MODEL/WORKAI_AI_BASE_URL 环境变量与 evidence/STUDIO-AI-22/eval/cp.txt 的 classpath（若 target/classes 位置变化需重写 run.args 的 -cp）"
+  },
+  "integratorVerification": {
+    "verifiedAt": "2026-12-28T00:16:00+08:00",
+    "verdict": "ACCEPTED_PASS_WITH_LIMITATIONS",
+    "reviewer": "integrator",
+    "checks": [
+      "亲读 AI-10 核心改动：ai/patch/{StudioPatchParser,StudioPatchEngine,PatchOperation,PatchDraftPayload,RevisionConflictException}（7 类 op、MAX_OPS=60、只接受 {\"ops\":[...]}、整页重写 PATCH_REWRITE_REJECTED、选区作用域/目标存在/ID 冲突/图结构校验、UNSAFE_CONTENT 复用安全规则）；ai/session/{SessionContextAssembler,StudioAiSessionApplicationService}（复用 PageSummaryBuilder 与 ContextBudget、历史新→旧裁最旧并记 trims、owner/admin 校验、reset 幂等）；StudioAiGenerationApplicationService（patchMode=PAGE_PATCH&&baseRevision!=null&&pageId!=null；模型调用前 verifyBaseRevision 拒绝 REVISION_CONFLICT、创建草稿前 verifyRevisionUnchangedBeforeDraft、纯 remove 补丁 changedNodes 为空时 aiResult=null 不伪造、记录会话轮次/失败码）；StudioAiDraftApplicationService.createPatchDraft（@Transactional，expectedBaseRevision 冲突抛 RevisionConflictException，preview.mode=patch）；迁移 V20270214_05__studio_ai_session.sql + 回滚；spec/studio/edit-protocol/v1.json、generation-protocol/v2.json 仅增量（errorCodes + multiTurnEdit + diff.mode=patch）、studio.ai.session.* 契约与 registry 最小追加；确认生成协议既有必填字段/枚举/事件结构未被破坏",
+      "独立复跑定向测试（四模块同一 reactor，含 AI-10 新增 7 类 + 既有生成/草稿/上下文/校验/会话类）：mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=...' '-Dsurefire.failIfNoSpecifiedTests=false' test → flowengine-studio-application 139/139 + flowengine-studio-api 30/30 全绿（另 domain/infrastructure success）；flowengine-server 模块在该次 reactor 中因外部并发会话新增的 ImAiWorkspaceActionExtension/ImAiWorkspaceService/ImAiReplyRecommendService 主代码编译失败（与 AI-10 无关，外部会话 00:05-00:09 写入未 install）未跑出；log evidence/P2-ACCEPTANCE/integrator-ai10-targeted.log",
+      "server 侧 StudioAiSessionActionExtensionTest 6/6 以 worker 证据 evidence/STUDIO-AI-10/test-server-2.log 为参照（外部并发 maven 占用 + 外部 IM 代码导致集成者未能在窗口内独立复跑 server 模块），如实登记为局限",
+      "spec_lint 复跑：首次因外部会话 00:05-00:07 正在写入 im.todo.*/im.faq.*/im.digest.*/im.takeover.rule.*/im.ai.audit.list 契约暂报 29 个非 Studio 错误；待其 00:07:45 补齐 ontology/events 后复跑 → LINT_EXIT=0 [spec-lint] PASS（log evidence/P2-ACCEPTANCE/integrator-ai10-spec-lint.log）；未代外部会话补契约",
+      "独立复跑 DDL 验证 py evidence/STUDIO-AI-10/ddl-verify.py → DDL_EXIT=0，RESULT: PASS (all DDL checks)：临时 schema 单事务执行迁移/20 列表/索引/注释/幂等/CRUD/jsonb/冲突保留/唯一约束/回滚后整体 ROLLBACK，共享库无变更（log evidence/P2-ACCEPTANCE/integrator-ai10-ddl-verify.log）",
+      "真实模型评测文件核对（未重跑）：evidence/STUDIO-AI-10/eval-results.json status=COMPLETED，gateway=chat-primary-deepseek-v4.1-flash-1214（ACTIVE，deepseek-v4.1-flash-1214，apiKeyRef=env://WORKAI_AI_API_KEY 不打印不落盘）；6/6 场景 passed=true（turn-1 13/13、turn-2 10/10、turn-3 9/9、turn-4 8/8、turn-5 冲突场景 7/7 errorCode=REVISION_CONFLICT modelCalls=0、turn-6 8/8），合计 55/55 checks；turn-4 纯 remove 场景经 attempt1（3/6 场景失败）修复 changedNodes 为空不伪造 aiResult 后通过。未重跑理由：runner 硬编码输出到 evidence/STUDIO-AI-10/eval-results.json 会覆盖 worker 证据",
+      "Q9 决策核对接受『A 不适配回退 B』：已读 V20261226_01__ai_platform_schema.sql，fe_ai_conversation/fe_ai_message 为通用对话表（无 pageId/selection/baseRevision/patch 历史字段，user_id bigint，tenant_id varchar(32)），而 studio 模块不依赖 workai；studio_ai_session 的 tenant_id varchar(20) 与 Studio 既有表口径一致，理由成立"
+    ],
+    "residualRisks": [
+      "真实评测草稿服务为本地替身（按 createPatchDraft expectedBaseRevision 冲突语义模拟），未写真实 studio_ai_draft 表、未走 Action Gateway apply；评测页面演化与 revision+1 由 runner 本地模拟",
+      "未对运行中的 Spring 服务（8083）+ PostgreSQL 做真实 HTTP 多轮 e2e（DDL 已在真实 PG 临时 schema 验证后 ROLLBACK，表未落库，待 8083 重启由 Flyway 幂等执行）",
+      "flowengine-server 模块测试（StudioAiSessionActionExtensionTest 6/6）集成者未能在窗口内独立复跑（外部并发 IM 代码 + 外部 maven 占用），仅有 worker 日志",
+      "未跑 Studio 四模块全量测试（集成者复跑为 app 139 + api 30 定向回归；worker 回归 175 含 server 6）",
+      "前端多轮编辑 UI（FE-05）与浏览器 E2E 未做（属 P3）",
+      "spec/features/registry.json 存在外部并发会话写入的 IM 条目，后续改动需留意合并冲突；eval runner 硬编码输出路径，重跑会覆盖证据"
+    ],
+    "evidence": [
+      "evidence/P2-ACCEPTANCE/integrator-ai10-targeted.log",
+      "evidence/P2-ACCEPTANCE/integrator-ai10-ddl-verify.log",
+      "evidence/P2-ACCEPTANCE/integrator-ai10-spec-lint.log",
+      "evidence/STUDIO-AI-10/eval-results.json",
+      "evidence/STUDIO-AI-10/eval-full.log",
+      "evidence/STUDIO-AI-10/test-server-2.log",
+      "evidence/STUDIO-AI-10/test-regression-2.log"
+    ]
+  },
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-10/summary.json",
+    "evidence/STUDIO-AI-10/test-new-1.log",
+    "evidence/STUDIO-AI-10/test-new-2.log",
+    "evidence/STUDIO-AI-10/test-new-3.log",
+    "evidence/STUDIO-AI-10/test-regression.log",
+    "evidence/STUDIO-AI-10/test-regression-2.log",
+    "evidence/STUDIO-AI-10/test-server-1.log",
+    "evidence/STUDIO-AI-10/test-server-2.log",
+    "evidence/STUDIO-AI-10/compile-1.log",
+    "evidence/STUDIO-AI-10/compile-2.log",
+    "evidence/STUDIO-AI-10/spec-lint.log",
+    "evidence/STUDIO-AI-10/ddl-verify.py",
+    "evidence/STUDIO-AI-10/ddl-verify.log",
+    "evidence/STUDIO-AI-10/eval/MultiTurnEvalRunner.java",
+    "evidence/STUDIO-AI-10/eval/compile.args",
+    "evidence/STUDIO-AI-10/eval/compile.log",
+    "evidence/STUDIO-AI-10/eval/run.args",
+    "evidence/STUDIO-AI-10/eval/classes/org/flowengine/studio/application/ai/generation/",
+    "evidence/STUDIO-AI-10/eval/attempt1-eval-results.json",
+    "evidence/STUDIO-AI-10/eval/attempt1-eval-full.log",
+    "evidence/STUDIO-AI-10/eval-results.json",
+    "evidence/STUDIO-AI-10/eval-full.log",
+    "evidence/P2-ACCEPTANCE/integrator-ai10-targeted.log",
+    "evidence/P2-ACCEPTANCE/integrator-ai10-ddl-verify.log",
+    "evidence/P2-ACCEPTANCE/integrator-ai10-spec-lint.log"
+  ]
+}

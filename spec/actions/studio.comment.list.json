@@ -1,7 +1,7 @@
 {
   "action": "studio.comment.list",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioPage",
   "display_name": "设计评论列表",
   "business_definition": "查询项目的评论与回复（校验项目成员权限）",
   "capability_type": "QUERY",

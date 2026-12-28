@@ -8,9 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
@@ -19,7 +16,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * 会话 seq Redis INCR + clientMsgId 真查。
+ * 会话 seq（20261227 起 DB 事务内原子取号）+ clientMsgId 真查。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -29,18 +26,11 @@ class ImMessageRepositorySeqAndIdempotencyTest {
     @Mock
     private ImMessageMapper mapper;
 
-    @Mock
-    private StringRedisTemplate stringRedisTemplate;
-
-    @Mock
-    private ValueOperations<String, String> valueOperations;
-
     private ImMessageRepositoryImpl repository;
 
     @BeforeEach
     void setUp() {
         repository = new ImMessageRepositoryImpl(mapper);
-        ReflectionTestUtils.setField(repository, "stringRedisTemplate", stringRedisTemplate);
     }
 
     @Test
@@ -66,21 +56,37 @@ class ImMessageRepositorySeqAndIdempotencyTest {
     }
 
     @Test
-    void getNextConversationSeqUsesRedisIncr() {
-        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
-        when(stringRedisTemplate.hasKey("im:conv:seq:s1")).thenReturn(true);
-        when(valueOperations.increment("im:conv:seq:s1")).thenReturn(42L);
+    void getNextConversationSeqUsesDbAtomicSeq() {
+        when(mapper.nextSessionSeq("s1")).thenReturn(42L);
 
         assertEquals(42L, repository.getNextConversationSeq("s1"));
-        verify(valueOperations).increment("im:conv:seq:s1");
-        verify(mapper, never()).selectMaxConversationSeq(anyString());
+        verify(mapper).nextSessionSeq("s1");
     }
 
     @Test
-    void getNextConversationSeqFallsBackToDbWhenRedisFails() {
-        when(stringRedisTemplate.hasKey(anyString())).thenThrow(new RuntimeException("down"));
-        when(mapper.selectMaxConversationSeq("s2")).thenReturn(7L);
+    void getNextConversationSeqBlankReturnsOne() {
+        assertEquals(1L, repository.getNextConversationSeq(" "));
+        verifyNoInteractions(mapper);
+    }
 
-        assertEquals(8L, repository.getNextConversationSeq("s2"));
+    @Test
+    void getNextConversationSeqFailsWhenDbReturnsNonPositive() {
+        when(mapper.nextSessionSeq("s2")).thenReturn(0L);
+
+        assertThrows(IllegalStateException.class, () -> repository.getNextConversationSeq("s2"));
+    }
+
+    /**
+     * 回归：并发重发自旋重查 selectByClientMsgId 时必须清理 MyBatis 一级缓存（flushCache=TRUE），
+     * 否则同一事务/SqlSession 内首次查空的缓存结果会一直复用，永远看不到对手已提交的消息，
+     * 并发重复请求全部被误报「重复的消息请求」。
+     */
+    @Test
+    void selectByClientMsgIdFlushesLocalCacheForSpinRequery() throws Exception {
+        var method = ImMessageMapper.class.getMethod("selectByClientMsgId", String.class);
+        var options = method.getAnnotation(org.apache.ibatis.annotations.Options.class);
+        assertNotNull(options, "selectByClientMsgId 必须标注 @Options(flushCache = TRUE)");
+        assertEquals(org.apache.ibatis.annotations.Options.FlushCachePolicy.TRUE, options.flushCache(),
+                "自旋重查必须清理 MyBatis 一级缓存，否则读不到并发对手刚提交的消息");
     }
 }

@@ -81,10 +81,7 @@ public class FullyQualifiedMapperScanner implements BeanDefinitionRegistryPostPr
         LinkedHashSet<BeanDefinition> candidates = new LinkedHashSet<>();
 
         ClassPathScanningCandidateComponentProvider provider = createComponentProvider();
-        for (String basePackage : new String[]{"org.flowengine.**.mapper", "org.flowengine.**.mapper"}) {
-            Set<BeanDefinition> found = provider.findCandidateComponents(basePackage);
-            candidates.addAll(found);
-        }
+        candidates.addAll(provider.findCandidateComponents("org.flowengine.**.mapper"));
 
         if (!candidates.isEmpty()) {
             processBeanDefinitions(registry, candidates);

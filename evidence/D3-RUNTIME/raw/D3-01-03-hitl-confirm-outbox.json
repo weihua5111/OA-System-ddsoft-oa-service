@@ -1,0 +1,67 @@
+{
+  "test" : "D3-01-03-hitl-confirm-outbox",
+  "tenant" : "D3WFIT",
+  "recordedAt" : "2026-12-28T11:33:47.866613600",
+  "method" : "真实 PostgreSQL 事务内执行 + 回滚后独立连接核对零污染",
+  "id" : 104,
+  "savedStatus" : "DRAFT",
+  "simulatedStatus" : "SIMULATED",
+  "publishedStatus" : "ACTIVE",
+  "missingTokenRejected" : "[D3_CONFIRM_REQUIRED] 高风险操作需人工确认令牌",
+  "replayedTokenRejected" : "[D3_CONFIRM_INVALID] 确认令牌无效或已使用",
+  "tamperedPayloadRejected" : "[D3_CONFIRM_MISMATCH] 确认令牌与操作内容不一致",
+  "aiDraftPublishRejected" : "[D3_AI_PUBLISH_FORBIDDEN] AI 草案需人工复核后发布",
+  "missingPermissionRejected" : "[D3_FORBIDDEN] 缺少权限: ai:workflow:add",
+  "issuedPayloadDigestMatchesRecomputed" : true,
+  "issuedPayloadDigestDiffersFromTampered" : true,
+  "confirmTokenDigestBound" : true,
+  "outbox" : [ {
+    "outboxId" : 2175,
+    "eventId" : "71021ba4-5bc2-4a27-a8a6-c37a9b6be086",
+    "eventType" : "D3WfAiDrafted",
+    "aggregateType" : "D3WfAiOrchestration",
+    "aggregateId" : "104",
+    "correlationId" : "991af2b5-e3ac-4b1d-9891-b305bfb3e889",
+    "status" : "NEW",
+    "envelopeComplete" : true,
+    "envelopeEvent" : "D3WfAiDrafted",
+    "envelopeTenantId" : "D3WFIT"
+  }, {
+    "outboxId" : 2176,
+    "eventId" : "8287b0a9-206e-448c-8ac8-76674d1a77fd",
+    "eventType" : "D3WfAiSimulated",
+    "aggregateType" : "D3WfAiOrchestration",
+    "aggregateId" : "104",
+    "correlationId" : "bbfb14ea-447c-4648-b85e-7ed080c704ad",
+    "status" : "NEW",
+    "envelopeComplete" : true,
+    "envelopeEvent" : "D3WfAiSimulated",
+    "envelopeTenantId" : "D3WFIT"
+  }, {
+    "outboxId" : 2177,
+    "eventId" : "2b45498d-c742-4b4f-a57e-56fc0d63e7ec",
+    "eventType" : "D3WfAiPublished",
+    "aggregateType" : "D3WfAiOrchestration",
+    "aggregateId" : "104",
+    "correlationId" : "8cc3ae74-c3df-4905-9044-a2b92e58071c",
+    "status" : "NEW",
+    "envelopeComplete" : true,
+    "envelopeEvent" : "D3WfAiPublished",
+    "envelopeTenantId" : "D3WFIT"
+  } ],
+  "countsBefore" : {
+    "sys_d3_workflow_model" : 0,
+    "sys_d3_workflow_instance" : 0,
+    "sys_d3_wf_ai_orch" : 0,
+    "sys_d3_confirmation" : 0,
+    "sys_event_outbox" : 0
+  },
+  "countsAfterRollback" : {
+    "sys_d3_workflow_model" : 0,
+    "sys_d3_workflow_instance" : 0,
+    "sys_d3_wf_ai_orch" : 0,
+    "sys_d3_confirmation" : 0,
+    "sys_event_outbox" : 0
+  },
+  "transactionRolledBack" : true
+}

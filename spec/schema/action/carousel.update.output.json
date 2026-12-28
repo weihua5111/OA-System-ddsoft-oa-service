@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.update output schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "status": {
+      "type": "integer"
+    },
+    "updated": {
+      "type": "boolean"
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "projectionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "updated"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,591 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-1-s1c1",
+    "type" : "text",
+    "left" : 28.0,
+    "top" : 24.0,
+    "width" : 150.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "销售趋势分析",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "销售趋势分析"
+    }
+  }, {
+    "id" : "v-2-s1c2",
+    "type" : "text",
+    "left" : 28.0,
+    "top" : 54.0,
+    "width" : 240.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "2026 年度 · 月度销售额与目标额对比",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "2026 年度 · 月度销售额与目标额对比"
+    }
+  }, {
+    "id" : "v-3-s1c3",
+    "type" : "button",
+    "left" : 1326.0,
+    "top" : 33.0,
+    "width" : 82.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "导出数据",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "导出数据"
+    }
+  }, {
+    "id" : "v-4-s2c1",
+    "type" : "statistic",
+    "left" : 24.0,
+    "top" : 95.0,
+    "width" : 335.0,
+    "height" : 122.0,
+    "rotate" : 0.0,
+    "name" : "statistic 4",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "value" : "-"
+    }
+  }, {
+    "id" : "v-5-s2c1t1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 112.0,
+    "width" : 80.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "年度销售额",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "年度销售额"
+    }
+  }, {
+    "id" : "v-6-s2c1t2",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 144.0,
+    "width" : 160.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "¥1,268 万",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "¥1,268 万"
+    }
+  }, {
+    "id" : "v-7-s2c1t3",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 190.0,
+    "width" : 80.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "年度销售额",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "年度销售额"
+    }
+  }, {
+    "id" : "v-8-s2c2",
+    "type" : "statistic",
+    "left" : 380.0,
+    "top" : 95.0,
+    "width" : 335.0,
+    "height" : 122.0,
+    "rotate" : 0.0,
+    "name" : "statistic 8",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "value" : "-"
+    }
+  }, {
+    "id" : "v-9-s2c2t1",
+    "type" : "text",
+    "left" : 396.0,
+    "top" : 112.0,
+    "width" : 80.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "目标完成率",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "目标完成率"
+    }
+  }, {
+    "id" : "v-10-s2c2t2",
+    "type" : "text",
+    "left" : 396.0,
+    "top" : 144.0,
+    "width" : 120.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "92.4%",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "92.4%"
+    }
+  }, {
+    "id" : "v-11-s2c2t3",
+    "type" : "text",
+    "left" : 396.0,
+    "top" : 190.0,
+    "width" : 80.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "目标完成率",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "目标完成率"
+    }
+  }, {
+    "id" : "v-12-s2c3",
+    "type" : "statistic",
+    "left" : 736.0,
+    "top" : 95.0,
+    "width" : 335.0,
+    "height" : 122.0,
+    "rotate" : 0.0,
+    "name" : "statistic 12",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "value" : "-"
+    }
+  }, {
+    "id" : "v-13-s2c3t1",
+    "type" : "text",
+    "left" : 752.0,
+    "top" : 112.0,
+    "width" : 70.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "同比增长",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "同比增长"
+    }
+  }, {
+    "id" : "v-14-s2c3t2",
+    "type" : "text",
+    "left" : 752.0,
+    "top" : 144.0,
+    "width" : 120.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "+12.5%",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "+12.5%"
+    }
+  }, {
+    "id" : "v-15-s2c3t3",
+    "type" : "text",
+    "left" : 752.0,
+    "top" : 190.0,
+    "width" : 70.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "同比增长",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "同比增长"
+    }
+  }, {
+    "id" : "v-16-s2c4",
+    "type" : "statistic",
+    "left" : 1081.0,
+    "top" : 95.0,
+    "width" : 335.0,
+    "height" : 122.0,
+    "rotate" : 0.0,
+    "name" : "statistic 16",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "value" : "-"
+    }
+  }, {
+    "id" : "v-17-s2c4t1",
+    "type" : "text",
+    "left" : 1097.0,
+    "top" : 112.0,
+    "width" : 70.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "峰值月份",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "峰值月份"
+    }
+  }, {
+    "id" : "v-18-s2c4t2",
+    "type" : "text",
+    "left" : 1097.0,
+    "top" : 144.0,
+    "width" : 100.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "12 月",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "12 月"
+    }
+  }, {
+    "id" : "v-19-s2c4t3",
+    "type" : "text",
+    "left" : 1097.0,
+    "top" : 190.0,
+    "width" : 70.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "峰值月份",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "峰值月份"
+    }
+  }, {
+    "id" : "v-20-s3c1",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 236.0,
+    "width" : 688.0,
+    "height" : 402.0,
+    "rotate" : 0.0,
+    "name" : "card 20",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-21-s3c1t1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 258.0,
+    "width" : 180.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "销售额趋势（面积图）",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "销售额趋势（面积图）"
+    }
+  }, {
+    "id" : "v-22-s3c1c1",
+    "type" : "chart",
+    "left" : 40.0,
+    "top" : 290.0,
+    "width" : 656.0,
+    "height" : 332.0,
+    "rotate" : 0.0,
+    "name" : "chart 22",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "chartType" : "area",
+      "categories" : [ "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月" ],
+      "title" : "月度销售额（面积图）",
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-23-s3c2",
+    "type" : "card",
+    "left" : 730.0,
+    "top" : 236.0,
+    "width" : 686.0,
+    "height" : 402.0,
+    "rotate" : 0.0,
+    "name" : "card 23",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-24-s3c2t1",
+    "type" : "text",
+    "left" : 746.0,
+    "top" : 258.0,
+    "width" : 210.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "销售额与目标额（折线图）",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "销售额与目标额（折线图）"
+    }
+  }, {
+    "id" : "v-25-s3c2l1",
+    "type" : "text",
+    "left" : 1252.0,
+    "top" : 292.0,
+    "width" : 50.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "销售额",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "销售额"
+    }
+  }, {
+    "id" : "v-26-s3c2l2",
+    "type" : "text",
+    "left" : 1320.0,
+    "top" : 292.0,
+    "width" : 50.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "目标额",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "目标额"
+    }
+  }, {
+    "id" : "v-27-s3c2c1",
+    "type" : "chart",
+    "left" : 746.0,
+    "top" : 310.0,
+    "width" : 654.0,
+    "height" : 312.0,
+    "rotate" : 0.0,
+    "name" : "chart 27",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "chartType" : "line",
+      "categories" : [ "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月" ],
+      "title" : "销售额与目标额（折线图）",
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-28-s4c1",
+    "type" : "alert",
+    "left" : 24.0,
+    "top" : 660.0,
+    "width" : 1392.0,
+    "height" : 44.0,
+    "rotate" : 0.0,
+    "name" : "说明：本页为 STUDIO-AI-24 自有图表参考样本（内联 SVG，无外网资源）；数据为演示用确定性数据。",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "说明：本页为 STUDIO-AI-24 自有图表参考样本（内联 SVG，无外网资源）；数据为演示用确定性数据。",
+      "type" : "info"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

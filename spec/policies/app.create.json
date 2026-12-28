@@ -1,0 +1,11 @@
+{
+  "policy": "app.create",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["App"],
+  "condition": "subject.tenantId != null && (subject.permissions contains 'sys:app:add' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户缺少权限：sys:app:add，无法执行 app.create",
+  "audit": true
+}

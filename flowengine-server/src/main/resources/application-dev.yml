@@ -581,3 +581,12 @@ oa:
     gray-tenants: []
     gray-dept-ids: []
     gray-role-keys: []
+--- # 本地 dev：暴露 startup 端点，用于分析启动耗时（BufferingApplicationStartup 已装）
+# 用法：启动完成后 GET /actuator/startup（BasicAuth 凭据同 application.yml 的 actuator 段），
+# 返回各 Bean/阶段的精确耗时排行。注意该端点为一次性 drain，取走后缓冲清空。
+# 仅 dev 覆盖；prod 仍走 application.yml 的 ${ACTUATOR_ENDPOINTS:health}。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,startup

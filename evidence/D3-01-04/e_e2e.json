@@ -1,0 +1,41 @@
+{
+  "task": "D3-01-04",
+  "feature": "WORKFLOW-RUNTIME",
+  "check": "E-E2E",
+  "status": "passed",
+  "endpoint": "/action/invoke",
+  "method": "POST",
+  "timestamp": "2026-12-28T10:43:01+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 87.88,
+    "response_bytes": 443
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": 401
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true,
+    "action_status_success": true
+  },
+  "request": {
+    "path": "/action/invoke",
+    "method": "POST",
+    "action": "workflow.todo.list",
+    "args": {
+      "limit": 10
+    }
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）+ 无效 token 鉴权拒绝对照；凭据仅在内存中使用、不落盘",
+  "actionResult": {
+    "status": "SUCCESS",
+    "code": null,
+    "auditId": "933284ce-ffe2-49e7-a6cb-99cacb0c361a",
+    "traceId": "d3-e2e-refresh"
+  }
+}

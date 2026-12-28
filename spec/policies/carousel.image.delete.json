@@ -1,0 +1,18 @@
+{
+  "policy": "carousel.image.delete",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "CarouselImage"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'carousel:manage'",
+  "require": [
+    "human_confirmation",
+    "human_approval"
+  ],
+  "deny_message": "当前用户缺少权限：carousel:manage，无法执行 carousel.image.delete",
+  "audit": true
+}

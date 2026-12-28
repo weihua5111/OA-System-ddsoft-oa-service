@@ -6,5 +6,5 @@
     "id": {"type": "integer"},
     "aiOriginated": {"type": "boolean"}
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

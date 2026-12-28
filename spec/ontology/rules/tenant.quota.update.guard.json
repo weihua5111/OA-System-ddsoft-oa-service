@@ -1,0 +1,106 @@
+{
+  "rule": "tenant.quota.update.guard",
+  "version": "1.0.0",
+  "display_name": "租户配额调整守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.isSuperAdmin",
+    "subject.permissions",
+    "tenantId",
+    "maxUsers",
+    "maxStorageMb",
+    "monthlyAiTokens",
+    "rateLimitPerMinute"
+  ],
+  "condition": "platform.quota.update invoked",
+  "consequences": [
+    {
+      "require_super_admin": true
+    },
+    {
+      "require_permission": "system:tenant:edit"
+    },
+    {
+      "require_gte": {
+        "field": "maxUsers",
+        "value": -1
+      }
+    },
+    {
+      "require_gte": {
+        "field": "maxStorageMb",
+        "value": -1
+      }
+    },
+    {
+      "require_gte": {
+        "field": "monthlyAiTokens",
+        "value": -1
+      }
+    },
+    {
+      "require_gt": {
+        "field": "rateLimitPerMinute",
+        "value": 0
+      }
+    }
+  ],
+  "priority": 100,
+  "owner": "platform-team",
+  "tests": [
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "maxUsers": 20,
+        "maxStorageMb": 1024,
+        "monthlyAiTokens": 100000,
+        "rateLimitPerMinute": 600
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.isSuperAdmin": false,
+        "maxUsers": 20,
+        "rateLimitPerMinute": 600
+      },
+      "expect": {
+        "allowed": false,
+        "error": "TENANT_FORBIDDEN"
+      }
+    },
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "maxUsers": -2,
+        "rateLimitPerMinute": 600
+      },
+      "expect": {
+        "allowed": false,
+        "error": "TENANT_QUOTA_INVALID"
+      }
+    },
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "maxUsers": 20,
+        "rateLimitPerMinute": 0
+      },
+      "expect": {
+        "allowed": false,
+        "error": "TENANT_QUOTA_INVALID"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

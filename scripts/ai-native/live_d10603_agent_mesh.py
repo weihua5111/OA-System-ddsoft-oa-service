@@ -214,7 +214,7 @@ def main() -> int:
     d_unknown = data_of(r_unknown)
     delegate_assertions["unknown_action_not_success"] = (
         (C.rejected(r_unknown) or d_unknown.get("status") != "SUCCESS")
-        and ("ACTION_UNKNOWN" in err_text(r_unknown) or d_unknown.get("code") == "ACTION_UNKNOWN"))
+        and ("ACTION_NOT_FOUND" in err_text(r_unknown) or d_unknown.get("code") == "ACTION_NOT_FOUND"))
 
     # ---------------- 4) 协作：不支持场景拒绝 + approval 如实结果 ----------------
     sc_contract = C.post("/agent-mesh/collabs", {"scenario": "contract", "goal": "合同协作 %s" % SUFFIX}, tok)
@@ -549,7 +549,7 @@ def main() -> int:
          "expected": "workai.entry items contain the two created taskIds",
          "actual": {"createdTaskIds": created_task_ids, "foundInEntry": sorted(workai_ids & set(created_task_ids))}},
         {"id": "unknown_action_denied", "passed": delegate_assertions["unknown_action_not_success"],
-         "expected": "ACTION_UNKNOWN / non-SUCCESS", "actual": C.slim(r_unknown)},
+         "expected": "ACTION_NOT_FOUND / non-SUCCESS", "actual": C.slim(r_unknown)},
         {"id": "collab_start_outcome_truthful", "passed": all(collab_assertions.values()),
          "expected": "persisted collab; if escalated then WAITING_HUMAN+escalation+hops=0+path=[]",
          "actual": {"collabId": collab_id, "status": collab_status, "escalation": collab_escalation,

@@ -1,0 +1,10 @@
+{
+  "term": "studio_release",
+  "version": "1.0.0",
+  "display_name": "Studio 发布/导出记录",
+  "definition": "设计项目页面快照的固化记录（studio_release），含 snapshot_json 与 content_digest；kind = 'PUBLISH' 为发布（新建或回退后为 ACTIVE，被新发布/回退替换后为 SUPERSEDED），kind = 'EXPORT' 为导出（status = 'EXPORTED'）。只有 kind = 'PUBLISH' 的记录支持回退",
+  "synonyms": ["发布记录", "导出版本"],
+  "metric_refs": ["studio.release.count", "studio.release.active_count"],
+  "related_object_types": ["StudioRelease"],
+  "owner": "studio-team"
+}

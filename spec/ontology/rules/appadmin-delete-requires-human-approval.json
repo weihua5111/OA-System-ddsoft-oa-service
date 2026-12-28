@@ -1,0 +1,102 @@
+{
+  "rule": "appadmin.delete.requires_human_approval",
+  "version": "1.0.0",
+  "display_name": "应用/分类删除必须人工审批且禁止 Agent 自动执行",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-29"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "action",
+    "subject.agent",
+    "subject.humanApproved",
+    "subject.permissions"
+  ],
+  "condition": "action in (app.delete, app.classify.delete) invoked",
+  "consequences": [
+    {
+      "require_permission": "sys:app:remove"
+    },
+    {
+      "require_value": [
+        "subject.agent",
+        false
+      ]
+    },
+    {
+      "require": [
+        "subject.humanApproved"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "app-platform-team",
+  "tests": [
+    {
+      "given": {
+        "action": "app.delete",
+        "subject": {
+          "agent": true,
+          "humanApproved": true,
+          "permissions": [
+            "sys:app:remove"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "action": "app.delete",
+        "subject": {
+          "agent": false,
+          "humanApproved": false,
+          "permissions": [
+            "sys:app:remove"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "action": "app.delete",
+        "subject": {
+          "agent": false,
+          "humanApproved": true,
+          "permissions": [
+            "sys:app:remove"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "action": "app.classify.delete",
+        "subject": {
+          "agent": true,
+          "humanApproved": true,
+          "permissions": [
+            "sys:appClassify:remove"
+          ]
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

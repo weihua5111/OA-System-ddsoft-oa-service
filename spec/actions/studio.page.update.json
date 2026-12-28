@@ -1,7 +1,7 @@
 {
   "action": "studio.page.update",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "保存设计页面",
   "business_definition": "保存页面名称、尺寸、背景或完整内容（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_page updated by studio.page.update",
-    "emit D3StudioSaved"
+    "emit StudioPageUpdated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioPageUpdated"
   ],
   "audit": {
     "required": true,

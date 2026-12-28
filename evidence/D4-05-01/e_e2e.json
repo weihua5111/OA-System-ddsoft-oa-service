@@ -1,0 +1,742 @@
+{
+  "task": "D4-05-01",
+  "check": "E2E",
+  "status": "passed",
+  "measuredAt": "2026-12-26T22:51:14+08:00",
+  "base": "<OA_AI_BASE>",
+  "probe": {
+    "p1": 8200000000000020261,
+    "adm1": 8200000000000020262,
+    "p2": 8200000000000020263,
+    "adm2": 8200000000000020264,
+    "p3": 8200000000000020265,
+    "p_exited": 8200000000000020269,
+    "p_other": 8200000000000020266,
+    "adm_other": 8200000000000020267,
+    "p_own": 8200000000000020268,
+    "probeUserId": 8200000000000020280,
+    "probeRoleId": 8200000000000020281
+  },
+  "writeFlows": [
+    {
+      "action": "partner.admission.review",
+      "requestKey": "partner-review-approve-1226225112",
+      "args": {
+        "id": 8200000000000020262,
+        "approved": true,
+        "opinion": "资料齐全，同意准入（E2E 探针）",
+        "requestKey": "partner-review-approve-1226225112"
+      },
+      "cases": [
+        {
+          "name": "partner.admission.review:pending_confirmation",
+          "ok": true,
+          "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=130 confirmCodePresent=True requiresHumanApproval=True"
+        },
+        {
+          "name": "partner.admission.review:no_mutation_before_confirm",
+          "ok": true,
+          "detail": "admission=submitted partner=auditing role=suspended"
+        },
+        {
+          "name": "partner.admission.review:hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED hitlId=130"
+        },
+        {
+          "name": "partner.admission.review:success_after_confirm",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS decision=approved admission=approved partner=qualified role=active",
+          "response": {
+            "status": "SUCCESS",
+            "invocationId": "3260",
+            "eventsPublished": [
+              "PartnerAdmissionReviewed"
+            ],
+            "result": {
+              "id": "8200000000000020262",
+              "approved": true,
+              "decision": "approved",
+              "requestKey": "partner-review-approve-1226225112",
+              "idempotent": false
+            },
+            "idempotentReplay": false
+          }
+        },
+        {
+          "name": "partner.admission.review:idempotent_replay",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS idempotentReplay=True message=幂等重放：相同 request_key 不重复执行业务"
+        },
+        {
+          "name": "partner.admission.review:replay_no_duplicate_side_effects",
+          "ok": true,
+          "detail": "changeLog 1->1 outbox 2->2 invocation 1->1"
+        }
+      ],
+      "pending": {
+        "status": "PENDING_CONFIRMATION",
+        "hitlId": "130",
+        "invocationId": "3260",
+        "confirmCode": "HITL-ba7166eb8bcf91bd7655",
+        "action": "partner.admission.review",
+        "risk": "L3",
+        "state": "WAIT_CONFIRM",
+        "requiresHumanApproval": true,
+        "dualReviewRequired": false,
+        "expireTime": "2026-12-27 22:51:13",
+        "confirmCard": {
+          "displayName": "审核伙伴准入申请",
+          "businessDefinition": "对已提交（submitted）的准入申请给出通过/驳回结论：通过则申请 approved + 主档 qualified + 角色 active + 写 change_log；驳回则申请 rejected；意见必填、按 requestKey 幂等并写 Outbox 事件",
+          "risk": "L3",
+          "parameters": {
+            "id": "8200000000000020262",
+            "approved": true,
+            "opinion": "资料齐全，同意准入（E2E 探针）",
+            "requestKey": "partner-review-approve-1226225112"
+          },
+          "effects": [
+            "FePartnerAdmission state mutated to approved|rejected by partner.admission.review",
+            "FePartner main record set to qualified on approval",
+            "partner role set to active on approval",
+            "write change_log",
+            "emit PartnerAdmissionReviewed"
+          ],
+          "preconditions": [
+            "tenant context present",
+            "subject authenticated",
+            "permission: partner:admission:review",
+            "admission status == submitted",
+            "requestKey present (idempotency)"
+          ],
+          "dryRunSupported": false
+        }
+      },
+      "final": {
+        "status": "SUCCESS",
+        "invocationId": "3260",
+        "action": "partner.admission.review",
+        "version": "1.0.0",
+        "risk": "L3",
+        "idempotentReplay": false,
+        "confirmation": "CONFIRMED",
+        "result": {
+          "id": "8200000000000020262",
+          "approved": true,
+          "decision": "approved",
+          "requestKey": "partner-review-approve-1226225112",
+          "idempotent": false
+        },
+        "policyDecisionId": "8913",
+        "policy": "legacy.rbac@1.0.0",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "eventsPublished": [
+          "PartnerAdmissionReviewed"
+        ]
+      }
+    },
+    {
+      "action": "partner.admission.review",
+      "requestKey": "partner-review-reject-1226225112",
+      "args": {
+        "id": 8200000000000020264,
+        "approved": false,
+        "opinion": "资质材料不足，驳回（E2E 探针）",
+        "requestKey": "partner-review-reject-1226225112"
+      },
+      "cases": [
+        {
+          "name": "partner.admission.review:pending_confirmation",
+          "ok": true,
+          "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=131 confirmCodePresent=True requiresHumanApproval=True"
+        },
+        {
+          "name": "partner.admission.review:no_mutation_before_confirm",
+          "ok": true,
+          "detail": "admission=submitted partner=auditing"
+        },
+        {
+          "name": "partner.admission.review:hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED hitlId=131"
+        },
+        {
+          "name": "partner.admission.review:success_after_confirm",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS decision=rejected admission=rejected partner=auditing changeLogs=0",
+          "response": {
+            "status": "SUCCESS",
+            "invocationId": "3261",
+            "eventsPublished": [
+              "PartnerAdmissionReviewed"
+            ],
+            "result": {
+              "id": "8200000000000020264",
+              "approved": false,
+              "decision": "rejected",
+              "requestKey": "partner-review-reject-1226225112",
+              "idempotent": false
+            },
+            "idempotentReplay": false
+          }
+        }
+      ],
+      "pending": {
+        "status": "PENDING_CONFIRMATION",
+        "hitlId": "131",
+        "invocationId": "3261",
+        "confirmCode": "HITL-910b92228b12a3442505",
+        "action": "partner.admission.review",
+        "risk": "L3",
+        "state": "WAIT_CONFIRM",
+        "requiresHumanApproval": true,
+        "dualReviewRequired": false,
+        "expireTime": "2026-12-27 22:51:13",
+        "confirmCard": {
+          "displayName": "审核伙伴准入申请",
+          "businessDefinition": "对已提交（submitted）的准入申请给出通过/驳回结论：通过则申请 approved + 主档 qualified + 角色 active + 写 change_log；驳回则申请 rejected；意见必填、按 requestKey 幂等并写 Outbox 事件",
+          "risk": "L3",
+          "parameters": {
+            "id": "8200000000000020264",
+            "approved": false,
+            "opinion": "资质材料不足，驳回（E2E 探针）",
+            "requestKey": "partner-review-reject-1226225112"
+          },
+          "effects": [
+            "FePartnerAdmission state mutated to approved|rejected by partner.admission.review",
+            "FePartner main record set to qualified on approval",
+            "partner role set to active on approval",
+            "write change_log",
+            "emit PartnerAdmissionReviewed"
+          ],
+          "preconditions": [
+            "tenant context present",
+            "subject authenticated",
+            "permission: partner:admission:review",
+            "admission status == submitted",
+            "requestKey present (idempotency)"
+          ],
+          "dryRunSupported": false
+        }
+      },
+      "final": {
+        "status": "SUCCESS",
+        "invocationId": "3261",
+        "action": "partner.admission.review",
+        "version": "1.0.0",
+        "risk": "L3",
+        "idempotentReplay": false,
+        "confirmation": "CONFIRMED",
+        "result": {
+          "id": "8200000000000020264",
+          "approved": false,
+          "decision": "rejected",
+          "requestKey": "partner-review-reject-1226225112",
+          "idempotent": false
+        },
+        "policyDecisionId": "8916",
+        "policy": "legacy.rbac@1.0.0",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "eventsPublished": [
+          "PartnerAdmissionReviewed"
+        ]
+      }
+    },
+    {
+      "action": "partner.info.status.transit",
+      "requestKey": "partner-transit-qualified-1226225112",
+      "args": {
+        "id": 8200000000000020265,
+        "status": "qualified",
+        "reason": "准入资质复核通过（E2E 探针）",
+        "requestKey": "partner-transit-qualified-1226225112"
+      },
+      "cases": [
+        {
+          "name": "partner.info.status.transit:pending_confirmation",
+          "ok": true,
+          "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=132 confirmCodePresent=True requiresHumanApproval=True"
+        },
+        {
+          "name": "partner.info.status.transit:no_mutation_before_confirm",
+          "ok": true,
+          "detail": "partner=auditing role=suspended"
+        },
+        {
+          "name": "partner.info.status.transit:hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED hitlId=132"
+        },
+        {
+          "name": "partner.info.status.transit:success_after_confirm",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS partner=qualified role=active",
+          "response": {
+            "status": "SUCCESS",
+            "invocationId": "3262",
+            "eventsPublished": [
+              "PartnerStatusTransited"
+            ],
+            "result": {
+              "id": "8200000000000020265",
+              "status": "qualified",
+              "reason": "准入资质复核通过（E2E 探针）",
+              "reasonCode": null,
+              "requestKey": "partner-transit-qualified-1226225112",
+              "idempotent": false
+            },
+            "idempotentReplay": false
+          }
+        }
+      ],
+      "pending": {
+        "status": "PENDING_CONFIRMATION",
+        "hitlId": "132",
+        "invocationId": "3262",
+        "confirmCode": "HITL-47656a7816875a757efd",
+        "action": "partner.info.status.transit",
+        "risk": "L3",
+        "state": "WAIT_CONFIRM",
+        "requiresHumanApproval": true,
+        "dualReviewRequired": false,
+        "expireTime": "2026-12-27 22:51:13",
+        "confirmCard": {
+          "displayName": "迁移伙伴主档状态",
+          "businessDefinition": "按伙伴生命周期状态机迁移主档状态，校验前置状态、必填原因与原因码（frozen/exited/blacklisted 必填），联动角色启停并写 change_log；按 requestKey 幂等并写 Outbox 事件",
+          "risk": "L3",
+          "parameters": {
+            "id": "8200000000000020265",
+            "status": "qualified",
+            "reason": "准入资质复核通过（E2E 探针）",
+            "requestKey": "partner-transit-qualified-1226225112"
+          },
+          "effects": [
+            "FePartner status mutated by partner.info.status.transit",
+            "partner role status linked (suspended on frozen/blacklisted, active on qualified)",
+            "write change_log",
+            "emit PartnerStatusTransited"
+          ],
+          "preconditions": [
+            "tenant context present",
+            "subject authenticated",
+            "permission: partner:info:status",
+            "partner in subject data scope",
+            "transition allowed by partner status machine",
+            "reason present",
+            "reasonCode present when target in (frozen, exited, blacklisted)",
+            "requestKey present (idempotency)"
+          ],
+          "dryRunSupported": false
+        }
+      },
+      "final": {
+        "status": "SUCCESS",
+        "invocationId": "3262",
+        "action": "partner.info.status.transit",
+        "version": "1.0.0",
+        "risk": "L3",
+        "idempotentReplay": false,
+        "confirmation": "CONFIRMED",
+        "result": {
+          "id": "8200000000000020265",
+          "status": "qualified",
+          "reason": "准入资质复核通过（E2E 探针）",
+          "reasonCode": null,
+          "requestKey": "partner-transit-qualified-1226225112",
+          "idempotent": false
+        },
+        "policyDecisionId": "8918",
+        "policy": "legacy.rbac@1.0.0",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "eventsPublished": [
+          "PartnerStatusTransited"
+        ]
+      }
+    },
+    {
+      "action": "partner.info.status.transit",
+      "requestKey": "partner-transit-frozen-1226225112",
+      "args": {
+        "id": 8200000000000020261,
+        "status": "frozen",
+        "reason": "合规复核临时冻结（E2E 探针）",
+        "reasonCode": "compliance_frozen",
+        "requestKey": "partner-transit-frozen-1226225112"
+      },
+      "cases": [
+        {
+          "name": "partner.info.status.transit:pending_confirmation",
+          "ok": true,
+          "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=133 confirmCodePresent=True requiresHumanApproval=True"
+        },
+        {
+          "name": "partner.info.status.transit:no_mutation_before_confirm",
+          "ok": true,
+          "detail": "partner=qualified role=active"
+        },
+        {
+          "name": "partner.info.status.transit:hitl_approved",
+          "ok": true,
+          "detail": "code=200 state=APPROVED hitlId=133"
+        },
+        {
+          "name": "partner.info.status.transit:success_after_confirm",
+          "ok": true,
+          "detail": "code=200 status=SUCCESS partner=frozen role=suspended reasonCode=compliance_frozen",
+          "response": {
+            "status": "SUCCESS",
+            "invocationId": "3263",
+            "eventsPublished": [
+              "PartnerStatusTransited"
+            ],
+            "result": {
+              "id": "8200000000000020261",
+              "status": "frozen",
+              "reason": "合规复核临时冻结（E2E 探针）",
+              "reasonCode": "compliance_frozen",
+              "requestKey": "partner-transit-frozen-1226225112",
+              "idempotent": false
+            },
+            "idempotentReplay": false
+          }
+        }
+      ],
+      "pending": {
+        "status": "PENDING_CONFIRMATION",
+        "hitlId": "133",
+        "invocationId": "3263",
+        "confirmCode": "HITL-eb01a648f1d8dc3525ae",
+        "action": "partner.info.status.transit",
+        "risk": "L3",
+        "state": "WAIT_CONFIRM",
+        "requiresHumanApproval": true,
+        "dualReviewRequired": false,
+        "expireTime": "2026-12-27 22:51:13",
+        "confirmCard": {
+          "displayName": "迁移伙伴主档状态",
+          "businessDefinition": "按伙伴生命周期状态机迁移主档状态，校验前置状态、必填原因与原因码（frozen/exited/blacklisted 必填），联动角色启停并写 change_log；按 requestKey 幂等并写 Outbox 事件",
+          "risk": "L3",
+          "parameters": {
+            "id": "8200000000000020261",
+            "status": "frozen",
+            "reason": "合规复核临时冻结（E2E 探针）",
+            "reasonCode": "compliance_frozen",
+            "requestKey": "partner-transit-frozen-1226225112"
+          },
+          "effects": [
+            "FePartner status mutated by partner.info.status.transit",
+            "partner role status linked (suspended on frozen/blacklisted, active on qualified)",
+            "write change_log",
+            "emit PartnerStatusTransited"
+          ],
+          "preconditions": [
+            "tenant context present",
+            "subject authenticated",
+            "permission: partner:info:status",
+            "partner in subject data scope",
+            "transition allowed by partner status machine",
+            "reason present",
+            "reasonCode present when target in (frozen, exited, blacklisted)",
+            "requestKey present (idempotency)"
+          ],
+          "dryRunSupported": false
+        }
+      },
+      "final": {
+        "status": "SUCCESS",
+        "invocationId": "3263",
+        "action": "partner.info.status.transit",
+        "version": "1.0.0",
+        "risk": "L3",
+        "idempotentReplay": false,
+        "confirmation": "CONFIRMED",
+        "result": {
+          "id": "8200000000000020261",
+          "status": "frozen",
+          "reason": "合规复核临时冻结（E2E 探针）",
+          "reasonCode": "compliance_frozen",
+          "requestKey": "partner-transit-frozen-1226225112",
+          "idempotent": false
+        },
+        "policyDecisionId": "8920",
+        "policy": "legacy.rbac@1.0.0",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "eventsPublished": [
+          "PartnerStatusTransited"
+        ]
+      }
+    },
+    {
+      "action": "partner.info.status.transit",
+      "requestKey": "partner-transit-invalid-1226225112",
+      "args": {
+        "id": 8200000000000020269,
+        "status": "qualified",
+        "reason": "非法流转探针",
+        "requestKey": "partner-transit-invalid-1226225112"
+      },
+      "expect": "domain_reject",
+      "cases": [
+        {
+          "name": "invalid_transition:pending_confirmation",
+          "ok": true,
+          "detail": "status=PENDING_CONFIRMATION hitlId=134 confirmCodePresent=True"
+        },
+        {
+          "name": "invalid_transition:hitl_approved",
+          "ok": true,
+          "detail": "state=APPROVED"
+        },
+        {
+          "name": "invalid_transition:domain_rule_rejected",
+          "ok": true,
+          "detail": "code=500 msg=[ACTION_EXECUTION_FAILED] 不允许从「已退出」流转到「合格」 partnerStatus=exited"
+        }
+      ],
+      "final": {}
+    }
+  ],
+  "dbChecks": [
+    {
+      "name": "change_log_rows_by_partner",
+      "ok": true,
+      "detail": "p1=2 (审核通过1+冻结1) p2=0 p3=1"
+    },
+    {
+      "name": "invocation_records_success",
+      "ok": true,
+      "detail": "successKeys=11 totalRows=14 missing=[]"
+    },
+    {
+      "name": "failed_invocations_recorded_as_failed",
+      "ok": true,
+      "detail": "failedKeys=['partner-sec-cross-review-1226225112', 'partner-sec-other-detail-1226225112', 'partner-transit-invalid-1226225112'] invalidTransitFailed=True"
+    },
+    {
+      "name": "outbox_gateway_and_business_events_matched",
+      "ok": true,
+      "detail": "matched=4/4 uniqueEventIds=8/8 totalOutboxRows=8"
+    }
+  ],
+  "cases": [
+    {
+      "name": "partner.admission.review:pending_confirmation",
+      "ok": true,
+      "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=130 confirmCodePresent=True requiresHumanApproval=True"
+    },
+    {
+      "name": "partner.admission.review:no_mutation_before_confirm",
+      "ok": true,
+      "detail": "admission=submitted partner=auditing role=suspended"
+    },
+    {
+      "name": "partner.admission.review:hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED hitlId=130"
+    },
+    {
+      "name": "partner.admission.review:success_after_confirm",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS decision=approved admission=approved partner=qualified role=active",
+      "response": {
+        "status": "SUCCESS",
+        "invocationId": "3260",
+        "eventsPublished": [
+          "PartnerAdmissionReviewed"
+        ],
+        "result": {
+          "id": "8200000000000020262",
+          "approved": true,
+          "decision": "approved",
+          "requestKey": "partner-review-approve-1226225112",
+          "idempotent": false
+        },
+        "idempotentReplay": false
+      }
+    },
+    {
+      "name": "partner.admission.review:idempotent_replay",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS idempotentReplay=True message=幂等重放：相同 request_key 不重复执行业务"
+    },
+    {
+      "name": "partner.admission.review:replay_no_duplicate_side_effects",
+      "ok": true,
+      "detail": "changeLog 1->1 outbox 2->2 invocation 1->1"
+    },
+    {
+      "name": "partner.admission.review:pending_confirmation",
+      "ok": true,
+      "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=131 confirmCodePresent=True requiresHumanApproval=True"
+    },
+    {
+      "name": "partner.admission.review:no_mutation_before_confirm",
+      "ok": true,
+      "detail": "admission=submitted partner=auditing"
+    },
+    {
+      "name": "partner.admission.review:hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED hitlId=131"
+    },
+    {
+      "name": "partner.admission.review:success_after_confirm",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS decision=rejected admission=rejected partner=auditing changeLogs=0",
+      "response": {
+        "status": "SUCCESS",
+        "invocationId": "3261",
+        "eventsPublished": [
+          "PartnerAdmissionReviewed"
+        ],
+        "result": {
+          "id": "8200000000000020264",
+          "approved": false,
+          "decision": "rejected",
+          "requestKey": "partner-review-reject-1226225112",
+          "idempotent": false
+        },
+        "idempotentReplay": false
+      }
+    },
+    {
+      "name": "partner.info.status.transit:pending_confirmation",
+      "ok": true,
+      "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=132 confirmCodePresent=True requiresHumanApproval=True"
+    },
+    {
+      "name": "partner.info.status.transit:no_mutation_before_confirm",
+      "ok": true,
+      "detail": "partner=auditing role=suspended"
+    },
+    {
+      "name": "partner.info.status.transit:hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED hitlId=132"
+    },
+    {
+      "name": "partner.info.status.transit:success_after_confirm",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS partner=qualified role=active",
+      "response": {
+        "status": "SUCCESS",
+        "invocationId": "3262",
+        "eventsPublished": [
+          "PartnerStatusTransited"
+        ],
+        "result": {
+          "id": "8200000000000020265",
+          "status": "qualified",
+          "reason": "准入资质复核通过（E2E 探针）",
+          "reasonCode": null,
+          "requestKey": "partner-transit-qualified-1226225112",
+          "idempotent": false
+        },
+        "idempotentReplay": false
+      }
+    },
+    {
+      "name": "partner.info.status.transit:pending_confirmation",
+      "ok": true,
+      "detail": "http=200 code=200 status=PENDING_CONFIRMATION hitlId=133 confirmCodePresent=True requiresHumanApproval=True"
+    },
+    {
+      "name": "partner.info.status.transit:no_mutation_before_confirm",
+      "ok": true,
+      "detail": "partner=qualified role=active"
+    },
+    {
+      "name": "partner.info.status.transit:hitl_approved",
+      "ok": true,
+      "detail": "code=200 state=APPROVED hitlId=133"
+    },
+    {
+      "name": "partner.info.status.transit:success_after_confirm",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS partner=frozen role=suspended reasonCode=compliance_frozen",
+      "response": {
+        "status": "SUCCESS",
+        "invocationId": "3263",
+        "eventsPublished": [
+          "PartnerStatusTransited"
+        ],
+        "result": {
+          "id": "8200000000000020261",
+          "status": "frozen",
+          "reason": "合规复核临时冻结（E2E 探针）",
+          "reasonCode": "compliance_frozen",
+          "requestKey": "partner-transit-frozen-1226225112",
+          "idempotent": false
+        },
+        "idempotentReplay": false
+      }
+    },
+    {
+      "name": "invalid_transition:pending_confirmation",
+      "ok": true,
+      "detail": "status=PENDING_CONFIRMATION hitlId=134 confirmCodePresent=True"
+    },
+    {
+      "name": "invalid_transition:hitl_approved",
+      "ok": true,
+      "detail": "state=APPROVED"
+    },
+    {
+      "name": "invalid_transition:domain_rule_rejected",
+      "ok": true,
+      "detail": "code=500 msg=[ACTION_EXECUTION_FAILED] 不允许从「已退出」流转到「合格」 partnerStatus=exited"
+    },
+    {
+      "name": "change_log_rows_by_partner",
+      "ok": true,
+      "detail": "p1=2 (审核通过1+冻结1) p2=0 p3=1"
+    },
+    {
+      "name": "invocation_records_success",
+      "ok": true,
+      "detail": "successKeys=11 totalRows=14 missing=[]"
+    },
+    {
+      "name": "failed_invocations_recorded_as_failed",
+      "ok": true,
+      "detail": "failedKeys=['partner-sec-cross-review-1226225112', 'partner-sec-other-detail-1226225112', 'partner-transit-invalid-1226225112'] invalidTransitFailed=True"
+    },
+    {
+      "name": "outbox_gateway_and_business_events_matched",
+      "ok": true,
+      "detail": "matched=4/4 uniqueEventIds=8/8 totalOutboxRows=8"
+    }
+  ],
+  "totalCases": 25,
+  "passedCases": 25,
+  "measurement": "真实 HTTP 调用 6 个伙伴 Action（4 读 + 2 写，写动作经 HITL 确认后凭 confirmCode 重放），并对真实 PostgreSQL 校验准入状态、伙伴主档状态与角色启停、变更流水、调用单与 Outbox 业务/网关事件",
+  "cleanup": {
+    "sys_action_hitl": 6,
+    "sys_event_outbox": 8,
+    "sys_action_invocation": 60,
+    "fe_partner_change_log": 3,
+    "fe_partner_admission": 3,
+    "fe_partner": 6,
+    "sys_user_role": 1,
+    "sys_user": 1,
+    "sys_role_menu": 7,
+    "sys_role": 1
+  },
+  "probeTag": "1226225112"
+}

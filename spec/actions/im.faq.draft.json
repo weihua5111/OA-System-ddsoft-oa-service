@@ -1,0 +1,32 @@
+{
+  "action": "im.faq.draft",
+  "version": "1.0.0",
+  "object_type": "ImAiFaq",
+  "display_name": "AI 起草 FAQ 答案草稿",
+  "business_definition": "根据问题与补充背景起草 FAQ 答案草稿，仅返回草稿文本、不写入 im_ai_faq 业务表，必须由人工确认后经 im.faq.save 生效；委派既有 ImAiReplyRecommendService.faqAiDraft（DRAFT L1）",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "仅生成 FAQ 答案草稿文本，不写入 im_ai_faq 业务表",
+    "仅写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "仅生成草稿文本，不写入业务表",
+  "audience": ["im_admin"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/im.faq.draft.input.json",
+  "output_schema": "spec/schema/action/im.faq.draft.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": [],
+  "audit": {"required": true, "include_diff": false, "pii_fields": ["question", "context"]},
+  "agent_allowed": true
+}

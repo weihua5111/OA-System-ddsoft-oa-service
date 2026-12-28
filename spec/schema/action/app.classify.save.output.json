@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "saved"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "idempotent": { "type": "boolean" },
+    "projectionId": { "type": ["integer", "null"] },
+    "id": { "type": ["integer", "string", "null"] },
+    "groupName": { "type": "string" },
+    "saved": { "type": "boolean" },
+    "created": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,18 @@
+{
+  "metric": "im.ai.todo.count",
+  "version": "1.0.0",
+  "display_name": "IM AI 待办落库数",
+  "business_definition": "当前租户下经 im.todo.persist 落库到 im_ai_todo 的 AI 待办记录数，可按用户与状态下钻",
+  "formula": "count(im_ai_todo where tenant_id = tenantId)",
+  "grain": ["tenant", "stat_date"],
+  "dimensions": ["user_id", "status"],
+  "source": {"object_types": ["ImAiTodo"], "service": "ImAiWorkspaceService"},
+  "exclusions": ["已删除待办"],
+  "sensitivity": "INTERNAL",
+  "owner": "d2-workbench-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"todos": 3}, "expect": {"count": 3}},
+    {"given": {"todos": 0}, "expect": {"count": 0}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "event": "ImAiTodoChanged",
+  "version": "1.0.0",
+  "producer": "im.todo.*",
+  "aggregate": "ImAiTodo",
+  "aggregate_id_field": "id",
+  "tenant_field": "tenantId",
+  "partition_key": "tenantId",
+  "schema": "spec/schema/event/imiaitodochanged.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": ["audit"],
+  "retention_days": 30
+}

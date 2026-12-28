@@ -4,7 +4,7 @@
   "object_type": "TenantPackage",
   "display_name": "同步租户套餐菜单",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:tenant:edit"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/platform-package-sync.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,18 +31,23 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行同步租户套餐菜单，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "将指定套餐（packageId）的菜单权限同步给指定租户（tenantId 必须显式传入，不回退当前上下文）：校验租户存在且非受保护租户、套餐存在；同步后追加 ai_outbox_event 的 TenantPackageSynced 事件，供权限缓存与菜单同步消费者刷新。",
   "audience": [
     "platform_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:tenant:edit"
+    "subject.isSuperAdmin == true",
+    "permission: system:tenant:edit",
+    "tenantId 与 packageId 均必填",
+    "目标租户存在且非受保护租户",
+    "目标套餐存在"
   ],
   "effects": [
     "TenantPackage state mutated by platform.package.sync",
     "emit TenantPackageSynced"
   ],
-  "dry_run": true
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录"
 }

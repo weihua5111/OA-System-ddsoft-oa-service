@@ -1,0 +1,675 @@
+﻿{
+  "counts": {
+    "pre": {
+      "total": 10,
+      "visible": 1
+    },
+    "code": {
+      "total": 128,
+      "visible": 119
+    },
+    ".el-select": {
+      "total": 5,
+      "visible": 5
+    },
+    ".el-switch": {
+      "total": 3,
+      "visible": 3
+    },
+    "select": {
+      "total": 0,
+      "visible": 0
+    },
+    "[role=switch]": {
+      "total": 3,
+      "visible": 0
+    },
+    "[role=combobox]": {
+      "total": 12,
+      "visible": 12
+    },
+    "form": {
+      "total": 9,
+      "visible": 9
+    },
+    ".el-form": {
+      "total": 9,
+      "visible": 9
+    }
+  },
+  "samples": {
+    "pre": [
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-form :model=\"form\" label-width=\"auto\" style=\"max-width: 600px\"> <"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-form :inline=\"true\" :model=\"formInline\" class=\"demo-form-inline\">"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-form :label-position=\"labelPosition\" label-width=\"auto\" :model=\"f"
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-form ref=\"ruleFormRef\" style=\"max-width: 600px\" :model=\"ruleForm\""
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-form ref=\"ruleFormRef\" style=\"max-width: 600px\" :model=\"ruleForm\""
+      },
+      {
+        "tag": "PRE",
+        "cls": "shiki shiki-themes github-light github-dark",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<template> <el-form ref=\"formRef\" style=\"max-width: 600px\" :model=\"dynamicValida"
+      }
+    ],
+    "code": [
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          460,
+          294,
+          55,
+          22
+        ],
+        "text": "input"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          524,
+          294,
+          55,
+          22
+        ],
+        "text": "radio"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          587,
+          294,
+          62,
+          22
+        ],
+        "text": "select"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          659,
+          294,
+          78,
+          22
+        ],
+        "text": "checkbox"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          653,
+          546,
+          55,
+          22
+        ],
+        "text": "input"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          717,
+          546,
+          62,
+          22
+        ],
+        "text": "select"
+      }
+    ],
+    ".el-select": [
+      {
+        "tag": "DIV",
+        "cls": "el-select",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          469,
+          702,
+          486,
+          32
+        ],
+        "text": "please select your zone"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-select",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          802,
+          1592,
+          220,
+          32
+        ],
+        "text": "Activity zone"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-select",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          484,
+          2650,
+          471,
+          32
+        ],
+        "text": "Activity zone"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-select",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          484,
+          2700,
+          472,
+          32
+        ],
+        "text": "Activity count"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-select el-select--default",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          458,
+          5096,
+          497,
+          32
+        ],
+        "text": "please select your zone"
+      }
+    ],
+    ".el-switch": [
+      {
+        "tag": "DIV",
+        "cls": "el-switch",
+        "role": null,
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1260,
+          12,
+          40,
+          32
+        ],
+        "text": ""
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-switch",
+        "role": null,
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          469,
+          803,
+          40,
+          32
+        ],
+        "text": ""
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-switch",
+        "role": null,
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          484,
+          2800,
+          40,
+          32
+        ],
+        "text": ""
+      }
+    ],
+    "select": [],
+    "[role=switch]": [
+      {
+        "tag": "INPUT",
+        "cls": "el-switch__input",
+        "role": "switch",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "0",
+        "rect": [
+          1260,
+          28,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-switch__input",
+        "role": "switch",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "0",
+        "rect": [
+          469,
+          819,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-switch__input",
+        "role": "switch",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "0",
+        "rect": [
+          484,
+          2816,
+          0,
+          0
+        ],
+        "text": ""
+      }
+    ],
+    "[role=combobox]": [
+      {
+        "tag": "INPUT",
+        "cls": "el-select__input",
+        "role": "combobox",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          481,
+          706,
+          191,
+          24
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-input__inner",
+        "role": "combobox",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          502,
+          754,
+          179,
+          30
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-input__inner",
+        "role": "combobox",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          766,
+          754,
+          179,
+          30
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-select__input",
+        "role": "combobox",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          814,
+          1596,
+          176,
+          24
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-input__inner",
+        "role": "combobox",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          482,
+          1643,
+          176,
+          30
+        ],
+        "text": ""
+      },
+      {
+        "tag": "INPUT",
+        "cls": "el-select__input",
+        "role": "combobox",
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          496,
+          2654,
+          191,
+          24
+        ],
+        "text": ""
+      }
+    ],
+    "form": [
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          652,
+          600,
+          435
+        ],
+        "text": "Activity name Activity zone please select your zone Activity time - Instant deli"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right el-form--inline demo-form-inline",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          1592,
+          763,
+          100
+        ],
+        "text": "Approved by Activity zone Activity zone Activity time Query"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          2056,
+          600,
+          232
+        ],
+        "text": "Form Align Left Right Top Form Item Align Empty Left Right Top Name Activity zon"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          2600,
+          600,
+          534
+        ],
+        "text": "Activity name Activity zone Activity zone Activity count Activity count Activity"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right demo-ruleForm",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          3449,
+          600,
+          182
+        ],
+        "text": "Password Confirm Age Submit Reset"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right demo-dynamic",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          4002,
+          600,
+          172
+        ],
+        "text": "Email Domain0 Delete Submit New domain Reset"
+      }
+    ],
+    ".el-form": [
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          652,
+          600,
+          435
+        ],
+        "text": "Activity name Activity zone please select your zone Activity time - Instant deli"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right el-form--inline demo-form-inline",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          1592,
+          763,
+          100
+        ],
+        "text": "Approved by Activity zone Activity zone Activity time Query"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          2056,
+          600,
+          232
+        ],
+        "text": "Form Align Left Right Top Form Item Align Empty Left Right Top Name Activity zon"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          2600,
+          600,
+          534
+        ],
+        "text": "Activity name Activity zone Activity zone Activity count Activity count Activity"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right demo-ruleForm",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          3449,
+          600,
+          182
+        ],
+        "text": "Password Confirm Age Submit Reset"
+      },
+      {
+        "tag": "FORM",
+        "cls": "el-form el-form--default el-form--label-right demo-dynamic",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          356,
+          4002,
+          600,
+          172
+        ],
+        "text": "Email Domain0 Delete Submit New domain Reset"
+      }
+    ]
+  },
+  "regexHits": []
+}

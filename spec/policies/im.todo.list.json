@@ -1,0 +1,11 @@
+{
+  "policy": "im.todo.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiTodo"],
+  "condition": "resource.tenantId == subject.tenantId && resource.userId == subject.userId && subject.permissions contains 'portal:layout:query'",
+  "require": [],
+  "deny_message": "当前用户无权查询该 IM AI 待办",
+  "audit": true
+}

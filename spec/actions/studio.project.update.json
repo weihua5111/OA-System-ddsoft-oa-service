@@ -1,7 +1,7 @@
 {
   "action": "studio.project.update",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "更新设计项目",
   "business_definition": "更新设计项目名称、类型、描述或封面（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_project updated by studio.project.update",
-    "emit D3StudioSaved"
+    "emit StudioProjectUpdated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioProjectUpdated"
   ],
   "audit": {
     "required": true,

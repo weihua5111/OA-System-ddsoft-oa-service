@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "event": {
+      "type": "string",
+      "const": "MenuTypeSaved"
+    },
+    "occurredAt": {
+      "type": "string"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "aggregateId": {
+      "type": "string"
+    },
+    "operatorId": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "operatorTenantId": {
+      "type": "string"
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "typeId": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "status": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "isDefault": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "orderNum": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "created": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "rule": "tenant.switch.active_required",
+  "version": "1.0.0",
+  "display_name": "切换租户上下文目标状态约束",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "targetTenant.exists",
+    "targetTenant.status",
+    "targetTenant.expired",
+    "subject.isSuperAdmin"
+  ],
+  "condition": "platform.tenant.switch invoked",
+  "consequences": [
+    {
+      "deny_if_missing": "TENANT_NOT_FOUND"
+    },
+    {
+      "deny_if_disabled": "TENANT_DISABLED"
+    },
+    {
+      "deny_if_expired": "TENANT_EXPIRED"
+    }
+  ],
+  "priority": 100,
+  "owner": "platform-team",
+  "tests": [
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "targetTenant": {
+          "exists": true,
+          "status": "0",
+          "expired": false
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "targetTenant": {
+          "exists": false
+        }
+      },
+      "expect": {
+        "allowed": false,
+        "error": "TENANT_NOT_FOUND"
+      }
+    },
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "targetTenant": {
+          "exists": true,
+          "status": "1",
+          "expired": false
+        }
+      },
+      "expect": {
+        "allowed": false,
+        "error": "TENANT_DISABLED"
+      }
+    },
+    {
+      "given": {
+        "subject.isSuperAdmin": true,
+        "targetTenant": {
+          "exists": true,
+          "status": "0",
+          "expired": true
+        }
+      },
+      "expect": {
+        "allowed": false,
+        "error": "TENANT_EXPIRED"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

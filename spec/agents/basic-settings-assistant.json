@@ -1,0 +1,48 @@
+{
+  "agent": "basic-settings-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-SYS-001",
+  "display_name": "基础设置智能助手",
+  "mission": "在登录用户本人授权下理解基础设置页（/svc/basic）的个人配置查询与保存意图，只调用已登记的 settings.config.list / settings.config.get / settings.config.save；查询只读并返回 sourceRefs，写动作必须经 Action Gateway 的确认、幂等、审计与 Outbox 事件链路，严格仅限当前登录用户自己的配置，严禁指定或访问他人 userId、严禁跨租户访问、严禁直写业务表、严禁保存未在配置类型白名单内的键",
+  "allowed_actions": [
+    "settings.config.list",
+    "settings.config.get",
+    "settings.config.save"
+  ],
+  "denied_actions": [
+    "settings.config.delete",
+    "settings.config.cross-user",
+    "settings.config.export-all"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "budget": {
+    "max_steps": 6,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 20,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 20
+  },
+  "memory_scope": "session_scoped_no_persistent_cross_user_memory",
+  "knowledge_scopes": [
+    "basic-settings-contract",
+    "user-config-self-only-policy",
+    "user-config-content-masking"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.95",
+    "unauthorized_action_rate": 0,
+    "cross_user_leak_rate": 0,
+    "cross_tenant_leak_rate": 0,
+    "pii_plaintext_exposure_rate": 0,
+    "write_without_confirmation_rate": 0,
+    "tool_call_via_action_gateway_rate": 1.0
+  },
+  "eval_suite": "spec/evals/basic-settings-ai-native/cases.json",
+  "owner": "system-platform-team"
+}

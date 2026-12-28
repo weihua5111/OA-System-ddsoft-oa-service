@@ -1,0 +1,53 @@
+{
+  "metric": "org.active_user_count",
+  "version": "1.0.0",
+  "display_name": "组织启用用户数",
+  "business_definition": "当前租户下状态为正常的启用用户账号数量，按 tenant_id 隔离，用于租户名额核对",
+  "formula": "count(sys_user where tenant_id = :tenantId and status = '0' and del_flag = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "deptId"
+  ],
+  "source": {
+    "object_types": [
+      "User"
+    ],
+    "service": "org.user.query"
+  },
+  "exclusions": [
+    "停用用户(status=1)",
+    "其他租户用户"
+  ],
+  "sensitivity": "CONFIDENTIAL",
+  "owner": "org-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "userId": 1,
+            "status": "0"
+          },
+          {
+            "userId": 2,
+            "status": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    },
+    {
+      "given": {
+        "rows": []
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

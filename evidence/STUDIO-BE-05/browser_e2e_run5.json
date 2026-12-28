@@ -1,0 +1,283 @@
+{
+  "task": "STUDIO-BE-05",
+  "kind": "browser_e2e_real_backend",
+  "startedAt": "2026-12-27T06:09:43.950Z",
+  "editorUrl": "http://localhost:9527/studio/editor/2136374347903791105",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [
+    {
+      "name": "open_editor_real_backend",
+      "detail": {
+        "url": "http://localhost:9527/studio/editor/2136374347903791105",
+        "nodeCount": 3,
+        "nodes": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "name": "ai_panel_models_loaded",
+      "detail": {
+        "options": [
+          "S6本地Mock · s6-mock"
+        ]
+      }
+    },
+    {
+      "name": "ai_apply_invoke_state",
+      "detail": {
+        "applyState": "confirm"
+      }
+    },
+    {
+      "name": "ai_apply_after_confirm",
+      "detail": {
+        "afterApprove": "done:动作 studio.ai.draft.apply 执行成功，调用单 3364"
+      }
+    },
+    {
+      "name": "ai_rollback_invoke_state",
+      "detail": {
+        "rbState": "done:动作 studio.ai.draft.apply 执行成功，调用单 3364"
+      }
+    },
+    {
+      "name": "ai_rollback_after_confirm",
+      "detail": {
+        "rbAfter": "done:动作 studio.ai.draft.apply 执行成功，调用单 3364"
+      }
+    },
+    {
+      "name": "traditional_draw_rect",
+      "detail": {
+        "before": 1,
+        "after": 2,
+        "ids": [
+          "ai_s6_card",
+          "n_yj7f5nmg5"
+        ]
+      }
+    },
+    {
+      "name": "traditional_autosave",
+      "detail": {
+        "autosaved": false,
+        "putObserved": false,
+        "statusSample": "页面 1 / 1 矩形 · shapeRect 已保存 浅色 深色 Mobile Tablet Desktop 画布 1440 × 900 %"
+      }
+    },
+    {
+      "name": "traditional_create_named_version",
+      "detail": {
+        "versionName": "BE05冒烟版本",
+        "feedback": "已保存版本"
+      }
+    },
+    {
+      "name": "traditional_restore_named_version",
+      "detail": {
+        "before": 3,
+        "after": 2,
+        "feedback": "已恢复版本"
+      }
+    },
+    {
+      "name": "traditional_preview_tab",
+      "detail": {
+        "previewUrl": "http://localhost:9527/studio/preview/2136374347903791105/2136374348373553154",
+        "previewTextSample": ""
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "editor_loaded_with_baseline_page",
+      "pass": true,
+      "detail": {
+        "count": 3
+      }
+    },
+    {
+      "name": "ai_model_provider_available",
+      "pass": true,
+      "detail": [
+        "S6本地Mock · s6-mock"
+      ]
+    },
+    {
+      "name": "ai_draft_generated_with_preview_node",
+      "pass": true,
+      "detail": {
+        "stageAfterDraft": "草稿已生成，等待确认",
+        "previewText": "预览节点 1\n确认应用到画布\nRECT · AI回归卡片 280×140"
+      }
+    },
+    {
+      "name": "ai_draft_applied_and_canvas_renders_ai_node",
+      "pass": true,
+      "detail": {
+        "aiVisible": true,
+        "nodes": [
+          "ai_s6_card"
+        ],
+        "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3364"
+      }
+    },
+    {
+      "name": "ai_canvas_page_mode_replaces_with_ai_node",
+      "pass": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "name": "ai_rollback_restores_page_without_ai_node",
+      "pass": false,
+      "detail": {
+        "rollbackIds": [
+          "ai_s6_card"
+        ],
+        "baselineIds": [
+          "n_g2hsj3k65",
+          "n_g2hsj3k69",
+          "tx_g2hsj3k6b"
+        ]
+      }
+    },
+    {
+      "name": "traditional_draw_rect_adds_node",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 2
+      }
+    },
+    {
+      "name": "traditional_autosave_completed",
+      "pass": false,
+      "detail": {
+        "savedText": "页面 1 / 1 矩形 · shapeRect 已保存 浅色 深色 Mobile Tablet Desktop 画布 1440 × 900 %",
+        "putObserved": false
+      }
+    },
+    {
+      "name": "traditional_create_named_version_visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "traditional_restore_reverts_node_count",
+      "pass": true,
+      "detail": {
+        "expected": 2,
+        "actual": 2,
+        "feedback": "已恢复版本"
+      }
+    },
+    {
+      "name": "traditional_preview_tab_renders",
+      "pass": false,
+      "detail": {
+        "previewUrl": "http://localhost:9527/studio/preview/2136374347903791105/2136374348373553154"
+      }
+    }
+  ],
+  "screenshots": [
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-00-editor-baseline.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-01-ai-draft-preview.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-02-ai-apply-hitl-confirm.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\ai-apply-canvas.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-03-ai-applied-full.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\ai-rollback-canvas.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-05-traditional-version-created.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-06-traditional-version-restored.png",
+    "D:\\dev\\ddsoft-oa-service\\evidence\\STUDIO-BE-05\\e2e-07-preview-tab.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedResponses": [],
+  "checks": {
+    "baselineNodes": [
+      {
+        "id": "n_g2hsj3k65",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 140,
+          "h": 100
+        }
+      },
+      {
+        "id": "n_g2hsj3k69",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 140,
+          "h": 100
+        }
+      },
+      {
+        "id": "tx_g2hsj3k6b",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "文字内容",
+        "rect": {
+          "w": 200,
+          "h": 32
+        }
+      }
+    ],
+    "preferenceSyncStatus": 200,
+    "previewText": "",
+    "stageAfterGeneration": "草稿已生成，等待确认",
+    "applyStateAfterConfirm": "done:动作 studio.ai.draft.apply 执行成功，调用单 3364",
+    "nodesAfterApply": [
+      {
+        "id": "ai_s6_card",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 280,
+          "h": 140
+        }
+      }
+    ],
+    "aiNodeVisible": true,
+    "aiNodeBox": {
+      "x": 900,
+      "y": 368,
+      "width": 280,
+      "height": 140
+    },
+    "stageAfterApply": "动作 studio.ai.draft.apply 执行成功，调用单 3364",
+    "rollbackStateAfterConfirm": "done:动作 studio.ai.draft.apply 执行成功，调用单 3364",
+    "nodesAfterRollbackBeforeReload": [
+      "ai_s6_card"
+    ],
+    "nodesAfterRollback": [
+      {
+        "id": "ai_s6_card",
+        "cls": "es-drager es-drager-rect studio-node",
+        "text": "",
+        "rect": {
+          "w": 280,
+          "h": 140
+        }
+      }
+    ],
+    "autosavePutStatus": "not_observed",
+    "secondDrawPutObserved": false,
+    "previewUrl": "http://localhost:9527/studio/preview/2136374347903791105/2136374348373553154",
+    "previewRenderOk": false
+  },
+  "failed": true,
+  "finishedAt": "2026-12-27T06:10:54.818Z",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "failedResponseCount": 0,
+  "passedAssertions": 8,
+  "totalAssertions": 11,
+  "status": "failed"
+}

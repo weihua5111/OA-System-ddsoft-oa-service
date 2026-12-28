@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "question",
+    "answer"
+  ],
+  "properties": {
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "minimum": 1,
+      "description": "FAQ 条目ID，为空表示新增，可空（运行期允许数字或数字字符串：平台响应数字统一字符串化，便于 AI 串联回传）",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "问题，必填"
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "答案，必填"
+    },
+    "keywords": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "关键词（逗号分隔），可空"
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "分类，可空"
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "是否启用，可空，默认 true"
+    }
+  },
+  "additionalProperties": false
+}

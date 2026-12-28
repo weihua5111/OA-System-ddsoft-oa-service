@@ -1,0 +1,18 @@
+{
+  "term": "settings_user_config",
+  "version": "1.0.0",
+  "display_name": "个人设置配置项",
+  "definition": "基础设置页（/svc/basic）中某个登录用户在某个配置类型下保存的一份个人配置记录，存放在 system_user_config，由 (user_id, config_type) 唯一确定，属于用户私有而非租户共享配置",
+  "synonyms": [
+    "用户配置",
+    "个人配置",
+    "基础设置项"
+  ],
+  "metric_refs": [
+    "settings.user_config_count"
+  ],
+  "related_object_types": [
+    "UserConfig"
+  ],
+  "owner": "system-platform-team"
+}

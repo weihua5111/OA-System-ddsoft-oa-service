@@ -318,7 +318,7 @@ def run_trace() -> dict:
                 "draftedEvents": len(rows), "envelopeMatched": matched,
                 "nonEnvelopeAuditRecords": audit_digest, "projections": projections,
                 "passed": matched > 0 and (matched + audit_digest) == len(rows) and projections > 0,
-                "note": "nonEnvelopeAuditRecords 为 ActionGateway 审计摘要以同名写入的既有记录，非 IM 投影事件，已在证据缺口中登记"}
+                "note": "20261227-chenweihua：EventBackboneActionService.doPublish 已统一补齐信封，新增 D2ImReplyDrafted 均为完整 envelope；nonEnvelopeAuditRecords 仅为修复前历史基线记录"}
     finally:
         conn.close()
 

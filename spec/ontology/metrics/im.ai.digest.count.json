@@ -1,0 +1,18 @@
+{
+  "metric": "im.ai.digest.count",
+  "version": "1.0.0",
+  "display_name": "IM AI 摘要生成数",
+  "business_definition": "当前租户下落库到 im_ai_digest 的未读/定时摘要记录数（含定时到期生成）",
+  "formula": "count(im_ai_digest where tenant_id = tenantId)",
+  "grain": ["tenant", "stat_date"],
+  "dimensions": ["user_id", "digest_date"],
+  "source": {"object_types": ["ImAiDigest"], "service": "ImAiWorkspaceService"},
+  "exclusions": ["未落库的临时摘要"],
+  "sensitivity": "INTERNAL",
+  "owner": "d2-workbench-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"digests": 5}, "expect": {"count": 5}},
+    {"given": {"digests": 0}, "expect": {"count": 0}}
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "report": "evidence/ROOT-MERGE/FINAL-ACCEPTANCE.md",
+  "date": "2026-12-28",
+  "round": "R2 (strict audit + fixes + runtime re-acceptance)",
+  "verdict": "9/9 模块运行层只读可用性通过；写操作人机协同闭环（L4 handoff / L2 确认单拒绝零写入）通过；静态门禁通过；但不可宣称 AI 原生 100% 完成，仍有 see risks/skipped 所列缺口",
+  "auditBefore": "9 个模块前后端均未达 AI 原生：前端无模块入口配置；后端 ORG-GOVERNANCE 8/16、PLATFORM-TENANT-GOVERNANCE 9/16；轮播图/应用/菜单/设置无 FeatureRecord 或契约",
+  "modules": [
+    {
+      "module": "应用",
+      "route": "/app-admin",
+      "aliases": [
+        "/svc/app-admin",
+        "/wecom/apps-standalone",
+        "/wecom/apps"
+      ],
+      "routeNote": "wecom/apps 与 wecom/apps-standalone 为 src/router/routes/index.ts 真实路由（企业微信应用壳内页/独立页，WecomApps use-app-admin-source 同源 /app-admin 数据），归 app-admin（长前缀优先于 IM 的 /wecom）；/wecom、/wecom/chat 等仍归 IM。运行层实测 /wecom/apps-standalone app.list 成功 inv=4495、/wecom/apps 抽屉展示应用管理 10 意图",
+      "feature": "APP-ADMIN",
+      "task": "APP-ADMIN-01",
+      "frontendModule": "appAdmin.ts",
+      "intents": 9,
+      "intentsBreakdown": { "read": 3, "l2Executable": 4, "l4HandoffOnly": 2 },
+      "runtime": "app.list SUCCESS inv=4091 rows=28; app.delete L4 handoff only; app.status L2 确认单 489 拒绝零写入"
+    },
+    {
+      "module": "用户",
+      "route": "/system/system/temp/migrate/user",
+      "aliases": [
+        "/system/user",
+        "/svc/user"
+      ],
+      "feature": "ORG-GOVERNANCE",
+      "task": "D0-02-01/D0-02-02",
+      "frontendModule": "systemUser.ts",
+      "intents": 9,
+      "intentsBreakdown": { "read": 3, "l2Executable": 5, "l4HandoffOnly": 1 },
+      "runtime": "org.user.query SUCCESS inv=4138 rows=20 phone 脱敏; org.user.detail SUCCESS inv=4147 flat 1 row"
+    },
+    {
+      "module": "部门",
+      "route": "/system/system/temp/migrate/dept",
+      "aliases": [
+        "/system/dept",
+        "/svc/dept"
+      ],
+      "feature": "ORG-GOVERNANCE",
+      "task": "D0-02-01/D0-02-02",
+      "frontendModule": "systemDept.ts",
+      "intents": 5,
+      "intentsBreakdown": { "read": 2, "l2Executable": 2, "l4HandoffOnly": 1 },
+      "runtime": "org.dept.query SUCCESS inv=4139 rows=12"
+    },
+    {
+      "module": "租户",
+      "route": "/system/system/temp/migrate/tenant",
+      "aliases": [
+        "/system/system/temp/migrate/tenant-package",
+        "/system/tenant",
+        "/system/tenantPackage"
+      ],
+      "feature": "PLATFORM-TENANT-GOVERNANCE",
+      "task": "D0-01-01",
+      "frontendModule": "systemTenant.ts",
+      "intents": 10,
+      "intentsBreakdown": { "read": 2, "l2Executable": 8, "l4HandoffOnly": 0 },
+      "runtime": "platform.tenant.query SUCCESS inv=4140 rows=1 contactPhone 脱敏; 抽屉展示含新增 4 个 L2 写意图"
+    },
+    {
+      "module": "岗位",
+      "route": "/system/system/temp/migrate/post",
+      "aliases": [
+        "/system/post",
+        "/svc/post"
+      ],
+      "feature": "ORG-GOVERNANCE",
+      "task": "D0-02-01/D0-02-02",
+      "frontendModule": "systemPost.ts",
+      "intents": 5,
+      "intentsBreakdown": { "read": 2, "l2Executable": 2, "l4HandoffOnly": 1 },
+      "runtime": "org.position.query SUCCESS inv=4141 rows=4"
+    },
+    {
+      "module": "菜单",
+      "route": "/menu-admin/home",
+      "aliases": [
+        "/menu-admin",
+        "/menu-admin/group-app-center2",
+        "/system/menu",
+        "/svc/menu"
+      ],
+      "feature": "MENU-ADMIN",
+      "task": "MENU-ADMIN-01",
+      "frontendModule": "menuAdmin.ts",
+      "intents": 9,
+      "intentsBreakdown": { "read": 2, "l2Executable": 5, "l4HandoffOnly": 2 },
+      "runtime": "menu.type.list SUCCESS inv=4142 rows=6; menu.node.list SUCCESS inv=4143 rows=1771 camelCase 业务列有值"
+    },
+    {
+      "module": "角色",
+      "route": "/role/role",
+      "aliases": [
+        "/role/user-level",
+        "/system/role",
+        "/system/user-level",
+        "/svc/role"
+      ],
+      "feature": "ORG-GOVERNANCE",
+      "task": "D0-02-01/D0-02-02",
+      "frontendModule": "role.ts",
+      "intents": 8,
+      "intentsBreakdown": { "read": 1, "l2Executable": 6, "l4HandoffOnly": 1 },
+      "runtime": "org.role.query SUCCESS inv=4144 rows=4"
+    },
+    {
+      "module": "轮播图",
+      "route": "/portal/portal/carousel",
+      "aliases": [
+        "/carousel"
+      ],
+      "feature": "PORTAL-CAROUSEL",
+      "task": "PORTAL-CAROUSEL-01",
+      "frontendModule": "portalCarousel.ts",
+      "intents": 9,
+      "intentsBreakdown": { "read": 2, "l2Executable": 5, "l4HandoffOnly": 2 },
+      "runtime": "carousel.list SUCCESS inv=4145 rows=1"
+    },
+    {
+      "module": "设置",
+      "route": "/svc/basic",
+      "aliases": [
+        "/basic-settings",
+        "/basic-settings-copy",
+        "/svc/basic-copy"
+      ],
+      "feature": "BASIC-SETTINGS",
+      "task": "BASIC-SETTINGS-01",
+      "frontendModule": "basicSettings.ts",
+      "intents": 3,
+      "intentsBreakdown": { "read": 2, "l2Executable": 1, "l4HandoffOnly": 0 },
+      "runtime": "自 builtin 别名 /svc/basic 进入 AI 入口渲染正常; settings.config.list SUCCESS inv=4146 rows=11"
+    }
+  ],
+  "intentsTotal": 67,
+  "intentsBreakdown": { "read": 19, "l2Executable": 38, "l4HandoffOnly": 10 },
+  "actionWhitelist": 204,
+  "backendFeatures": {
+    "ORG-GOVERNANCE": { "status": "done", "gatesPassed": 16, "gatesTotal": 16 },
+    "PLATFORM-TENANT-GOVERNANCE": { "status": "done", "gatesPassed": 16, "gatesTotal": 16 },
+    "PORTAL-CAROUSEL": { "status": "in_progress", "gatesPassed": 16, "gatesTotal": 16 },
+    "APP-ADMIN": { "status": "in_progress", "gatesPassed": 16, "gatesTotal": 16 },
+    "MENU-ADMIN": { "status": "in_progress", "gatesPassed": 16, "gatesTotal": 16 },
+    "BASIC-SETTINGS": { "status": "in_progress", "gatesPassed": 16, "gatesTotal": 16 }
+  },
+  "r2Fixes": {
+    "backendP0": [
+      "ActionGatewayActionService.confirm: 服务端 highRisk = L4 || manifest.requires_human_approval, dualRequired = highRisk (忽略入参 dualReview); L4 首次批准 WAIT_DUAL_REVIEW, 同人二次批准 [ACTION_DUAL_REVIEW_REQUIRED], 不同人 APPROVED",
+      "ActionGatewayController.invoke: 拒绝 caller=studio-rest / studio-rest:* 与 requestKey 以 studio-rest: 开头; caller 空默认 classic; confirm 忽略 body approverId/dualReview"
+    ],
+    "backendRuntimeAndContract": [
+      "新增 OrgPlatformReadActionService (JDBC 参数化 12 个只读 Action, tenantId 过滤, 手机号脱敏 AiRules.maskSensitive, limit 1..30); OrgPlatformActionExtension 合并 12 读码; OaActionGatewayImpl 只读直供 throw 名单移除 11 个读码",
+      "AppAdminActionService 7 个读方法输出补 success: true",
+      "Org/Tenant/MenuAdmin 的 appendOutbox 改 fail-closed ([ORG_OUTBOX_UNAVAILABLE]/[TENANT_OUTBOX_UNAVAILABLE]/[MENU_ADMIN_OUTBOX_UNAVAILABLE])",
+      "MenuAdminActionService.queryMenuNodes 增加 parentId 过滤",
+      "spec/features/registry.json ORG-GOVERNANCE: classic_hci.route 多路由、component 修正、actions/policies 各补 org.dept.list/org.post.list/org.user.detail/org.user.search (29 条)"
+    ],
+    "frontend": [
+      "9 模块 19 只读意图补 resultColumns; 38 个 L2 写意图去 handoffOnly 配 inputs (215 字段/77 required); 租户新增 4 意图; 10 个 L4 删除保留 handoffOnly + handoffReason; 总意图 63->67; contract.ts 白名单 200->204",
+      "路由前缀: 恢复真实 builtin /svc/* 别名, 补 sys_menu 动态菜单路径; basicSettings.classicRoute 改 /svc/basic; 核实 /wecom/apps 与 /wecom/apps-standalone 为真实路由(router/routes/index.ts, WecomApps use-app-admin-source 同源 /app-admin 数据)并归入 appAdmin.routePrefixes(最长前缀优先于 IM /wecom), 单测 ADMIN_MODULES/WECOM_PATHS/ROUTE_CASES 同步",
+      "入参补字段: app.list appShowStatus; org.dept.query deptId; platform.quota.get id; org.tree.query parentId; menu.type.list id",
+      "moduleEntry.ts pickResultItems 增补 types/menuList/bizContainerMenus/users; extractRows 支持扁平单对象投影",
+      "ModuleAiNativeEntry.vue watch immediate: true; requireConfirm riskLevel >= 2; index.ts 导出 9 个新配置",
+      "测试同步: moduleAiNativeAdmin.spec.ts 重写 (ROUTE_CASES 路由表/19读/38 L2/10 L4); contract.spec.ts 长度 204; moduleAiNative.spec.ts L2 写流程补前端确认步骤"
+    ]
+  },
+  "checks": {
+    "spec_lint": {
+      "command": "py scripts/ai-native/spec_lint.py --json",
+      "exit": 0,
+      "ok": true,
+      "errors": 0,
+      "warnings": 21,
+      "counts": { "ontology": 126, "actions": 420, "events": 186, "policies": 343, "agents": 9, "ui": 62, "metrics": 60, "glossary": 72, "rules": 68, "features": 62 },
+      "log": "evidence/VERIFY-AUDIT/spec_lint_final.json"
+    },
+    "verify_new_tasks": {
+      "PORTAL-CAROUSEL-01": "PASSED",
+      "APP-ADMIN-01": "PASSED",
+      "MENU-ADMIN-01": "PASSED",
+      "BASIC-SETTINGS-01": "PASSED"
+    },
+    "rule_tests_full": {
+      "command": "py scripts/ai-native/rule_tests_runner.py",
+      "exit": 1,
+      "rules": 68,
+      "total": 186,
+      "passed": 123,
+      "failed": 63,
+      "note": "全部 63 个失败为既有执行器能力缺口 ValueError: unsupported consequence (Runner 未实现 deny/require_status/require_super_admin/deny_if_missing/require_present/flag_anomaly/require_version_increment/require_allowed_transition 等)，非本轮引入"
+    },
+    "rule_tests_new_rules": {
+      "rules": 18,
+      "total": 58,
+      "passed": 58,
+      "failed": 0,
+      "status": "passed",
+      "output": "evidence/ROOT-MERGE/rule_tests.json"
+    },
+    "backend_compile": [
+      "mvn -f pom.xml -o -pl flowengine-app-admin,flowengine-server -DskipTests compile -> BUILD SUCCESS (evidence/VERIFY-AUDIT/mvn_compile_after.log)",
+      "mvn -f pom.xml -o -pl flowengine-modules/flowengine-system -DskipTests compile -> BUILD SUCCESS (evidence/VERIFY-AUDIT/mvn_compile_system2.log)"
+    ],
+    "backend_junit_targeted": {
+      "command": "mvn -f pom.xml -o -pl flowengine-modules/flowengine-system,flowengine-server -Dtest=ActionGatewayActionServiceTest,ActionGatewayControllerTest,OaActionGatewayImplExecuteTest,OrgPlatformActionExtensionTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "result": "BUILD SUCCESS; system 31 tests (ActionGatewayActionServiceTest 27 + ActionGatewayControllerTest 4) + server 57 tests (OaActionGatewayImplExecuteTest 46 + OrgPlatformActionExtensionTest 11) = 88 passed / 0 failed / 0 errors",
+      "log": "evidence/VERIFY-AUDIT/mvn_targeted_tests.log"
+    },
+    "backend_runtime": {
+      "url": "http://127.0.0.1:8083",
+      "processId": 16276,
+      "started": "logs/sys-info.log: 2026-12-28 08:43:07 [main] Started DromaraApplication in 391.483 seconds",
+      "arSignal": "8083 /action/invoke 无令牌返回 401 JSON",
+      "note": "主控以独立 java 进程启动（IDEA 原 pid 14688 已停止），classpath 见 evidence/VERIFY-AUDIT/backend_argfile.txt"
+    },
+    "frontend": {
+      "vitest_targeted": "6 files / 70 tests passed (moduleAiNativeAdmin / contract / moduleAiNative / imModuleAiNative / workflow / studio); 路由归属修正后复跑仍 70/70",
+      "vitest_full_dir": "10 passed / 1 failed (11 files), 96/97 tests; 唯一失败为既有基线 d5Projection.spec.ts:85; log docs/ai-native/evidence/FE-ADMIN-AI-01/vitest-r2.log",
+      "eslint": "exit 0, 0 error, 1 既有 prettier warning (ModuleAiNativeEntry.vue:405); log docs/ai-native/evidence/FE-ADMIN-AI-01/eslint-r2.log",
+      "ai_gate_scoped": "exit 0 (scope=FE-ADMIN-MODULES 13 files, diffBytes=117711); log docs/ai-native/evidence/FE-ADMIN-AI-01/ai-gate-scoped-r2.log",
+      "ai_gate_repo": "exit 1 - blocked only by other worker's scripts/check-type-baseline.mjs console residue (lines 21/43/45)",
+      "vue_tsc": "PASS (R3 带退出码复跑 exit_code=0，stdout/stderr 0 字节，11m37s；记录 docs/ai-native/evidence/FE-ADMIN-AI-01/typecheck-r3-record.txt，原始空捕获 typecheck-r3.log/.err.log；R2 进程 pid 31120 亦 0 字节输出退出但未捕获退出码)",
+      "check_ai_delivery": "status=FAIL (runtime PASS; repo-level aiGate SKIPPED because blocked by other worker's file)"
+    },
+    "fe_be_contract_crosscheck": {
+      "command": "py evidence/ROOT-MERGE/check_fe_contracts.py",
+      "problems": 0,
+      "warnings": 0,
+      "note": "9 模块 67 意图; 口径: agent_allowed=false 必须 handoffOnly 且带 handoffReason; agent_allowed=true 必须可执行; 路由别名/classicRoute/component/入参枚举与必填/白名单一致"
+    },
+    "audit_intents_vs_spec": {
+      "command": "py evidence/VERIFY-AUDIT/audit_intents_vs_spec.py",
+      "problems": 0,
+      "note": "67 意图 risk 逐条一致; L4/agent_allowed=false 10 个全部 handoffOnly"
+    },
+    "audit_permissions": {
+      "command": "py evidence/VERIFY-AUDIT/audit_permissions.py",
+      "refs": 76,
+      "inRegistry": 73,
+      "missing": ["system:user-config:query (list/get)", "system:user-config:save"]
+    }
+  },
+  "runtime": {
+    "file": "evidence/ROOT-MERGE/runtime-acceptance.json",
+    "report": "evidence/ROOT-MERGE/RUNTIME-ACCEPTANCE-20261228.md",
+    "frontendLog": "docs/ai-native/evidence/FE-ADMIN-AI-01/runtime.log",
+    "window": "2026-12-28 08:44-08:58 +08:00 (batch 1) + 09:25-09:45 +08:00 (batch 2)",
+    "readActionsSucceeded": 19,
+    "readActionsTotal": 19,
+    "readIntentsDetail": "19 个 FE 只读意图全部运行层成功（调用单 4091-4147 第一批 11 个 + 4495-4582 第二批 8 个）；新 12 个组织/平台只读 Action 实测 10 个，org.user.search/org.dept.list 无前端入口未调用",
+    "routeOwnership": "/wecom/apps-standalone 与 /wecom/apps 归 app-admin 并实测（app.list inv=4495；/wecom/apps 抽屉 10 意图）；/wecom、/wecom/chat 仍归 IM",
+    "modulesCovered": 9,
+    "writeFlow": [
+      "L4 app.delete -> handoff 面板 only (无表单/无执行按钮/未调用网关)",
+      "L2 app.status{id:999999999,appShowStatus:1} -> 前端确认 -> /action/invoke 200 -> 确认单 489 风险 L2 -> 拒绝 -> 未产生业务写入"
+    ],
+    "errorSurfacing": "冷启动首次 app.list 超时显示真实文案「动作 app.list 执行失败：timeout of 10000ms exceeded」+ 重试成功 (inv=4091)"
+  },
+  "observations": [
+    "platform.tenant.query 返回 accountCount=-1，DB sys_user（tenant 000000）实际 107 行（占位值未实时统计）",
+    "platform.quota.get 返回 persisted=true 且 maxUsers/maxStorageMb/monthlyAiTokens=-1、rateLimitPerMinute=600",
+    "app.detail 查已删除记录（del_flag=1）返回空 item，前端渲染 1 行空白而非后端 note「应用不存在」",
+    "carousel.detail 的 imageCount 在无图片记录下为空",
+    "DB 只读核对：ai_outbox_event/sys_event_outbox/im_message_outbox 表存在"
+  ],
+  "skipped": [
+    "其余 47 个写意图未逐一浏览器发起（L2 共 38 已测 1、L4 共 10 已测 1 个 handoff 展示）；全程未批准任何写操作，业务数据零写入",
+    "org.user.search 与 org.dept.list 未作为前端意图暴露（无前端入口），未在运行层调用",
+    "L4 双人复核第二审批人跨账号 UI 流程未端到端（服务端状态机由 ActionGatewayActionServiceTest 27 用例覆盖）",
+    "非超管账号 AI 网关权限路径未实测（权限码缺口见 risks）",
+    "在线 LLM 逐条评测 Golden Set 未执行",
+    "HTTP 并发压测与 EXPLAIN 未执行",
+    "ai_outbox_event 写入行查询与中继投递观测未执行",
+    "N-07 语义负责人人工签字"
+  ],
+  "risks": [
+    "P1-2 未修: spec/actions 引用 76 权限码中缺 system:user-config:query/save (BASIC-SETTINGS manifest); DB sys_menu 无 sys:app*/sys:appClassify*/system:user-config:* 行 ⇒ 超管可用 AI 网关，非超管调用 app.*/settings.* 会被 hasAnyPermission 拒绝 (经典 REST 原注解不变); spec/permissions/registry.json 为生成物且并行线已有 4 个漂移 (ai:fde:edit/ai:registry:edit/im:monitoring:manage/im:sensitive:manage)，本轮未手改",
+    "P1-3 未修: policy 多权限只取首项 (menu.node.save add+edit, menu.type.copy add+edit)",
+    "menu.node.list 无 limit，运行层实测返回 1771 行（既有契约行为，记录观察项）",
+    "TenantGovernanceActionPort.getQuota 旧嵌套结构与 flat 契约差异未改（网关读已走新 JDBC 服务返回 flat）",
+    "前端全目录 vitest 既有失败 d5Projection.spec.ts:85；仓库级 pnpm check:ai-gate 被他人未提交 scripts/check-type-baseline.mjs 第 21/43/45 行 console 残留阻断 ⇒ check-ai-delivery --task FE-ADMIN-AI-01 status=FAIL（如实）",
+    "spec/tasks/status.json 未重写（并行线漂移 71 处）；4 个新 FeatureRecord.status 保持 in_progress，未写入 completed.json",
+    "行为口径变化: AppController.save/del 改端口内 requirePermission(sys:app:*:*); menu.type.copy 收紧为 system:menu:add|edit; menu.type.set-default 增加领域层 system:menu:edit; menu.type.delete 改逻辑删除; menu.type.list 经网关需 system:menu:list; AppApplicationService.save 返回持久化 id",
+    "为匹配新行为同步修改共享测试 contract.spec.ts (200->204 与切片) 与 moduleAiNative.spec.ts (L2 写流程补确认步骤) 以及共享 contract.ts (追加 4 个租户动作)"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "object_type": "StudioAiGeneration",
+  "version": "1.0.0",
+  "display_name": "Studio AI 生成运行记录",
+  "module": "flowengine-studio",
+  "table": "studio_ai_generation",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false },
+    { "name": "runId", "type": "string", "required": true, "pii": false },
+    { "name": "projectId", "type": "long", "required": false, "pii": false },
+    { "name": "pageId", "type": "long", "required": false, "pii": false },
+    { "name": "draftId", "type": "long", "required": false, "pii": false },
+    { "name": "sessionId", "type": "string", "required": false, "pii": false },
+    { "name": "workaiRunId", "type": "string", "required": false, "pii": false },
+    { "name": "userId", "type": "string", "required": true, "pii": false },
+    { "name": "intent", "type": "string", "required": true, "pii": false },
+    { "name": "status", "type": "enum", "values": ["RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"], "required": true, "pii": false },
+    { "name": "modelKey", "type": "string", "required": false, "pii": false },
+    { "name": "referenceType", "type": "string", "required": false, "pii": false },
+    { "name": "referenceRef", "type": "string", "required": false, "sensitive": true },
+    { "name": "promptTokens", "type": "int", "required": true, "pii": false },
+    { "name": "completionTokens", "type": "int", "required": true, "pii": false },
+    { "name": "latencyMs", "type": "int", "required": true, "pii": false },
+    { "name": "repairCount", "type": "int", "required": true, "pii": false },
+    { "name": "errorCode", "type": "string", "required": false, "pii": false },
+    { "name": "requestSummaryJson", "type": "string", "required": false, "sensitive": true },
+    { "name": "resultSummaryJson", "type": "string", "required": false, "sensitive": true },
+    { "name": "createdBy", "type": "string", "required": true, "pii": false },
+    { "name": "createdAt", "type": "datetime", "required": true, "pii": false },
+    { "name": "updatedAt", "type": "datetime", "required": true, "pii": false }
+  ],
+  "states": ["RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"],
+  "transitions": [
+    { "from": "RUNNING", "to": "CANCELLED", "action": "studio.ai.generation.cancel" }
+  ],
+  "actions": [
+    "studio.ai.generation.list",
+    "studio.ai.generation.detail",
+    "studio.ai.generation.cancel"
+  ],
+  "events": ["StudioAiGenerationCancelled"],
+  "context_providers": ["studio.ai.generation.context"],
+  "relations": [],
+  "owner": "studio-team"
+}

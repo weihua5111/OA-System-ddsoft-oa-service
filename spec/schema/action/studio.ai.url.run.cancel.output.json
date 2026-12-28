@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "runId",
+    "cancelled"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string"
+    },
+    "cancelled": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

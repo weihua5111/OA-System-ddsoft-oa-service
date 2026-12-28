@@ -1,0 +1,53 @@
+{
+  "action": "menu.node.delete",
+  "version": "1.0.0",
+  "object_type": "MenuNode",
+  "display_name": "删除菜单节点",
+  "business_definition": "逻辑删除指定菜单节点（menuId/id 必填）：执行 UPDATE sys_menu SET del_flag='1' WHERE menu_id=?，同事务向 ai_outbox_event 追加 MenuNodeDeleted 事件（payload 含 menuId/parentId/typeId/menuName/childCount 快照与 partitionKey=menu:{menuId} 供缓存失效与恢复）；兼容接口与 AI 扩展传 checkReferences=false 保持菜单管理页原语义，admin 原子节点接口传 checkReferences=true 时先校验子节点与角色引用（存在则抛错拒绝）；L4 高风险动作，禁止 Agent 直接执行，必须人工审批；领域层写权限校验 system:menu:remove。",
+  "capability_type": "COMMAND",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:remove",
+    "menuId 必填",
+    "checkReferences=true 时无子节点且未被角色引用"
+  ],
+  "effects": [
+    "MenuNode logically deleted (del_flag='1') by menu.node.delete",
+    "emit MenuNodeDeleted"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "permissions": [
+    "system:menu:remove"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.node.delete.input.json",
+  "output_schema": "spec/schema/action/menu.node.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "MenuNodeDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "compensation": "软删可逆：依据 MenuNodeDeleted 事件 payload 中的 {menuId,parentId,typeId,menuName} 快照，执行 UPDATE sys_menu SET del_flag='0' WHERE menu_id=? 并失效对应菜单类型缓存。"
+}

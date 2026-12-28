@@ -84,12 +84,42 @@
       "from": "RUNNING",
       "to": "WITHDRAWN",
       "action": "d30102.decide"
+    },
+    {
+      "from": "RUNNING",
+      "to": "APPROVED",
+      "action": "workflow.task.approve"
+    },
+    {
+      "from": "RUNNING",
+      "to": "REJECTED",
+      "action": "workflow.task.reject"
+    },
+    {
+      "from": "RUNNING",
+      "to": "RUNNING",
+      "action": "workflow.task.transfer"
+    },
+    {
+      "from": "RUNNING",
+      "to": "WITHDRAWN",
+      "action": "workflow.instance.withdraw"
     }
   ],
   "actions": [
     "d30102.start",
     "d30102.decide",
-    "d30102.transfer"
+    "d30102.transfer",
+    "workflow.todo.list",
+    "workflow.done.list",
+    "workflow.initiated.list",
+    "workflow.inst.detail",
+    "workflow.instance.start",
+    "workflow.task.approve",
+    "workflow.task.reject",
+    "workflow.task.transfer",
+    "workflow.instance.withdraw",
+    "workflow.ai.step"
   ],
   "events": [
     "D3WorkflowInstanceStarted",
@@ -100,7 +130,7 @@
     "D3WorkflowInstanceUrged",
     "D3WorkflowInstancePrinted"
   ],
-  "context_providers": [],
+  "context_providers": ["workflow.instance.context", "tenant.context"],
   "relations": [],
   "owner": "d3-workflow-team"
 }

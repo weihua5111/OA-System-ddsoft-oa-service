@@ -1,0 +1,48 @@
+{
+  "test" : "D3-01-04-fault-injection",
+  "tenant" : "D3WFRM",
+  "recordedAt" : "2026-12-28T11:33:53.443709600",
+  "success" : {
+    "requestKey" : "rm-b09-ok-43ab4541",
+    "businessRows" : 1,
+    "outboxRows" : 1,
+    "outboxId" : "2200",
+    "eventId" : "6d105c22-cbbb-4d02-b451-27ee24e3b95d",
+    "auditRows" : 2,
+    "successAuditRows" : 1,
+    "feAiAuditLogRows" : 1,
+    "traceId" : "rm-b09-ok-43ab4541",
+    "auditId" : "6bc567d7-9739-45b4-96d5-216c12c8c86d",
+    "outboxEnvelopeHasTraceId" : true
+  },
+  "businessAfterWriteException" : {
+    "mode" : "BIZ_AFTER_WRITE_BOOM",
+    "exception" : "[ACTION_EXECUTION_FAILED] [BIZ_AFTER_WRITE_BOOM] 业务写后异常注入",
+    "executorCalls" : 1,
+    "businessRowsAfterRollback" : 0,
+    "outboxRowsAfterRollback" : 0,
+    "successAuditRowsAfterRollback" : 0,
+    "invocationStatuses" : [ "FAILED" ],
+    "failedInvocationRows" : 1
+  },
+  "outboxWriteFailure" : {
+    "mode" : "OUTBOX_FAIL",
+    "exception" : "[ACTION_EVENT_PUBLISH_FAILED] 事件发布失败 D3WorkflowInstanceStarted: [OUTBOX_WRITE_FAILED] 注入 Outbox 写失败",
+    "executorCalls" : 1,
+    "businessRowsAfterRollback" : 0,
+    "outboxRowsAfterRollback" : 0,
+    "successAuditRowsAfterRollback" : 0,
+    "invocationStatuses" : [ "FAILED" ],
+    "failedInvocationRows" : 1
+  },
+  "auditWriteFailure" : {
+    "mode" : "AUDIT_FAIL",
+    "exception" : "[AUDIT_WRITE_FAILED] 注入审计写失败",
+    "executorCalls" : 1,
+    "businessRowsAfterRollback" : 0,
+    "outboxRowsAfterRollback" : 0,
+    "successAuditRowsAfterRollback" : 0,
+    "invocationStatuses" : [ "FAILED" ],
+    "failedInvocationRows" : 1
+  }
+}

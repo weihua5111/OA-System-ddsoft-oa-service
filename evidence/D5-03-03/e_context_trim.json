@@ -1,0 +1,96 @@
+{
+  "task": "D5-03-03",
+  "status": "passed",
+  "base": "<OA_AI_BASE>",
+  "measuredAt": "2026-12-26T22:40:28+08:00",
+  "objects": [
+    {
+      "objectType": "D5OkrObjective",
+      "table": "fe_okr_objective",
+      "objectId": "2136634035870244865",
+      "tenantId": "000000",
+      "manifestProperties": [
+        "createBy",
+        "cycleId",
+        "delFlag",
+        "deptId",
+        "description",
+        "id",
+        "isPublic",
+        "level",
+        "objectiveNo",
+        "objectiveType",
+        "ownerId",
+        "parentId",
+        "progress",
+        "status",
+        "tenantId",
+        "title",
+        "weight"
+      ],
+      "cases": [
+        {
+          "name": "unauthenticated_denied_no_leak",
+          "ok": true,
+          "detail": "http=401 leakedFields=False"
+        },
+        {
+          "name": "forged_token_denied_no_leak",
+          "ok": true,
+          "detail": "http=401 leakedFields=False"
+        },
+        {
+          "name": "not_found_no_leak",
+          "ok": true,
+          "detail": "http=200 code=500 blob={\"code\": 500, \"data\": null, \"msg\": \"[CONTEXT_OBJECT_NOT_FOUND] 对象不存在或无权访问\", \"success\": false}"
+        },
+        {
+          "name": "declared_fields_only_zero_leak",
+          "ok": true,
+          "detail": "http=200 fields=['createBy', 'cycleId', 'delFlag', 'deptId', 'description', 'id', 'isPublic', 'level', 'objectiveNo', 'objectiveType', 'ownerId', 'parentId', 'progress', 'status', 'tenantId', 'title', 'weight'] unexpected=[] extra=[] tokenUsed=87",
+          "fields": [
+            "createBy",
+            "cycleId",
+            "delFlag",
+            "deptId",
+            "description",
+            "id",
+            "isPublic",
+            "level",
+            "objectiveNo",
+            "objectiveType",
+            "ownerId",
+            "parentId",
+            "progress",
+            "status",
+            "tenantId",
+            "title",
+            "weight"
+          ],
+          "tokenUsed": "87",
+          "maskedFields": []
+        },
+        {
+          "name": "budget_trim_within_limit",
+          "ok": true,
+          "detail": "http=200 budget=128 truncated=False clipped=[] fullChars=153 smallChars=153 tokenUsed=87",
+          "tokenUsed": "87",
+          "budget": "128",
+          "truncated": false,
+          "clippedFields": []
+        },
+        {
+          "name": "snapshot_replay_checksum",
+          "ok": true,
+          "detail": "http=200 checksumMatch=True snapshotId=215"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "status": "passed"
+    }
+  ],
+  "totalCases": 6,
+  "passedCases": 6,
+  "measurement": "真实 HTTP 调用 Spring Boot ContextEnvelopeController（POST /context/envelope、GET /context/snapshot/{id}）并对真实 PostgreSQL 样本行验证：未登录/伪造令牌 401 拒绝、不存在对象不泄漏、只返回 ObjectType Manifest 已声明属性、tokenBudget 裁剪与快照回放 checksum 一致"
+}

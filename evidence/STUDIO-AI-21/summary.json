@@ -1,0 +1,643 @@
+{
+  "task": "STUDIO-AI-21",
+  "taskId": "STUDIO-AI-21",
+  "status": "PASS_WITH_LIMITATIONS",
+  "date": "2026-12-27",
+  "verifiedAt": "2026-12-27T21:28:30+08:00",
+  "worker": "Worker (STUDIO-AI-21 视觉输入与图片复刻 后端实现)",
+  "scope": {
+    "plan": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md（STUDIO-AI-21 卡片 §4.9 视觉输入与图片复刻）",
+    "inScope": [
+      "WP1 图片上传/粘贴接口：PNG/JPG/WebP ≤10MB、魔数校验、病毒扫描端口、像素/解压上限、EXIF/元数据剥离、禁 SVG、租户隔离、受管资产登记 studio_vision_asset、租户级开关与上传前告知、日志/摘要不含原图 base64",
+      "WP2 OCR 端口（PaddleOCR/EasyOCR 可插拔，本机不可用时真实降级）+ VLM 经 ModelGateway VISION 能力位 + 分块 SIR 生成/截断检测/修复 → SIR → Catalog 映射 + AI-11 校验修复 + UI Document v2 编译",
+      "WP3 视觉 diff 迭代：后端 Playwright 草稿预览模式（一次性 token、固定 1440×900/DPR1/禁动画）、SSIM/指标纯 Java 计算、定点 patch ≤3 轮、多视口 1440/768/390；run 记录参考图 id、实际模型、保真度指标",
+      "spec/studio/vision-protocol/v1.json 契约、V20270214_04 迁移+回滚、单测+集成/接口测试、前端只读脚本 ddsoft-oa-web/scripts/studio/render-draft-preview.mjs、真实评测 runner 与逐样本指标证据"
+    ],
+    "outOfScopeRespected": [
+      "未修改 ai/generation/**、ai/catalog/**、ai/design/**、ai/validation/**、ai/gateway/**、ai/context/**、StudioAiDraftApplicationService.java、StudioAiApplicationService.java",
+      "未修改 flowengine-modules/flowengine-system/**、flowengine-workai-*/**、generation-protocol/v2.json、既有迁移/契约、pom.xml、docs/ai-native/*.md",
+      "未修改 ddsoft-oa-web/src/** 与 ddsoft-oa-web/package.json 依赖，仅新增 scripts/studio/render-draft-preview.mjs",
+      "未执行任何 git 写操作、pnpm/npm install、mvn clean；未触碰 studio_page 只读数据；未污染现有 39 项目/246 页",
+      "未激活 DB 中 GRAY 的 vision-backup-qwen3.8-flash；真实评测只使用 ACTIVE 的 vision-primary-deepseek-v4.1-flash-1214",
+      "未打印/落盘 WORKAI_AI_API_KEY、数据库口令或原图 base64"
+    ]
+  },
+  "deliverables": [
+    {
+      "name": "WP1 受管视觉资产领域与基础设施（PO/Mapper/Converter/仓储）",
+      "paths": [
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/vision/StudioVisionAsset.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/vision/StudioVisionAssetRepository.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioVisionAssetPO.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/mapper/StudioVisionAssetMapper.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioVisionAssetConverter.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioVisionAssetRepositoryImpl.java"
+      ]
+    },
+    {
+      "name": "WP1 上传安全管线（类型/魔数/像素/解压炸弹/病毒扫描/EXIF 剥离/本机受管存储/租户策略）",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionConstants.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionException.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionSettings.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionImageType.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionImageInspector.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionMetadataStripper.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VirusScanPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/HeuristicVirusScanner.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionAssetStorage.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/LocalVisionAssetStorage.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionPolicyService.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionUploadService.java"
+      ]
+    },
+    {
+      "name": "WP2 感知管线与 SIR（OCR 端口、ModelGateway VLM、提示词、解析/截断检测、长图切片/分块合并）",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/SirDocument.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionOcrPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/ExternalOcrAdapter.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionVlmPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/ModelGatewayVisionClient.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionPromptBuilder.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/SirParser.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionImageSlicer.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionSirPipeline.java"
+      ]
+    },
+    {
+      "name": "WP2 SIR→Catalog 映射、AI-11 校验修复、UI Document v2 编译",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/mapping/SirCatalogMapper.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/compile/VlmRepairProposal.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/compile/VisionDocumentCompiler.java"
+      ]
+    },
+    {
+      "name": "WP3 草稿预览渲染、SSIM/指标、视觉 diff 迭代、多视口、run 编排",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/VisionViewport.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftPreviewTokenStore.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftRenderRequest.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftRenderResult.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftRenderPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftPreviewHtmlBuilder.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/PlaywrightDraftRenderer.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/Java2DPreviewRenderer.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftPreviewService.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/metrics/VisionImageMetrics.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/metrics/VisionFidelityEvaluator.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/diff/VisionDiffLoop.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/VisionRunCommand.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/VisionRunResult.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/StudioAiVisionApplicationService.java"
+      ]
+    },
+    {
+      "name": "HTTP 接口（配置/告知、上传/粘贴、资产查询、clone、run 查询、一次性预览）",
+      "paths": [
+        "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionController.java",
+        "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionPreviewController.java",
+        "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionExceptionHandler.java"
+      ]
+    },
+    {
+      "name": "DDL 迁移与回滚",
+      "paths": [
+        "script/ddl/postgresql/migrations/V20270214_04__studio_ai_vision.sql",
+        "script/ddl/postgresql/rollbacks/V20270214_04__studio_ai_vision__down.sql"
+      ]
+    },
+    {
+      "name": "协议契约与前端只读渲染脚本",
+      "paths": [
+        "spec/studio/vision-protocol/v1.json",
+        "D:/dev/ddsoft-oa-web/scripts/studio/render-draft-preview.mjs"
+      ]
+    },
+    {
+      "name": "测试（JUnit 5，全部 @Tag(\"local\")）",
+      "paths": [
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionTestSupport.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionUploadSecurityTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionSirPipelineTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/SirCatalogMapperTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionDocumentCompilerTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/ModelGatewayVisionClientTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionRenderMetricsDiffTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/StudioAiVisionApplicationServiceTest.java",
+        "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiVisionControllerTest.java"
+      ]
+    },
+    {
+      "name": "真实评测与证据文件",
+      "paths": [
+        "evidence/STUDIO-AI-21/eval/VisionEvalRunner.java",
+        "evidence/STUDIO-AI-21/eval/cp.txt",
+        "evidence/STUDIO-AI-21/eval-results.json",
+        "evidence/STUDIO-AI-21/eval-full.log",
+        "evidence/STUDIO-AI-21/eval-smoke.log",
+        "evidence/STUDIO-AI-21/ddl-verify.py",
+        "evidence/STUDIO-AI-21/ddl-verify.log",
+        "evidence/STUDIO-AI-21/spec-lint.log",
+        "evidence/STUDIO-AI-21/vision-tests-6.log",
+        "evidence/STUDIO-AI-21/eval/sir/*.sir.json",
+        "evidence/STUDIO-AI-21/eval/document/*.document.json",
+        "evidence/STUDIO-AI-21/eval/render/*-desktop-playwright.png"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC1",
+      "criterion": "WP1 图片上传/粘贴安全链路：PNG/JPG/WebP ≤10MB、魔数、病毒扫描端口、像素/解压上限、EXIF/元数据剥离、禁 SVG、租户隔离、受管资产登记、租户开关与上传前告知、无 base64 摘要",
+      "result": "passed",
+      "evidence": [
+        "VisionUploadSecurityTest 12 用例：SVG/未知类型/超大小/空文件/非图片魔数/像素与解压上限/EICAR 病毒/EXIF+tEXt+IEND 尾部数据剥离、同租户 sha 去重与跨租户隔离、未确认告知拒绝、租户关闭拒绝、摘要与视图不含原始字节/base64",
+        "StudioAiVisionControllerTest：GET /config 返回 enabled/noticeText/providerDescription/limits；POST /upload multipart 与 /upload/paste JSON；未确认告知返回 VISION_NOTICE_REQUIRED；跨租户资产查询拒绝；MockMvc + LoginHelper/TenantHelper 静态 mock",
+        "真实评测 7 样本上传日志：exifStripped=true metadataStripped=true scan=heuristic-v1，全部登记为受管资产（assetId 1001-1007）"
+      ]
+    },
+    {
+      "id": "AC2",
+      "criterion": "WP2 OCR 端口 + VLM 经 ModelGateway VISION 能力位 + 分块 SIR/截断检测/修复；本机 OCR 不可用真实降级；主备切换经网关",
+      "result": "partial",
+      "evidence": [
+        "VisionSirPipelineTest 7 用例：单块 SIR 且 OCR 降级如实记录、OCR 补漏合并（textSource=ocr）、长图分块 bbox 偏移合并、截断二分块重试、不可修复截断/非法 JSON 报错、嵌套 children 展平、请求不存 base64",
+        "ModelGatewayVisionClientTest 5 用例：capability=vision、API 密钥不落日志、data URL/Bearer 脱敏、MODEL_CAPABILITY_UNAVAILABLE/MODEL_OUTPUT_TRUNCATED/缺端口错误映射、主备端点由网关路由（单测使用 Fake 端口验证错误映射）",
+        "真实评测：7/7 样本 vlmCalls=1、modelKey=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214、endpoint=vision-primary-deepseek-v4.1-flash-1214；OCR 未配置命令行 → ocrDegraded=true（7/7 如实降级）；nested children 已展平以避免模型嵌套输出被丢弃",
+        "限制：DB 中 vision-backup-qwen3.8-flash 为 GRAY，按约束未激活，真实主备自动切换未在本次评测触发（网关主备路由由既有 ModelGateway 能力 + 单测错误映射覆盖）"
+      ]
+    },
+    {
+      "id": "AC3",
+      "criterion": "WP2 SIR→Catalog 映射 + AI-11 校验修复（≤2 轮）+ UI Document v2 编译，只产出 SIR/UI Document，禁止 HTML/脚本/代码",
+      "result": "passed",
+      "evidence": [
+        "SirCatalogMapperTest 4 用例：别名归一、几何 clamp、chartType 归一、未映射项保留原因与建议、覆盖率口径",
+        "VisionDocumentCompilerTest 4 用例：Strict 校验编译、AI-11 修复 ≤2 轮、修复失败错误码、禁止不安全输出",
+        "真实评测 7/7 样本全部编译成功，mappingCoverage=1.0（SIR 元素映射成功率 7/7 达标），编译阶段无 HTML/脚本输出"
+      ]
+    },
+    {
+      "id": "AC4",
+      "criterion": "WP3 后端 Playwright 草稿预览（一次性 token、固定 1440×900/DPR1/禁动画）、SSIM/指标 Java 计算、定点 patch ≤3 轮、多视口 1440/768/390、run 记录参考图 id/模型/保真度",
+      "result": "passed_with_limitation",
+      "evidence": [
+        "VisionRenderMetricsDiffTest 7 用例：一次性 token 取用即焚、HTML 转义/无外链/禁动画 CSS/固定尺寸、Playwright 失败 Java2D 确定性降级、SSIM 同图=1/异图下降/缩放标注、定点 patch 提升且 card/text 分别写 fill/color、无提升回滚、阈值提前收敛、保真度指标与阈值判定",
+        "StudioAiVisionApplicationServiceTest 4 用例：端到端编排、run 记录 intent=CLONE_IMAGE/referenceType=IMAGE/referenceRef=assetId/modelKey 实际模型/fidelityJson/无 base64、截断失败 run 标 FAILED+SIR_TRUNCATED、租户关闭不写 run、跨租户拒绝",
+        "真实评测：7/7 样本 renderMethod=playwright（playwrightUsed=true），桌面 1440×900 与多视口 768×900、390×900 均真实 Playwright 渲染成功；无 Java2D 降级；run 记录 7/7 base64Free=true、intent=CLONE_IMAGE、referenceRef=assetId、modelKey 含 deepseek-v4.1-flash-1214",
+        "限制：真实评测所有样本初始 SSIM≥0.80 阈值 → diff 轮次=0（threshold-reached），多轮定点 patch 在真实 VLM+Playwright 下未触发；≤3 轮/回滚逻辑由单测覆盖"
+      ]
+    },
+    {
+      "id": "AC5",
+      "criterion": "AI-24 样本集代表性样本真实评测：组件映射覆盖率/文本准确率/图表识别/区块一致/SSIM/轮数/是否收敛，不达标如实报告",
+      "result": "partial_metrics_below_threshold",
+      "evidence": [
+        "真实评测 7 个样本（proto-login, proto-dashboard, proto-crud-list, proto-form, proto-settings, chart-sales-trend, chart-category-share）全部 SUCCEEDED，runtimeFailures=0",
+        "聚合：meanComponentMappingCoverage=1.0（7/7 达标）、meanTextAccuracy=0.892（3/7 达标：proto-crud-list/proto-form/chart-category-share=1.0；proto-login 0.9333、proto-dashboard 0.6098、chart-sales-trend 0.9091、proto-settings 0.7917）、meanChartRecognition=1.0（7/7 达标）、meanBlockStructureConsistency=0.5284（0/7 达标，阈值 prototype 0.90 / chart 0.90）、meanSsim=0.8566（7/7 达标）、meanDiffRounds=0、convergedCount=7/7",
+        "综合阈值判定 allPassCount=0/7，belowThresholdSamples 列出全部 7 个样本；未做任何数值伪装或放宽阈值",
+        "逐样本指标、缺失文本、缺失组件、阈值 checks、SIR/UI Document/渲染 PNG 均落盘于 eval-results.json 与 eval/ 子目录"
+      ]
+    },
+    {
+      "id": "AC6",
+      "criterion": "V20270214_04 studio_vision_asset 迁移+回滚 + 真实 PG 事务内验证",
+      "result": "passed",
+      "evidence": [
+        "V20270214_04__studio_ai_vision.sql：studio_vision_asset 21 列 + 部分唯一索引 uk_studio_vision_asset_tenant_sha(tenant_id, sha256) WHERE del_flag='0' + idx_studio_vision_asset_tenant_time(tenant_id, create_time DESC) + 表/列 COMMENT，全部 IF NOT EXISTS 幂等；回滚 __down.sql 幂等 DROP",
+        "ddl-verify.log：真实 PostgreSQL 18.7 @ 127.0.0.1:5432/postgres 单事务临时 schema 验证 39 项全 PASS（21 列类型/非空、2 索引定义、COMMENT、迁移×2 幂等、INSERT/SELECT/UPDATE/DELETE、同租户重复 sha 拒绝、不同租户可复用、软删不占部分唯一索引、回滚后表消失且可重复执行），最后 ROLLBACK 无共享库变更"
+      ]
+    },
+    {
+      "id": "AC7",
+      "criterion": "vision-protocol/v1.json 契约、spec_lint PASS、脚本语法与 JSON 合法性",
+      "result": "passed",
+      "evidence": [
+        "spec/studio/vision-protocol/v1.json 合法 JSON（py json.load 通过），含 endpoints/upload/perception/sir/mapping/validation/render/diff/fidelity/runRecord/errorEnvelope/errorCodes/migration",
+        "py scripts/ai-native/spec_lint.py exit=0 PASS（仅既有无关 WARN），日志 evidence/STUDIO-AI-21/spec-lint.log",
+        "node --check ddsoft-oa-web/scripts/studio/render-draft-preview.mjs exit=0"
+      ]
+    },
+    {
+      "id": "AC8",
+      "criterion": "视觉新增测试全绿且不破坏既有测试（四模块 reactor）",
+      "result": "passed",
+      "evidence": [
+        "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api -Dtest=VisionUploadSecurityTest,VisionSirPipelineTest,SirCatalogMapperTest,VisionDocumentCompilerTest,ModelGatewayVisionClientTest,VisionRenderMetricsDiffTest,StudioAiVisionApplicationServiceTest,StudioAiVisionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+        "结果 BUILD SUCCESS：application Tests run 43 / Failures 0 / Errors 0 / Skipped 0；api Tests run 8 / Failures 0 / Errors 0 / Skipped 0；合计 51 用例全绿；domain 与 infrastructure 构建 SUCCESS",
+        "日志 evidence/STUDIO-AI-21/vision-tests-6.log"
+      ]
+    }
+  ],
+  "filesAdded": [
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/vision/StudioVisionAsset.java",
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/vision/StudioVisionAssetRepository.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioVisionAssetPO.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/mapper/StudioVisionAssetMapper.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioVisionAssetConverter.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioVisionAssetRepositoryImpl.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionConstants.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionException.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/VisionSettings.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionImageType.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionImageInspector.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionMetadataStripper.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VirusScanPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/HeuristicVirusScanner.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionAssetStorage.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/LocalVisionAssetStorage.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionPolicyService.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionUploadService.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/SirDocument.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionOcrPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/ExternalOcrAdapter.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionVlmPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/ModelGatewayVisionClient.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionPromptBuilder.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/SirParser.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionImageSlicer.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionSirPipeline.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/mapping/SirCatalogMapper.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/compile/VlmRepairProposal.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/compile/VisionDocumentCompiler.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/VisionViewport.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftPreviewTokenStore.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftRenderRequest.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftRenderResult.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftRenderPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftPreviewHtmlBuilder.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/PlaywrightDraftRenderer.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/Java2DPreviewRenderer.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/render/DraftPreviewService.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/metrics/VisionImageMetrics.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/metrics/VisionFidelityEvaluator.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/diff/VisionDiffLoop.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/VisionRunCommand.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/VisionRunResult.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/StudioAiVisionApplicationService.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionController.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionPreviewController.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionExceptionHandler.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionTestSupport.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionUploadSecurityTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionSirPipelineTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/SirCatalogMapperTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionDocumentCompilerTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/ModelGatewayVisionClientTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionRenderMetricsDiffTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/StudioAiVisionApplicationServiceTest.java",
+    "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiVisionControllerTest.java",
+    "script/ddl/postgresql/migrations/V20270214_04__studio_ai_vision.sql",
+    "script/ddl/postgresql/rollbacks/V20270214_04__studio_ai_vision__down.sql",
+    "spec/studio/vision-protocol/v1.json",
+    "D:/dev/ddsoft-oa-web/scripts/studio/render-draft-preview.mjs",
+    "evidence/STUDIO-AI-21/summary.json",
+    "evidence/STUDIO-AI-21/ddl-verify.py",
+    "evidence/STUDIO-AI-21/ddl-verify.log",
+    "evidence/STUDIO-AI-21/spec-lint.log",
+    "evidence/STUDIO-AI-21/eval/VisionEvalRunner.java",
+    "evidence/STUDIO-AI-21/eval/cp.txt",
+    "evidence/STUDIO-AI-21/eval-results.json",
+    "evidence/STUDIO-AI-21/eval-full.log",
+    "evidence/STUDIO-AI-21/eval-smoke.log",
+    "evidence/STUDIO-AI-21/vision-tests-6.log",
+    "evidence/STUDIO-AI-21/eval/sir/*.sir.json",
+    "evidence/STUDIO-AI-21/eval/document/*.document.json",
+    "evidence/STUDIO-AI-21/eval/render/*-desktop-playwright.png"
+  ],
+  "filesModified": [],
+  "gates": {
+    "mvn": {
+      "newTests": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api -Dtest=VisionUploadSecurityTest,VisionSirPipelineTest,SirCatalogMapperTest,VisionDocumentCompilerTest,ModelGatewayVisionClientTest,VisionRenderMetricsDiffTest,StudioAiVisionApplicationServiceTest,StudioAiVisionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "tests": 51,
+        "breakdown": {
+          "ModelGatewayVisionClientTest": 5,
+          "SirCatalogMapperTest": 4,
+          "StudioAiVisionApplicationServiceTest": 4,
+          "VisionDocumentCompilerTest": 4,
+          "VisionRenderMetricsDiffTest": 7,
+          "VisionSirPipelineTest": 7,
+          "VisionUploadSecurityTest": 12,
+          "StudioAiVisionControllerTest": 8
+        },
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "evidence/STUDIO-AI-21/vision-tests-6.log"
+      }
+    },
+    "ddl": {
+      "command": "py evidence/STUDIO-AI-21/ddl-verify.py",
+      "exitCode": 0,
+      "result": "RESULT: PASS (all DDL checks)",
+      "server": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) @ 127.0.0.1:5432/postgres",
+      "checks": 39,
+      "method": "单连接单事务 + 临时 schema，执行迁移/校验/幂等/CRUD/部分唯一索引/回滚后整体 ROLLBACK，共享库无变更",
+      "log": "evidence/STUDIO-AI-21/ddl-verify.log"
+    },
+    "spec_lint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "notes": "仅既有 WARN（pending 项提示，与本次无关）；未新增错误",
+      "log": "evidence/STUDIO-AI-21/spec-lint.log"
+    },
+    "contractAndScript": {
+      "visionProtocolJsonParse": "PASS (py json.load)",
+      "frontendScriptNodeCheck": "PASS (node --check render-draft-preview.mjs exit=0)"
+    },
+    "realEval": {
+      "command": "java -Dstudio.ai.catalog-path=D:/dev/ddsoft-oa-service/spec/studio/catalog/v1/catalog.json -Dstudio.ui-document-v2.schema-path=D:/dev/ddsoft-oa-service/spec/studio/ui-document-v2.schema.json -cp <eval/cp.txt + eval/classes> VisionEvalRunner",
+      "env": "WORKAI_AI_API_KEY (env:// 引用，只读环境变量，不打印/不落盘)",
+      "exitCode": 0,
+      "result": "COMPLETED runtimeFailures=0 succeeded=7 allPass=0",
+      "samplesRequested": [
+        "proto-login",
+        "proto-dashboard",
+        "proto-crud-list",
+        "proto-form",
+        "proto-settings",
+        "chart-sales-trend",
+        "chart-category-share"
+      ],
+      "evaluationTarget": {
+        "capability": "vision",
+        "endpoint": "vision-primary-deepseek-v4.1-flash-1214",
+        "model": "deepseek-v4.1-flash-1214",
+        "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+        "backupActivated": false,
+        "backupNote": "vision-backup-qwen3.8-flash 在 DB 为 GRAY，按约束未激活"
+      },
+      "ocr": "ExternalOcrAdapter ocrCommand 留空 → 7/7 如实降级（ocrDegraded=true）",
+      "render": "7/7 desktop + tablet(768×900) + mobile(390×900) 真实 Playwright 成功（playwrightUsed=true），0 次 Java2D 降级",
+      "aggregate": {
+        "total": 7,
+        "succeeded": 7,
+        "allPassCount": 0,
+        "meanComponentMappingCoverage": 1.0,
+        "meanTextAccuracy": 0.892,
+        "meanChartRecognition": 1.0,
+        "meanBlockStructureConsistency": 0.5284,
+        "meanSsim": 0.8566,
+        "meanDiffRounds": 0.0,
+        "convergedCount": 7,
+        "playwrightRenderCount": 7,
+        "java2dFallbackCount": 0,
+        "ocrDegradedCount": 7,
+        "checkPassCounts": {
+          "componentMappingCoverage": "7/7",
+          "textAccuracy": "3/7",
+          "chartRecognition": "7/7",
+          "blockStructureConsistency": "0/7",
+          "ssim": "7/7",
+          "diffConvergence": "7/7"
+        }
+      },
+      "perSample": [
+        {
+          "sampleId": "proto-login",
+          "kind": "prototype",
+          "nodes": 18,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 0.9333,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.75,
+          "ssim": 0.9161,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "textAccuracy",
+            "blockStructureConsistency"
+          ]
+        },
+        {
+          "sampleId": "proto-dashboard",
+          "kind": "prototype",
+          "nodes": 38,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 0.6098,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.5455,
+          "ssim": 0.8195,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "textAccuracy",
+            "blockStructureConsistency"
+          ]
+        },
+        {
+          "sampleId": "proto-crud-list",
+          "kind": "prototype",
+          "nodes": 46,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 1.0,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.6,
+          "ssim": 0.8791,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "blockStructureConsistency"
+          ]
+        },
+        {
+          "sampleId": "proto-form",
+          "kind": "prototype",
+          "nodes": 35,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 1.0,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.6364,
+          "ssim": 0.8004,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "blockStructureConsistency"
+          ]
+        },
+        {
+          "sampleId": "proto-settings",
+          "kind": "prototype",
+          "nodes": 28,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 0.7917,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.6667,
+          "ssim": 0.88,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "textAccuracy",
+            "blockStructureConsistency"
+          ]
+        },
+        {
+          "sampleId": "chart-sales-trend",
+          "kind": "chart",
+          "nodes": 28,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 0.9091,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.25,
+          "ssim": 0.8458,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "textAccuracy",
+            "blockStructureConsistency"
+          ]
+        },
+        {
+          "sampleId": "chart-category-share",
+          "kind": "chart",
+          "nodes": 35,
+          "mappingCoverage": 1.0,
+          "textAccuracy": 1.0,
+          "chartRecognition": 1.0,
+          "blockStructureConsistency": 0.25,
+          "ssim": 0.8551,
+          "diffRounds": 0,
+          "converged": true,
+          "renderMethod": "playwright",
+          "allPass": false,
+          "failedChecks": [
+            "blockStructureConsistency"
+          ]
+        }
+      ],
+      "log": "evidence/STUDIO-AI-21/eval-full.log",
+      "resultsFile": "evidence/STUDIO-AI-21/eval-results.json"
+    }
+  },
+  "decisions": [
+    "不复用 studio_asset，新建受管表 studio_vision_asset（租户级部分唯一索引 tenant_id+sha256 WHERE del_flag='0'），避免影响既有资产表",
+    "未新增 Action 契约 / OaActionGateway handler（不在本 worker 独占域内）：上传走受控资产登记 REST 接口；租户级开关通过配置 flowengine.studio.ai.vision.enabled + disabled-tenants 关闭，不新增绕过 Action Mesh 的在线写接口",
+    "视觉 run 复用 studio_ai_generation 表（intent=CLONE_IMAGE、referenceType=IMAGE、referenceRef=assetId、fidelityJson 等），不改 ai/generation/** 代码",
+    "VLM 统一经 ModelGateway VISION 能力位（ModelGatewayVisionClient → StudioModelGatewayClient → ModelGatewayActionService），主备/配额/熔断/审计由网关负责；不绕过 qwen GRAY 门禁",
+    "严格编译/校验走 @Primary StrictGenerationValidatorAdapter（AI-11 + Catalog + UI Document v2），失败走 StudioAiRepairOrchestrator + VlmRepairProposal ≤2 轮",
+    "SIR→Catalog 映射输出扁平绝对定位节点（parentId=null），style 仅 color/fill/fontSize/fontWeight/textAlign；chart 统一为 catalogType=chart + props.chartType",
+    "SirParser 对 VLM 返回的嵌套 children 做先序展平（保留容器节点），避免模型按布局树嵌套输出时子项被丢弃（真实评测中 proto-login 子项从 2 提升到 18）",
+    "DraftPreviewHtmlBuilder 修复 text 节点未写入转义后内容的问题，所有用户可控文本统一 HTML 转义，预览 HTML 不含脚本/外链资源，内嵌固定视口与禁动画 CSS",
+    "渲染端口化：DraftRenderPort + PlaywrightDraftRenderer（node 执行前端只读脚本，一次性 token 预览 URL）+ Java2DPreviewRenderer 确定性降级；SSIM 由纯 JDK VisionImageMetrics 计算（尺寸不一致先缩放对齐并标注 scaled/scaleFactor），不使用 html2canvas 作为门禁指标",
+    "diff 定点策略：8×5 瓦片取 top6 差异块，仅 text/tag/badge 改 style.color、card/frame/statistic 改 style.fill；提升 < minDelta 立即回滚；轮次硬上限 ≤3",
+    "错误响应因 R.fail(String,String) 会 parseInt 错误码，改为 R.fail(msg, data={errorCode,retryable})，并在 vision-protocol/v1.json errorEnvelope 中记录",
+    "指标口径：componentMappingCoverage=映射成功 SIR 元素/总 SIR 元素；textAccuracy=期望文本召回；chartRecognition=期望/实际图表类型 F1；blockStructureConsistency=期望组件序列 vs 节点阅读序规范类型 LCS；expectedComponentRecall 作为诊断字段单列，不替代映射覆盖率；不达标如实输出"
+  ],
+  "limitations": [
+    "保真度阈值未全部达标：真实评测 7 样本 allPass 0/7；textAccuracy 仅 3/7 达标（均值 0.892），blockStructureConsistency 0/7 达标（均值 0.5284）；componentMappingCoverage/chartRecognition/ssim/diffConvergence 均 7/7 达标；已如实记录在 eval-results.json 与 summary.json，未调整阈值或伪造数据",
+    "blockStructureConsistency 以“期望组件序列 vs 节点阅读序规范类型序列”的 LCS 计算，展平后节点类型粒度（容器 + 细分文本/按钮）与期望组件粒度不一致，导致该指标偏低；属于指标口径与模型结构化能力的双重局限，需后续与 AI-24 夹具口径对齐",
+    "真实评测中所有样本初始 SSIM 均 ≥0.80 阈值，diff 在第 0 轮即 threshold-reached（rounds=0），因此真实 VLM + Playwright 下的多轮定点 patch 未被触发；≤3 轮、无提升回滚与定点颜色/fill 修正由单元测试（确定性渲染器）覆盖",
+    "OCR 本机未安装/未配置 PaddleOCR/EasyOCR 命令行，ExternalOcrAdapter 如实降级（7/7 ocrDegraded=true），文本召回依赖 VLM；OCR 真实引擎接入未验证",
+    "vision-backup-qwen3.8-flash 在 DB 中为 GRAY，按约束未激活；真实主备自动切换未在本次评测触发，仅在单测错误映射与既有网关能力层面覆盖",
+    "评测 runner 使用内存版资产/run 仓储替代 MyBatis 真实表读写；真实 PostgreSQL 仅通过 DDL 事务内验证（39 项），未对运行中的 Spring 服务做真实 HTTP + DB 端到端集成",
+    "多视口（768×900 / 390×900）只做结构性渲染检查与缩放 SSIM 记录，不参与主视口 diff 迭代",
+    "前端 Playwright 渲染脚本经独立 node 进程调用；运行环境需具备 node 与 ddsoft-oa-web 的 playwright Chromium，否则自动降级 Java2D 并在结果中标注 method=java2d-fallback"
+  ],
+  "notCompleted": [
+    "未达成全部保真度阈值（blockStructureConsistency 0/7、textAccuracy 3/7，allPass 0/7）",
+    "未接入真实 PaddleOCR/EasyOCR 引擎（环境不可用，按需求真实降级）",
+    "未激活 GRAY 的 vision-backup-qwen3.8-flash，未在真实环境验证主备自动切换",
+    "仅真实评测 7/24 个代表性样本（proto 12 中 5 个 + chart 4 中 2 个）；url 类 8 个样本未在本次真实评测覆盖",
+    "未做真实后端进程 + 真实数据库的 HTTP 端到端冒烟（Controller 用 MockMvc 单测，DDL 用事务内真实 PG 验证，runner 用内存仓储）",
+    "未新增在线租户开关写接口（按范围决策：仅配置化开关）"
+  ],
+  "blockers": [],
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-21/summary.json",
+    "evidence/STUDIO-AI-21/eval/VisionEvalRunner.java",
+    "evidence/STUDIO-AI-21/eval/cp.txt",
+    "evidence/STUDIO-AI-21/eval-results.json",
+    "evidence/STUDIO-AI-21/eval-full.log",
+    "evidence/STUDIO-AI-21/eval-smoke.log",
+    "evidence/STUDIO-AI-21/eval/sir/*.sir.json",
+    "evidence/STUDIO-AI-21/eval/document/*.document.json",
+    "evidence/STUDIO-AI-21/eval/render/*-desktop-playwright.png",
+    "evidence/STUDIO-AI-21/ddl-verify.py",
+    "evidence/STUDIO-AI-21/ddl-verify.log",
+    "evidence/STUDIO-AI-21/spec-lint.log",
+    "evidence/STUDIO-AI-21/vision-tests-6.log",
+    "evidence/STUDIO-AI-21/vision-tests-1.log .. vision-tests-5.log (迭代过程日志)"
+  ],
+  "integrationPoints": [
+    "前端接线：GET /studio/ai/vision/config 展示上传前告知文案与租户开关；POST /studio/ai/vision/upload（multipart file）或 /upload/paste（JSON base64）上传；POST /studio/ai/vision/clone 发起复刻；GET /studio/ai/vision/runs/{runId} 查询状态与保真度指标",
+    "预览控制器 GET /studio/ai/vision/preview/{token} 为 @SaIgnore 一次性 token（取用即焚、CSP script-src 'none'），仅供后端 Playwright 渲染器使用",
+    "数据库：新表 studio_vision_asset（迁移 V20270214_04）；run 记录复用 studio_ai_generation（intent=CLONE_IMAGE，referenceType=IMAGE，referenceRef=assetId，fidelityJson）",
+    "配置项（flowengine.studio.ai.vision.*）：enabled、disabled-tenants、notice-text、provider-description、storage-dir、chunk-height、chunk-min-height、vlm-max-tokens、vlm-timeout-ms、ocr-command、ocr-timeout-ms、preview-base-url、preview-token-ttl-ms、playwright-script、node-command、render-timeout-ms、render-java-fallback、diff-max-rounds、diff-ssim-threshold、diff-min-delta",
+    "外部依赖：ModelGateway VISION 能力位（ACTIVE 端点 vision-primary-deepseek-v4.1-flash-1214 / deepseek-v4.1-flash-1214）；本机 node + ddsoft-oa-web/scripts/studio/render-draft-preview.mjs + playwright Chromium；可选 PaddleOCR/EasyOCR 命令行",
+    "后续任务（AI-22/23 等）可复用 SIR 结构与 VisionFidelityEvaluator 指标，但需先对齐 AI-24 夹具的 blockStructure 口径以提升评测一致性"
+  ],
+  "integratorVerification": {
+    "verifiedBy": "root integrator (MCode)",
+    "verifiedAt": "2026-12-27T22:36:00+08:00",
+    "result": "PASS_WITH_LIMITATIONS",
+    "rectification": "AI-21-R1（evidence/STUDIO-AI-21/r1-summary.json、eval-results-r1.json、r1-eval-full.log）",
+    "checks": [
+      {
+        "name": "mvn-vision-8-classes-independent-rerun",
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=VisionUploadSecurityTest,VisionSirPipelineTest,SirCatalogMapperTest,VisionDocumentCompilerTest,ModelGatewayVisionClientTest,VisionRenderMetricsDiffTest,StudioAiVisionApplicationServiceTest,StudioAiVisionControllerTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS: application 48 + api 8 = 56 tests, 0 failures, 0 errors（R1 新增/更新后）",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai21r1-vision-tests.log"
+      },
+      {
+        "name": "ddl-verify",
+        "command": "py evidence/STUDIO-AI-21/ddl-verify.py",
+        "exitCode": 0,
+        "result": "RESULT: PASS (all DDL checks) 39 项，真实 PG 临时 schema 单事务整体 ROLLBACK，共享库无变更",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai21-ddl-verify.log"
+      },
+      {
+        "name": "spec_lint",
+        "command": "py scripts/ai-native/spec_lint.py",
+        "exitCode": 0,
+        "result": "PASS（objects=112 actions=366 events=159 policies=286 agents=3 ui=55 features=56；含并发 worker 新增契约，无 error）",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai21r1-spec-lint.log"
+      },
+      {
+        "name": "metric-definition-alignment-review",
+        "command": "读取 VisionFidelityEvaluator.java / fixtures.json / eval-results-r1.json 对照",
+        "result": "componentMappingCoverage 已改为夹具口径（期望组件命中数/期望总数）；原 SIR 映射成功率改名 sirMappingCoverage 诊断字段；阈值未放宽（prototype/chart 0.85/0.95/0.90/0.90/0.80/0.85，url 0.90/0.98/0.90/0.92/0.85/0.90）；vision-protocol/v1.json 为合法 JSON 且同步口径"
+      },
+      {
+        "name": "real-eval-16-samples-independent-read",
+        "command": "读取 evidence/STUDIO-AI-21/eval-results-r1.json（16 样本 prototype 12 + chart 4）",
+        "result": "16/16 运行成功、32 次 VLM 调用（prompt 57226 + completion 66212 tokens）；聚合均值：componentMappingCoverage 0.9726（16/16 达标）、textAccuracy 0.9578（13/16）、chartRecognition 1.0（16/16）、blockStructureConsistency 0.9208（10/16）、ssim 0.8578（14/16）、convergence 14/16=87.5%（≥0.85）；逐样本全项 allPass 7/16"
+      },
+      {
+        "name": "evidence-safety-scan",
+        "command": "扫描 r1 证据文件 data:image base64 / sk- / Bearer 模式",
+        "result": "无原图 base64、无密钥模式命中；未激活 GRAY 的 vision-backup-qwen3.8-flash（仅 ACTIVE vision-primary-deepseek-v4.1-flash-1214）"
+      }
+    ],
+    "acceptanceBasis": "§3.1.1 图片/截图→同款页面 指标按 16 个 AI-24 prototype+chart 样本聚合口径全部达标（组件≥85%/文本≥95%/图表≥90%/区块≥90%/SSIM≥0.80/≤3轮收敛≥85%）。",
+    "limitations": [
+      "逐样本全项通过 7/16（未全项通过 9：proto-login 文本 0.9333 缺全角问号、proto-workbench 区块 0.8333 缺 grid(4col)、proto-form 文本 0.7/区块 0.6667/SSIM 0.7682/未收敛（VLM 本轮输出退化）、proto-approval 区块 0.75（two-column(split) vs grid(2col)）、proto-report SSIM 0.7906/未收敛、proto-settings 文本 0.8333 缺 4 个 placeholder、chart-sales-trend 区块 0.875、chart-category-share 0.8571、chart-radar-gauge 0.75）；剩余改进归 P4 STUDIO-AI-23 视觉保真度评测与迭代门禁",
+      "人工验收 ≥85% 未做（无人工评分样本，属 P3/P4 范围）",
+      "真实 VLM 输出存在样本级方差（两轮全量 allPass 6/16→7/16；中间备份 eval-results-r1-prelim.json）",
+      "OCR 引擎（PaddleOCR/EasyOCR）本机未安装，16/16 ocrDegraded=true；文本召回依赖 VLM 两遍（主感知 + 文本补漏，默认 textAuditEnabled=true，单次复刻默认 2 次 VLM 调用、vlmMaxTokens 默认 8192）",
+      "vision-backup-qwen3.8-flash 仍为 GRAY 未激活，真实主备切换未在评测中触发",
+      "评测 runner 使用内存仓储；真实后端进程 + 真实 PG 的 HTTP 端到端未做（Controller 为 MockMvc 单测，DDL 为真实 PG 事务内验证）",
+      "url 类 8 样本属 AI-22"
+    ],
+    "finalVerdict": "验收通过（[x]，PASS_WITH_LIMITATIONS）"
+  },
+  "statusNote": "首轮交付 delivered_with_metric_gaps；经 AI-21-R1 整改（评测口径对齐 AI-24 夹具 + 结构化容器还原 + 文本补漏 + 全 16 样本真实复测）后，§3.1.1 聚合指标全部达标；逐样本全项通过 7/16、人工验收未做等局限如实登记，剩余改进归 P4 STUDIO-AI-23。"
+}

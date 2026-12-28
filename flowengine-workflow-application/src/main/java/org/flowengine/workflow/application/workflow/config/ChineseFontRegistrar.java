@@ -13,7 +13,6 @@ import java.awt.Font;
 import java.awt.GraphicsEnvironment;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -47,12 +46,11 @@ public class ChineseFontRegistrar {
     /** 三级回退全部失败时使用的逻辑字体名（JDK 保证存在）。 */
     private static final String LOGICAL_FALLBACK = "SansSerif";
 
-    /** classpath 字体目录扫描模式（按顺序匹配，同目录内按文件名排序，保证结果可复现）。 */
-    private static final String[] CLASSPATH_PATTERNS = {
-            "classpath*:font/*.ttf",
-            "classpath*:font/*.otf",
-            "classpath*:font/*.ttc"
-    };
+    /** classpath 字体目录扫描：单次遍历 font/ 目录后按扩展名过滤。
+     *  原三个通配模式（ttf/otf/ttc）各走一遍全类路径，百余个 jar 下纯属重复 IO。 */
+    private static final String CLASSPATH_PATTERN = "classpath*:font/*";
+
+    private static final Set<String> FONT_EXTENSIONS = Set.of(".ttf", ".otf", ".ttc");
 
     /** 系统 CJK 字体族候选，按优先级排列（命中第一个即用）。 */
     private static final List<String> SYSTEM_CJK_FAMILIES = List.of(
@@ -155,12 +153,19 @@ public class ChineseFontRegistrar {
     private List<Resource> resolveClasspathFonts() {
         Set<Resource> found = new LinkedHashSet<>();
         PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-        for (String pattern : CLASSPATH_PATTERNS) {
-            try {
-                found.addAll(Arrays.asList(resolver.getResources(pattern)));
-            } catch (Exception e) {
-                log.debug("【ChineseFontRegistrar】扫描 {} 失败: {}", pattern, e.getMessage());
+        try {
+            for (Resource r : resolver.getResources(CLASSPATH_PATTERN)) {
+                String filename = r.getFilename();
+                if (filename == null) {
+                    continue;
+                }
+                int dot = filename.lastIndexOf('.');
+                if (dot >= 0 && FONT_EXTENSIONS.contains(filename.substring(dot).toLowerCase(Locale.ROOT))) {
+                    found.add(r);
+                }
             }
+        } catch (Exception e) {
+            log.debug("【ChineseFontRegistrar】扫描 {} 失败: {}", CLASSPATH_PATTERN, e.getMessage());
         }
         List<Resource> sorted = new ArrayList<>(found);
         sorted.sort(Comparator.comparing(r -> String.valueOf(r.getFilename()).toLowerCase(Locale.ROOT)));

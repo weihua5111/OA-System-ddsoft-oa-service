@@ -113,6 +113,8 @@ def build_scan(root: Path, baseline: dict[str, Any]) -> dict[str, Any]:
         "D2MeetingGovernanceController.java": "D2MeetingActionPort",
         "D2RoomBookingGovernanceController.java": "D2RoomBookingActionPort",
         "D2ImGovernanceController.java": "D2ImActionPort",
+        "ImAiWorkspaceController.java": "ImAiWorkspaceActionPort",
+        "ImAiNativeGovernanceController.java": "ImAiNativeActionPort",
         "D2NoticeGovernanceController.java": "D2NoticeActionPort",
         "D2FileAssetGovernanceController.java": "D2FileAssetActionPort",
         "D2InfoContentGovernanceController.java": "D2InfoContentActionPort",

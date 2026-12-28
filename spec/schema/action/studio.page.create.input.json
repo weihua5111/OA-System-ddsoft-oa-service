@@ -12,11 +12,27 @@
     },
     "width": {
       "type": "integer",
-      "description": "宽度，默认1280"
+      "description": "宽度，默认1440"
     },
     "height": {
       "type": "integer",
-      "description": "高度，默认800"
+      "description": "高度，默认900"
+    },
+    "canvasId": {
+      "type": "string",
+      "description": "归属画布ID，可空（缺省回退项目首个活跃画布）"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "排序序号，可空（缺省取项目当前最大序号+1）"
+    },
+    "content": {
+      "type": "string",
+      "description": "页面内容快照 JSON 字符串，可空"
+    },
+    "background": {
+      "type": "string",
+      "description": "画布背景配置 JSON 字符串，可空"
     }
   },
   "required": [

@@ -1,0 +1,49 @@
+{
+  "task": "D2-06-07",
+  "check": "E-TRACE-ENVELOPE",
+  "status": "passed",
+  "verifiedAt": "2026-12-27T09:40:29+08:00",
+  "invokeHttp": 200,
+  "invokeStatus": "SUCCESS",
+  "newEvents": 2,
+  "envelopeMatched": 2,
+  "digestOnly": 0,
+  "envelopeFields": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "details": [
+    {
+      "outboxId": 893,
+      "eventId": "908ce553-5b10-493c-8444-e290b3baf051",
+      "envelope": true,
+      "bodyKeys": [
+        "action",
+        "bizRef",
+        "dualTrack"
+      ]
+    },
+    {
+      "outboxId": 894,
+      "eventId": "2c9a7e89-c4f1-44eb-b35a-219348d6da2b",
+      "envelope": true,
+      "bodyKeys": [
+        "action",
+        "actorId",
+        "agent",
+        "caller",
+        "paramsDigest",
+        "requestKey",
+        "resultDigest",
+        "risk",
+        "version"
+      ]
+    }
+  ],
+  "measurement": "独立 8098 实例真实调用 /action/invoke(im.reply.draft) 后核对 PostgreSQL sys_event_outbox 新增记录",
+  "note": "EventBackboneActionService.doPublish 统一补齐信封，历史修复前非信封记录保留为基线不改写业务库"
+}

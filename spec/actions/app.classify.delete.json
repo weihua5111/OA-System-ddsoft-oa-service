@@ -1,0 +1,53 @@
+{
+  "action": "app.classify.delete",
+  "version": "1.0.0",
+  "object_type": "AppClassify",
+  "display_name": "删除应用分类",
+  "business_definition": "逻辑删除当前租户 sys_app_admin_classify 指定分类（与 /sys/appAdminClassify/del 同源，委派 AppAdminClassifyService.delete；存在子分类时拒绝）；L4 高风险：校验 sys:appClassify:remove，禁止 Agent 自动执行，必须先经确认并人工审批；同一事务写 ai_outbox_event 的 AppClassifyDeleted 事件",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: sys:appClassify:remove",
+    "no child classify exists",
+    "human approval required (人工审批)",
+    "agent_allowed=false: Agent 不得自动执行 L4 删除动作"
+  ],
+  "effects": [
+    "AppClassify state mutated by app.classify.delete",
+    "emit AppClassifyDeleted"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演",
+  "audience": [
+    "app_admin"
+  ],
+  "permissions": [
+    "sys:appClassify:remove"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/app.classify.delete.input.json",
+  "output_schema": "spec/schema/action/app.classify.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "compensation": "runbook:spec/adr/ADR-009-应用管理删除补偿Runbook.md#app.classify.delete",
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "AppClassifyDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

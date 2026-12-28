@@ -42,7 +42,8 @@ public class ImAiWorkspaceService {
     private static final String PERM = "portal:layout:query";
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter FLEX_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm[:ss]");
-    private static final int MAX_TODO_LENGTH = 500;
+    /** 与 im.todo.persist.input.json maxLength 及 im_ai_todo.content varchar(1000) 对齐 */
+    private static final int MAX_TODO_LENGTH = 1000;
     private static final int MAX_SESSION_NAME = 200;
     private static final int MAX_RULE_KEYWORD = 50;
     /** 未读摘要提示词：强调只基于事实、不自动发送 */
@@ -97,7 +98,7 @@ public class ImAiWorkspaceService {
             out.put("success", true);
             out.put("duplicate", true);
             out.put("todo", viewTodo(existing));
-            return out;
+            return decorate(out, todoWriteRefs(), true, null);
         }
         LocalDateTime now = LocalDateTime.now();
         ImAiTodo row = new ImAiTodo();
@@ -117,7 +118,7 @@ public class ImAiWorkspaceService {
         out.put("success", true);
         out.put("duplicate", false);
         out.put("todo", viewTodo(row));
-        return out;
+        return decorate(out, todoWriteRefs(), true, null);
     }
 
     /** 查询当前用户已落库待办列表（可按会话、状态过滤） */
@@ -146,7 +147,8 @@ public class ImAiWorkspaceService {
         out.put("success", true);
         out.put("items", items);
         out.put("count", items.size());
-        return out;
+        return decorate(out, todoReadRefs(), !items.isEmpty(),
+                items.isEmpty() ? "暂无已落库待办，可在会话中让 AI 提取待办后落库" : null);
     }
 
     /** 标记待办完成（仅本人） */
@@ -169,7 +171,7 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("todo", viewTodo(row));
-        return out;
+        return decorate(out, todoWriteRefs(), true, null);
     }
 
     /** 删除待办（仅本人） */
@@ -187,7 +189,7 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("deleted", deleted);
-        return out;
+        return decorate(out, todoWriteRefs(), deleted > 0, deleted > 0 ? null : "待办不存在或已删除");
     }
 
     /**
@@ -208,7 +210,7 @@ public class ImAiWorkspaceService {
             out.put("success", true);
             out.put("duplicate", true);
             out.put("todo", viewTodo(row));
-            return out;
+            return decorate(out, todoWriteRefs(), true, null);
         }
         LocalDateTime startTime = parseDateTime(str(body.get("startAt")));
         if (startTime == null) {
@@ -255,7 +257,7 @@ public class ImAiWorkspaceService {
         out.put("success", true);
         out.put("duplicate", false);
         out.put("todo", viewTodo(row));
-        return out;
+        return decorate(out, todoWriteRefs(), true, null);
     }
 
     // ============================ 未读与「我未回复」聚合 ============================
@@ -268,7 +270,11 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = aggregateInternal(tenantId, actorId, clamp(limit, 20, 50));
         guard.record(tenantId, actorId, "im.ai.unread.aggregate", null, null, false,
                 System.currentTimeMillis() - start, "active=" + out.get("totals"));
-        return out;
+        List<Map<String, Object>> sessions = rows(out.get("sessions"));
+        out.put("items", out.get("sessions"));
+        out.put("count", sessions.size());
+        return decorate(out, unreadRefs(), !sessions.isEmpty(),
+                sessions.isEmpty() ? "当前没有未读或待回复的会话" : null);
     }
 
     /**
@@ -285,7 +291,9 @@ public class ImAiWorkspaceService {
         guard.record(tenantId, actorId, "im.ai.digest", null, null, Boolean.TRUE.equals(out.get("degraded")),
                 System.currentTimeMillis() - start,
                 "useModel=" + useModel + ", modelUsed=" + out.get("modelUsed"));
-        return out;
+        List<Map<String, Object>> sessions = rows(out.get("sessions"));
+        return decorate(out, digestRefs(), !sessions.isEmpty(),
+                sessions.isEmpty() ? "当前没有未读或待回复的会话，暂无摘要" : null);
     }
 
     /** 定时摘要配置（每人一条，默认关闭、9 点） */
@@ -293,14 +301,15 @@ public class ImAiWorkspaceService {
         String tenantId = support.requirePermission(PERM);
         Long actorId = support.actorId();
         ImAiDigestSub sub = digestSubMapper.selectById(actorId);
+        boolean found = sub != null && tenantId.equals(sub.getTenantId());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
-        boolean enabled = sub != null && sub.getEnabled() != null && sub.getEnabled() == 1
-                && tenantId.equals(sub.getTenantId());
+        boolean enabled = found && sub.getEnabled() != null && sub.getEnabled() == 1;
         out.put("enabled", enabled);
         out.put("runHour", sub == null || sub.getRunHour() == null ? 9 : sub.getRunHour());
         out.put("lastRunDate", sub == null || sub.getLastRunDate() == null ? null : sub.getLastRunDate().toString());
-        return out;
+        return decorate(out, digestSubRefs(), found,
+                found ? null : "尚未保存定时摘要配置，当前展示默认值（关闭、9 点）");
     }
 
     /** 保存定时摘要配置 */
@@ -352,7 +361,9 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("items", items);
-        return out;
+        out.put("count", items.size());
+        return decorate(out, digestHistoryRefs(), !items.isEmpty(),
+                items.isEmpty() ? "暂无定时摘要历史" : null);
     }
 
     /**
@@ -370,13 +381,18 @@ public class ImAiWorkspaceService {
         ImAiDigestSub sub = digestSubMapper.selectById(actorId);
         if (sub == null || !tenantId.equals(sub.getTenantId())
                 || sub.getEnabled() == null || sub.getEnabled() != 1) {
-            return out;
+            // 未到期/未开启等提前返回分支同样留审计，保证 COMMAND L1 每次调用都可追溯
+            guard.record(tenantId, actorId, "im.ai.digest.check", null, null, false,
+                    System.currentTimeMillis() - start, "due=false, reason=subscription_disabled");
+            return decorate(out, digestCheckRefs(), false, "未开启定时摘要，可在摘要设置中开启");
         }
         int runHour = sub.getRunHour() == null ? 9 : sub.getRunHour();
         LocalDate today = LocalDate.now();
         if (LocalDateTime.now().getHour() < runHour
                 || (sub.getLastRunDate() != null && !sub.getLastRunDate().isBefore(today))) {
-            return out;
+            guard.record(tenantId, actorId, "im.ai.digest.check", null, null, false,
+                    System.currentTimeMillis() - start, "due=false, reason=not_due_or_already_generated");
+            return decorate(out, digestCheckRefs(), false, "定时摘要未到订阅时间或今日已生成");
         }
         ImAiDigest existing = digestMapper.selectOne(new LambdaQueryWrapper<ImAiDigest>()
                 .eq(ImAiDigest::getTenantId, tenantId)
@@ -385,8 +401,10 @@ public class ImAiWorkspaceService {
                 .last("LIMIT 1"));
         if (existing != null) {
             markDigestRan(tenantId, actorId, today);
+            guard.record(tenantId, actorId, "im.ai.digest.check", null, null, false,
+                    System.currentTimeMillis() - start, "due=false, reason=today_generated");
             out.put("digest", viewDigest(existing));
-            return out;
+            return decorate(out, digestCheckRefs(), true, null);
         }
         Map<String, Object> digest = digestInternal(tenantId, actorId, true, 20, start);
         ImAiDigest row = new ImAiDigest();
@@ -403,7 +421,7 @@ public class ImAiWorkspaceService {
         out.put("due", true);
         out.put("digest", viewDigest(row));
         out.put("modelUsed", digest.get("modelUsed"));
-        return out;
+        return decorate(out, digestCheckRefs(), true, null);
     }
 
     // ============================ 托管规则引擎 ============================
@@ -423,7 +441,9 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("items", items);
-        return out;
+        out.put("count", items.size());
+        return decorate(out, ruleReadRefs(), !items.isEmpty(),
+                items.isEmpty() ? "暂无托管关键词规则，可添加关键词由 AI 提醒" : null);
     }
 
     /** 新增/更新托管关键词规则（按租户+用户+关键词幂等） */
@@ -474,7 +494,7 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("rule", viewRule(row));
-        return out;
+        return decorate(out, ruleWriteRefs(), true, null);
     }
 
     /** 删除托管关键词规则（仅本人） */
@@ -494,7 +514,7 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("deleted", deleted);
-        return out;
+        return decorate(out, ruleWriteRefs(), deleted > 0, deleted > 0 ? null : "规则不存在或已删除");
     }
 
     // ============================ 审计查询 ============================
@@ -524,7 +544,9 @@ public class ImAiWorkspaceService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("success", true);
         out.put("items", items);
-        return out;
+        out.put("count", items.size());
+        return decorate(out, auditRefs(), !items.isEmpty(),
+                items.isEmpty() ? "暂无 AI 操作审计记录" : null);
     }
 
     // ============================ 内部实现 ============================
@@ -906,5 +928,82 @@ public class ImAiWorkspaceService {
     private static int clamp(Integer value, int defaultValue, int max) {
         int v = value == null ? defaultValue : value;
         return Math.max(1, Math.min(v, max));
+    }
+
+    // ============================ 结果增强（sourceRefs / dataReady / notice） ============================
+
+    private static Map<String, Object> objectRef(String id, String title, String metricKey) {
+        Map<String, Object> ref = new LinkedHashMap<>();
+        ref.put("type", "object");
+        ref.put("id", id);
+        ref.put("title", title);
+        ref.put("route", "/wecom");
+        if (metricKey != null) {
+            ref.put("metricKey", metricKey);
+        }
+        return ref;
+    }
+
+    private static Map<String, Object> tableRef(String table) {
+        Map<String, Object> ref = new LinkedHashMap<>();
+        ref.put("type", "table");
+        ref.put("id", table);
+        ref.put("title", table);
+        ref.put("route", "/wecom");
+        return ref;
+    }
+
+    /** 统一补齐来源引用、数据就绪标记与提示；dataReady=false 时 notice 必须非空。 */
+    private static Map<String, Object> decorate(Map<String, Object> out, List<Map<String, Object>> sourceRefs,
+                                                boolean dataReady, String notice) {
+        String finalNotice = notice;
+        if (!dataReady && (finalNotice == null || finalNotice.isBlank())) {
+            finalNotice = "暂无数据，可前往经典页面查看或稍后重试";
+        }
+        out.put("sourceRefs", sourceRefs);
+        out.put("dataReady", dataReady);
+        out.put("notice", finalNotice);
+        return out;
+    }
+
+    private static List<Map<String, Object>> todoReadRefs() {
+        return List.of(objectRef("ImAiTodo", "IM AI 待办", "im.ai.todo.count"), tableRef("im_ai_todo"));
+    }
+
+    private static List<Map<String, Object>> todoWriteRefs() {
+        return List.of(objectRef("ImAiTodo", "IM AI 待办", null), tableRef("im_ai_todo"));
+    }
+
+    private static List<Map<String, Object>> unreadRefs() {
+        return List.of(objectRef("D2ImMessage", "IM 会话与消息", null), tableRef("im_message"));
+    }
+
+    private static List<Map<String, Object>> digestRefs() {
+        return List.of(objectRef("D2ImMessage", "IM 会话与消息", null),
+                objectRef("ImAiDigest", "IM AI 未读摘要", "im.ai.digest.count"));
+    }
+
+    private static List<Map<String, Object>> digestSubRefs() {
+        return List.of(objectRef("ImAiDigestSub", "IM AI 定时摘要订阅", null), tableRef("im_ai_digest_sub"));
+    }
+
+    private static List<Map<String, Object>> digestHistoryRefs() {
+        return List.of(objectRef("ImAiDigest", "IM AI 未读摘要", "im.ai.digest.count"), tableRef("im_ai_digest"));
+    }
+
+    private static List<Map<String, Object>> digestCheckRefs() {
+        return List.of(objectRef("ImAiDigest", "IM AI 未读摘要", "im.ai.digest.count"), tableRef("im_ai_digest"));
+    }
+
+    private static List<Map<String, Object>> ruleReadRefs() {
+        return List.of(objectRef("ImAiTakeoverRule", "IM AI 托管规则", null), tableRef("im_ai_takeover_rule"));
+    }
+
+    private static List<Map<String, Object>> ruleWriteRefs() {
+        return List.of(objectRef("ImAiTakeoverRule", "IM AI 托管规则", null), tableRef("im_ai_takeover_rule"));
+    }
+
+    private static List<Map<String, Object>> auditRefs() {
+        return List.of(objectRef("ImAiAuditLog", "IM AI 审计日志", null), tableRef("im_ai_audit_log"));
     }
 }

@@ -1,0 +1,443 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1016",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2039,
+        "completionTokens" : 2390,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 938,
+        "textAuditItems" : 26,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "项目健康度评估",
+    "archetype" : "dashboard"
+  },
+  "tokens" : {
+    "colors" : [ "#ffffff", "#f5f6f8", "#1f1f1f", "#8c8c8c", "#2f6bff", "#f5a623", "#e8eaed" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 20, 30 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3557,
+      "completionTokens" : 3328,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 0.0, 1440.0, 88.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "项目健康度评估",
+          "props" : { },
+          "confidence" : 0.98,
+          "bbox" : [ 24.0, 26.0, 200.0, 26.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "text",
+          "text" : "2026 年第四季度 · 项目交付健康度",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 24.0, 62.0, 230.0, 18.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "button",
+          "text" : "导出报告",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 1327.0, 34.0, 82.0, 30.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n6",
+        "catalogType" : "grid",
+        "props" : {
+          "columns" : 2
+        },
+        "bbox" : [ 24.0, 94.0, 1392.0, 422.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n7",
+          "catalogType" : "card",
+          "text" : "能力维度评估（雷达图）",
+          "props" : { },
+          "bbox" : [ 24.0, 94.0, 687.0, 422.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n8",
+            "catalogType" : "text",
+            "text" : "能力维度评估（雷达图）",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 42.0, 112.0, 200.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n9",
+            "catalogType" : "chart",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 42.0, 140.0, 660.0, 352.0 ],
+            "chart" : {
+              "type" : "radar",
+              "title" : "能力维度评估（雷达图）",
+              "series" : [ "当前项目", "基准线" ],
+              "categories" : [ "进度", "质量", "成本", "风险", "协作", "交付" ]
+            },
+            "style" : { },
+            "children" : [ {
+              "id" : "n10",
+              "catalogType" : "text",
+              "text" : "能力维度评估（雷达图）",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 66.0, 152.0, 170.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n11",
+              "catalogType" : "legend",
+              "props" : { },
+              "bbox" : [ 540.0, 144.0, 164.0, 24.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n12",
+                "catalogType" : "text",
+                "text" : "当前项目",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 552.0, 148.0, 52.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n13",
+                "catalogType" : "text",
+                "text" : "基准线",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 624.0, 148.0, 46.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n14",
+              "catalogType" : "text",
+              "text" : "进度",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 262.0, 176.0, 30.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n15",
+              "catalogType" : "text",
+              "text" : "质量",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 404.0, 253.0, 30.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n16",
+              "catalogType" : "text",
+              "text" : "成本",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 404.0, 405.0, 30.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n17",
+              "catalogType" : "text",
+              "text" : "风险",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 262.0, 480.0, 30.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n18",
+              "catalogType" : "text",
+              "text" : "协作",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 116.0, 405.0, 30.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n19",
+              "catalogType" : "text",
+              "text" : "交付",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 116.0, 253.0, 30.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n20",
+          "catalogType" : "card",
+          "text" : "整体完成度（仪表盘）",
+          "props" : { },
+          "bbox" : [ 731.0, 94.0, 685.0, 422.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n21",
+            "catalogType" : "text",
+            "text" : "整体完成度（仪表盘）",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 755.0, 112.0, 200.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n22",
+            "catalogType" : "chart",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 755.0, 140.0, 637.0, 352.0 ],
+            "chart" : {
+              "type" : "gauge",
+              "title" : "整体完成度（仪表盘）",
+              "series" : [ "完成率" ],
+              "categories" : [ ]
+            },
+            "style" : { },
+            "children" : [ {
+              "id" : "n23",
+              "catalogType" : "text",
+              "text" : "整体完成度（仪表盘）",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 771.0, 152.0, 180.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n24",
+              "catalogType" : "text",
+              "text" : "76.5%",
+              "props" : { },
+              "confidence" : 0.97,
+              "bbox" : [ 1014.0, 346.0, 116.0, 40.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n25",
+              "catalogType" : "text",
+              "text" : "完成率",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 1051.0, 391.0, 46.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        } ]
+      }, {
+        "id" : "n26",
+        "catalogType" : "stats-row",
+        "props" : { },
+        "bbox" : [ 24.0, 537.0, 1392.0, 123.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n27",
+          "catalogType" : "card",
+          "text" : "当前项目",
+          "props" : { },
+          "bbox" : [ 24.0, 537.0, 461.0, 123.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n28",
+            "catalogType" : "text",
+            "text" : "当前项目",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 40.0, 560.0, 64.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n29",
+            "catalogType" : "text",
+            "text" : "86 分",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 40.0, 590.0, 86.0, 28.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n30",
+            "catalogType" : "text",
+            "text" : "当前项目",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 40.0, 630.0, 64.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n31",
+          "catalogType" : "card",
+          "text" : "基准线",
+          "props" : { },
+          "bbox" : [ 502.0, 537.0, 462.0, 123.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n32",
+            "catalogType" : "text",
+            "text" : "基准线",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 518.0, 560.0, 54.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n33",
+            "catalogType" : "text",
+            "text" : "75 分",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 518.0, 590.0, 86.0, 28.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n34",
+            "catalogType" : "text",
+            "text" : "基准线",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 518.0, 630.0, 54.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n35",
+          "catalogType" : "card",
+          "text" : "完成率",
+          "props" : { },
+          "bbox" : [ 960.0, 537.0, 456.0, 123.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n36",
+            "catalogType" : "text",
+            "text" : "完成率",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 976.0, 560.0, 54.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n37",
+            "catalogType" : "text",
+            "text" : "76.5%",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 976.0, 590.0, 80.0, 28.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n38",
+            "catalogType" : "text",
+            "text" : "完成率",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 976.0, 630.0, 54.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

@@ -1,0 +1,50 @@
+{
+  "action": "studio.ai.session.reset",
+  "version": "1.0.0",
+  "object_type": "StudioAiSession",
+  "display_name": "重置 AI 多轮编辑会话上下文",
+  "business_definition": "清空多轮编辑会话的选区、历史轮次、最近补丁与错误码（幂等；保留会话身份与页面绑定，不影响既有草稿与页面）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "session owned by subject or admin"
+  ],
+  "effects": [
+    "session context cleared (selection/history/lastPatch/turnCount/lastErrorCode/lastDraftId/baseRevision)",
+    "draft and page untouched",
+    "emit StudioAiSessionReset"
+  ],
+  "dry_run": false,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.ai.session.reset.input.json",
+  "output_schema": "spec/schema/action/studio.ai.session.reset.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 2000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "StudioAiSessionReset"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

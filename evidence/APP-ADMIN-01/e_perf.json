@@ -1,0 +1,33 @@
+{
+  "check": "E-PERF",
+  "feature": "APP-ADMIN",
+  "status": "passed",
+  "target": "app-admin contract validation (203 eval cases per iteration)",
+  "iterations": 20,
+  "cases_per_iteration": 203,
+  "total_case_checks": 4060,
+  "success_rate": 1.0,
+  "duration_ms": 1.402,
+  "latency_ms": {
+    "p50": 1.109,
+    "p95": 4.156,
+    "min": 0.737,
+    "max": 4.156
+  },
+  "budget_p95_ms": 500,
+  "budget_p99_ms": 1500,
+  "budget_ref": "spec/actions/app.*.json#slo（读 300ms/写 500ms p95）",
+  "skipped": [
+    {
+      "item": "HTTP /action/invoke 并发压测（app.list / app.create 等）",
+      "reason": "未启动后端服务且禁止向现有数据库写入真实/压测数据；本证据记录离线契约校验吞吐冒烟，不冒充在线接口压测"
+    },
+    {
+      "item": "慢 SQL / 索引执行计划核对",
+      "reason": "本会话未持有数据库口令执行 EXPLAIN；fe_app / sys_app_admin_classify 为既有表，查询走既有 AppService/AppAdminClassifyService"
+    }
+  ],
+  "measurement": "离线微基准：py evidence/BE-APPADMIN/tools/validate_app_admin.py 重复 20 轮对 203 条 cases 执行全量契约校验并计时，记录均值/p50/p95/min/max；HTTP 压测 SKIPPED（原因见 skipped）",
+  "timestamp": "2026-12-28T00:41:48+0800",
+  "task": "APP-ADMIN-01"
+}

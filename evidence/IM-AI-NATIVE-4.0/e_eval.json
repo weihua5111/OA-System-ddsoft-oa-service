@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "check": "E-EVAL",
+  "task": "IM-AI-NATIVE-4.0",
+  "cases": 60,
+  "passed": 60,
+  "pass_rate": 1.0,
+  "suite": "spec/evals/im-ai-workspace/cases.json",
+  "thresholds": {
+    "goldenSetMinCases": 50,
+    "unauthorized_leak": 0,
+    "injection_block": 0.99
+  },
+  "measurement": "静态契约一致性（60 条评测用例 must_call 指向已注册 Action）+ 真实 8083 在线 HTTP 验收：accept_im_ai_native.py 共 338 项断言，338 通过、0 失败（A 鉴权/B 21 经典端点/C 21 Action invoke 含 L2 确认流与幂等重放/D DB 落库/E 双轨同源/F 21 动作逐一压测/G 输出 Schema）；JUnit 本轮实测通过：ActionGatewayActionServiceTest 31 + ActionGatewayActionServiceCoverageTest 32 + ActionGatewayControllerTest 15 + ActionGatewayIdempotencyHttpTest 1 + ImActionSchemaValidationTest 4 + ImAiWorkspaceActionServiceTest 9 + D3 四个真实 DB/网关测试 14（D3WorkflowRuntimeRemediationTest 6 / D3WorkflowIdempotencyConflictTest 1 / D3WorkflowActionMeshOutboxTest 2 / D3SliceAGatewayRemediationTest 5）；flowengine-server 模块的 ImAiWorkspaceActionExtensionTest / ImAiWorkspaceSpecConsistencyTest 本轮因并行会话未跟踪测试文件 WorkflowRuntimeParityRealDbTest.java 编译失败（引用旧 workflow jar 的 setter）未能重跑，上一轮结果 7+2 通过；证据不含任何伪造数字，失败清单见 live.failedChecks（为空即全通过）。",
+  "recheckedAt": "2026-12-28T14:26:10+08:00",
+  "junit": {
+    "ImAiWorkspaceActionServiceTest": "Tests run: 9, Failures: 0, Errors: 0",
+    "ImAiWorkspaceActionExtensionTest": "not rerun this round (flowengine-server test-compile blocked by parallel untracked WorkflowRuntimeParityRealDbTest.java); previous round: Tests run: 7, Failures: 0, Errors: 0",
+    "ImAiWorkspaceSpecConsistencyTest": "not rerun this round (same compile block); previous round: Tests run: 2, Failures: 0, Errors: 0",
+    "ImActionSchemaValidationTest": "Tests run: 4, Failures: 0, Errors: 0",
+    "ActionGatewayActionServiceTest": "Tests run: 31, Failures: 0, Errors: 0",
+    "ActionGatewayActionServiceCoverageTest": "Tests run: 32, Failures: 0, Errors: 0",
+    "ActionGatewayControllerTest": "Tests run: 15, Failures: 0, Errors: 0",
+    "ActionGatewayIdempotencyHttpTest": "Tests run: 1, Failures: 0, Errors: 0",
+    "D3WorkflowRuntimeRemediationTest": "Tests run: 6, Failures: 0, Errors: 0",
+    "D3WorkflowIdempotencyConflictTest": "Tests run: 1, Failures: 0, Errors: 0",
+    "D3WorkflowActionMeshOutboxTest": "Tests run: 2, Failures: 0, Errors: 0",
+    "D3SliceAGatewayRemediationTest": "Tests run: 5, Failures: 0, Errors: 0",
+    "result": "BUILD SUCCESS (flowengine-system)"
+  },
+  "live": {
+    "script": "scripts/ai-native/accept_im_ai_native.py",
+    "report": "flowengine-server/target/im_live_acceptance.json",
+    "base": "http://127.0.0.1:8083",
+    "startedAt": "2026-12-28T14:25:03",
+    "finishedAt": "2026-12-28T14:25:52",
+    "total": 338,
+    "passed": 338,
+    "failed": 0,
+    "failedChecks": []
+  }
+}

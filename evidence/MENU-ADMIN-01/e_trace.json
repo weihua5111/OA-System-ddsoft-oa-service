@@ -1,0 +1,91 @@
+{
+  "task": "MENU-ADMIN-01",
+  "check": "E-TRACE",
+  "feature": "MENU-ADMIN",
+  "status": "passed",
+  "outboxTable": "ai_outbox_event",
+  "envelope": {
+    "eventId": "UUID（appendOutbox 内生成）",
+    "event": "PascalCase 事件名之一（7 个写事件）",
+    "occurredAt": "ISO-8601（Instant.now）",
+    "tenantId": "操作者租户上下文（TenantHelper 缺省，null 时回退登录用户租户）",
+    "aggregateId": "typeId / menuId（新增前为 '-'）",
+    "partitionKey": "menu-type:{typeId} 或 menu:{menuId}",
+    "operatorId": "操作者用户ID",
+    "operatorTenantId": "操作者租户上下文",
+    "correlationId": "UUID"
+  },
+  "events": [
+    {
+      "event": "MenuTypeSaved",
+      "aggregate": "MenuType",
+      "action": "menu.type.save",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "MenuTypeDeleted",
+      "aggregate": "MenuType",
+      "action": "menu.type.delete",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "MenuTypeDefaultChanged",
+      "aggregate": "MenuType",
+      "action": "menu.type.set-default",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "MenuTypeCopied",
+      "aggregate": "MenuType",
+      "action": "menu.type.copy",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "MenuNodeSaved",
+      "aggregate": "MenuNode",
+      "action": "menu.node.save",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "MenuNodeDeleted",
+      "aggregate": "MenuNode",
+      "action": "menu.node.delete",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "MenuNodeSortChanged",
+      "aggregate": "MenuNode",
+      "action": "menu.node.sort",
+      "outbox": "ai_outbox_event"
+    }
+  ],
+  "producer": "flowengine-server -> MenuAdminActionService.appendOutbox",
+  "deliverySemantics": {
+    "delivery": "at-least-once",
+    "ordering": "per-aggregate",
+    "transaction": "写方法 @Transactional(rollbackFor=Exception.class)，业务写与 outbox append 同事务，异常整体回滚",
+    "idempotency": "COMMAND manifest idempotency.strategy=request_key, ttl_seconds=86400"
+  },
+  "observability": {
+    "traceId": "由 Action Gateway/AiEventOutbox 关联 correlationId + operatorTenantId",
+    "metrics": [
+      "action.invoke.count",
+      "action.invoke.latency",
+      "outbox.append.count",
+      "outbox.relay.failed"
+    ],
+    "cost": "菜单管理动作为确定性平台写操作，无 LLM 推理成本；Agent 入口成本由 Agent Manifest budget 约束（max_cost_cny_per_day=20）",
+    "alertsRef": "spec/observability/alerts.json"
+  },
+  "sourceEvidence": [
+    "flowengine-server/src/main/java/org/flowengine/web/service/MenuAdminActionService.java#appendOutbox",
+    "flowengine-server/src/main/java/org/flowengine/web/service/MenuAdminActionExtension.java（9 个 action 映射）",
+    "spec/events/Menu*.json + spec/schema/event/menu*.json（7 个事件契约）"
+  ],
+  "notRun": [
+    "Outbox Relay 实际投递与消费者幂等重放未在本会话实测（需运行中后端实例）",
+    "HTTP 端到端写路径未实测（不自行重启后端服务）"
+  ],
+  "measurement": "静态契约 + 源码审计证据：核对 7 个事件契约/json schema、MenuAdminActionService.appendOutbox 以 AiEventOutbox.append(OutboxMessage) 同事务写入 ai_outbox_event 及 envelope 字段；运行期 Relay 投递/重复消费未实测。",
+  "timestamp": "2026-12-28T00:42:08+08:00"
+}

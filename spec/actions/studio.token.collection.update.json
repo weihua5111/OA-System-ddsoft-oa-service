@@ -1,7 +1,7 @@
 {
   "action": "studio.token.collection.update",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "更新变量集合",
   "business_definition": "更新变量集合名称、模式或变量（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_token_collection updated by studio.token.collection.update",
-    "emit D3StudioSaved"
+    "emit StudioTokenCollectionUpdated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioTokenCollectionUpdated"
   ],
   "audit": {
     "required": true,

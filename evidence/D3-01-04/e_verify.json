@@ -1,0 +1,14 @@
+{
+  "task": "D3-01-04",
+  "status": "passed",
+  "commit": "8c8f65241c769654db5418b61232812b3a0d2fdd",
+  "verifiedAt": "2026-12-28T15:13:25+08:00",
+  "checks": [
+    {
+      "name": "d30104-workflow-runtime",
+      "ok": true,
+      "output": "D3-01-04 verified: spec-lint PASS; handler tokens PASS; surefire 3/3 PASS; raw 19/19; evidence 9/9 passed; gates N-01..N-16 satisfied for WORKFLOW-RUNTIME; bypass D3 violations=0"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

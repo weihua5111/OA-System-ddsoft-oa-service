@@ -1,7 +1,7 @@
 {
   "action": "studio.view.save",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioPage",
   "display_name": "保存设计视口",
   "business_definition": "保存当前员工的视口位置与缩放（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -15,7 +15,8 @@
     "project member or admin"
   ],
   "effects": [
-    "studio workspace mutated by studio.view.save"
+    "studio workspace mutated by studio.view.save",
+    "emit StudioViewportSaved"
   ],
   "dry_run": true,
   "audience": [
@@ -37,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioAiApplied"
+    "StudioViewportSaved"
   ],
   "audit": {
     "required": true,

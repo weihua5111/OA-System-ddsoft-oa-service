@@ -1,0 +1,315 @@
+{
+  "task": "STUDIO-BE-03",
+  "status": "passed",
+  "commit": "eb930bda3793d4a2d384f6582dd48f3a4c5ac577",
+  "verifiedAt": "2026-12-27T16:39:57+08:00",
+  "checks": [
+    {
+      "name": "studio-contract-projection",
+      "ok": true,
+      "output": "STUDIO-BE-03 verified: spec_lint PASS; features=4 (STUDIO-PROJECT/PAGE/RELEASE/AI-ASSISTANT) with ui_schema/fallback/bindings; agent allowed/denied consistent; eval cases=73; gates N-06/N-07/N-09/N-10 passed; N-11 registered (pending until STUDIO-AI-14 eval executor); evidence present"
+    }
+  ],
+  "evidenceSummary": {
+    "e_verify": "passed"
+  },
+  "taskId": "STUDIO-BE-03",
+  "generatedAt": "2026-12-27T10:53:20+08:00",
+  "workspaceChanges": {
+    "modified": [
+      "spec/features/registry.json (incremental append: +4 STUDIO-* FeatureRecord; existing 52 records preserved byte-for-byte in JSON structure, including pre-existing dirty changes in PARTNER-INFO)",
+      "spec/ui/studio-ai-assistant.json (v1.0.0 -> v1.1.0: featureId STUDIO-AI-ASSISTANT, semanticRefs aligned to BE-01 objects/metrics/terms, whitelist components, bindings covering BE-02 converged write actions)",
+      "spec/agents/studio-design-assistant.json (v1.0.0 -> v1.1.0: allowed_actions 5->35, denied_actions 3->10, memory_scope/knowledge_scopes governance declaration, kpi)",
+      "spec/evals/studio-design-assistant/cases.json (52 -> 73 cases; appended SD-065..SD-085)"
+    ],
+    "added": [
+      "spec/ui/studio-project.json",
+      "spec/ui/studio-page.json",
+      "spec/ui/studio-release.json",
+      "evidence/STUDIO-BE-03/summary.json",
+      "evidence/STUDIO-BE-03/spec_lint_before.log",
+      "evidence/STUDIO-BE-03/spec_lint.log",
+      "evidence/STUDIO-BE-03/spec_lint_json.log",
+      "evidence/STUDIO-BE-03/coverage.log",
+      "evidence/STUDIO-BE-03/verify.log",
+      "evidence/STUDIO-BE-03/status_source_check.log",
+      "evidence/STUDIO-BE-03/git_status.log"
+    ],
+    "untouched": [
+      "spec/ontology/**",
+      "spec/actions/**",
+      "spec/policies/**",
+      "spec/events/**",
+      "spec/schema/**",
+      "docs/**",
+      "backend Java code / frontend repo",
+      "pre-existing dirty files not owned by BE-03 (e.g. spec/evals/im-ai-assistant/cases.json, spec/ontology/FileRecord.json, spec/ontology/HelpDoc.json)"
+    ]
+  },
+  "decisionOnLegacyRecords": "保留既有 D3-STUDIO-PROJECT / D3-STUDIO-AI 记录原样（object_types 仍为 D3StudioProject / D3StudioAiGen，行动作/事件/UI/parity 与既有占位契约一致），不改写其历史字段：改写 object_types 会与其既有 action/event/policy/parity/N-02/N-16 证据失配。BE-01 真实对象 StudioProject/StudioPage/StudioRelease/StudioAiDraft 与 57 个 studio.* Action、35 个 Studio 事件由新增 4 条 STUDIO-* 记录承接。",
+  "commands": [
+    {
+      "cmd": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-BE-03/spec_lint.log",
+      "summary": "[spec-lint] objects=109 actions=357 events=156 policies=279 agents=3 ui=55 features=56; 0 ERROR; [spec-lint] PASS"
+    },
+    {
+      "cmd": "py scripts/ai-native/spec_lint.py --json",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-BE-03/spec_lint_json.log",
+      "summary": "counts: ontology=109 actions=357 events=156 policies=279 agents=3 ui=55 metrics=41 glossary=50 rules=44 features=56; gatePending 中 4 条 STUDIO-* 仅出现在 N-03(2)/N-04/N-05/N-11/N-12/N-13/N-14"
+    },
+    {
+      "cmd": "py scripts/ai-native/coverage.py",
+      "exitCode": 1,
+      "log": "evidence/STUDIO-BE-03/coverage.log",
+      "summary": "features=56 core=5 endpoints=162/5944 permissions=1760/1762 tables=99/1225; AI-Native score=100.0 action=1.0 object=1.0 policy=1.0 event=1.0 parity=1.0 aiEntry=1.0; FAIL 仅因既有 2 个与 Studio 无关未映射权限（ai:fde:edit / ai:registry:edit），与 BE-01 基线一致"
+    },
+    {
+      "cmd": "py scripts/ai-native/verify.py --task STUDIO-BE-03 --no-evidence",
+      "exitCode": 2,
+      "log": "evidence/STUDIO-BE-03/verify.log",
+      "summary": "[verify:STUDIO-BE-03] no verifier profile for STUDIO-BE-03; add profile before claiming completion"
+    },
+    {
+      "cmd": "py scripts/ai-native/status_source.py --check",
+      "exitCode": 1,
+      "log": "evidence/STUDIO-BE-03/status_source_check.log",
+      "summary": "CHECK FAIL 27 difference(s)：基线（改动前）已因他人未提交改动存在 20 处漂移；本次新增 4 个 FeatureRecord 与 STUDIO-BE-03 任务后新增对应 features/tasks 差异。spec/tasks/status.json 不在 BE-03 可写域，需其 owner 重新生成"
+    }
+  ],
+  "featureRecords": [
+    {
+      "feature_id": "STUDIO-PROJECT",
+      "object_types": [
+        "StudioProject"
+      ],
+      "risk_tier": "high",
+      "actions": 33,
+      "events": 21,
+      "policies": 33,
+      "ui_schema": "spec/ui/studio-project.json",
+      "parity_cases": [
+        "ui-parity/d3/d3-studio-project.yaml"
+      ],
+      "tasks": [
+        "STUDIO-BE-01",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "gates": {
+        "N-01": "passed",
+        "N-02": "passed",
+        "N-03": "pending",
+        "N-04": "pending",
+        "N-05": "pending",
+        "N-06": "passed",
+        "N-07": "passed",
+        "N-08": "passed",
+        "N-09": "passed",
+        "N-10": "not_applicable",
+        "N-11": "pending",
+        "N-12": "pending",
+        "N-13": "pending",
+        "N-14": "pending",
+        "N-15": "passed",
+        "N-16": "passed"
+      }
+    },
+    {
+      "feature_id": "STUDIO-PAGE",
+      "object_types": [
+        "StudioPage"
+      ],
+      "risk_tier": "high",
+      "actions": 16,
+      "events": 10,
+      "policies": 16,
+      "ui_schema": "spec/ui/studio-page.json",
+      "parity_cases": [
+        "ui-parity/d3/d3-studio-project.yaml"
+      ],
+      "tasks": [
+        "STUDIO-BE-01",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "gates": {
+        "N-01": "passed",
+        "N-02": "passed",
+        "N-03": "passed",
+        "N-04": "pending",
+        "N-05": "pending",
+        "N-06": "passed",
+        "N-07": "passed",
+        "N-08": "passed",
+        "N-09": "passed",
+        "N-10": "not_applicable",
+        "N-11": "pending",
+        "N-12": "pending",
+        "N-13": "pending",
+        "N-14": "pending",
+        "N-15": "passed",
+        "N-16": "passed"
+      }
+    },
+    {
+      "feature_id": "STUDIO-RELEASE",
+      "object_types": [
+        "StudioRelease"
+      ],
+      "risk_tier": "high",
+      "actions": 4,
+      "events": 2,
+      "policies": 4,
+      "ui_schema": "spec/ui/studio-release.json",
+      "parity_cases": [
+        "ui-parity/d3/d3-studio-project.yaml"
+      ],
+      "tasks": [
+        "STUDIO-BE-01",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "gates": {
+        "N-01": "passed",
+        "N-02": "passed",
+        "N-03": "pending",
+        "N-04": "pending",
+        "N-05": "pending",
+        "N-06": "passed",
+        "N-07": "passed",
+        "N-08": "passed",
+        "N-09": "passed",
+        "N-10": "not_applicable",
+        "N-11": "pending",
+        "N-12": "pending",
+        "N-13": "pending",
+        "N-14": "pending",
+        "N-15": "passed",
+        "N-16": "passed"
+      }
+    },
+    {
+      "feature_id": "STUDIO-AI-ASSISTANT",
+      "object_types": [
+        "StudioAiDraft"
+      ],
+      "risk_tier": "medium",
+      "actions": 4,
+      "events": 2,
+      "policies": 4,
+      "ui_schema": "spec/ui/studio-ai-assistant.json",
+      "parity_cases": [
+        "ui-parity/d3/d3-studio-ai.yaml"
+      ],
+      "tasks": [
+        "STUDIO-BE-01-03",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "gates": {
+        "N-01": "passed",
+        "N-02": "passed",
+        "N-03": "passed",
+        "N-04": "pending",
+        "N-05": "pending",
+        "N-06": "passed",
+        "N-07": "passed",
+        "N-08": "passed",
+        "N-09": "passed",
+        "N-10": "passed",
+        "N-11": "pending",
+        "N-12": "pending",
+        "N-13": "pending",
+        "N-14": "pending",
+        "N-15": "passed",
+        "N-16": "passed"
+      }
+    }
+  ],
+  "gateRegistration": {
+    "N-06": "passed（4/4 自动判定：4 个 ObjectType context_providers 非空且所有属性带 pii/sensitive 布尔标记）",
+    "N-07": "passed（4/4 人工声明证据 spec/agents/studio-design-assistant.json；manifest 已写 memory_scope 隔离/TTL/删除策略与 knowledge_scopes Studio 范围；attestation_only）",
+    "N-09": "passed（4/4 自动判定：intents/entry/ui_schema fallback.classicRoute+component 齐全；全部 L2/L3 动作 requires_confirmation=true）",
+    "N-10": "passed（STUDIO-AI-ASSISTANT：studio-design-assistant Agent Manifest 覆盖 StudioAiDraft 4 动作且 max_risk/requires_human_for/budget/kpi/eval_suite 齐全）；其余 3 条 not_applicable（entry 不含 agent）",
+    "N-11": "pending（4 条缺 evidence/<task>/e_eval.json 实测证据；cases.json 73 条 ≥ medium 50；high 层 200 未达，未伪造证据）"
+  },
+  "artifacts": [
+    "spec/features/registry.json",
+    "spec/ui/studio-ai-assistant.json",
+    "spec/ui/studio-project.json",
+    "spec/ui/studio-page.json",
+    "spec/ui/studio-release.json",
+    "spec/agents/studio-design-assistant.json",
+    "spec/evals/studio-design-assistant/cases.json",
+    "evidence/STUDIO-BE-03/spec_lint_before.log",
+    "evidence/STUDIO-BE-03/spec_lint.log",
+    "evidence/STUDIO-BE-03/spec_lint_json.log",
+    "evidence/STUDIO-BE-03/coverage.log",
+    "evidence/STUDIO-BE-03/verify.log",
+    "evidence/STUDIO-BE-03/status_source_check.log",
+    "evidence/STUDIO-BE-03/git_status.log",
+    "evidence/STUDIO-BE-03/summary.json"
+  ],
+  "metrics": {
+    "featuresBefore": 52,
+    "featuresAfter": 56,
+    "newFeatureRecords": 4,
+    "objectTypes": 109,
+    "actions": 357,
+    "events": 156,
+    "policies": 279,
+    "agents": 3,
+    "uiSchemasBefore": 52,
+    "uiSchemasAfter": 55,
+    "uiSchemasAdded": 3,
+    "uiSchemasUpgraded": 1,
+    "agentAllowedActionsBefore": 5,
+    "agentAllowedActionsAfter": 35,
+    "agentDeniedActionsBefore": 3,
+    "agentDeniedActionsAfter": 10,
+    "evalCasesBefore": 52,
+    "evalCasesAfter": 73,
+    "evalCasesAdded": 21,
+    "coverageAiNativeScore": 100.0,
+    "specLintWarningsBefore": 25,
+    "specLintWarningsAfter": 25
+  },
+  "specLintWarningDelta": {
+    "note": "WARN 行数 25→25（12 条门禁 pending 汇总行 + 13 条声明 pending 但自动已通过）；按门禁 pending 功能数变化：N-03 12→14, N-04 19→23, N-05 17→21, N-06 29→29, N-07 36→36, N-09 7→7, N-10 2→2, N-11 34→38, N-12 17→21, N-13 19→23, N-14 6→10, N-16 9→9, waived 13→13；N-06/N-07/N-09/N-10 未新增 pending 即新增记录已登记 passed/not_applicable"
+  },
+  "limitations": [
+    "N-11 保持 pending：spec_lint 仅从 evidence/<task>/e_eval.json（status=passed）统计 Golden Set 样例数；BE-03 可写域仅允许 evidence/STUDIO-BE-03/summary.json 与命令日志，且仓库无 Studio 评测执行器，未伪造 e_eval。cases.json 已扩至 73 条（medium 门槛 50 满足；high 门槛 200 未达，后续 STUDIO-AI-14 需产出 e_eval.json 并按风险层补足 200 条）",
+    "N-04/N-05/N-12/N-13/N-14 保持 pending：需 evidence/<task>/e_trace.json、e_sec.json、e_perf.json 运行证据；STUDIO-BE-02 的 evidence/STUDIO-BE-02/e_studio_dual_track.json 命名/结构不满足 spec_lint 对 e_trace/e_sec 的判定，未复制冒充",
+    "N-03 在 STUDIO-PROJECT / STUDIO-RELEASE 保持 pending：既有 L3 Action studio.collab.member.role、studio.collab.share、studio.release.rollback 缺 compensation（BE-01 迁出时沿用既有 Action 未改该字段；spec/actions 不在 BE-03 可写域），需其 owner 补齐",
+    "N-07 为 attestation_only 门禁：spec_lint 自动判定恒 pending；本次按 fixHint 以 status=passed + evidence 指向 Agent Manifest 登记，manifest 已写明 memory_scope（隔离/TTL/删除）与 knowledge_scopes；未新增独立 spec/constitution/studio-memory-knowledge-governance.md（超出 BE-03 可写域），如评审要求文档形式需后续补",
+    "verify.py 无 STUDIO-BE-03 验收 profile（py scripts/ai-native/verify.py --task STUDIO-BE-03 退出码 2，未执行校验），与 BE-01 现状相同；本次验收由 spec_lint + coverage + 一致性脚本 + 日志组成",
+    "eval_gate.py 未运行：该脚本无论是否 --report-only 都会写 evidence/W0-GATE/eval-gate.json（超出 BE-03 可写域），且其覆盖范围为 D8 五切片与 GS-02，与 Studio 无直接关系",
+    "status_source.py --check 基线已失败（工作区既有他人未提交改动导致 20 处漂移）；本次新增 4 个 FeatureRecord 与 STUDIO-BE-03 任务后为 27 处差异。spec/tasks/status.json 不在 BE-03 可写域，需其 owner 重新运行 py scripts/ai-native/status_source.py 同步",
+    "STUDIO-RELEASE 无独立 REST Controller（仅经 POST /action/invoke 调用 studio.release.*），classic_hci.apis 如实登记 Action Mesh 入口；3 条非 AI 记录的 parity 复用既有 ui-parity/d3/d3-studio-project.yaml（前端仓库 Studio Parity 新增不在可写域）",
+    "N-07/N-03/N-11 等为契约与设计登记层结论；未改任何 Java/前端实现，未做真实模型/运行时验证",
+    "既有 D3-STUDIO-PROJECT / D3-STUDIO-AI 记录按历史契约原样保留（object_types 仍为 D3StudioProject / D3StudioAiGen，不走新对象），真实对象语义由新增 4 条 STUDIO-* 承接；未改写历史记录的 object_types 以免破坏其现有动作/事件/UI/parity/N-02/N-16 一致性",
+    "工作区含他人未提交改动（后端 Java、前端/其他 spec 文件）；本次未执行任何 git 写操作（commit/stash/checkout/reset/clean/add）"
+  ],
+  "detail": "evidence/STUDIO-BE-03/spec_lint.log",
+  "statusRestoredNote": "20261227 集成者：外部并发会话 12:49 的 verify 复跑因当时全局 spec_lint 的 4 个非 Studio 错误（外部 im.monitoring.* 缺契约）把本 summary.status 覆盖为 failed；集成者已按既有 schema 仅新增 spec/ontology/ImUser.json、spec/events/ImMonitoringAdded.json、spec/events/ImMonitoringRemoved.json 与 2 个 event payload schema 补齐外部契约（未改外部文件），16:39 复跑 py scripts/ai-native/spec_lint.py PASS(exit 0)，本状态恢复为 passed 并由 verify.py --task STUDIO-BE-03 重新取证"
+}

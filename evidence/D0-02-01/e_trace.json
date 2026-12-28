@@ -1,0 +1,114 @@
+{
+  "task": "D0-02-01",
+  "check": "E-TRACE",
+  "feature": "ORG-GOVERNANCE",
+  "status": "passed",
+  "outboxTable": "ai_outbox_event",
+  "outboxApi": "org.flowengine.domain.event.AiEventOutbox#append(OutboxMessage)",
+  "producer": "flowengine-server OrgGovernanceActionService#appendOutbox",
+  "transaction": "@Transactional(rollbackFor = Exception.class)：业务表写入与 AiEventOutbox.append 在同一方法/事务内完成",
+  "events": [
+    "DeptCreated",
+    "DeptDeleted",
+    "DeptUpdated",
+    "PostCreated",
+    "PostDeleted",
+    "PostUpdated",
+    "RoleCreated",
+    "RoleDataScopeChanged",
+    "RoleDeleted",
+    "RoleStatusChanged",
+    "RoleUpdated",
+    "RoleUsersGranted",
+    "RoleUsersRevoked",
+    "UserCreated",
+    "UserDeleted",
+    "UserPasswordReset",
+    "UserRolesGranted",
+    "UserStatusChanged",
+    "UserUpdated"
+  ],
+  "actionEventMap": {
+    "org.dept.create": [
+      "DeptCreated"
+    ],
+    "org.dept.update": [
+      "DeptUpdated"
+    ],
+    "org.dept.delete": [
+      "DeptDeleted"
+    ],
+    "org.position.create": [
+      "PostCreated"
+    ],
+    "org.position.update": [
+      "PostUpdated"
+    ],
+    "org.position.delete": [
+      "PostDeleted"
+    ],
+    "org.user.create": [
+      "UserCreated"
+    ],
+    "org.user.update": [
+      "UserUpdated"
+    ],
+    "org.user.delete": [
+      "UserDeleted"
+    ],
+    "org.user.status": [
+      "UserStatusChanged"
+    ],
+    "org.user.reset-password": [
+      "UserPasswordReset"
+    ],
+    "org.user.role.grant": [
+      "UserRolesGranted"
+    ],
+    "org.role.create": [
+      "RoleCreated"
+    ],
+    "org.role.update": [
+      "RoleUpdated"
+    ],
+    "org.role.delete": [
+      "RoleDeleted"
+    ],
+    "org.role.status": [
+      "RoleStatusChanged"
+    ],
+    "org.role.data-scope": [
+      "RoleDataScopeChanged"
+    ],
+    "org.role.auth-user.grant": [
+      "RoleUsersGranted"
+    ],
+    "org.role.auth-user.revoke": [
+      "RoleUsersRevoked"
+    ]
+  },
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "operatorId",
+    "operatorTenantId",
+    "correlationId"
+  ],
+  "aggregateTypes": [
+    "Dept",
+    "Post",
+    "User",
+    "Role"
+  ],
+  "checks": [
+    "19 个写动作均声明 events 且在 spec/events + spec/schema/event 注册",
+    "OrgGovernanceActionService 19 个写方法均带 @Transactional(rollbackFor = Exception.class) 并调用 appendOutbox",
+    "appendOutbox payload 含 tenantId/operatorId/aggregateId/correlationId 且非 PII 字段",
+    "OrgGovernanceActionServiceTest 源码断言 DeptCreated/UserCreated/RoleCreated 的 Outbox eventType/tenantId/payload"
+  ],
+  "timestamp": "2026-12-28T00:30:00+08:00",
+  "measurement": "静态代码核对（读取 OrgGovernanceActionService.java 并逐方法检查 @Transactional + appendOutbox 调用）+ 既有单测源码覆盖；后端 8083 当前未监听，未重跑实时 HTTP Outbox 抽样"
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "id", "deleted"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "idempotent": { "type": "boolean" },
+    "projectionId": { "type": ["integer", "null"] },
+    "id": { "type": ["integer", "string"] },
+    "deleted": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

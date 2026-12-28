@@ -1,0 +1,34 @@
+{
+  "action": "im.digest.check",
+  "version": "1.0.0",
+  "object_type": "ImAiDigest",
+  "display_name": "执行定时摘要到期检查",
+  "business_definition": "检查当前用户的定时摘要订阅是否到期，到期则生成当日摘要并落库 im_ai_digest；委派既有 ImAiWorkspaceService.digestCheck（COMMAND L1，幂等：同日已生成直接返回既有摘要）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query",
+    "digest subscription enabled and due"
+  ],
+  "effects": [
+    "到期时生成当日 im_ai_digest 记录；未到期不写入",
+    "emit ImAiDigestChanged 到事件 Outbox",
+    "写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "支持 dry-run 预检；真实写入经 Action Gateway 幂等控制并写审计与 Outbox",
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.digest.check.input.json",
+  "output_schema": "spec/schema/action/im.digest.check.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": ["ImAiDigestChanged"],
+  "audit": {"required": true, "include_diff": false, "pii_fields": []},
+  "agent_allowed": true
+}

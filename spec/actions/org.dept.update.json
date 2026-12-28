@@ -4,7 +4,7 @@
   "object_type": "Dept",
   "display_name": "修改部门",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:dept:edit"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-dept-update.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -27,18 +27,22 @@
   "audit": {
     "required": true,
     "include_diff": true,
-    "pii_fields": []
+    "pii_fields": [
+      "phone",
+      "email"
+    ]
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行修改部门，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "修改当前租户部门属性或启停状态：校验 system:dept:edit、名称唯一、上级不能为自身，停用前校验无未停用子部门与已分配用户，同一事务写 DeptUpdated",
   "audience": [
     "dept_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:dept:edit"
+    "permission: system:dept:edit",
+    "confirmation required before execution (requires_confirmation=true)"
   ],
   "effects": [
     "Dept state mutated by org.dept.update",

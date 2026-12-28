@@ -1,0 +1,19 @@
+{
+  "term": "menu_node",
+  "version": "1.0.0",
+  "display_name": "菜单节点",
+  "definition": "sys_menu 中的导航/页面/按钮节点（主键 menu_id，parent_id 构成树，type 归属菜单类型）：menuType 区分 M 目录 / C 菜单 / F 按钮，字段含 path/component/perms/icon/visible/status/isShow/sort 及 sys_menu_extend 扩展配置；删除为 del_flag='1' 逻辑删除，兼容路径与 AI 路径不强制校验引用，admin 原子接口 checkReferences=true 时校验子节点与角色引用",
+  "synonyms": [
+    "菜单节点",
+    "菜单项",
+    "菜单树"
+  ],
+  "metric_refs": [
+    "menu.node_count"
+  ],
+  "related_object_types": [
+    "MenuNode",
+    "MenuType"
+  ],
+  "owner": "system-platform-team"
+}

@@ -5,8 +5,10 @@ import java.time.Instant;
 import java.util.List;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.domain.event.AiOutboxEnvelope;
+import org.flowengine.system.service.impl.FaultInjectionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -27,15 +29,40 @@ public class AiOutboxRelay {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ApplicationEventPublisher publisher;
+    /** GS-02 WP-6 queue 故障注入：可选依赖，未装配/未开启/未注入时消费行为与改动前完全一致。 */
+    private volatile FaultInjectionService faultInjection;
 
     public AiOutboxRelay(NamedParameterJdbcTemplate jdbc, ApplicationEventPublisher publisher) {
         this.jdbc = jdbc;
         this.publisher = publisher;
     }
 
+    @Autowired(required = false)
+    public void setFaultInjection(FaultInjectionService faultInjection) {
+        this.faultInjection = faultInjection;
+    }
+
     @Scheduled(fixedDelayString = "${flowengine.ai.outbox.poll-ms:1000}")
     @Transactional(rollbackFor = Exception.class)
     public void relay() {
+        FaultInjectionService fi = faultInjection;
+        if (fi != null && fi.active(FaultInjectionService.TYPE_QUEUE) != null) {
+            // 20261227-chenweihua：GS-02 WP-6 queue 故障注入——生产 Outbox 中继暂停消费，事件保持 PENDING 不丢不重；
+            // 同时上报真实 PENDING 积压量供观测（查询失败只记 debug，不影响暂停语义，不伪造数值）。
+            fi.recordObservation(FaultInjectionService.TYPE_QUEUE, "degradeActivated", true);
+            fi.recordObservation(FaultInjectionService.TYPE_QUEUE, "degradePath", "outbox-paused");
+            try {
+                Long backlog = jdbc.queryForObject("SELECT count(*) FROM ai_outbox_event WHERE status = 'PENDING'",
+                    new MapSqlParameterSource(), Long.class);
+                if (backlog != null) {
+                    fi.recordObservation(FaultInjectionService.TYPE_QUEUE, "peakBacklogDuringFault", backlog);
+                    fi.recordObservation(FaultInjectionService.TYPE_QUEUE, "backlogSource", "ai_outbox_event:PENDING");
+                }
+            } catch (Exception e) {
+                log.debug("[fault-injection] queue 积压统计失败（暂停消费仍生效）: {}", e.toString());
+            }
+            return;
+        }
         List<Row> rows = jdbc.query("SELECT id, event_id, event_type, aggregate_type, aggregate_id, tenant_id, "
                         + "partition_key, payload::text AS payload FROM ai_outbox_event "
                         + "WHERE status = 'PENDING' ORDER BY id LIMIT :limit FOR UPDATE SKIP LOCKED",

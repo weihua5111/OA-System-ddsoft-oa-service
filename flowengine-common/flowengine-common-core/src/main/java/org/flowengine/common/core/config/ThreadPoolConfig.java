@@ -83,7 +83,8 @@ public class ThreadPoolConfig {
                     future.get();
                 }
             } catch (CancellationException ce) {
-                t = ce;
+                // 任务被取消（应用关闭、动态调度取消等）属正常控制流，不应当作异常打 ERROR 堆栈
+                log.debug("定时任务已取消: {}", ce.getMessage());
             } catch (ExecutionException ee) {
                 t = ee.getCause();
             } catch (InterruptedException ie) {

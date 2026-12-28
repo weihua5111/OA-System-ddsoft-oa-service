@@ -1,0 +1,463 @@
+{
+  "task": "STUDIO-AI-13",
+  "taskId": "STUDIO-AI-13",
+  "status": "passed_with_notes",
+  "date": "2026-12-27",
+  "verifiedAt": "2026-12-27T21:22:00+08:00",
+  "worker": "Worker (STUDIO-AI-13 WP1/WP2 后端实现)",
+  "scope": {
+    "plan": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md（STUDIO-AI-13 上下文装配、Catalog 检索与成本控制）",
+    "inScope": [
+      "WP1：上下文装配 StudioContextAssembler（Catalog 索引/详情 + 设计系统 + 页面摘要 + Block 摘要，总预算与分项预算裁剪记录）",
+      "WP1：Catalog 分组索引与确定性关键词检索 CatalogRetriever / CatalogExamples（只用既有 Catalog 快照与 ai.examples）",
+      "WP1：Block 摘要与检索 BlockRetriever（基于 spec/studio/blocks/v1/blocks.json 快照）",
+      "WP1：页面摘要 PageSummaryBuilder（只读白名单字段、节点/深度上限、选中节点摘要）",
+      "WP1：成本/预算控制 GenerationCostTracker、CostBudgetGuard、VisualBudgetGuard、GenerationCache",
+      "WP2：提示词版本化契约 spec/prompts/studio-generation/v1/*.json + PromptVersionRegistry（哈希校验 fail-fast）+ JsonOutputConstraintAssembler",
+      "前端只读导出脚本 scripts/studio/export-block-library.ts 与 Block 快照 spec/studio/blocks/v1/blocks.json",
+      "测试（10 测试类 45 用例）、实测记录、spec_lint、evidence 证据"
+    ],
+    "outOfScopeRespected": [
+      "未改 ai/generation/**、ai/catalog/**、ai/design/**、ai/validation/**、ai/gateway/**、ai/vision/**、ai/dataproxy/**、ai/draft",
+      "未改 StudioAiDraftApplicationService、StudioAiApplicationService、任何控制器、pom.xml、docs/ai-native/*.md、既有迁移/契约",
+      "未改 flowengine-modules/flowengine-system/**、flowengine-workai-*/**",
+      "前端仓库 ddsoft-oa-web 仅新增 scripts/studio/export-block-library.ts，未改 src/** 与 package.json，未运行 pnpm/npm install",
+      "未做任何 git 写操作（commit/stash/checkout/reset/clean）；未执行 mvn clean"
+    ]
+  },
+  "deliverables": [
+    {
+      "name": "WP1 上下文装配与预算（ai/context 包主代码）",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextProperties.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextText.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextBudget.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextAssemblyRequest.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextAssemblyResult.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/StudioContextAssembler.java"
+      ]
+    },
+    {
+      "name": "WP1 Catalog / Block / 页面摘要检索",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/CatalogExamples.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/CatalogRetriever.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/BlockSummary.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/BlockRetriever.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/PageSummaryBuilder.java"
+      ]
+    },
+    {
+      "name": "WP1/WP2 成本、预算、缓存",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/GenerationCostTracker.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/CostBudgetGuard.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/VisualBudgetGuard.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/GenerationCache.java"
+      ]
+    },
+    {
+      "name": "WP2 提示词版本化与 JSON 输出约束",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/PromptVersionRegistry.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/JsonOutputConstraintAssembler.java",
+        "spec/prompts/studio-generation/README.md",
+        "spec/prompts/studio-generation/v1/system.json",
+        "spec/prompts/studio-generation/v1/user.json",
+        "spec/prompts/studio-generation/v1/repair.json",
+        "spec/prompts/studio-generation/v1/json-constraint.json"
+      ]
+    },
+    {
+      "name": "Block 快照与前端只读导出脚本",
+      "paths": [
+        "spec/studio/blocks/v1/blocks.json",
+        "D:/dev/ddsoft-oa-web/scripts/studio/export-block-library.ts"
+      ]
+    },
+    {
+      "name": "测试（10 个测试类 + 夹具，45 用例，全部 @Tag(\"local\")）",
+      "paths": [
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/ContextTestFixtures.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/CatalogRetrieverTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/BlockRetrieverTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/PageSummaryBuilderTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/StudioContextAssemblerTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/PromptVersionRegistryTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/GenerationCostTrackerTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/CostBudgetGuardTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/VisualBudgetGuardTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/GenerationCacheTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/StudioContextMeasurementTest.java"
+      ]
+    },
+    {
+      "name": "证据文件",
+      "paths": [
+        "evidence/STUDIO-AI-13/summary.json",
+        "evidence/STUDIO-AI-13/context-measurements.json",
+        "evidence/STUDIO-AI-13/mvn-context-tests.log",
+        "evidence/STUDIO-AI-13/mvn-module-tests-final.log",
+        "evidence/STUDIO-AI-13/export-blocks.log",
+        "evidence/STUDIO-AI-13/spec-lint.log"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "WP1-AC1",
+      "criterion": "上下文装配：按总预算（默认 12000 字符）装配 Catalog 索引/详情、设计系统、页面摘要、Block 摘要 5 段，超预算按确定性优先级裁剪并记录裁剪原因",
+      "result": "passed",
+      "evidence": [
+        "StudioContextAssembler 以 Section 顺序 CATALOG_INDEX→CATALOG_DETAIL→DESIGN_SYSTEM→PAGE_SUMMARY→BLOCK_SUMMARY 分配 min(sectionCap, remaining)，段间分隔符计入预算，最终防御性 clip 保证 totalChars<=totalBudgetChars",
+        "ContextAssemblyResult 提供 sections(SectionStat: budgetChars/rawChars/includedChars/estimatedTokens/trimmed/note) 与 trims(TrimRecord: TOTAL_BUDGET_EXHAUSTED / SECTION_BUDGET_CAP / TOTAL_BUDGET_LIMIT)",
+        "StudioContextAssemblerTest 6 用例：全量装配、段预算裁剪、总预算紧张动态断言、promptFragment 拼接、测量输出"
+      ]
+    },
+    {
+      "id": "WP1-AC2",
+      "criterion": "Catalog 检索：分组紧凑索引（按 GENERATABLE→tier→complexity→type 稳定排序）+ 关键词评分检索 + 命中详情含 propsSchema 与 ai.examples",
+      "result": "passed",
+      "evidence": [
+        "CatalogRetriever 每类型一行 '- type|名称|group|props=p1,p2,...'；检索按 ASCII 词 + 中文 bigram/整串，权重 type 120/60/30、名称 25、group/category 20/40、props 名 10、文本 8，OR 语义，score 降序→既有 PRIORITY",
+        "CatalogExamples 只读 ai.examples 摘要（单条≤240 字符），缺失/异常降级空集",
+        "CatalogRetrieverTest 4 用例；实测真实 Catalog 188 组件 / 162 generatable / 162 types 有 ai.examples"
+      ]
+    },
+    {
+      "id": "WP1-AC3",
+      "criterion": "Block 检索：从前端导出的 blocks 快照检索并按预算裁剪；快照缺失/损坏优雅降级",
+      "result": "passed",
+      "evidence": [
+        "BlockRetriever 路径优先级：配置 blocksSnapshotPath → -Dstudio.ai.blocks-path → env STUDIO_BLOCKS_PATH → 从 user.dir 向上查找 spec/studio/blocks/v1/blocks.json；缺失/损坏返回空集",
+        "前端只读脚本 export-block-library.ts 导出 39 blocks（export-blocks.log exit=0），快照 schemaVersion=studio.blocks/v1 count=39",
+        "BlockRetrieverTest 5 用例（真实快照检索、分类过滤、预算裁剪、缺失降级、行格式断言）"
+      ]
+    },
+    {
+      "id": "WP1-AC4",
+      "criterion": "页面摘要：只读白名单字段，不泄露 style/events/dataSources/绑定等，限制节点数/深度/单字段长度并支持选中节点摘要",
+      "result": "passed",
+      "evidence": [
+        "PageSummaryBuilder 解析 UI Document v1/v2、{nodes:[...]} 及 content/document/data 包裹；MAX_NODES=500、MAX_TREE_DEPTH=12、名称 30 字符、文本 24 字符",
+        "只输出结构树 + 节点 id 索引 + 选中节点/选区摘要；白名单 text/title/content/label/value/placeholder 与选区 left/x/top/y/width/height/nodeIds，不输出 style/events/dataSources/variables",
+        "PageSummaryBuilderTest 5 用例：含未授权字段诱饵断言不泄露、节点/深度上限、环与孤立节点处理、选区摘要、空/异常 JSON 降级"
+      ]
+    },
+    {
+      "id": "WP1-AC5",
+      "criterion": "成本统计与预算控制：token/成本聚合、日/单 run 预算告警与降级、视觉链路调用/token/成本/diff 轮次上限、缓存默认关闭且租户/项目/提示词版本隔离",
+      "result": "passed",
+      "evidence": [
+        "GenerationCostTracker：modelKey 精确→最长前缀→默认价格（默认 0 不臆造成本），estimateCostUsd 6 位小数；summarizeRepository 读 studio_ai_generation（limit 默认 200 上限 2000）；进程内事件有界 20000",
+        "CostBudgetGuard：OK/WARN/DEGRADED，evaluateDaily/evaluateRun/evaluateCombined，阈值<=0 关闭，超限记录 slf4j WARN（不含敏感数据）",
+        "VisualBudgetGuard：默认 8 次调用/60000 tokens/1.0 USD/diff 上限 3（硬夹 0..3），超限返回 VISUAL_*_BUDGET_EXCEEDED 并粘滞降级",
+        "GenerationCache：默认关闭；key 含 tenant/project/pageSummary/instruction/promptVersionTag；get/put 双重校验 tenantId/projectId/promptVersionTag，空 tenantId 抛 IllegalArgumentException",
+        "GenerationCostTrackerTest 4 + CostBudgetGuardTest 3 + VisualBudgetGuardTest 6 + GenerationCacheTest 6 共 19 用例"
+      ]
+    },
+    {
+      "id": "WP2-AC1",
+      "criterion": "提示词版本化：spec/prompts/studio-generation/v1 四模板 + 校验（字段齐全、version 与目录一致、sha256 匹配、id 唯一）+ fail-fast 加载 + 渲染",
+      "result": "passed",
+      "evidence": [
+        "system/system sha256=53b301e5b9bc… user sha256=830af8ad1f8e… repair sha256=e35a6f7d4c8f… json-constraint sha256=d238614f645d…；复核 ALL_MATCH=True",
+        "PromptVersionRegistry 路径优先级：-Dstudio.ai.prompts-path → env STUDIO_PROMPTS_PATH → 配置 promptsDir（绝对或从 user.dir 向上查找）；tag()=id@version#sha8；revisionTag()=v1@212456cebf79",
+        "PromptVersionRegistryTest 5 用例；JsonOutputConstraintAssembler 注入 JSON 约束且 fallbackNote 明确解析失败由 GenerationOutputParser 产 INVALID_JSON 进修复轮（上限 2）"
+      ]
+    },
+    {
+      "id": "WP2-AC2",
+      "criterion": "实测记录：默认配置下典型场景的装配字符数/估算 token/裁剪明细/提示词 revisionTag 可复现落盘",
+      "result": "passed",
+      "evidence": [
+        "StudioContextMeasurementTest 写入 target/studio-ai-13/context-measurements.json 并复制到 evidence/STUDIO-AI-13/context-measurements.json",
+        "四场景均 withinBudget=true：create-dashboard 8411 chars/2103 tokens；edit-order-list 9163/2291；edit-large-page-selection 8915/2229；create-approval-detail 8950/2238",
+        "costExample 明确标记 priceConfigIllustrative=true：示例价格下 runs=3/totalTokens=10800/estimatedCostUsd=20.4，daily 与 run 均触发 DEGRADED；默认配置价格为 0"
+      ]
+    },
+    {
+      "id": "AC-VALIDATION",
+      "criterion": "测试、spec_lint PASS、evidence summary 与日志",
+      "result": "passed",
+      "evidence": [
+        "定向测试 10 测试类 45 用例：0 failures / 0 errors / 0 skipped，BUILD SUCCESS（evidence/STUDIO-AI-13/mvn-context-tests.log）",
+        "两模块全量回归（无并发干扰）：domain 43 + application 419，其中本包 45 全绿；唯一失败为 ai/vision/VisionRenderMetricsDiffTest.fidelityEvaluatorComputesExpectedMetricsAndJudge:290（AI-21 所属文件，非本任务），证据 evidence/STUDIO-AI-13/mvn-module-tests-final.log",
+        "py scripts/ai-native/spec_lint.py exit=0 PASS（仅既有 WARN，未新增错误），日志 evidence/STUDIO-AI-13/spec-lint.log"
+      ]
+    }
+  ],
+  "filesAdded": [
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/BlockRetriever.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/BlockSummary.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/CatalogExamples.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/CatalogRetriever.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextAssemblyRequest.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextAssemblyResult.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextBudget.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextProperties.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/ContextText.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/CostBudgetGuard.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/GenerationCache.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/GenerationCostTracker.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/JsonOutputConstraintAssembler.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/PageSummaryBuilder.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/PromptVersionRegistry.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/StudioContextAssembler.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/context/VisualBudgetGuard.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/BlockRetrieverTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/CatalogRetrieverTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/ContextTestFixtures.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/CostBudgetGuardTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/GenerationCacheTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/GenerationCostTrackerTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/PageSummaryBuilderTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/PromptVersionRegistryTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/StudioContextAssemblerTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/StudioContextMeasurementTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/context/VisualBudgetGuardTest.java",
+    "spec/prompts/studio-generation/README.md",
+    "spec/prompts/studio-generation/v1/json-constraint.json",
+    "spec/prompts/studio-generation/v1/repair.json",
+    "spec/prompts/studio-generation/v1/system.json",
+    "spec/prompts/studio-generation/v1/user.json",
+    "spec/studio/blocks/v1/blocks.json",
+    "evidence/STUDIO-AI-13/summary.json",
+    "evidence/STUDIO-AI-13/context-measurements.json",
+    "evidence/STUDIO-AI-13/mvn-context-tests.log",
+    "evidence/STUDIO-AI-13/mvn-module-tests-final.log",
+    "evidence/STUDIO-AI-13/export-blocks.log",
+    "evidence/STUDIO-AI-13/spec-lint.log",
+    "D:/dev/ddsoft-oa-web/scripts/studio/export-block-library.ts"
+  ],
+  "filesModified": [],
+  "gates": {
+    "mvn": {
+      "contextTests": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application -Dtest=org.flowengine.studio.application.ai.context.*Test -Dsurefire.failIfNoSpecifiedTests=false test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "tests": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "breakdown": {
+          "CatalogRetrieverTest": 4,
+          "BlockRetrieverTest": 5,
+          "PageSummaryBuilderTest": 5,
+          "StudioContextAssemblerTest": 6,
+          "PromptVersionRegistryTest": 5,
+          "GenerationCostTrackerTest": 4,
+          "CostBudgetGuardTest": 3,
+          "VisualBudgetGuardTest": 6,
+          "GenerationCacheTest": 6,
+          "StudioContextMeasurementTest": 1
+        },
+        "log": "evidence/STUDIO-AI-13/mvn-context-tests.log"
+      },
+      "moduleFullRegression": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application test",
+        "exitCode": 1,
+        "result": "domain 43/43 PASS；application 419 用例中 418 PASS、1 FAIL",
+        "moduleTotals": {
+          "flowengine-studio-domain": 43,
+          "flowengine-studio-application": 419
+        },
+        "contextPackageInFullRun": "45/45 PASS",
+        "unrelatedFailure": "org.flowengine.studio.application.ai.vision.VisionRenderMetricsDiffTest.fidelityEvaluatorComputesExpectedMetricsAndJudge:290 expected: <true> but was: <false>（AI-21 / ai.vision 所属文件，非本任务改动范围，未触碰）",
+        "log": "evidence/STUDIO-AI-13/mvn-module-tests-final.log"
+      }
+    },
+    "promptHash": {
+      "command": "py -c \"import json,hashlib,glob; ... verify template utf-8 sha256 == declared sha256\"",
+      "exitCode": 0,
+      "result": "ALL_MATCH=True（4/4 模板）"
+    },
+    "blockExport": {
+      "command": "D:/dev/ddsoft-oa-web/node_modules/.bin/tsx.cmd scripts/studio/export-block-library.ts",
+      "exitCode": 0,
+      "result": "导出 39 blocks 到 spec/studio/blocks/v1/blocks.json（schemaVersion=studio.blocks/v1，count=39）",
+      "log": "evidence/STUDIO-AI-13/export-blocks.log"
+    },
+    "spec_lint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "notes": "仅既有 WARN（与本次无关的 pending 项）；未新增错误",
+      "log": "evidence/STUDIO-AI-13/spec-lint.log"
+    }
+  },
+  "decisions": [
+    "首期不引入向量库：Catalog 检索采用分组紧凑索引 + 确定性关键词评分（ASCII 词 + 中文 bigram/整串，固定权重），结果按 score 降序→既有 Catalog PRIORITY/type 稳定排序，保证可复现与可单测",
+    "预算分两级：总预算 12000 字符 + 分项预算（索引 3000/详情 3000/设计系统 2400/页面摘要 1800/Block 1200）；rawChars 以 1_000_000 预算的未裁剪渲染统计，裁剪原因区分 SECTION_BUDGET_CAP / TOTAL_BUDGET_LIMIT / TOTAL_BUDGET_EXHAUSTED；段间分隔符计入总预算并做最终防御性 clip",
+    "统一口径：@Component + @ConfigurationProperties(prefix=\"flowengine.studio.ai.context\")，所有参数带开箱即用默认值，Spring relaxed binding 下环境变量存在时覆盖（如 FLOWENGINE_STUDIO_AI_CONTEXT_TOTAL_BUDGET_CHARS、..._CACHE_ENABLED、..._VISUAL_MAX_DIFF_ROUNDS、..._DEFAULT_INPUT_PRICE_PER_1K、..._MODEL_PRICES_<KEY>_INPUT_PER_1K）；另支持 -Dstudio.ai.prompts-path / STUDIO_PROMPTS_PATH、-Dstudio.ai.blocks-path / STUDIO_BLOCKS_PATH",
+    "成本价格默认全 0，不在未配置时臆造成本（token/调用/轮次预算仍生效）；实测 costExample 明确标注 priceConfigIllustrative=true 仅演示计算与降级",
+    "视觉 diff 轮数上限硬夹 0..3（默认 3，配置更小允许）；超限后降级粘滞，返回 Decision(degraded=true, code, reasons) 如实标注，不静默继续",
+    "生成缓存默认关闭；key 长度前缀编码后 SHA-256，含 tenantId/projectId/pageSummary/instruction/promptVersionTag；get/put 同时校验 key 与条目内 tenant/project/version（纵深隔离），空租户抛异常；TTL 默认 120s，超容量先清过期再按 expiresAt→key 淘汰",
+    "页面摘要只读白名单字段（text/title/content/label/value/placeholder 与选区 left/x/top/y/width/height/nodeIds），不输出 style/events/dataSources/variables/绑定等；节点上限 500、树深上限 12，处理环与孤立节点",
+    "提示词契约放 spec/prompts/studio-generation/v1/*.json：template 的 UTF-8 SHA-256 必须等于声明 sha256，registry 启动即 fail-fast（缺字段/version 不一致/哈希不符/id 重复/目录为空）；日志与摘要只记 id@version#sha8 或 revisionTag",
+    "Block 快照通过前端只读 tsx 脚本导出到后端 spec/studio/blocks/v1/blocks.json，前端不新增依赖、不改业务代码",
+    "GenerationCostTracker 进程内事件聚合有界 20000 条用于本地/测试；长期统计以 summarizeRepository 读取 studio_ai_generation 仓储为准",
+    "JsonOutputConstraintAssembler 要求模板 studio.generation.json-constraint 存在，注入 JSON 输出约束并声明解析失败由 GenerationOutputParser 产 INVALID_JSON 进入修复轮（上限 2）"
+  ],
+  "measurements": {
+    "source": "evidence/STUDIO-AI-13/context-measurements.json",
+    "defaultBudget": {
+      "totalBudgetChars": 12000,
+      "catalogIndexBudgetChars": 3000,
+      "catalogDetailBudgetChars": 3000,
+      "designSystemBudgetChars": 2400,
+      "pageSummaryBudgetChars": 1800,
+      "blockSummaryBudgetChars": 1200,
+      "estimatedCharsPerToken": 4
+    },
+    "corpus": {
+      "catalogComponents": 188,
+      "catalogGeneratable": 162,
+      "catalogExamplesIndexedTypes": 162,
+      "blocks": 39,
+      "designSystem": "tokens 9 / themes 2 / uiPresets 11",
+      "promptRevisionTag": "v1@212456cebf79"
+    },
+    "scenarios": [
+      {
+        "name": "create-dashboard",
+        "chars": 8411,
+        "estimatedTokens": 2103,
+        "withinBudget": true,
+        "trims": [
+          "CATALOG_INDEX SECTION_BUDGET_CAP 8627->2988",
+          "BLOCK_SUMMARY SECTION_BUDGET_CAP 1533->1197"
+        ]
+      },
+      {
+        "name": "edit-order-list",
+        "chars": 9163,
+        "estimatedTokens": 2291,
+        "withinBudget": true,
+        "trims": [
+          "CATALOG_INDEX SECTION_BUDGET_CAP 8627->2988",
+          "CATALOG_DETAIL SECTION_BUDGET_CAP 3834->2660",
+          "BLOCK_SUMMARY SECTION_BUDGET_CAP 1621->1073"
+        ]
+      },
+      {
+        "name": "edit-large-page-selection",
+        "chars": 8915,
+        "estimatedTokens": 2229,
+        "withinBudget": true,
+        "trims": [
+          "CATALOG_INDEX SECTION_BUDGET_CAP 8627->2988",
+          "PAGE_SUMMARY SECTION_BUDGET_CAP 3301->1800",
+          "BLOCK_SUMMARY SECTION_BUDGET_CAP 1611->1097"
+        ]
+      },
+      {
+        "name": "create-approval-detail",
+        "chars": 8950,
+        "estimatedTokens": 2238,
+        "withinBudget": true,
+        "trims": [
+          "CATALOG_INDEX SECTION_BUDGET_CAP 8627->2988",
+          "CATALOG_DETAIL SECTION_BUDGET_CAP 3568->2882",
+          "BLOCK_SUMMARY SECTION_BUDGET_CAP 1502->1162"
+        ]
+      }
+    ],
+    "costExample": {
+      "priceConfigIllustrative": true,
+      "priceNote": "默认价格全 0；以下为示例价格（default 0.5/1.5，endpoint-a:model-x 1.2/4.8）演示计算",
+      "runs": 3,
+      "totalTokens": 10800,
+      "estimatedCostUsd": 20.4,
+      "dailyDecision": "DEGRADED（DAILY_COST_BUDGET_EXCEEDED costUsd=20.4>10.0）",
+      "runDecision": "DEGRADED（RUN_COST_BUDGET_EXCEEDED costUsd=10.56>2.0）"
+    },
+    "note": "estimatedTokens=ceil(chars/estimatedCharsPerToken)，为估算值，不替代模型返回的真实 usage"
+  },
+  "limitations": [
+    "未引入向量检索：Catalog/Block 检索为分组 + 确定性关键词评分（ASCII 词 + 中文 bigram/整串），对语义化改写查询召回不如 embedding，后续可替换 CatalogRetriever 检索层",
+    "成本价格默认全 0：未经运营在配置/环境变量登记真实单价时 estimatedCostUsd 恒为 0，成本类预算不会触发；token/调用次数/diff 轮次预算仍生效",
+    "GenerationCostTracker 进程内事件聚合为有界内存（20000 条，单实例），不跨实例；长期/多实例成本统计以 summarizeRepository 读取 studio_ai_generation 为准（默认 limit 200、上限 2000）",
+    "提示词版本注册表 @Component 启动即加载并 fail-fast：部署包必须携带 spec/prompts/studio-generation/v1 或显式配置 promptsDir/-Dstudio.ai.prompts-path/STUDIO_PROMPTS_PATH，否则应用启动失败",
+    "Block 快照为静态导出文件（39 blocks）：前端 BLOCK_LIBRARY 变更后需重新运行 scripts/studio/export-block-library.ts 刷新；缺失时 BlockRetriever 优雅降级为空集（不阻断装配）",
+    "页面摘要为白名单字段只读视图（不含 style/events/dataSources/绑定/变量），对需要样式或数据绑定上下文的编辑任务信息不足，后续如需可按白名单扩展",
+    "未接线：StudioContextAssembler / PromptVersionRegistry / JsonOutputConstraintAssembler / 成本与视觉预算 / GenerationCache 尚未接入 ai/generation/** 编排（按文件域约束未触碰），由集成者按 integrationPoints 接入",
+    "未在真实 Spring 容器 / 真实数据库 / 真实 LLM 下验证：按约束为纯 JUnit 5 单测 + 假仓储/夹具；summarizeRepository 以假仓储验证查询参数与聚合，真实 MyBatis 查询行为待接线后验证",
+    "两模块全量回归存在 1 例非本任务失败：VisionRenderMetricsDiffTest:290（AI-21 / ai.vision 所属），已如实记录并在本轮无并发窗口内通过本包 45/45 及除该例外的应用模块用例；并发构建期间曾出现 target/classes 被其他 worker 重编导致的 NoClassDefFoundError，已在空闲窗口重跑取得干净结果"
+  ],
+  "notCompleted": [
+    "将上下文装配 / 提示词版本化 / JSON 约束 / 成本预算 / 视觉预算 / 缓存接入 StudioAiGenerationApplicationService 与视觉编排（属 ai/generation/**、ai/vision/**，按约束由集成者完成）",
+    "向量检索与语义召回（首期按计划可选）",
+    "运营真实模型价格表与成本告警配置（需运营提供单价并写入配置/环境变量）",
+    "真实容器/DB/LLM 端到端验证"
+  ],
+  "blockers": [
+    "无阻塞本任务交付的阻塞项。集成提示：ai/vision/VisionRenderMetricsDiffTest.fidelityEvaluatorComputesExpectedMetricsAndJudge:290 当前失败，属其他 worker（AI-21）文件，集成者需在其完成后复跑全量；本包所有用例已在全量运行中通过。"
+  ],
+  "integrationPoints": {
+    "contextAssembly": "在 StudioAiGenerationApplicationService / GenerationPromptBuilder 构造期注入 StudioContextAssembler；调用 assemble(new ContextAssemblyRequest(query, catalogGroups, blockCategory, pageContext, selectedNodeIds, selectionContext))；将 result.catalogIndex()/catalogDetail()/designSystem()/pageSummary()/blockSummary() 或 result.promptFragment() 拼入 system prompt（可配合版本化模板 studio.generation.system 占位符）；将 JsonOutputConstraintAssembler.inject(systemPrompt) 的结果作为最终 system prompt；把 PromptVersionRegistry.revisionTag() 与各 PromptVersion.tag() 记入 request/result 摘要日志；裁剪明细用 result.trims()/result.sections() 记日志",
+    "promptVersioning": "PromptVersionRegistry.require(\"studio.generation.system\") 等获取模板并 render(id, vars)（{{key}} 占位符，缺参保留原样）；模板文件与 sha256 必须一致，改模板需同步更新 sha256 并升版本目录；部署需携带 spec/prompts/studio-generation/v1 或配置路径",
+    "costTracking": "run 结束时调用 GenerationCostTracker.record(tenantId, projectId, runId, modelKey, status, promptTokens, completionTokens, latencyMs)，或用 summarizeRepository(StudioAiGenerationRepository, tenantId, from, to, limit) 直接统计 studio_ai_generation；调用 CostBudgetGuard.evaluateDaily/evaluateRun/evaluateCombined，返回非 OK 时把 alert/degrade/level/reasons 写入 run resultSummary 或错误卡，不静默",
+    "visualBudget": "run 开始 VisualBudgetGuard.Session session = guard.startRun()；每次模型调用前 beginModelCall(session)，allowed=false 时按 Decision.code()/reasons() 走降级并如实标注；调用完成后 completeModelCall(session, modelKey, promptTokens, completionTokens)；视觉 diff 每轮前 beginDiffRound(session, round)，默认上限 3（硬夹 0..3）",
+    "generationCache": "GenerationCache.get/put 默认关闭，开启方式 flowengine.studio.ai.context.cache-enabled=true（及 cache-ttl-seconds/cache-max-entries）；key 输入 tenantId/projectId/pageSummary/instruction/promptVersionTag（建议用 PromptVersionRegistry.revisionTag()）；命中返回值已做租户/项目/版本双重校验；空 payload/TTL<=0/容量<=0 为 no-op",
+    "configuration": "所有参数见 ContextProperties（prefix=flowengine.studio.ai.context），默认值开箱即用；环境变量存在时覆盖，例如 FLOWENGINE_STUDIO_AI_CONTEXT_TOTAL_BUDGET_CHARS、FLOWENGINE_STUDIO_AI_CONTEXT_CATALOG_INDEX_BUDGET_CHARS、FLOWENGINE_STUDIO_AI_CONTEXT_CACHE_ENABLED、FLOWENGINE_STUDIO_AI_CONTEXT_VISUAL_MAX_DIFF_ROUNDS、FLOWENGINE_STUDIO_AI_CONTEXT_DAILY_COST_BUDGET_USD、FLOWENGINE_STUDIO_AI_CONTEXT_DEFAULT_INPUT_PRICE_PER_1K、FLOWENGINE_STUDIO_AI_CONTEXT_MODEL_PRICES_<KEY>_INPUT_PER_1K；提示词路径 -Dstudio.ai.prompts-path / STUDIO_PROMPTS_PATH / promptsDir；Block 快照 -Dstudio.ai.blocks-path / STUDIO_BLOCKS_PATH / blocksSnapshotPath 或从工作目录向上查找 spec/studio/blocks/v1/blocks.json",
+    "verification": "定向测试：mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application -Dtest=org.flowengine.studio.application.ai.context.*Test -Dsurefire.failIfNoSpecifiedTests=false test；spec_lint：py scripts/ai-native/spec_lint.py；提示词哈希：py -c \"import json,hashlib,glob; ...\"（应输出 ALL_MATCH=True）；Block 快照刷新：在 ddsoft-oa-web 下执行 node_modules/.bin/tsx.cmd scripts/studio/export-block-library.ts"
+  },
+  "integratorVerification": {
+    "verifiedBy": "root integrator (MCode)",
+    "verifiedAt": "2026-12-27T21:31:00+08:00",
+    "result": "PASS_WITH_LIMITATIONS",
+    "checks": [
+      {
+        "name": "mvn-studio-4modules-full",
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS: flowengine-studio-domain 43 + flowengine-studio-infrastructure 103 + flowengine-studio-application 419 + flowengine-studio-api 57 = 622 tests, 0 failures, 0 errors, 0 skipped",
+        "log": "evidence/P2-ACCEPTANCE/integrator-studio-4modules-r2.log"
+      },
+      {
+        "name": "ai13-context-tests-in-full-run",
+        "command": "（同四模块全量运行）",
+        "exitCode": 0,
+        "result": "ai.context 包 10 测试类 45 用例全部通过（包含在全量 application 419 内，0 failures）",
+        "log": "evidence/P2-ACCEPTANCE/integrator-studio-4modules-r2.log"
+      },
+      {
+        "name": "prompt-sha256-recompute",
+        "command": "PowerShell SHA256(UTF8(template)) 对比声明 sha256",
+        "exitCode": 0,
+        "result": "4/4 match=True（json-constraint d238614f645d / repair e35a6f7d4c8f / system 53b301e5b9bc / user 830af8ad1f8e）"
+      },
+      {
+        "name": "blocks-snapshot",
+        "command": "读取 spec/studio/blocks/v1/blocks.json",
+        "result": "20689 bytes，schemaVersion=studio.blocks/v1，count=39，实际 blocks=39；前端新增脚本 scripts/studio/export-block-library.ts 2511 bytes"
+      },
+      {
+        "name": "spec_lint",
+        "command": "py scripts/ai-native/spec_lint.py",
+        "exitCode": 0,
+        "result": "PASS（无 error）",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai09-spec-lint.log"
+      },
+      {
+        "name": "targeted-after-integrator-fixes",
+        "command": "mvn -o ... '-Dtest=...,PromptVersionRegistryTest,StudioContextAssemblerTest,...' test",
+        "exitCode": 0,
+        "result": "PromptVersionRegistryTest 6/6、StudioContextAssemblerTest 6/6，均通过（application 36 + api 19 BUILD SUCCESS）",
+        "log": "evidence/P2-ACCEPTANCE/integrator-ai09-ai13-fixes.log"
+      }
+    ],
+    "integratorChanges": [
+      "PromptVersionRegistry：新增部署兜底——未显式指定目录（系统属性/环境变量/绝对路径配置）且从 user.dir 逐级向上找不到 spec/prompts 时，回退随包 classpath 模板 classpath*:spec/prompts/studio-generation/<version>/*.json（同样逐份 sha256/version/id 校验），避免部署目录不含 spec/ 时阻断 8083 启动；显式目录不存在或模板哈希不一致仍 fail-fast",
+      "新增资源副本 flowengine-studio-application/src/main/resources/spec/prompts/studio-generation/v1/{system,user,repair,json-constraint}.json（与 spec 模板逐字节一致）",
+      "PromptVersionRegistryTest：新增 classpathBundledTemplatesMatchRepositorySpecAndServeAsStartupFallback（5→6 用例）防资源模板漂移并验证兜底加载"
+    ],
+    "limitations": [
+      "StudioContextAssembler / PromptVersionRegistry / JsonOutputConstraintAssembler / CostBudgetGuard / VisualBudgetGuard / GenerationCache 仍未接入生成编排与视觉编排（按文件域划分留待集成接线）",
+      "未在真实 Spring 容器/DB/LLM 下验证；模型价格默认 0（不臆造成本）",
+      "Block 快照为静态导出，前端 Block 库变更后需重跑导出脚本（已由漂移测试守护 classpath 副本）"
+    ]
+  }
+}

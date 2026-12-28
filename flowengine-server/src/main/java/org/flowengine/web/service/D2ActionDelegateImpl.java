@@ -27,15 +27,19 @@ import org.flowengine.oaproject.task.application.service.CollabTaskActionService
 import org.flowengine.system.service.D2BusinessDelegate;
 import org.flowengine.system.service.D2NoticeActionPort;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * D2 真双轨业务委派实现：所有 AI 动作委派到既有确定性领域服务，
@@ -62,6 +66,8 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
     private final ObjectProvider<FeFileOperationService> fileOperation;
     private final ObjectProvider<QuestionApplicationService> question;
     private final ObjectProvider<ExamActionService> exam;
+    /** 20261228：未读聚合按会话批量取最新消息，替代逐会话 getChatHistory 的 N+1 查询 */
+    private final NamedParameterJdbcTemplate jdbc;
 
     @Override
     public Map<String, Object> execute(String action, String tenantId, Long actorId, Map<String, Object> args) {
@@ -90,7 +96,7 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             case "im.context" -> imContext(a);
             case "im.sensitive.check" -> imSensitiveCheck(a);
             // 20261227-chenweihua：群聊未读 + @我 + 「我未回复」聚合，供 AI 工作台与摘要使用
-            case "im.unread.aggregate" -> imUnreadAggregate(actorId, a);
+            case "im.unread.aggregate" -> imUnreadAggregate(tenantId, actorId, a);
             // notice.publish 语义是公告/制度策略（D2NoticePolicy / sys_d2_notice_policy），
             // 不再写资讯文章；资讯文章发布能力保留为独立动作码 info.article.publish。
             case "notice.publish" -> saveNoticePolicy(a);
@@ -242,10 +248,17 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
     /**
      * 20261227-chenweihua：群聊/单聊未读与「我未回复」聚合。
      * 事实来源：ImSessionApplicationService.findListLayimUser（当前登录用户的会话列表与未读/@我）
-     *          + ImMessageApplicationService.getChatHistory（最近消息判断最后一条是否来自对方且我未回复）。
-     * 只读当前用户自己的会话，不写库、不跨用户；单会话读取异常只跳过该会话，不影响整体聚合。
+     *          + im_message 批量 SQL（扫描范围内每个会话最新一条未撤回消息）。
+     * 只读当前用户自己的会话，不写库、不跨用户；批量读取失败退化为会话快照，不中断整体聚合。
+     * 20261228 修复：
+     * 1) 原实现逐会话调 getChatHistory（30 个会话 = 30+ 条 SQL 且含群成员校验），未读聚合 P95 达 10s；
+     *    改为 DISTINCT ON (session_id) 单条批量 SQL 取最新消息（命中 idx_im_message_session_send_time）；
+     * 2) 原实现从 send_time DESC 的历史列表尾部（最旧）开始扫描，lastMessage/lastFromName/waitingReply
+     *    实际取到最旧消息且与注释意图相反；现直接以最新一条未撤回消息判定「最后一条是否来自对方」；
+     * 3) 保留既有口径：租户隔离、会话 clear_time 之前的消息不计、群会话要求当前用户仍是群成员
+     *    （非成员退化为会话快照，与原先群成员校验抛错后被吞掉的行为一致）。
      */
-    private Map<String, Object> imUnreadAggregate(Long actorId, Map<String, Object> a) {
+    private Map<String, Object> imUnreadAggregate(String tenantId, Long actorId, Map<String, Object> a) {
         Integer limitArg = num(a.get("limit"));
         int limit = limitArg == null || limitArg < 1 ? 20 : Math.min(limitArg, 50);
         String me = actorId == null ? null : String.valueOf(actorId);
@@ -253,22 +266,35 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
         List<ChatSessionDTO> sessions = rawSessions == null ? new ArrayList<>() : new ArrayList<>(rawSessions);
         // 最近活跃的会话优先；扫描上限至少 30 个，避免大量免打扰会话拖慢聚合
         int scan = Math.min(sessions.size(), Math.max(limit, 30));
+        if (!sessions.isEmpty()) {
+            sessions.sort(Comparator.comparing(ChatSessionDTO::getLastChatTime,
+                    Comparator.nullsLast(Comparator.<LocalDateTime>reverseOrder())));
+        }
+        List<ChatSessionDTO> scanned = new ArrayList<>();
+        List<String> friendIds = new ArrayList<>();
+        List<String> groupIds = new ArrayList<>();
+        for (int i = 0; i < scan; i++) {
+            ChatSessionDTO session = sessions.get(i);
+            String sid = session == null ? null : session.getSessionId();
+            if (sid == null || sid.isBlank()) {
+                continue;
+            }
+            scanned.add(session);
+            if ("group".equalsIgnoreCase(session.getType())) {
+                groupIds.add(sid);
+            } else {
+                friendIds.add(sid);
+            }
+        }
+        Map<String, LatestMessage> latestBySession = loadLatestMessages(tenantId, me, actorId, friendIds, groupIds);
         List<Map<String, Object>> active = new ArrayList<>();
         int unreadSessions = 0;
         int totalUnread = 0;
         int totalMention = 0;
         int waitingReplyCount = 0;
-        if (!sessions.isEmpty()) {
-            sessions.sort(Comparator.comparing(ChatSessionDTO::getLastChatTime,
-                    Comparator.nullsLast(Comparator.<LocalDateTime>reverseOrder())));
-        }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        for (int i = 0; i < scan; i++) {
-            ChatSessionDTO session = sessions.get(i);
+        for (ChatSessionDTO session : scanned) {
             String sid = session.getSessionId();
-            if (sid == null || sid.isBlank()) {
-                continue;
-            }
             String type = "group".equalsIgnoreCase(session.getType()) ? "group" : "friend";
             int unread = Math.max(session.getUnRead(), 0);
             int mention = Math.max(session.getMentionUnread(), 0);
@@ -281,43 +307,18 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             String lastMessage = session.getLastMessageContent();
             String lastFromName = null;
             LocalDateTime lastTime = session.getLastChatTime();
-            try {
-                List<MessageDTO> history = imMessage.getObject().getChatHistory(sid, type, null, 12);
-                if (history != null && !history.isEmpty()) {
-                    boolean foundMine = false;
-                    boolean foundOther = false;
-                    // 倒序扫描：先遇到我发的消息 = 已回复；先遇到对方消息且其后无我发的消息 = 我未回复
-                    for (int j = history.size() - 1; j >= 0; j--) {
-                        MessageDTO msg = history.get(j);
-                        if (msg == null) {
-                            continue;
-                        }
-                        // 已撤回消息不参与「我未回复」判定与摘要预览
-                        if ("1".equals(String.valueOf(msg.getIsWithdrawn()))) {
-                            continue;
-                        }
-                        String from = msg.getFromId();
-                        if (from == null || from.isBlank()) {
-                            continue;
-                        }
-                        if (me != null && me.equals(from)) {
-                            foundMine = true;
-                            break;
-                        }
-                        if (!foundOther) {
-                            foundOther = true;
-                            lastMessage = previewOf(msg);
-                            lastFromName = firstNonBlank(msg.getFromUsername(), from);
-                            if (msg.getSendTime() != null) {
-                                lastTime = msg.getSendTime();
-                            }
-                        }
-                    }
-                    waitingReply = foundOther && !foundMine;
+            LatestMessage latest = latestBySession.get(sid);
+            if (latest != null) {
+                // 最新一条未撤回消息即会话最后一条消息：发送者是当前用户=已回复，是对方=我未回复
+                lastMessage = latest.content() != null && !latest.content().isBlank()
+                        ? latest.content() : "[非文本消息]";
+                lastFromName = firstNonBlank(latest.fromUserName(), latest.fromId());
+                if (latest.sendTime() != null) {
+                    lastTime = latest.sendTime();
                 }
-            } catch (Exception ex) {
-                // 单会话历史读取失败时退化为按未读/@我判断，不中断整体聚合
-                waitingReply = false;
+                if (latest.fromId() != null && !latest.fromId().isBlank() && me != null) {
+                    waitingReply = !me.equals(latest.fromId());
+                }
             }
             if (waitingReply) {
                 waitingReplyCount++;
@@ -356,13 +357,70 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
         return ok(out);
     }
 
-    /** 消息预览：非文本消息统一用占位符，避免空串导致摘要无信息 */
-    private static String previewOf(MessageDTO msg) {
-        String content = msg.getContent();
-        if (content != null && !content.isBlank()) {
-            return content;
+    /**
+     * 批量读取扫描范围内会话的最新一条未撤回消息（2 条 SQL：群成员过滤 + DISTINCT ON 取最新消息）。
+     * 口径与 ImMessageMapper：del_flag='0'、租户隔离、会话 clear_time 之前的消息不计、群会话仅成员可见。
+     */
+    private Map<String, LatestMessage> loadLatestMessages(String tenantId, String me, Long actorId,
+                                                          List<String> friendIds, List<String> groupIds) {
+        if (friendIds.isEmpty() && groupIds.isEmpty()) {
+            return Map.of();
         }
-        return "[非文本消息]";
+        try {
+            Set<String> memberGroupIds = new HashSet<>();
+            if (!groupIds.isEmpty()) {
+                Map<String, Object> gp = new HashMap<>();
+                gp.put("uid", actorId);
+                gp.put("gids", groupIds);
+                memberGroupIds.addAll(jdbc.queryForList(
+                        "SELECT DISTINCT gm.group_id FROM im_group_member gm"
+                                + " WHERE gm.del_flag = '0' AND gm.user_id = :uid AND gm.group_id IN (:gids)",
+                        gp, String.class));
+            }
+            List<String> queryIds = new ArrayList<>(friendIds);
+            for (String sid : groupIds) {
+                if (memberGroupIds.contains(sid)) {
+                    queryIds.add(sid);
+                }
+            }
+            if (queryIds.isEmpty()) {
+                return Map.of();
+            }
+            Map<String, Object> params = new HashMap<>();
+            params.put("ids", queryIds);
+            params.put("tenantId", tenantId == null ? "" : tenantId);
+            params.put("me", me == null ? "" : me);
+            String sql = "SELECT t.session_id, t.from_user_id, t.from_user_name, t.content, t.send_time FROM ("
+                    + " SELECT DISTINCT ON (m.session_id) m.session_id, m.from_user_id, m.from_user_name,"
+                    + "        m.content, m.send_time"
+                    + " FROM im_message m"
+                    + " WHERE m.session_id IN (:ids) AND m.tenant_id = :tenantId"
+                    + "   AND m.del_flag = '0' AND m.withdraw_time IS NULL"
+                    + " ORDER BY m.session_id, m.send_time DESC NULLS LAST, m.id DESC"
+                    + ") t WHERE NOT EXISTS ("
+                    + " SELECT 1 FROM im_session cs WHERE cs.del_flag = '0' AND cs.clear_time IS NOT NULL"
+                    + "   AND cs.owner_id = :me AND t.send_time <= cs.clear_time"
+                    + "   AND (cs.group_id = t.session_id"
+                    + "        OR t.session_id = cs.owner_id || '_' || cs.target_user_id"
+                    + "        OR t.session_id = cs.target_user_id || '_' || cs.owner_id))";
+            Map<String, LatestMessage> out = new HashMap<>();
+            jdbc.query(sql, params, rs -> {
+                String sid = rs.getString("session_id");
+                long fromRaw = rs.getLong("from_user_id");
+                String fromId = rs.wasNull() ? null : String.valueOf(fromRaw);
+                java.sql.Timestamp ts = rs.getTimestamp("send_time");
+                out.put(sid, new LatestMessage(fromId, rs.getString("from_user_name"),
+                        rs.getString("content"), ts == null ? null : ts.toLocalDateTime()));
+            });
+            return out;
+        } catch (Exception ex) {
+            // 批量读取失败退化为会话快照（waitingReply=false），不中断整体聚合
+            return Map.of();
+        }
+    }
+
+    /** 会话最新一条未撤回消息（仅聚合判定所需字段） */
+    private record LatestMessage(String fromId, String fromUserName, String content, LocalDateTime sendTime) {
     }
 
     private static String firstNonBlank(String... values) {

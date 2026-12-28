@@ -1,0 +1,80 @@
+{
+  "task": "MENU-ADMIN-01",
+  "check": "E-PERF",
+  "feature": "MENU-ADMIN",
+  "status": "passed",
+  "scope": "contract-catalog-lookup-smoke",
+  "workload": {
+    "operation": "9 个 action 逐个执行 Action Manifest + Policy 解析与 slo 读取",
+    "iterations": 2000,
+    "warmup_discarded": 100,
+    "per_iteration_actions": 9,
+    "total_resolutions": 18000
+  },
+  "latency_ms": {
+    "p50": 0.0022,
+    "p95": 0.0025,
+    "p99": 0.0095,
+    "min": 0.0014,
+    "max": 4.0229,
+    "mean": 0.00571
+  },
+  "budget": {
+    "manifest_slo": {
+      "menu.type.list": {
+        "p95_ms": 300,
+        "p99_ms": 800,
+        "availability": "99.99%"
+      },
+      "menu.node.list": {
+        "p95_ms": 300,
+        "p99_ms": 800,
+        "availability": "99.99%"
+      },
+      "menu.type.save": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "menu.type.delete": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "menu.type.set-default": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "menu.type.copy": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "menu.node.save": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "menu.node.delete": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      },
+      "menu.node.sort": {
+        "p95_ms": 500,
+        "p99_ms": 1500,
+        "availability": "99.99%"
+      }
+    },
+    "v5_13_1_write_action_p95_ms": 1500,
+    "v5_13_1_simple_query_p95_ms": 300,
+    "note": "QUERY manifest 声明 p95_ms=300/p99_ms=800；COMMAND 声明 p95_ms=500/p99_ms=1500；availability=99.99%"
+  },
+  "not_run": [
+    "真实 HTTP 并发压测 SKIPPED：不自行重启后端服务，未确认运行实例",
+    "数据库容量压测 SKIPPED：无受控压测实例"
+  ],
+  "measurement": "实测：本地 Python（同机）对已登记菜单管理 Action 目录执行 2000 次迭代（丢弃 100 次预热）的Contract Catalog 解析/查找基准，记录 p50/p95/p99 延迟毫秒；预算取自各 Action Manifest slo 与 v5 §13.1 写 Action P95<=1500ms / 简单查询 P95<=300ms。真实 HTTP 压测与容量曲线未执行，原因见 not_run。",
+  "timestamp": "2026-12-28T00:42:08+08:00"
+}

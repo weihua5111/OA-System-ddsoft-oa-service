@@ -1,0 +1,135 @@
+{
+  "startedAt": "2026-12-27T20:07:39.457Z",
+  "projectId": "2136374347903791105",
+  "pageId": "2136374348373553154",
+  "steps": [
+    {
+      "at": "2026-12-27T20:07:41.453Z",
+      "name": "loaded",
+      "loaded": true,
+      "ids": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b",
+        "fe08_openurl",
+        "fe08_cond"
+      ]
+    },
+    {
+      "at": "2026-12-27T20:07:41.521Z",
+      "name": "toast",
+      "ok": true,
+      "notice": {
+        "present": true,
+        "text": "FE08_TOAST_OK",
+        "kind": "info"
+      }
+    },
+    {
+      "at": "2026-12-27T20:07:41.822Z",
+      "name": "submitFormMissingAction",
+      "ok": true,
+      "notice": {
+        "present": true,
+        "text": "submitForm 缺少 params.action",
+        "kind": "error"
+      }
+    },
+    {
+      "at": "2026-12-27T20:07:42.061Z",
+      "name": "fetchMissingSource",
+      "ok": true,
+      "notice": {
+        "present": true,
+        "text": "找不到数据源：ds-missing",
+        "kind": "error"
+      }
+    },
+    {
+      "at": "2026-12-27T20:07:43.062Z",
+      "name": "maliciousOpenUrl",
+      "blocked": true,
+      "urlUnchanged": true,
+      "alerts": [],
+      "opens": []
+    },
+    {
+      "at": "2026-12-27T20:07:44.010Z",
+      "name": "maliciousExpression",
+      "blocked": true,
+      "pwn": null,
+      "notice": {
+        "present": false,
+        "text": "",
+        "kind": null
+      }
+    }
+  ],
+  "assertions": {
+    "loaded": true,
+    "nodeIds": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b",
+      "fe08_openurl",
+      "fe08_cond"
+    ],
+    "boundaryIdle": true,
+    "toast": {
+      "ok": true,
+      "notice": {
+        "present": true,
+        "text": "FE08_TOAST_OK",
+        "kind": "info"
+      }
+    },
+    "submitFormMissingAction": {
+      "ok": true,
+      "notice": {
+        "present": true,
+        "text": "submitForm 缺少 params.action",
+        "kind": "error"
+      }
+    },
+    "fetchMissingSource": {
+      "ok": true,
+      "notice": {
+        "present": true,
+        "text": "找不到数据源：ds-missing",
+        "kind": "error"
+      }
+    },
+    "maliciousOpenUrl": {
+      "blocked": true,
+      "urlUnchanged": true,
+      "alerts": [],
+      "opens": []
+    },
+    "maliciousExpression": {
+      "blocked": true,
+      "pwn": null,
+      "notice": {
+        "present": false,
+        "text": "",
+        "kind": null
+      }
+    }
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "[theme-debug] darkMode 翻转 → false | scheme= auto | os= light | loginScene= false",
+    "[theme-debug] 后端同步主题 scheme= dark userId= 1",
+    "[theme-debug] loadThemeSettings 收到 scheme= dark 当前 scheme= auto",
+    "[theme-debug] darkMode 翻转 → true | scheme= dark | os= light | loginScene= false"
+  ],
+  "pageErrors": [],
+  "httpErrors": [],
+  "screenshots": [
+    "D:/dev/.tmp-fe-p3/shots/fe08-runtime-loaded.png",
+    "D:/dev/.tmp-fe-p3/shots/fe08-runtime-toast.png",
+    "D:/dev/.tmp-fe-p3/shots/fe08-runtime-fetch-error.png",
+    "D:/dev/.tmp-fe-p3/shots/fe08-runtime-security.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-27T20:07:44.036Z"
+}

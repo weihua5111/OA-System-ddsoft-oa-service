@@ -130,4 +130,24 @@ class ImMessageWithdrawPermissionTest {
         assertFalse(withdrawService.hasWithdrawPermission(" ", SENDER_ID));
         assertFalse(withdrawService.hasWithdrawPermission(MSG_ID, null));
     }
+
+    /**
+     * 回归：客户端发送回包前仍持有本地占位 ID(local_&lt;ts&gt;) 时撤回，
+     * 主键查不到应兜底按 clientMsgId 解析到真实消息并允许撤回，不能报「消息不存在」。
+     */
+    @Test
+    void withdrawByLocalClientMsgIdResolvesRealMessage() {
+        String localId = "local_1798414612648";
+        ImMessage message = new ImMessage();
+        message.setMsgId(MSG_ID);
+        message.setChatType(0);
+        message.setFromUserId(String.valueOf(SENDER_ID));
+        message.setToUserId(String.valueOf(PEER_ID));
+        message.setSessionId(SENDER_ID + "_" + PEER_ID);
+        message.setCreateTime(java.time.LocalDateTime.now());
+        when(messageRepository.findById(localId)).thenReturn(Optional.empty());
+        when(messageRepository.findByClientMsgId(localId)).thenReturn(Optional.of(message));
+
+        assertTrue(withdrawService.canWithdraw(localId, SENDER_ID));
+    }
 }

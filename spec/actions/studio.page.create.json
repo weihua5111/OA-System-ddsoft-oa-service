@@ -1,7 +1,7 @@
 {
   "action": "studio.page.create",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "新建设计页面",
   "business_definition": "在有权访问的设计项目中新建页面（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -14,8 +14,8 @@
     "permission: studio:template:save"
   ],
   "effects": [
-    "D3StudioProject state mutated by studio.page.create",
-    "emit D3StudioSaved"
+    "StudioPage state mutated by studio.page.create",
+    "emit StudioPageCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -37,7 +37,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioPageCreated"
   ],
   "audit": {
     "required": true,

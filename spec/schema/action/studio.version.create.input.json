@@ -8,17 +8,25 @@
     },
     "pageId": {
       "type": "string",
-      "description": "页面ID"
+      "description": "页面ID，可空（客户端上传 snapshot 时允许整文档快照）"
     },
     "versionLabel": {
       "type": "string",
       "maxLength": 255,
       "description": "版本标签，可空"
+    },
+    "snapshot": {
+      "type": "string",
+      "description": "客户端上传的版本快照 JSON 字符串，可空；提供时按上传内容留档，不再从页面当前内容取快照"
+    },
+    "nodeCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "快照节点数量，可空，缺省 0"
     }
   },
   "required": [
-    "projectId",
-    "pageId"
+    "projectId"
   ],
   "additionalProperties": false
 }

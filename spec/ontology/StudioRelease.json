@@ -1,0 +1,45 @@
+{
+  "object_type": "StudioRelease",
+  "version": "1.0.0",
+  "display_name": "Studio 发布/导出记录",
+  "module": "flowengine-studio",
+  "table": "studio_release",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false },
+    { "name": "projectId", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "kind", "type": "enum", "values": ["PUBLISH", "EXPORT"], "required": true, "pii": false, "sensitive": false },
+    { "name": "releaseLabel", "type": "string", "required": true, "pii": false, "sensitive": false },
+    { "name": "snapshotJson", "type": "string", "required": true, "pii": false, "sensitive": true },
+    { "name": "pageCount", "type": "int", "required": true, "pii": false, "sensitive": false },
+    { "name": "status", "type": "enum", "values": ["ACTIVE", "SUPERSEDED", "EXPORTED"], "required": true, "pii": false, "sensitive": false },
+    { "name": "contentDigest", "type": "string", "required": true, "pii": false, "sensitive": false },
+    { "name": "version", "type": "int", "required": true, "pii": false, "sensitive": false },
+    { "name": "createdBy", "type": "string", "required": true, "pii": true, "sensitive": false },
+    { "name": "createdAt", "type": "datetime", "required": true, "pii": false, "sensitive": false },
+    { "name": "updatedAt", "type": "datetime", "required": true, "pii": false, "sensitive": false }
+  ],
+  "states": ["ACTIVE", "SUPERSEDED", "EXPORTED"],
+  "transitions": [
+    { "from": "ACTIVE", "to": "SUPERSEDED", "action": "studio.release.create" },
+    { "from": "ACTIVE", "to": "SUPERSEDED", "action": "studio.release.rollback" }
+  ],
+  "actions": [
+    "studio.release.list",
+    "studio.release.detail",
+    "studio.release.create",
+    "studio.release.rollback"
+  ],
+  "events": [
+    "StudioReleaseCreated",
+    "StudioReleaseRolledBack"
+  ],
+  "context_providers": ["studio.release.context", "tenant.context"],
+  "relations": [
+    { "name": "project", "target": "StudioProject", "cardinality": "many-to-one" }
+  ],
+  "owner": "studio-team"
+}

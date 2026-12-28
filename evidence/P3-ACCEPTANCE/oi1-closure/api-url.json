@@ -1,0 +1,30 @@
+{
+  "base": "http://127.0.0.1:8083",
+  "at": "2026-12-28T04:05:19.217Z",
+  "url": "https://www.iana.org",
+  "pageId": "2136374348373553154",
+  "projectId": "2136374347903791105",
+  "runId": "5f8ab3c4-5385-4ed5-b7f1-8ab4d52c0766",
+  "draftId": "32",
+  "previewToken": "<redacted:len=32>",
+  "sirSections": 3,
+  "documentPresent": true,
+  "nodeCount": "38",
+  "mode": "DOM_PLUS_VLM",
+  "mappingCoverage": "1.0",
+  "preview": {
+    "first": 200,
+    "second": 200,
+    "sameHtml": true,
+    "htmlLength": 11932,
+    "hasScript": false
+  },
+  "runDetail": {
+    "status": 200,
+    "code": 200,
+    "draftId": "32",
+    "hasPreviewTokenInRun": false,
+    "statusField": "SUCCEEDED"
+  },
+  "draftError": null
+}

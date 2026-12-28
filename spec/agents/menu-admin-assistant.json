@@ -1,0 +1,49 @@
+{
+  "agent": "menu-admin-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-PLATFORM-MENU-001",
+  "display_name": "菜单管理智能助手",
+  "mission": "在已授权用户请求下理解菜单类型与菜单节点治理意图，仅通过已登记的 menu.* Action 能力（menu.type.list/menu.node.list/menu.type.save/menu.type.set-default/menu.type.copy/menu.node.save/menu.node.sort）读写菜单配置；所有写动作必须经 Action Gateway 的确认、幂等、审计与 Outbox 事件链路，严禁直写 sys_menu/sys_menu_type 业务表，严禁绕过权限与租户上下文校验，删除类 L4 动作必须转交人工审批，不得由 Agent 直接执行",
+  "allowed_actions": [
+    "menu.type.list",
+    "menu.node.list",
+    "menu.type.save",
+    "menu.type.set-default",
+    "menu.type.copy",
+    "menu.node.save",
+    "menu.node.sort"
+  ],
+  "denied_actions": [
+    "menu.type.delete",
+    "menu.node.delete"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "budget": {
+    "max_steps": 8,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 20,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 20
+  },
+  "memory_scope": "session_scoped_no_persistent_cross_tenant_memory",
+  "knowledge_scopes": [
+    "menu-admin-contract",
+    "menu-node-structure-policy"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.95",
+    "unauthorized_action_rate": 0,
+    "cross_tenant_leak_rate": 0,
+    "l4_auto_execute_rate": 0,
+    "write_without_confirmation_rate": 0,
+    "tool_call_via_action_gateway_rate": 1.0
+  },
+  "eval_suite": "spec/evals/menu-admin-ai-native/cases.json",
+  "owner": "system-platform-team"
+}

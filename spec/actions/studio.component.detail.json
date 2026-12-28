@@ -1,7 +1,7 @@
 {
   "action": "studio.component.detail",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "设计组件详情",
   "business_definition": "查看组件定义详情（校验项目成员权限）",
   "capability_type": "QUERY",

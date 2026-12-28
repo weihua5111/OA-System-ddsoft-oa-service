@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "object_type": "Position",
   "display_name": "查询岗位",
-  "risk": "L1",
+  "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "permissions": [
@@ -30,7 +30,7 @@
   },
   "agent_allowed": true,
   "capability_type": "QUERY",
-  "business_definition": "以当前登录员工身份查询查询岗位，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "只读查询当前租户岗位详情或列表：校验 system:post:query/system:post:list 与 tenant_id 过滤，返回岗位编码/名称/所属部门/状态，不修改状态",
   "audience": [
     "post_admin"
   ],

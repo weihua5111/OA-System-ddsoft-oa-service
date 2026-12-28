@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "menuType": {
+      "type": [
+        "string",
+        "integer",
+        "null"
+      ]
+    },
+    "menuList": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "bizContainerMenus": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "menuList"
+  ],
+  "additionalProperties": true
+}

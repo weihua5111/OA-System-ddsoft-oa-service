@@ -1,0 +1,14 @@
+{
+  "task": "STUDIO-BE-02",
+  "status": "passed",
+  "commit": "eb930bda3793d4a2d384f6582dd48f3a4c5ac577",
+  "verifiedAt": "2026-12-27T16:39:58+08:00",
+  "checks": [
+    {
+      "name": "studio-dual-track",
+      "ok": true,
+      "output": "STUDIO-BE-02 verified: spec_lint PASS; REST write delegation adapter + owner-scoped classic self-confirm present; studio.project.create/update, studio.page.create, studio.version.create schemas extended and controllers delegated; e_studio_dual_track present; evidence summary passed"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

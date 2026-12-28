@@ -4,7 +4,7 @@
   "object_type": "Tenant",
   "display_name": "启停租户",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:tenant:edit"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/platform-tenant-status.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -34,18 +34,23 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行启停租户，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "启用（0）或停用（1）指定租户：写 sys_tenant.status 并追加 ai_outbox_event 的 TenantStatusChanged 事件（含 tenantId/fromStatus/toStatus），驱动会话回收与缓存刷新。默认管理租户 000000 受 checkTenantAllowed 保护不可停用；状态非法或目标不存在即拒绝。",
   "audience": [
     "platform_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:tenant:edit"
+    "subject.isSuperAdmin == true",
+    "permission: system:tenant:edit",
+    "id 或 tenantId 至少一个且目标租户存在",
+    "目标租户非受保护默认租户 000000",
+    "status 只能为 0（正常）或 1（停用）"
   ],
   "effects": [
     "Tenant state mutated by platform.tenant.status",
     "emit TenantStatusChanged"
   ],
-  "dry_run": true
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录"
 }

@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.app.port.AppAdminActionPort;
 import org.flowengine.form.domain.service.AppQuicklyService;
 import org.flowengine.form.domain.service.AppService;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -20,6 +21,10 @@ import java.util.Map;
  * Controller
  * 迁移自 jeespring-formdesign/FormApplicationController.java
  * 前端API: /sys/form/app/*
+ *
+ * <p>双轨同源（APP-ADMIN）：应用目录读写（list/page/get/findByIds/save/del）委托
+ * {@link AppAdminActionPort}（与 Action Gateway 的 app.* Action 共用同一领域端口与确定性应用服务），
+ * 保持原 URL、权限注解、DTO 与返回体兼容。
  */
 @RestController
 @Tag(name = "FormAppController", description = "表单应用管理API")
@@ -30,12 +35,15 @@ public class AppController {
 
     private final AppService appService;
     private final AppQuicklyService appQuicklyService;
+    private final AppAdminActionPort appAdminActionPort;
 
     public AppController(
             @Qualifier("formAppService") AppService appService,
-            @Qualifier("formAppQuicklyService") AppQuicklyService appQuicklyService) {
+            @Qualifier("formAppQuicklyService") AppQuicklyService appQuicklyService,
+            AppAdminActionPort appAdminActionPort) {
         this.appService = appService;
         this.appQuicklyService = appQuicklyService;
+        this.appAdminActionPort = appAdminActionPort;
     }
 
     /**
@@ -50,8 +58,7 @@ public class AppController {
             Integer appShowStatus = params != null && params.get("appShowStatus") != null
                     ? ((Number) params.get("appShowStatus")).intValue() : null;
             String order = "app_group asc, sort_no asc";
-            List<Map<String, Object>> result = appService.findList(appName, appGroup, appShowStatus, order);
-            return R.ok(result);
+            return R.ok(appItems(appAdminActionPort.listApps(appName, appGroup, appShowStatus, order)));
         } catch (Exception e) {
             log.error("查询应用列表失败", e);
             return R.fail("查询失败：" + e.getMessage());
@@ -73,7 +80,7 @@ public class AppController {
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false, defaultValue = "app_group asc, sort_no asc") String order) {
         try {
-            Map<String, Object> result = appService.findPage(appName, appGroup, appShowStatus,
+            Map<String, Object> result = appAdminActionPort.pageApps(appName, appGroup, appShowStatus,
                     appType, appIndustry, pageNo, pageSize, order);
             return R.ok(result);
         } catch (Exception e) {
@@ -89,8 +96,12 @@ public class AppController {
     @Operation(summary = "获取应用详情", description = "根据ID获取应用详细信息")
     public R<Map<String, Object>> get(@Parameter(description = "应用ID") @RequestParam String id) {
         try {
-            Map<String, Object> result = appService.findOne(id);
-            return R.ok(result);
+            Map<String, Object> result = appAdminActionPort.getApp(id);
+            Object item = result == null ? null : result.get("item");
+            @SuppressWarnings("unchecked")
+            Map<String, Object> data = item instanceof Map<?, ?> raw
+                    ? (Map<String, Object>) raw : new java.util.LinkedHashMap<>();
+            return R.ok(data);
         } catch (Exception e) {
             log.error("获取应用详情失败", e);
             return R.fail("获取失败：" + e.getMessage());
@@ -104,16 +115,9 @@ public class AppController {
     @Operation(summary = "保存应用", description = "新增或编辑应用")
     public R<Void> save(@RequestBody Map<String, Object> params) {
         try {
-            // R2-F-08：全局应用目录写操作无已注册权限点，按规范用管理员内联守卫
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权维护应用目录");
-            }
-            String userId = LoginHelper.getUserIdStr();
-            String userName = LoginHelper.getUsername();
-            R<String> result = appService.save(params, userId, userName);
-            if (result.getCode() != 200) {
-                return R.fail(result.getMsg());
-            }
+            // APP-ADMIN：写权限（sys:app:add / sys:app:edit）与租户由领域端口统一 fail-closed 校验，
+            // 与 Action Gateway 的 app.create / app.update 共用同一权限口径。
+            appAdminActionPort.saveApp(params, null, false);
             return R.ok();
         } catch (Exception e) {
             log.error("保存应用失败", e);
@@ -128,10 +132,8 @@ public class AppController {
     @Operation(summary = "删除应用", description = "根据ID删除应用")
     public R<Void> delete(@RequestBody Map<String, Object> params) {
         try {
-            // R2-F-08：全局应用目录删除无已注册权限点，按规范用管理员内联守卫
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权删除应用目录");
-            }
+            // APP-ADMIN：删除权限（sys:app:remove）与租户由领域端口统一 fail-closed 校验，
+            // 与 Action Gateway 的 app.delete 共用同一权限口径。
             // 注意：JSON 反序列化后 ids 为 List 而非 String[]，需做类型兼容转换
             Object idsObj = params.get("ids");
             if (idsObj == null) {
@@ -150,8 +152,9 @@ public class AppController {
             if (ids.length == 0) {
                 return R.fail("请选择要删除的应用");
             }
-            boolean success = appService.delete(ids);
-            if (!success) {
+            Map<String, Object> result = appAdminActionPort.deleteApps(
+                    java.util.Arrays.asList(ids), null, false);
+            if (result == null || !Boolean.TRUE.equals(result.get("deleted"))) {
                 return R.fail("删除失败");
             }
             return R.ok();
@@ -173,8 +176,7 @@ public class AppController {
             if (ids == null || ids.isEmpty()) {
                 return R.ok(java.util.Collections.emptyList());
             }
-            List<Map<String, Object>> result = appService.findByIds(ids);
-            return R.ok(result);
+            return R.ok(appItems(appAdminActionPort.findAppsByIds(ids)));
         } catch (Exception e) {
             log.error("批量查询应用失败", e);
             return R.fail("查询失败：" + e.getMessage());
@@ -251,5 +253,11 @@ public class AppController {
             log.error("获取带角标的应用列表失败", e);
             return R.fail("获取失败：" + e.getMessage());
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> appItems(Map<String, Object> result) {
+        Object value = result == null ? null : result.get("items");
+        return value instanceof List<?> list ? (List<Map<String, Object>>) list : List.of();
     }
 }

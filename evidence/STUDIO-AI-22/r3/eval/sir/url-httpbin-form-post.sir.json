@@ -1,0 +1,730 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "URL",
+    "assetId" : "https://httpbin.org/forms/post",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "HTML",
+    "sha256" : "f80583fbf4c3badcd748fd655883b1d5b2135031e4d809abcca6230eac3d5641"
+  },
+  "page" : {
+    "title" : "https://httpbin.org/forms/post",
+    "archetype" : "form"
+  },
+  "tokens" : {
+    "colors" : [ "#000000", "#ffffff", "#f0f0f0" ],
+    "backgroundColor" : "rgb(255, 255, 255)",
+    "fontFamily" : "Times New Roman",
+    "fontSizes" : [ ],
+    "radius" : 0
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "mode" : "DOM_PLUS_VLM",
+    "domPrimary" : true,
+    "source" : "URL",
+    "url" : {
+      "requestedUrl" : "https://httpbin.org/forms/post",
+      "finalUrl" : "https://httpbin.org/forms/post",
+      "httpStatus" : 200,
+      "contentType" : "text/html; charset=utf-8",
+      "title" : "",
+      "engine" : "chromium-headless+playwright",
+      "durationMs" : 3880,
+      "loadTimedOut" : false,
+      "redirectCount" : 0,
+      "redirectChain" : [ "https://httpbin.org/forms/post" ],
+      "robots" : {
+        "allowed" : true,
+        "status" : 200,
+        "rule" : "no matching disallow",
+        "note" : null
+      },
+      "screenshotMeta" : {
+        "390" : {
+          "width" : 390,
+          "height" : 900,
+          "bytes" : 15052
+        },
+        "768" : {
+          "width" : 768,
+          "height" : 900,
+          "bytes" : 16573
+        },
+        "1440" : {
+          "width" : 1440,
+          "height" : 900,
+          "bytes" : 18718
+        }
+      },
+      "markers" : {
+        "iframesCount" : 0,
+        "shadowDom" : {
+          "openHosts" : 0,
+          "extractedElements" : 0,
+          "hosts" : [ ]
+        },
+        "hiddenTextsCount" : 0,
+        "duplicateTextsCount" : 12,
+        "canvasesCount" : 0,
+        "svgChartsCount" : 0,
+        "chartImagesCount" : 0,
+        "tableCells" : "0",
+        "pseudoTextsCount" : 0,
+        "forms" : "1",
+        "tables" : "0",
+        "charts" : "0",
+        "images" : "0",
+        "icons" : "0",
+        "links" : "0",
+        "buttons" : "1",
+        "inputs" : "12",
+        "loginPasswordFields" : "0"
+      },
+      "unmappedCount" : 0,
+      "metrics" : {
+        "durationMs" : 3880,
+        "requestCount" : 0,
+        "blockedNonGet" : 0,
+        "blockedHosts" : 0,
+        "blockedSchemes" : 0,
+        "downloadsBlocked" : 0,
+        "popupsClosed" : 0,
+        "dialogsDismissed" : 0,
+        "totalBytes" : 1397,
+        "subresourceBytes" : 0,
+        "mainBytes" : 1397,
+        "blockedRequests" : [ ],
+        "blockedFormSubmits" : 0
+      },
+      "warnings" : [ ]
+    },
+    "externalAssetPolicy" : "placeholder-no-hotlink",
+    "markers" : {
+      "iframes" : [ ],
+      "shadowDom" : {
+        "openHosts" : 0,
+        "extractedElements" : 0,
+        "hosts" : [ ]
+      },
+      "hiddenTexts" : [ ],
+      "duplicateTexts" : [ {
+        "text" : "pizza size",
+        "count" : 2
+      }, {
+        "text" : "customer name:",
+        "count" : 2
+      }, {
+        "text" : "telephone:",
+        "count" : 2
+      }, {
+        "text" : "e-mail address:",
+        "count" : 2
+      }, {
+        "text" : "small",
+        "count" : 2
+      }, {
+        "text" : "medium",
+        "count" : 2
+      }, {
+        "text" : "large",
+        "count" : 2
+      }, {
+        "text" : "bacon",
+        "count" : 2
+      }, {
+        "text" : "extra cheese",
+        "count" : 2
+      }, {
+        "text" : "onion",
+        "count" : 2
+      }, {
+        "text" : "mushroom",
+        "count" : 2
+      }, {
+        "text" : "preferred delivery time:",
+        "count" : 2
+      } ],
+      "canvases" : [ ],
+      "svgCharts" : [ ],
+      "chartImages" : [ ],
+      "tableCells" : 0,
+      "pseudoTexts" : [ ],
+      "forms" : 1,
+      "tables" : 0,
+      "charts" : 0,
+      "images" : 0,
+      "icons" : 0,
+      "links" : 0,
+      "buttons" : 1,
+      "inputs" : 12,
+      "loginPasswordFields" : 0
+    },
+    "flaggedElements" : [ {
+      "id" : "dom-1",
+      "flags" : [ "form-container" ]
+    }, {
+      "id" : "dom-2",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-4",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-6",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-9",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-11",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-13",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-16",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-18",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-20",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-22",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-24",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-26",
+      "flags" : [ "label" ]
+    }, {
+      "id" : "dom-28",
+      "flags" : [ "button" ]
+    } ],
+    "layoutTreeSize" : 1,
+    "accessibilityNodeCount" : 85,
+    "resourceSummary" : [ {
+      "url" : "https://httpbin.org/favicon.ico",
+      "type" : "other",
+      "transferSize" : 0
+    } ],
+    "interactiveElements" : 13,
+    "interactiveMapped" : 13,
+    "truncatedElements" : 0,
+    "textSource" : "dom",
+    "vlm" : {
+      "used" : true,
+      "degraded" : false,
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "calls" : 1,
+      "promptTokens" : 1117,
+      "completionTokens" : 130,
+      "chartsAdded" : 0,
+      "note" : "httpbin 表单页，含文本框、单选/复选组、时间选择、文本域与提交按钮，无图表或数据可视化。",
+      "errorCode" : null,
+      "unmappedRemoved" : 0,
+      "archetypeUpdated" : false,
+      "semantics" : {
+        "icons" : [ "时间输入框右侧的小钟表图标，表示时间选择器" ],
+        "sections" : [ "客户信息输入区：姓名、电话、邮箱", "Pizza Size 单选组：Small/Medium/Large", "Pizza Toppings 复选组：Bacon/Extra Cheese/Onion/Mushroom", "配送时间与配送说明输入区", "提交订单按钮" ]
+      },
+      "candidateCount" : 0
+    }
+  },
+  "sections" : [ {
+    "id" : "sec-1-form",
+    "role" : "form",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 8.0, 16.0, 1424.0, 621.0 ],
+    "children" : [ {
+      "id" : "dom-1",
+      "catalogType" : "form",
+      "text" : "Pizza Size",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 16.0, 1424.0, 621.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-2",
+      "catalogType" : "text",
+      "text" : "Customer name:",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 16.0, 307.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-3",
+      "catalogType" : "input",
+      "text" : "Customer name:",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 138.0, 18.0, 177.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-4",
+      "catalogType" : "text",
+      "text" : "Telephone:",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 55.0, 265.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-5",
+      "catalogType" : "input",
+      "text" : "Telephone:",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 96.0, 57.0, 177.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-6",
+      "catalogType" : "text",
+      "text" : "E-mail address:",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 94.0, 297.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-7",
+      "catalogType" : "input",
+      "text" : "E-mail address:",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 128.0, 96.0, 177.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-8",
+      "catalogType" : "text",
+      "text" : "Pizza Size",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 133.0, 78.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-9",
+      "catalogType" : "text",
+      "text" : "Small",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 176.0, 67.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-10",
+      "catalogType" : "radio",
+      "text" : "Small",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 29.0, 180.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-11",
+      "catalogType" : "text",
+      "text" : "Medium",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 213.0, 90.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-12",
+      "catalogType" : "radio",
+      "text" : "Medium",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 29.0, 217.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-13",
+      "catalogType" : "text",
+      "text" : "Large",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 250.0, 68.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 21.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-14",
+      "catalogType" : "radio",
+      "text" : "Large",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 29.0, 254.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-15",
+      "catalogType" : "text",
+      "text" : "Pizza Toppings",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 299.0, 117.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 2.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-16",
+      "catalogType" : "text",
+      "text" : "Bacon",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 341.0, 72.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 20.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-17",
+      "catalogType" : "checkbox",
+      "text" : "Bacon",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 28.0, 345.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-18",
+      "catalogType" : "text",
+      "text" : "Extra Cheese",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 378.0, 122.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 20.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-19",
+      "catalogType" : "checkbox",
+      "text" : "Extra Cheese",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 28.0, 382.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-20",
+      "catalogType" : "text",
+      "text" : "Onion",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 415.0, 72.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 20.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-21",
+      "catalogType" : "checkbox",
+      "text" : "Onion",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 28.0, 419.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-22",
+      "catalogType" : "text",
+      "text" : "Mushroom",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 452.0, 109.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400,
+        "textInsetLeft" : 20.0
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-23",
+      "catalogType" : "checkbox",
+      "text" : "Mushroom",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 28.0, 456.0, 13.0, 13.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-24",
+      "catalogType" : "text",
+      "text" : "Preferred delivery time:",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 517.0, 258.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-25",
+      "catalogType" : "input",
+      "text" : "Preferred delivery time:",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 192.0, 518.0, 74.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-27",
+      "catalogType" : "textarea",
+      "text" : "Delivery instructions:",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 173.0, 558.0, 168.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(255, 255, 255)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-26",
+      "catalogType" : "text",
+      "text" : "Delivery instructions:",
+      "props" : {
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 577.0, 333.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-28",
+      "catalogType" : "button",
+      "text" : "Submit order",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent",
+        "domCapture" : true
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 8.0, 616.0, 92.0, 21.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(240, 240, 240)",
+        "fontSize" : 13.33,
+        "fontWeight" : 400,
+        "textAlign" : "center"
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  } ]
+}

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "source": "ddsoft-oa-web/docs/ai-native/evidence/D2-06-07/e2e-im-agent.json",
+  "task": "D2-06-07",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "measurement": "真实浏览器 E2E（/wecom + 真实 dashscope 模型），由 verify_im_07 读取并登记"
+}

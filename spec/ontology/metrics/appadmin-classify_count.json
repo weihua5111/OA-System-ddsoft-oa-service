@@ -1,0 +1,42 @@
+{
+  "metric": "appadmin.classify_count",
+  "version": "1.0.0",
+  "display_name": "应用分类数",
+  "business_definition": "当前租户应用管理独立分类表 sys_app_admin_classify 中未逻辑删除（del_flag='0'）的分类数",
+  "formula": "count(sys_app_admin_classify where del_flag = '0' and tenant_id = :tenantId)",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "parentId",
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "AppClassify"
+    ],
+    "service": "app.classify.list"
+  },
+  "exclusions": [
+    "del_flag='1' 的逻辑删除分类",
+    "其它租户分类"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "app-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "classifies": [
+          { "id": 1, "tenantId": 100, "delFlag": "0" },
+          { "id": 2, "tenantId": 100, "delFlag": "1" },
+          { "id": 3, "tenantId": 200, "delFlag": "0" }
+        ],
+        "tenantId": 100
+      },
+      "expect": {
+        "count": 1
+      }
+    }
+  ]
+}

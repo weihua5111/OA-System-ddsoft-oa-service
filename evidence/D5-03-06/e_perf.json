@@ -5,7 +5,7 @@
   "args": {
     "limit": 3
   },
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "timestamp": "2026-12-26T20:40:54+08:00",
   "concurrency": 2,
   "iterations": 20,

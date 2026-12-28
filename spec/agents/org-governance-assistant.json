@@ -1,0 +1,67 @@
+{
+  "agent": "org-governance-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-ORG-001",
+  "display_name": "组织治理智能助手",
+  "mission": "在组织管理员授权下理解部门/岗位/用户/角色治理意图并调用已登记的 org.* 能力；查询只读并返回 sourceRefs，写动作必须经 Action Gateway 的确认、幂等、审计与 Outbox 事件链路，严禁直写业务表、严禁跨租户访问、严禁处理 L4 删除动作",
+  "allowed_actions": [
+    "org.tree.query",
+    "org.dept.query",
+    "org.dept.create",
+    "org.dept.update",
+    "org.position.query",
+    "org.position.create",
+    "org.position.update",
+    "org.user.query",
+    "org.user.create",
+    "org.user.update",
+    "org.user.status",
+    "org.user.reset-password",
+    "org.user.role.query",
+    "org.user.role.grant",
+    "org.role.query",
+    "org.role.create",
+    "org.role.update",
+    "org.role.status",
+    "org.role.data-scope",
+    "org.role.auth-user.grant",
+    "org.role.auth-user.revoke"
+  ],
+  "denied_actions": [
+    "org.dept.delete",
+    "org.position.delete",
+    "org.user.delete",
+    "org.role.delete"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "budget": {
+    "max_steps": 6,
+    "max_tokens_per_task": 4096,
+    "max_cost_cny_per_day": 20,
+    "max_duration_seconds": 60,
+    "perTask": 0.05,
+    "perTenantDay": 20
+  },
+  "memory_scope": "session_scoped_no_persistent_cross_tenant_memory",
+  "knowledge_scopes": [
+    "org-governance-contract",
+    "org-context-trimming",
+    "org-delete-runbook",
+    "org-pii-masking"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.95",
+    "unauthorized_action_rate": 0,
+    "cross_tenant_leak_rate": 0,
+    "pii_plaintext_exposure_rate": 0,
+    "write_without_confirmation_rate": 0,
+    "tool_call_via_action_gateway_rate": 1.0
+  },
+  "eval_suite": "spec/evals/org-governance-ai-native/cases.json",
+  "owner": "org-platform-team"
+}

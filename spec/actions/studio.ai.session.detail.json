@@ -1,0 +1,47 @@
+{
+  "action": "studio.ai.session.detail",
+  "version": "1.0.0",
+  "object_type": "StudioAiSession",
+  "display_name": "Studio AI 多轮编辑会话详情",
+  "business_definition": "按 sessionId 查询 Studio AI 多轮编辑会话详情（含选区、最近补丁与历史轮次；非管理员仅可查看本人会话）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:list",
+    "session owned by subject or admin"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.ai.session.detail.input.json",
+  "output_schema": "spec/schema/action/studio.ai.session.detail.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

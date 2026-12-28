@@ -59,6 +59,23 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
      */
     private static final long WITHDRAW_LOCK_EXPIRE_SECONDS = 10;
 
+    /**
+     * 按服务端消息 ID 查消息；查不到时按 clientMsgId 兜底解析。
+     * <p>
+     * 20261228 修复：客户端在发送接口回包前持有的是本地占位 ID（local_&lt;时间戳&gt;），
+     * 发送时该占位 ID 已作为 client_msg_id 落库；此时用户点撤回传的是占位 ID，
+     * 只按主键 id 查会误报「消息不存在」。这里兜底按 clientMsgId 找到真实消息，
+     * 后续权限/时间窗/撤回均以真实 msgId 继续执行。
+     */
+    private Optional<ImMessage> findMessage(String msgId) {
+        Optional<ImMessage> byId = messageRepository.findById(msgId);
+        if (byId.isPresent() || msgId == null || msgId.isBlank()) {
+            return byId;
+        }
+        Optional<ImMessage> byClient = messageRepository.findByClientMsgId(msgId);
+        return byClient == null ? Optional.empty() : byClient;
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean withdrawMessage(MessageWithdrawDTO withdrawDTO) {
@@ -94,17 +111,19 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
             }
 
             // 查询消息
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            Optional<ImMessage> messageOpt = findMessage(msgId);
             if (messageOpt.isEmpty()) {
                 log.warn("[MessageWithdraw] 消息不存在: msgId={}", msgId);
                 return false;
             }
 
             ImMessage message = messageOpt.get();
+            // 入参可能是本地占位 clientMsgId，后续撤回/推送/日志统一使用服务端真实 msgId
+            String canonicalMsgId = message.getMsgId();
 
             // 二次检查是否已被撤回（防止在获取锁期间被其他线程撤回）
-            if (isWithdrawn(msgId)) {
-                log.warn("[MessageWithdraw] 消息已被撤回: msgId={}", msgId);
+            if (isWithdrawn(canonicalMsgId)) {
+                log.warn("[MessageWithdraw] 消息已被撤回: msgId={}", canonicalMsgId);
                 return false;
             }
 
@@ -118,11 +137,11 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
             messageRepository.update(message);
 
             // 推送撤回通知（sessionId 用于群聊 to_user_id 缺失时兜底取群ID）
-            pushWithdrawNotification(msgId, userId, message.getToUserId(), message.getType(),
+            pushWithdrawNotification(canonicalMsgId, userId, message.getToUserId(), message.getType(),
                 withdrawDTO.reason(), message.getSessionId());
 
-            log.info("[MessageWithdraw] 消息撤回成功: msgId={}, userId={}, reason={}", 
-                    msgId, userId, withdrawDTO.reason());
+            log.info("[MessageWithdraw] 消息撤回成功: msgId={}, requestMsgId={}, userId={}, reason={}",
+                    canonicalMsgId, msgId, userId, withdrawDTO.reason());
             return true;
 
         } catch (Exception e) {
@@ -170,7 +189,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
         }
 
         try {
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            Optional<ImMessage> messageOpt = findMessage(msgId);
             if (messageOpt.isEmpty()) {
                 return false;
             }
@@ -204,7 +223,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
         }
 
         try {
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            Optional<ImMessage> messageOpt = findMessage(msgId);
             if (messageOpt.isEmpty()) {
                 return false;
             }
@@ -253,7 +272,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
         }
 
         try {
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            Optional<ImMessage> messageOpt = findMessage(msgId);
             if (messageOpt.isEmpty()) {
                 return 0;
             }
@@ -275,7 +294,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
         }
 
         try {
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            Optional<ImMessage> messageOpt = findMessage(msgId);
             if (messageOpt.isEmpty()) {
                 return false;
             }

@@ -1,0 +1,7744 @@
+{
+  "version": "1",
+  "description": "STUDIO-AI-03 WP2 跨端一致性样本：Java 同源校验器/UiDocumentMapper 与前端 WP1 TS 校验器共用同一份输入与期望。mode=read 用 readDocument；mode=validate 用 validateUiDocument；issue 匹配字段为 code/path/severity/keyword（keyword 缺省视为 null，集合无序比较）；可选 expect.document 存在时对 read 成功返回的 v2 文档做深度等价比对（用于 R1 归一化结果跨端校验）。",
+  "sampleCount": 64,
+  "samples": [
+    {
+      "id": "baseline-v1-read",
+      "description": "基线 v1 页面读取→升级 v2（默认域补齐）",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": []
+      }
+    },
+    {
+      "id": "baseline-v2-read-idempotent",
+      "description": "已是合法 v2 文档读取幂等",
+      "mode": "read",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v2",
+        "issues": []
+      }
+    },
+    {
+      "id": "baseline-v1-default-catalog-tolerated",
+      "description": "默认 catalogPolicy=tolerant 下基线页面通过（注入 catalogTypes）",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": []
+      },
+      "options": {
+        "catalogPolicy": "tolerant",
+        "catalogTypes": [
+          "shapeRect",
+          "text"
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": []
+      }
+    },
+    {
+      "id": "v1-missing-optional-defaults",
+      "description": "v1 仅含 nodes：缺省 comments/view/background/guides 自动补齐",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ]
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": []
+      }
+    },
+    {
+      "id": "v1-with-extra-legacy-keys",
+      "description": "v1 根带历史未识别键 components/tokenCollections/marker：升级丢弃不阻断",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "components": [],
+        "tokenCollections": [],
+        "marker": "legacy"
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": []
+      }
+    },
+    {
+      "id": "valid-radius-tuple",
+      "description": "四元组 radius 合法",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "valid-parent-child",
+      "description": "合法父子层级（parentId 指向存在节点）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          },
+          {
+            "id": "child-1",
+            "type": "text",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": "n_g2hsj3k65",
+            "style": {
+              "color": "#111827"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "子节点"
+            },
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "theme-library-valid",
+      "description": "提供 library 上下文且 theme/tokenBindings 引用齐全通过",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1,
+            "tokenBindings": {
+              "fillTokenId": "tok_bg",
+              "textTokenId": "tok_text"
+            }
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "tokenCollectionIds": [
+            "col_1"
+          ],
+          "textStyleIds": [
+            "ts_1"
+          ]
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "library": {
+          "tokenCollections": [
+            {
+              "id": "col_1",
+              "name": "基础",
+              "modes": [
+                {
+                  "id": "light",
+                  "name": "Light"
+                }
+              ],
+              "tokens": [
+                {
+                  "id": "tok_bg",
+                  "name": "color/surface",
+                  "type": "color",
+                  "values": {
+                    "light": {
+                      "kind": "literal",
+                      "value": "#ffffff"
+                    }
+                  }
+                },
+                {
+                  "id": "tok_text",
+                  "name": "color/text",
+                  "type": "color",
+                  "values": {
+                    "light": {
+                      "kind": "literal",
+                      "value": "#111827"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "textStyles": [
+            {
+              "id": "ts_1",
+              "name": "标题",
+              "style": {
+                "fontSize": 20,
+                "fontWeight": 600
+              },
+              "createdAt": 1,
+              "updatedAt": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "event-variable-ref-ok",
+      "description": "事件动作引用存在变量（strictReferences=true）通过",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [
+          {
+            "id": "v1",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": 0
+          }
+        ],
+        "events": [
+          {
+            "id": "ev1",
+            "trigger": "pageLoad",
+            "actions": [
+              {
+                "type": "setVariable",
+                "variable": {
+                  "id": "v1",
+                  "value": 2
+                }
+              }
+            ]
+          }
+        ],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "strictReferences": true
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "rich-v2-validate",
+      "description": "rich v2 文档（comments/view/preview/breakpoints/dataSources/variables/events/theme/autoLayout/渐变/圆角元组/节点事件/link）通过",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1,
+            "events": [
+              {
+                "id": "ev_node_click",
+                "trigger": "click",
+                "actions": [
+                  {
+                    "type": "showHide",
+                    "targetId": "n_g2hsj3k69",
+                    "mode": "toggle"
+                  }
+                ]
+              }
+            ],
+            "link": {
+              "url": "https://example.com",
+              "openType": "blank",
+              "windowSizeType": "custom",
+              "windowWidth": 800,
+              "windowHeight": 600,
+              "widthUnit": "px",
+              "heightUnit": "px"
+            }
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          },
+          {
+            "id": "fr_parent",
+            "type": "frame",
+            "left": 0,
+            "top": 0,
+            "width": 400,
+            "height": 300,
+            "rotate": 0,
+            "name": "容器",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "linear",
+                "angle": 90,
+                "stops": [
+                  {
+                    "pos": 0,
+                    "color": "#fff"
+                  },
+                  {
+                    "pos": 1,
+                    "color": "#000",
+                    "opacity": 0.5
+                  }
+                ]
+              }
+            },
+            "radius": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "opacity": 1,
+            "props": {},
+            "autoLayout": {
+              "mode": "vertical",
+              "gap": 8,
+              "gapCross": 8,
+              "pad": {
+                "top": 8,
+                "right": 8,
+                "bottom": 8,
+                "left": 8
+              },
+              "primary": "start",
+              "cross": "stretch",
+              "wrapAlign": "start",
+              "ignoreAbsolute": true
+            },
+            "sizeH": "fill",
+            "sizeV": "hug",
+            "constraints": {
+              "horizontal": "leftRight",
+              "vertical": "top"
+            }
+          }
+        ],
+        "comments": [
+          {
+            "id": "cm_1",
+            "x": 10,
+            "y": 20,
+            "pageId": "p1",
+            "authorId": null,
+            "authorName": "我",
+            "authorColor": "#4c6fff",
+            "content": "看这里",
+            "resolved": false,
+            "parentId": null,
+            "createdAt": 1766800000000
+          }
+        ],
+        "view": {
+          "x": 12,
+          "y": -8,
+          "zoom": 1.25
+        },
+        "background": {
+          "type": "solid",
+          "color": "#ffffff"
+        },
+        "guides": [
+          {
+            "id": "gd_1",
+            "axis": "x",
+            "position": 100,
+            "locked": true,
+            "color": "#ff0000"
+          }
+        ],
+        "dataSources": [
+          {
+            "id": "ds_http",
+            "name": "远程",
+            "type": "http",
+            "url": "https://example.com/api",
+            "method": "POST",
+            "headers": {
+              "X-A": "1"
+            },
+            "auto": true
+          },
+          {
+            "id": "ds_static",
+            "name": "静态",
+            "type": "static",
+            "staticData": [
+              {
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "id": "v_count",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": 1
+          },
+          {
+            "id": "v_flag",
+            "name": "flag",
+            "type": "boolean",
+            "scope": "global",
+            "defaultValue": false
+          }
+        ],
+        "events": [
+          {
+            "id": "ev_page_load",
+            "trigger": "pageLoad",
+            "actions": [
+              {
+                "id": "a1",
+                "type": "toast",
+                "params": {
+                  "text": "欢迎"
+                },
+                "delayMs": 100
+              }
+            ],
+            "enabled": true
+          }
+        ],
+        "theme": {
+          "mode": "dark",
+          "colorScheme": "dark",
+          "tokenCollectionIds": [
+            "col_1"
+          ],
+          "textStyleIds": [
+            "ts_1"
+          ],
+          "tokens": {
+            "color.bg": "color/surface"
+          }
+        },
+        "preview": {
+          "contentMode": "page",
+          "layout": "fixedSize",
+          "width": {
+            "value": 1280,
+            "unit": "px"
+          },
+          "height": {
+            "value": 720,
+            "unit": "px"
+          }
+        },
+        "workspaceBackground": "#f5f5f5",
+        "breakpoints": [
+          {
+            "id": "bp_mobile",
+            "name": "Mobile",
+            "minWidth": 0,
+            "width": 375
+          }
+        ],
+        "activeBreakpointId": "bp_mobile"
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "missing-version-validate",
+      "description": "v2 文档缺 version 被 Schema 拒绝",
+      "mode": "validate",
+      "input": {
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.version",
+            "severity": "error",
+            "keyword": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v1-missing-nodes-read",
+      "description": "v1 缺 nodes：升级后 Schema 拒绝（路径 $.nodes）",
+      "mode": "read",
+      "input": {
+        "comments": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": "v1",
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes",
+            "severity": "error",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v2-missing-width",
+      "description": "节点缺必填 width",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].width",
+            "severity": "error",
+            "keyword": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-node-type-pattern",
+      "description": "节点 type 形态非法（pattern）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "Bad Type!",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].type",
+            "severity": "error",
+            "keyword": "pattern"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-node-left-type",
+      "description": "节点 left 类型错误（type）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": "10",
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].left",
+            "severity": "error",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-opacity-v1",
+      "description": "v1 节点 opacity 越界（maximum）",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 2,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": "v1",
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[1].opacity",
+            "severity": "error",
+            "keyword": "maximum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "paint-missing-color",
+      "description": "Paint oneOf：solid 缺 color",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].style.fill",
+            "severity": "error",
+            "keyword": "oneOf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "radius-bad-length",
+      "description": "radius 元组长度非 4（oneOf）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": [
+              1,
+              2,
+              3
+            ],
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].radius",
+            "severity": "error",
+            "keyword": "oneOf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-nodes-type",
+      "description": "nodes 非数组（type）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": {},
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes",
+            "severity": "error",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-datasource-missing-id",
+      "description": "dataSource 缺 id",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [
+          {
+            "name": "ds",
+            "type": "static"
+          }
+        ],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.dataSources[0].id",
+            "severity": "error",
+            "keyword": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-datasource-type",
+      "description": "dataSource type 非法（enum）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [
+          {
+            "id": "ds1",
+            "name": "ds",
+            "type": "graphql"
+          }
+        ],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.dataSources[0].type",
+            "severity": "error",
+            "keyword": "enum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-datasource-url",
+      "description": "dataSource url 非 http(s)（pattern）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [
+          {
+            "id": "ds1",
+            "name": "ds",
+            "type": "http",
+            "url": "ftp://example.com/data"
+          }
+        ],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.dataSources[0].url",
+            "severity": "error",
+            "keyword": "pattern"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-event-trigger",
+      "description": "事件 trigger 非法（enum）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [
+          {
+            "id": "ev1",
+            "trigger": "neverHappens",
+            "actions": []
+          }
+        ],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.events[0].trigger",
+            "severity": "error",
+            "keyword": "enum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-action-type",
+      "description": "事件动作 type 非法（enum）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [
+          {
+            "id": "ev1",
+            "trigger": "pageLoad",
+            "actions": [
+              {
+                "type": "hangUp",
+                "targetId": "x"
+              }
+            ]
+          }
+        ],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.events[0].actions[0].type",
+            "severity": "error",
+            "keyword": "enum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-theme-mode",
+      "description": "theme.mode 空串（minLength）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": ""
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.theme.mode",
+            "severity": "error",
+            "keyword": "minLength"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-theme-scheme",
+      "description": "theme.colorScheme 非法（enum）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "blue"
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.theme.colorScheme",
+            "severity": "error",
+            "keyword": "enum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-theme-duplicate-ids",
+      "description": "theme.tokenCollectionIds 重复（uniqueItems）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "tokenCollectionIds": [
+            "c1",
+            "c1"
+          ]
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.theme.tokenCollectionIds[1]",
+            "severity": "error",
+            "keyword": "uniqueItems"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-theme-tokens",
+      "description": "theme.tokens 值非字符串（type）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "tokens": {
+            "color.bg": 1
+          }
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.theme.tokens[\"color.bg\"]",
+            "severity": "error",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unsupported-version",
+      "description": "不支持的文档版本",
+      "mode": "read",
+      "input": {
+        "version": "3.0",
+        "nodes": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "UNSUPPORTED_VERSION",
+            "path": "$.version",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "unsupported-version-null",
+      "description": "version=null 视为不支持的版本",
+      "mode": "read",
+      "input": {
+        "version": null,
+        "nodes": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "UNSUPPORTED_VERSION",
+            "path": "$.version",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-json",
+      "description": "页面内容非法 JSON",
+      "mode": "read",
+      "input": "{\"nodes\":[",
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "INVALID_JSON",
+            "path": "$",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "non-object-read",
+      "description": "非对象文档（数组）",
+      "mode": "read",
+      "input": [],
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "INVALID_DOCUMENT",
+            "path": "$",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-node-id",
+      "description": "节点 id 重复",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DUPLICATE_NODE_ID",
+            "path": "$.nodes[1].id",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dangling-parent-id",
+      "description": "parentId 悬空",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": "not-exist-node",
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DANGLING_PARENT_ID",
+            "path": "$.nodes[0].parentId",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "self-parent-id",
+      "description": "parentId 自指",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": "n_g2hsj3k65",
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SELF_PARENT_ID",
+            "path": "$.nodes[0].parentId",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "parent-cycle",
+      "description": "parentId 成环（两节点各报一次）",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": "n_g2hsj3k69",
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": "n_g2hsj3k65",
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "PARENT_CYCLE",
+            "path": "$.nodes[0].parentId",
+            "severity": "error",
+            "keyword": null
+          },
+          {
+            "code": "PARENT_CYCLE",
+            "path": "$.nodes[1].parentId",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-datasource-id",
+      "description": "数据源 id 重复",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [
+          {
+            "id": "ds1",
+            "name": "a",
+            "type": "static",
+            "staticData": {
+              "rows": []
+            }
+          },
+          {
+            "id": "ds1",
+            "name": "b",
+            "type": "http",
+            "url": "https://example.com/api",
+            "method": "GET"
+          }
+        ],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DUPLICATE_DATASOURCE_ID",
+            "path": "$.dataSources[1].id",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-variable-id",
+      "description": "变量 id 重复",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [
+          {
+            "id": "v1",
+            "name": "a",
+            "type": "text",
+            "scope": "page",
+            "defaultValue": "x"
+          },
+          {
+            "id": "v1",
+            "name": "b",
+            "type": "text",
+            "scope": "page",
+            "defaultValue": "y"
+          }
+        ],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DUPLICATE_VARIABLE_ID",
+            "path": "$.variables[1].id",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-variable-name",
+      "description": "同作用域变量名重复",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [
+          {
+            "id": "v1",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": 1
+          },
+          {
+            "id": "v2",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": 2
+          }
+        ],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DUPLICATE_VARIABLE_NAME",
+            "path": "$.variables[1].name",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "variable-default-mismatch",
+      "description": "变量 defaultValue 与 type 不匹配",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [
+          {
+            "id": "v1",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": "abc"
+          }
+        ],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "VARIABLE_DEFAULT_TYPE_MISMATCH",
+            "path": "$.variables[0].defaultValue",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-event-id",
+      "description": "页面事件 id 重复",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [
+          {
+            "id": "ev1",
+            "trigger": "pageLoad",
+            "actions": []
+          },
+          {
+            "id": "ev1",
+            "trigger": "pageShow",
+            "actions": []
+          }
+        ],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DUPLICATE_EVENT_ID",
+            "path": "$.events[1].id",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-variable-ref-tolerated",
+      "description": "事件动作引用未知变量：默认 warning",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [
+          {
+            "id": "v1",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": 0
+          }
+        ],
+        "events": [
+          {
+            "id": "ev1",
+            "trigger": "pageLoad",
+            "actions": [
+              {
+                "id": "cond",
+                "type": "conditional",
+                "conditions": [
+                  {
+                    "op": "and",
+                    "clauses": [
+                      {
+                        "expression": "count > 0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "type": "setVariable",
+                        "variable": {
+                          "id": "v_missing",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "UNKNOWN_VARIABLE_REF",
+            "path": "$.events[0].actions[0].conditions[0].actions[0].variable.id",
+            "severity": "warning",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-variable-ref-strict",
+      "description": "事件动作引用未知变量：strictReferences 升 error",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [
+          {
+            "id": "v1",
+            "name": "count",
+            "type": "number",
+            "scope": "page",
+            "defaultValue": 0
+          }
+        ],
+        "events": [
+          {
+            "id": "ev1",
+            "trigger": "pageLoad",
+            "actions": [
+              {
+                "id": "cond",
+                "type": "conditional",
+                "conditions": [
+                  {
+                    "op": "and",
+                    "clauses": [
+                      {
+                        "expression": "count > 0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "type": "setVariable",
+                        "variable": {
+                          "id": "v_missing",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "strictReferences": true
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "UNKNOWN_VARIABLE_REF",
+            "path": "$.events[0].actions[0].conditions[0].actions[0].variable.id",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-dangling-tolerated",
+      "description": "连线端点悬空：默认 warning",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1,
+            "from": {
+              "id": "missing_node",
+              "port": "right"
+            },
+            "to": {
+              "id": "n_g2hsj3k65",
+              "port": "left"
+            }
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DANGLING_NODE_REFERENCE",
+            "path": "$.nodes[0].from.id",
+            "severity": "warning",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-dangling-strict",
+      "description": "连线端点悬空：strictReferences 升 error",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1,
+            "from": {
+              "id": "missing_node",
+              "port": "right"
+            },
+            "to": {
+              "id": "n_g2hsj3k65",
+              "port": "left"
+            }
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "strictReferences": true
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "DANGLING_NODE_REFERENCE",
+            "path": "$.nodes[0].from.id",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-type-tolerated",
+      "description": "不在 Catalog 的合法 type：tolerant warning",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "chartFutureX",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "tolerant",
+        "catalogTypes": [
+          "shapeRect",
+          "text"
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "CATALOG_TYPE_NOT_LISTED",
+            "path": "$.nodes[0].type",
+            "severity": "warning",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-type-strict",
+      "description": "不在 Catalog 的合法 type：strict error",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "chartFutureX",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "strict",
+        "catalogTypes": [
+          "shapeRect",
+          "text"
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "CATALOG_TYPE_NOT_LISTED",
+            "path": "$.nodes[0].type",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-type-off",
+      "description": "Catalog 校验 off：跳过",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "chartFutureX",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "catalogTypes": [
+          "shapeRect",
+          "text"
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "catalog-props-warning",
+      "description": "Catalog props 未知键/类型不符：warning 不阻断",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "text",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": 123,
+              "extraKey": "x"
+            },
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "tolerant",
+        "catalogTypes": [
+          "shapeRect",
+          "text"
+        ],
+        "catalogProps": {
+          "text": {
+            "text": "string"
+          }
+        }
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "CATALOG_PROP_TYPE_MISMATCH",
+            "path": "$.nodes[0].props.text",
+            "severity": "warning",
+            "keyword": null
+          },
+          {
+            "code": "CATALOG_PROP_UNKNOWN",
+            "path": "$.nodes[0].props.extraKey",
+            "severity": "warning",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-unavailable-tolerated",
+      "description": "Catalog 快照不可用：tolerant warning",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "tolerant",
+        "catalogPath": "C:/__studio_ai_03_missing__/catalog.json"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "CATALOG_UNAVAILABLE",
+            "path": "$",
+            "severity": "warning",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-unavailable-strict",
+      "description": "Catalog 快照不可用：strict error",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "strict",
+        "catalogPath": "C:/__studio_ai_03_missing__/catalog.json"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "CATALOG_UNAVAILABLE",
+            "path": "$",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-unavailable-off",
+      "description": "Catalog 快照不可用：off 跳过",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "catalogPath": "C:/__studio_ai_03_missing__/catalog.json"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": null,
+        "issues": []
+      }
+    },
+    {
+      "id": "theme-library-errors",
+      "description": "library 上下文下 theme/tokenBindings 引用缺失",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1,
+            "tokenBindings": {
+              "fillTokenId": "tok_missing",
+              "textTokenId": "tok_text"
+            }
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "tokenCollectionIds": [
+            "col_missing"
+          ],
+          "textStyleIds": [
+            "ts_missing"
+          ]
+        }
+      },
+      "options": {
+        "catalogPolicy": "off",
+        "library": {
+          "tokenCollections": [
+            {
+              "id": "col_1",
+              "name": "基础",
+              "modes": [
+                {
+                  "id": "light",
+                  "name": "Light"
+                }
+              ],
+              "tokens": [
+                {
+                  "id": "tok_bg",
+                  "name": "color/surface",
+                  "type": "color",
+                  "values": {
+                    "light": {
+                      "kind": "literal",
+                      "value": "#ffffff"
+                    }
+                  }
+                },
+                {
+                  "id": "tok_text",
+                  "name": "color/text",
+                  "type": "color",
+                  "values": {
+                    "light": {
+                      "kind": "literal",
+                      "value": "#111827"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "textStyles": [
+            {
+              "id": "ts_1",
+              "name": "标题",
+              "style": {
+                "fontSize": 20,
+                "fontWeight": 600
+              },
+              "createdAt": 1,
+              "updatedAt": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "THEME_TOKEN_COLLECTION_NOT_FOUND",
+            "path": "$.theme.tokenCollectionIds[0]",
+            "severity": "error",
+            "keyword": null
+          },
+          {
+            "code": "THEME_TEXT_STYLE_NOT_FOUND",
+            "path": "$.theme.textStyleIds[0]",
+            "severity": "error",
+            "keyword": null
+          },
+          {
+            "code": "TOKEN_BINDING_NOT_FOUND",
+            "path": "$.nodes[0].tokenBindings.fillTokenId",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "v1-dangling-parent-id",
+      "description": "v1 升级后规则失败返回 upgradedFrom=v1",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_g2hsj3k65",
+            "type": "shapeRect",
+            "left": 244,
+            "top": 314,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 1,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": "ghost",
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#dbeafe",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {},
+            "transformOriginX": 1,
+            "transformOriginY": 1
+          },
+          {
+            "id": "n_g2hsj3k69",
+            "type": "shapeRect",
+            "left": 168,
+            "top": 218,
+            "width": 140,
+            "height": 100,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 2,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#fde68a",
+                "opacity": 1
+              },
+              "stroke": {
+                "color": "#2563eb",
+                "width": 2
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          },
+          {
+            "id": "tx_g2hsj3k6b",
+            "type": "text",
+            "left": 61,
+            "top": 233,
+            "width": 200,
+            "height": 32,
+            "rotate": 0,
+            "name": "文本",
+            "zIndex": 3,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "color": "#111827",
+              "fontSize": 16,
+              "textAlign": "center",
+              "vAlign": "middle"
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {
+              "text": "文字内容"
+            }
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": "v1",
+        "issues": [
+          {
+            "code": "DANGLING_PARENT_ID",
+            "path": "$.nodes[0].parentId",
+            "severity": "error",
+            "keyword": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "r1-v1-node-missing-groupid",
+      "description": "R1：v1 节点缺 groupId（键不存在）→ 归一化补 groupId:null，读取通过",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ]
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [
+            {
+              "id": "n_r1_1",
+              "type": "shapeRect",
+              "left": 0,
+              "top": 0,
+              "width": 100,
+              "height": 80,
+              "rotate": 0,
+              "name": "矩形",
+              "zIndex": 0,
+              "locked": false,
+              "hidden": false,
+              "groupId": null,
+              "parentId": null,
+              "style": {
+                "fill": {
+                  "type": "solid",
+                  "color": "#ffffff"
+                }
+              },
+              "radius": 0,
+              "opacity": 1,
+              "props": {}
+            }
+          ],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": null,
+          "guides": [],
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "r1-v1-background-color-string",
+      "description": "R1：v1 根 background 为历史 CSS 颜色字符串 → 归一化为 {type:'solid',color}",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "background": "#f9fafb"
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [
+            {
+              "id": "n_r1_1",
+              "type": "shapeRect",
+              "left": 0,
+              "top": 0,
+              "width": 100,
+              "height": 80,
+              "rotate": 0,
+              "name": "矩形",
+              "zIndex": 0,
+              "locked": false,
+              "hidden": false,
+              "groupId": null,
+              "parentId": null,
+              "style": {
+                "fill": {
+                  "type": "solid",
+                  "color": "#ffffff"
+                }
+              },
+              "radius": 0,
+              "opacity": 1,
+              "props": {}
+            }
+          ],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": {
+            "type": "solid",
+            "color": "#f9fafb"
+          },
+          "guides": [],
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "r1-v1-guides-empty-object",
+      "description": "R1：v1 根 guides 为空纯对象 {} → 归一化为 []",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "guides": {}
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [
+            {
+              "id": "n_r1_1",
+              "type": "shapeRect",
+              "left": 0,
+              "top": 0,
+              "width": 100,
+              "height": 80,
+              "rotate": 0,
+              "name": "矩形",
+              "zIndex": 0,
+              "locked": false,
+              "hidden": false,
+              "groupId": null,
+              "parentId": null,
+              "style": {
+                "fill": {
+                  "type": "solid",
+                  "color": "#ffffff"
+                }
+              },
+              "radius": 0,
+              "opacity": 1,
+              "props": {}
+            }
+          ],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": null,
+          "guides": [],
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "r1-v1-preview-center-normalized",
+      "description": "R1：v1 preview {layout:'center'} → 补 contentMode:'page' 且 layout 归一为 'centered'",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "preview": {
+          "layout": "center"
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [
+            {
+              "id": "n_r1_1",
+              "type": "shapeRect",
+              "left": 0,
+              "top": 0,
+              "width": 100,
+              "height": 80,
+              "rotate": 0,
+              "name": "矩形",
+              "zIndex": 0,
+              "locked": false,
+              "hidden": false,
+              "groupId": null,
+              "parentId": null,
+              "style": {
+                "fill": {
+                  "type": "solid",
+                  "color": "#ffffff"
+                }
+              },
+              "radius": 0,
+              "opacity": 1,
+              "props": {}
+            }
+          ],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": null,
+          "guides": [],
+          "preview": {
+            "contentMode": "page",
+            "layout": "centered"
+          },
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "r1-v1-active-breakpoint-null-removed",
+      "description": "R1：v1 根 activeBreakpointId 为 null → 删除该键不输出",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "activeBreakpointId": null
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [
+            {
+              "id": "n_r1_1",
+              "type": "shapeRect",
+              "left": 0,
+              "top": 0,
+              "width": 100,
+              "height": 80,
+              "rotate": 0,
+              "name": "矩形",
+              "zIndex": 0,
+              "locked": false,
+              "hidden": false,
+              "groupId": null,
+              "parentId": null,
+              "style": {
+                "fill": {
+                  "type": "solid",
+                  "color": "#ffffff"
+                }
+              },
+              "radius": 0,
+              "opacity": 1,
+              "props": {}
+            }
+          ],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": null,
+          "guides": [],
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "r1-v1-numeric-version-one",
+      "description": "R1：v1 根带历史数字 version:1 → 视为旧 v1 标记升级为 v2（upgradedFrom=v1，未识别键丢弃）",
+      "mode": "read",
+      "input": {
+        "version": 1,
+        "marker": "legacy",
+        "nodes": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": null,
+          "guides": [],
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "r1-v2-node-missing-groupid-rejected",
+      "description": "R1 负向：v2 文档（version:'2.0'）节点缺 groupId 不做归一化，仍报 SCHEMA_VIOLATION required",
+      "mode": "read",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": null,
+        "guides": [],
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": "v2",
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].groupId",
+            "severity": "error",
+            "keyword": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r1-v1-guides-nonempty-object-rejected",
+      "description": "R1 负向：v1 根 guides 非空对象不归一化，原样交 Schema 报 type",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "guides": {
+          "guide-x": 1
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": "v1",
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.guides",
+            "severity": "error",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r1-v2-legacy-shapes-not-normalized",
+      "description": "R1 负向：v2 文档携带全部历史形态（缺 groupId/background 字符串/guides {}/preview center/activeBreakpointId null）均不归一化，严格 Schema 全部报错",
+      "mode": "validate",
+      "input": {
+        "version": "2.0",
+        "meta": {
+          "source": "v1-upgrade"
+        },
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "comments": [],
+        "view": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1
+        },
+        "background": "#f9fafb",
+        "guides": {},
+        "preview": {
+          "layout": "center"
+        },
+        "activeBreakpointId": null,
+        "dataSources": [],
+        "variables": [],
+        "events": [],
+        "theme": {
+          "mode": "light",
+          "colorScheme": "light",
+          "tokenCollectionIds": [],
+          "textStyleIds": [],
+          "tokens": {}
+        }
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": false,
+        "upgradedFrom": null,
+        "issues": [
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.nodes[0].groupId",
+            "severity": "error",
+            "keyword": "required"
+          },
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.background",
+            "severity": "error",
+            "keyword": "anyOf"
+          },
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.guides",
+            "severity": "error",
+            "keyword": "type"
+          },
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.preview.contentMode",
+            "severity": "error",
+            "keyword": "required"
+          },
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.preview.layout",
+            "severity": "error",
+            "keyword": "enum"
+          },
+          {
+            "code": "SCHEMA_VIOLATION",
+            "path": "$.activeBreakpointId",
+            "severity": "error",
+            "keyword": "type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r1-v1-empty-breakpoints-omitted",
+      "description": "R1：v1 根 breakpoints 为空数组 [] → 归一化为省略（与 decompile 空数组不写约定一致，保证往返等价）",
+      "mode": "read",
+      "input": {
+        "nodes": [
+          {
+            "id": "n_r1_1",
+            "type": "shapeRect",
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 80,
+            "rotate": 0,
+            "name": "矩形",
+            "zIndex": 0,
+            "locked": false,
+            "hidden": false,
+            "groupId": null,
+            "parentId": null,
+            "style": {
+              "fill": {
+                "type": "solid",
+                "color": "#ffffff"
+              }
+            },
+            "radius": 0,
+            "opacity": 1,
+            "props": {}
+          }
+        ],
+        "breakpoints": []
+      },
+      "options": {
+        "catalogPolicy": "off"
+      },
+      "expect": {
+        "ok": true,
+        "upgradedFrom": "v1",
+        "issues": [],
+        "document": {
+          "version": "2.0",
+          "meta": {
+            "source": "v1-upgrade"
+          },
+          "nodes": [
+            {
+              "id": "n_r1_1",
+              "type": "shapeRect",
+              "left": 0,
+              "top": 0,
+              "width": 100,
+              "height": 80,
+              "rotate": 0,
+              "name": "矩形",
+              "zIndex": 0,
+              "locked": false,
+              "hidden": false,
+              "groupId": null,
+              "parentId": null,
+              "style": {
+                "fill": {
+                  "type": "solid",
+                  "color": "#ffffff"
+                }
+              },
+              "radius": 0,
+              "opacity": 1,
+              "props": {}
+            }
+          ],
+          "comments": [],
+          "view": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          },
+          "background": null,
+          "guides": [],
+          "dataSources": [],
+          "variables": [],
+          "events": [],
+          "theme": {
+            "mode": "light",
+            "colorScheme": "light",
+            "tokenCollectionIds": [],
+            "textStyleIds": [],
+            "tokens": {}
+          }
+        }
+      }
+    }
+  ]
+}

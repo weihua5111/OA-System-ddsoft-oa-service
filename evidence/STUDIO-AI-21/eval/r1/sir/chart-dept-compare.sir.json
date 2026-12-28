@@ -1,0 +1,654 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1014",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2039,
+        "completionTokens" : 4078,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 1895,
+        "textAuditItems" : 51,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "部门出勤对比分析",
+    "archetype" : "dashboard"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#0ea5e9", "#f5f6f8", "#ffffff", "#1f2329", "#646a73" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 20, 24 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3557,
+      "completionTokens" : 5973,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 16.0, 1440.0, 72.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "部门出勤对比分析",
+          "props" : { },
+          "confidence" : 0.98,
+          "bbox" : [ 24.0, 24.0, 180.0, 26.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "text",
+          "text" : "2026 年 12 月 · 各部门出勤与迟到统计",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 24.0, 60.0, 240.0, 18.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "button",
+          "text" : "导出报表",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 1322.0, 34.0, 102.0, 36.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n6",
+        "catalogType" : "stats-row",
+        "props" : {
+          "columns" : 4
+        },
+        "bbox" : [ 24.0, 92.0, 1392.0, 126.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n7",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 24.0, 92.0, 336.0, 126.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n7a",
+            "catalogType" : "text",
+            "text" : "应出勤人次",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 40.0, 114.0, 90.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n7b",
+            "catalogType" : "statistic",
+            "text" : "132",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 40.0, 140.0, 70.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n7c",
+            "catalogType" : "text",
+            "text" : "应出勤人次",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 40.0, 186.0, 90.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n8",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 371.0, 92.0, 340.0, 126.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n8a",
+            "catalogType" : "text",
+            "text" : "实出勤人次",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 387.0, 114.0, 90.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n8b",
+            "catalogType" : "statistic",
+            "text" : "128",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 387.0, 140.0, 70.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n8c",
+            "catalogType" : "text",
+            "text" : "实出勤人次",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 387.0, 186.0, 90.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n9",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 720.0, 92.0, 345.0, 126.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n9a",
+            "catalogType" : "text",
+            "text" : "出勤率",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 736.0, 114.0, 70.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n9b",
+            "catalogType" : "statistic",
+            "text" : "96.5%",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 736.0, 140.0, 90.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n9c",
+            "catalogType" : "text",
+            "text" : "出勤率",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 736.0, 186.0, 70.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n10",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 1076.0, 92.0, 340.0, 126.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n10a",
+            "catalogType" : "text",
+            "text" : "迟到次数",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 1092.0, 114.0, 80.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n10b",
+            "catalogType" : "statistic",
+            "text" : "12",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 1092.0, 140.0, 60.0, 32.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n10c",
+            "catalogType" : "text",
+            "text" : "迟到次数",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 1092.0, 186.0, 80.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      }, {
+        "id" : "n11",
+        "catalogType" : "card",
+        "props" : { },
+        "bbox" : [ 24.0, 235.0, 1392.0, 428.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n12",
+          "catalogType" : "text",
+          "text" : "部门出勤对比",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 40.0, 254.0, 120.0, 22.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n13",
+          "catalogType" : "legend",
+          "props" : { },
+          "bbox" : [ 1098.0, 286.0, 120.0, 22.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n13a",
+            "catalogType" : "text",
+            "text" : "应出勤",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 1116.0, 287.0, 56.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n13b",
+            "catalogType" : "text",
+            "text" : "实出勤",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 1160.0, 287.0, 56.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n14",
+          "catalogType" : "chart",
+          "props" : { },
+          "confidence" : 0.93,
+          "bbox" : [ 140.0, 286.0, 1090.0, 346.0 ],
+          "chart" : {
+            "type" : "bar",
+            "title" : "部门出勤对比（分组柱状图）",
+            "series" : [ "应出勤", "实出勤" ],
+            "categories" : [ "研发中心", "产品部", "财务部", "人力资源部", "行政部", "市场部" ]
+          },
+          "style" : { },
+          "children" : [ {
+            "id" : "n14a",
+            "catalogType" : "text",
+            "text" : "部门出勤对比（分组柱状图）",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 195.0, 291.0, 220.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14b",
+            "catalogType" : "text",
+            "text" : "50",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 214.0, 322.0, 24.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14c",
+            "catalogType" : "text",
+            "text" : "38",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 214.0, 392.0, 24.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14d",
+            "catalogType" : "text",
+            "text" : "25",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 214.0, 462.0, 24.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14e",
+            "catalogType" : "text",
+            "text" : "13",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 214.0, 532.0, 24.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14f",
+            "catalogType" : "text",
+            "text" : "0",
+            "props" : { },
+            "confidence" : 0.92,
+            "bbox" : [ 218.0, 602.0, 16.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14g",
+            "catalogType" : "text",
+            "text" : "研发中心",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 295.0, 619.0, 60.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14h",
+            "catalogType" : "text",
+            "text" : "产品部",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 468.0, 619.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14i",
+            "catalogType" : "text",
+            "text" : "财务部",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 635.0, 619.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14j",
+            "catalogType" : "text",
+            "text" : "人力资源部",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 775.0, 619.0, 76.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14k",
+            "catalogType" : "text",
+            "text" : "行政部",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 981.0, 619.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n14l",
+            "catalogType" : "text",
+            "text" : "市场部",
+            "props" : { },
+            "confidence" : 0.93,
+            "bbox" : [ 1138.0, 619.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      }, {
+        "id" : "n15",
+        "catalogType" : "card",
+        "props" : { },
+        "bbox" : [ 24.0, 680.0, 1392.0, 220.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n16",
+          "catalogType" : "text",
+          "text" : "部门明细",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 40.0, 698.0, 90.0, 22.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n17",
+          "catalogType" : "table",
+          "text" : "部门明细",
+          "props" : { },
+          "confidence" : 0.92,
+          "bbox" : [ 24.0, 730.0, 1392.0, 170.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n17a",
+            "catalogType" : "text",
+            "text" : "部门",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 48.0, 744.0, 40.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17b",
+            "catalogType" : "text",
+            "text" : "应出勤",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 395.0, 744.0, 56.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17c",
+            "catalogType" : "text",
+            "text" : "实出勤",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 643.0, 744.0, 56.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17d",
+            "catalogType" : "text",
+            "text" : "出勤率",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 892.0, 744.0, 56.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17e",
+            "catalogType" : "text",
+            "text" : "迟到次数",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1140.0, 744.0, 70.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17f",
+            "catalogType" : "text",
+            "text" : "研发中心",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 48.0, 786.0, 64.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17g",
+            "catalogType" : "text",
+            "text" : "22",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 395.0, 786.0, 30.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17h",
+            "catalogType" : "text",
+            "text" : "21",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 643.0, 786.0, 30.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17i",
+            "catalogType" : "text",
+            "text" : "95.5%",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 892.0, 786.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17j",
+            "catalogType" : "text",
+            "text" : "3",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1140.0, 786.0, 20.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17k",
+            "catalogType" : "text",
+            "text" : "产品部",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 48.0, 826.0, 56.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17l",
+            "catalogType" : "text",
+            "text" : "22",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 395.0, 826.0, 30.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17m",
+            "catalogType" : "text",
+            "text" : "20",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 643.0, 826.0, 30.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17n",
+            "catalogType" : "text",
+            "text" : "90.9%",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 892.0, 826.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17o",
+            "catalogType" : "text",
+            "text" : "4",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1140.0, 826.0, 20.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17p",
+            "catalogType" : "text",
+            "text" : "财务部",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 48.0, 866.0, 56.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17q",
+            "catalogType" : "text",
+            "text" : "22",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 395.0, 866.0, 30.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17r",
+            "catalogType" : "text",
+            "text" : "22",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 643.0, 866.0, 30.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17s",
+            "catalogType" : "text",
+            "text" : "100%",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 892.0, 866.0, 50.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n17t",
+            "catalogType" : "text",
+            "text" : "0",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1140.0, 866.0, 20.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

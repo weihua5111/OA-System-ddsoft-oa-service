@@ -1,0 +1,2963 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/ai-native/status_source.py",
+  "generatedAt": "2026-12-28T01:09:51+08:00",
+  "sources": {
+    "evidence": "evidence/",
+    "summaries": "evidence/*/summary.json",
+    "features": "spec/features/registry.json",
+    "completed": "spec/tasks/completed.json",
+    "taskCards": "spec/tasks/declared-evidence.json"
+  },
+  "summary": {
+    "total": 173,
+    "passed": 154,
+    "pending": 0,
+    "missingSummary": 9,
+    "byGrade": {
+      "E-A": 141,
+      "E-B": 0,
+      "E-C": 0,
+      "unset": 32
+    },
+    "unsetTasks": [
+      "APP-ADMIN-01",
+      "BASIC-SETTINGS-01",
+      "BE-APPADMIN",
+      "BE-CAROUSEL",
+      "BE-MENU",
+      "BE-ORG",
+      "BE-SETTINGS",
+      "BE-TENANT",
+      "D2-06-07",
+      "D3-01-04",
+      "IM-AI-NATIVE-4.0",
+      "MENU-ADMIN-01",
+      "P0-ACCEPTANCE",
+      "P1-ACCEPTANCE",
+      "P2-ACCEPTANCE",
+      "PORTAL-CAROUSEL-01",
+      "ROOT-MERGE",
+      "STUDIO-AI-06",
+      "STUDIO-AI-07",
+      "STUDIO-AI-08",
+      "STUDIO-AI-09",
+      "STUDIO-AI-10",
+      "STUDIO-AI-11",
+      "STUDIO-AI-12",
+      "STUDIO-AI-13",
+      "STUDIO-AI-21",
+      "STUDIO-AI-22",
+      "STUDIO-AI-24",
+      "STUDIO-BE-01",
+      "STUDIO-BE-02",
+      "STUDIO-BE-03",
+      "STUDIO-BE-05"
+    ],
+    "evidenceRegistered": 145,
+    "acceptanceMet": 140,
+    "acceptanceNotMet": 33,
+    "acceptanceNotMetReasons": {
+      "claim_check_FAIL": 24,
+      "claim_check_WARN": 9,
+      "grade_not_E-A": 32,
+      "no_summary": 9
+    },
+    "registryTasksWithoutEvidence": []
+  },
+  "tasks": [
+    {
+      "id": "AI-GOV-LEDGER-01",
+      "status": "passed",
+      "evidenceDir": "evidence/AI-GOV-LEDGER-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-26T22:41:49+08:00"
+    },
+    {
+      "id": "AI-GOV-WRITE-01",
+      "status": "passed",
+      "evidenceDir": "evidence/AI-GOV-WRITE-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-26T08:47:57+08:00"
+    },
+    {
+      "id": "APP-ADMIN-01",
+      "status": "passed",
+      "evidenceDir": "evidence/APP-ADMIN-01",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "APP-ADMIN",
+      "updatedAt": "2026-12-28T01:08:36+08:00"
+    },
+    {
+      "id": "BASIC-SETTINGS-01",
+      "status": "passed",
+      "evidenceDir": "evidence/BASIC-SETTINGS-01",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "BASIC-SETTINGS",
+      "updatedAt": "2026-12-28T01:08:38+08:00"
+    },
+    {
+      "id": "BE-APPADMIN",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/BE-APPADMIN",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "BE-CAROUSEL",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/BE-CAROUSEL",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "BE-MENU",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/BE-MENU",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "BE-ORG",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/BE-ORG",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "BE-SETTINGS",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/BE-SETTINGS",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "BE-TENANT",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/BE-TENANT",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "D0-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "PLATFORM-TENANT-GOVERNANCE",
+      "updatedAt": "2026-12-24T23:01:24+08:00"
+    },
+    {
+      "id": "D0-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-01-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T00:49:41+08:00"
+    },
+    {
+      "id": "D0-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "ORG-GOVERNANCE",
+      "updatedAt": "2026-12-24T05:44:56+08:00"
+    },
+    {
+      "id": "D0-02-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-02-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "ORG-GOVERNANCE",
+      "updatedAt": "2026-12-24T23:28:14+08:00"
+    },
+    {
+      "id": "D0-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T09:14:12+08:00"
+    },
+    {
+      "id": "D0-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T09:27:14+08:00"
+    },
+    {
+      "id": "D0-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T10:29:57+08:00"
+    },
+    {
+      "id": "D0-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-05-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T11:38:01+08:00"
+    },
+    {
+      "id": "D0-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-06-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T11:58:05+08:00"
+    },
+    {
+      "id": "D0-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-07-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T12:01:02+08:00"
+    },
+    {
+      "id": "D0-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-08-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T12:05:36+08:00"
+    },
+    {
+      "id": "D0-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-09-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T23:26:32+08:00"
+    },
+    {
+      "id": "D0-10-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-10-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T12:56:08+08:00"
+    },
+    {
+      "id": "D1-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T23:26:34+08:00"
+    },
+    {
+      "id": "D1-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-01-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T00:59:17+08:00"
+    },
+    {
+      "id": "D1-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:35+08:00"
+    },
+    {
+      "id": "D1-02-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-02-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:41+08:00"
+    },
+    {
+      "id": "D1-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:19:01+08:00"
+    },
+    {
+      "id": "D1-03-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-03-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:23:14+08:00"
+    },
+    {
+      "id": "D1-03-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-03-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T23:26:38+08:00"
+    },
+    {
+      "id": "D1-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:49+08:00"
+    },
+    {
+      "id": "D1-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:14:18+08:00"
+    },
+    {
+      "id": "D1-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-05-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:16:05+08:00"
+    },
+    {
+      "id": "D1-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-06-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:18:34+08:00"
+    },
+    {
+      "id": "D1-06-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-06-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:23:26+08:00"
+    },
+    {
+      "id": "D1-06-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-06-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:30:11+08:00"
+    },
+    {
+      "id": "D1-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-08-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:53+08:00"
+    },
+    {
+      "id": "D1-08-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-08-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:57+08:00"
+    },
+    {
+      "id": "D1-10-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-10-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:01+08:00"
+    },
+    {
+      "id": "D1-11-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-11-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:20:54+08:00"
+    },
+    {
+      "id": "D1-11-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-11-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:24:41+08:00"
+    },
+    {
+      "id": "D1-12-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-12-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:25:54+08:00"
+    },
+    {
+      "id": "D1-12-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-12-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:40:39+08:00"
+    },
+    {
+      "id": "D1-12-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-12-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:42:50+08:00"
+    },
+    {
+      "id": "D1-13-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-13-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:25:58+08:00"
+    },
+    {
+      "id": "D1-13-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-13-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T16:33:55+08:00"
+    },
+    {
+      "id": "D1-14-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-14-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:33+08:00"
+    },
+    {
+      "id": "D1-14-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-14-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:37+08:00"
+    },
+    {
+      "id": "D1-HARDENING",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-HARDENING",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T21:07:48+08:00"
+    },
+    {
+      "id": "D10-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:50:47+08:00"
+    },
+    {
+      "id": "D10-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:51:21+08:00"
+    },
+    {
+      "id": "D10-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:51:24+08:00"
+    },
+    {
+      "id": "D10-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:51:47+08:00"
+    },
+    {
+      "id": "D10-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:51:53+08:00"
+    },
+    {
+      "id": "D10-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-06-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:52:00+08:00"
+    },
+    {
+      "id": "D10-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-07-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:52:04+08:00"
+    },
+    {
+      "id": "D10-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-08-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T22:52:07+08:00"
+    },
+    {
+      "id": "D10-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-09-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T00:53:17+08:00"
+    },
+    {
+      "id": "D2-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-WORKBENCH-DUAL-TRACK",
+      "updatedAt": "2026-12-24T21:14:44+08:00"
+    },
+    {
+      "id": "D2-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-COLLAB-TASK-LIFECYCLE",
+      "updatedAt": "2026-12-24T21:23:20+08:00"
+    },
+    {
+      "id": "D2-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-PERSONAL-SPACE",
+      "updatedAt": "2026-12-24T21:10:07+08:00"
+    },
+    {
+      "id": "D2-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-SCHEDULE",
+      "updatedAt": "2026-12-24T21:10:21+08:00"
+    },
+    {
+      "id": "D2-04-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "CALENDAR-RILI",
+      "updatedAt": "2026-12-26T22:40:33+08:00"
+    },
+    {
+      "id": "D2-04-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "CALENDAR-RILI",
+      "updatedAt": "2026-12-26T20:41:58+08:00"
+    },
+    {
+      "id": "D2-04-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "CALENDAR-RILI",
+      "updatedAt": "2026-12-26T20:41:58+08:00"
+    },
+    {
+      "id": "D2-04-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "CALENDAR-RILI",
+      "updatedAt": "2026-12-26T20:41:59+08:00"
+    },
+    {
+      "id": "D2-04-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "CALENDAR-RILI",
+      "updatedAt": "2026-12-26T20:41:59+08:00"
+    },
+    {
+      "id": "D2-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-MEETING-CENTER",
+      "updatedAt": "2026-12-24T21:10:31+08:00"
+    },
+    {
+      "id": "D2-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-05-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-ROOM-BOOKING",
+      "updatedAt": "2026-12-24T21:33:57+08:00"
+    },
+    {
+      "id": "D2-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-24T21:10:45+08:00"
+    },
+    {
+      "id": "D2-06-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-27T09:42:28+08:00"
+    },
+    {
+      "id": "D2-06-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-27T09:42:30+08:00"
+    },
+    {
+      "id": "D2-06-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-27T09:42:32+08:00"
+    },
+    {
+      "id": "D2-06-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-27T09:42:34+08:00"
+    },
+    {
+      "id": "D2-06-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-27T09:42:36+08:00"
+    },
+    {
+      "id": "D2-06-07",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-07",
+      "evidenceGrade": null,
+      "evidenceRegistered": true,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-27T09:42:38+08:00"
+    },
+    {
+      "id": "D2-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-NOTICE-POLICY",
+      "updatedAt": "2026-12-25T00:57:25+08:00"
+    },
+    {
+      "id": "D2-07-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "HELP-DOCS",
+      "updatedAt": "2026-12-26T22:40:38+08:00"
+    },
+    {
+      "id": "D2-07-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "HELP-DOCS",
+      "updatedAt": "2026-12-26T20:42:00+08:00"
+    },
+    {
+      "id": "D2-07-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "HELP-DOCS",
+      "updatedAt": "2026-12-26T20:42:00+08:00"
+    },
+    {
+      "id": "D2-07-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "HELP-DOCS",
+      "updatedAt": "2026-12-26T20:42:01+08:00"
+    },
+    {
+      "id": "D2-07-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "HELP-DOCS",
+      "updatedAt": "2026-12-26T20:42:01+08:00"
+    },
+    {
+      "id": "D2-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-FILE-ASSET",
+      "updatedAt": "2026-12-24T21:10:57+08:00"
+    },
+    {
+      "id": "D2-08-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "FILEMANAGER",
+      "updatedAt": "2026-12-26T22:40:39+08:00"
+    },
+    {
+      "id": "D2-08-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "FILEMANAGER",
+      "updatedAt": "2026-12-26T20:42:02+08:00"
+    },
+    {
+      "id": "D2-08-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "FILEMANAGER",
+      "updatedAt": "2026-12-26T20:42:02+08:00"
+    },
+    {
+      "id": "D2-08-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "FILEMANAGER",
+      "updatedAt": "2026-12-26T20:42:03+08:00"
+    },
+    {
+      "id": "D2-08-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "FILEMANAGER",
+      "updatedAt": "2026-12-26T20:42:03+08:00"
+    },
+    {
+      "id": "D2-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-INFO-CONTENT",
+      "updatedAt": "2026-12-24T21:11:03+08:00"
+    },
+    {
+      "id": "D2-09-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "INFO-PORTAL",
+      "updatedAt": "2026-12-26T22:40:41+08:00"
+    },
+    {
+      "id": "D2-09-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "INFO-PORTAL",
+      "updatedAt": "2026-12-26T20:42:04+08:00"
+    },
+    {
+      "id": "D2-09-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "INFO-PORTAL",
+      "updatedAt": "2026-12-26T20:42:04+08:00"
+    },
+    {
+      "id": "D2-09-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "INFO-PORTAL",
+      "updatedAt": "2026-12-26T20:42:05+08:00"
+    },
+    {
+      "id": "D2-09-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "INFO-PORTAL",
+      "updatedAt": "2026-12-26T20:42:05+08:00"
+    },
+    {
+      "id": "D2-10-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-10-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-QA-COMMUNITY",
+      "updatedAt": "2026-12-24T21:11:09+08:00"
+    },
+    {
+      "id": "D2-10-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-10-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D2-EXAM-LEARNING",
+      "updatedAt": "2026-12-24T21:34:02+08:00"
+    },
+    {
+      "id": "D3-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-WORKFLOW-MODEL",
+      "updatedAt": "2026-12-28T01:07:15+08:00"
+    },
+    {
+      "id": "D3-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-WORKFLOW-INSTANCE",
+      "updatedAt": "2026-12-28T01:07:18+08:00"
+    },
+    {
+      "id": "D3-01-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-WF-AI-ORCH",
+      "updatedAt": "2026-12-28T01:07:20+08:00"
+    },
+    {
+      "id": "D3-01-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-04",
+      "evidenceGrade": null,
+      "evidenceRegistered": true,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "WORKFLOW-RUNTIME",
+      "updatedAt": "2026-12-28T01:07:24+08:00"
+    },
+    {
+      "id": "D3-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-FORM-DESIGN",
+      "updatedAt": "2026-12-25T01:25:56+08:00"
+    },
+    {
+      "id": "D3-02-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-02-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-FORM-PERM",
+      "updatedAt": "2026-12-25T01:05:44+08:00"
+    },
+    {
+      "id": "D3-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-SUPERFORM",
+      "updatedAt": "2026-12-25T01:05:47+08:00"
+    },
+    {
+      "id": "D3-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-AVUE-CONFIG",
+      "updatedAt": "2026-12-25T01:05:49+08:00"
+    },
+    {
+      "id": "D3-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-STUDIO-PROJECT",
+      "updatedAt": "2026-12-25T01:05:51+08:00"
+    },
+    {
+      "id": "D3-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-05-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-STUDIO-AI",
+      "updatedAt": "2026-12-25T01:05:52+08:00"
+    },
+    {
+      "id": "D3-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-06-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-TEABLE-APP",
+      "updatedAt": "2026-12-25T01:05:54+08:00"
+    },
+    {
+      "id": "D3-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-QUERY-DEF",
+      "updatedAt": "2026-12-25T01:05:56+08:00"
+    },
+    {
+      "id": "D3-07-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "DATAQUERY",
+      "updatedAt": "2026-12-26T22:40:42+08:00"
+    },
+    {
+      "id": "D3-07-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "DATAQUERY",
+      "updatedAt": "2026-12-26T20:42:06+08:00"
+    },
+    {
+      "id": "D3-07-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "DATAQUERY",
+      "updatedAt": "2026-12-26T20:42:06+08:00"
+    },
+    {
+      "id": "D3-07-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "DATAQUERY",
+      "updatedAt": "2026-12-26T20:42:07+08:00"
+    },
+    {
+      "id": "D3-07-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "DATAQUERY",
+      "updatedAt": "2026-12-26T20:42:07+08:00"
+    },
+    {
+      "id": "D3-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-08-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-OFFICE-DOC",
+      "updatedAt": "2026-12-25T01:05:58+08:00"
+    },
+    {
+      "id": "D3-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-09-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D3-DESKTOP-SYNC",
+      "updatedAt": "2026-12-25T01:25:59+08:00"
+    },
+    {
+      "id": "D3-RUNTIME",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-RUNTIME",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "D4-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D4-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "PARTNER-INFO",
+      "updatedAt": "2026-12-26T22:51:56+08:00"
+    },
+    {
+      "id": "D5-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-PM-CORE",
+      "updatedAt": "2026-12-26T08:47:21+08:00"
+    },
+    {
+      "id": "D5-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-01-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-PM-RISK-BUDGET",
+      "updatedAt": "2026-12-26T08:44:07+08:00"
+    },
+    {
+      "id": "D5-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-TASK-ACCEPTANCE",
+      "updatedAt": "2026-12-26T08:44:19+08:00"
+    },
+    {
+      "id": "D5-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-OKR-ALIGNMENT",
+      "updatedAt": "2026-12-26T08:44:31+08:00"
+    },
+    {
+      "id": "D5-03-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-OKR-REVIEW-SCORE",
+      "updatedAt": "2026-12-26T08:44:42+08:00"
+    },
+    {
+      "id": "D5-03-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "OKR-DASHBOARDS",
+      "updatedAt": "2026-12-26T22:40:44+08:00"
+    },
+    {
+      "id": "D5-03-04",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-04",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "OKR-DASHBOARDS",
+      "updatedAt": "2026-12-26T20:42:08+08:00"
+    },
+    {
+      "id": "D5-03-05",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-05",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "OKR-DASHBOARDS",
+      "updatedAt": "2026-12-26T20:42:08+08:00"
+    },
+    {
+      "id": "D5-03-06",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "OKR-DASHBOARDS",
+      "updatedAt": "2026-12-26T20:42:09+08:00"
+    },
+    {
+      "id": "D5-03-07",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-03-07",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "OKR-DASHBOARDS",
+      "updatedAt": "2026-12-26T20:42:09+08:00"
+    },
+    {
+      "id": "D5-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-INDICATOR-GOVERNANCE",
+      "updatedAt": "2026-12-26T08:44:55+08:00"
+    },
+    {
+      "id": "D5-04-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-04-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-INDICATOR-ASK-ANOMALY",
+      "updatedAt": "2026-12-26T08:45:10+08:00"
+    },
+    {
+      "id": "D5-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D5-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D5-REPORT-INSIGHT",
+      "updatedAt": "2026-12-26T08:45:22+08:00"
+    },
+    {
+      "id": "D8-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D8-CONTENT-CENTER",
+      "updatedAt": "2026-12-24T21:50:54+08:00"
+    },
+    {
+      "id": "D8-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D8-COMMUNITY",
+      "updatedAt": "2026-12-24T21:50:58+08:00"
+    },
+    {
+      "id": "D8-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D8-QA-BOUNTY",
+      "updatedAt": "2026-12-24T21:51:04+08:00"
+    },
+    {
+      "id": "D8-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D8-EXAM-LEARNING",
+      "updatedAt": "2026-12-24T21:51:09+08:00"
+    },
+    {
+      "id": "D8-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D8-KNOWLEDGE-POLICY",
+      "updatedAt": "2026-12-24T21:51:14+08:00"
+    },
+    {
+      "id": "D8-DB",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-DB",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:09:07+08:00"
+    },
+    {
+      "id": "D8-PERF",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-PERF",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T13:47:44.736Z"
+    },
+    {
+      "id": "D8-UI",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-UI",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-24T14:13:44.185Z"
+    },
+    {
+      "id": "D9-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D9-01-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D9-MOBILE-WORKBENCH",
+      "updatedAt": "2026-12-25T14:55:15+08:00"
+    },
+    {
+      "id": "D9-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D9-02-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D9-IDENTITY-FEDERATION",
+      "updatedAt": "2026-12-25T14:55:18+08:00"
+    },
+    {
+      "id": "D9-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D9-03-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D9-PAYMENT-GOVERNANCE",
+      "updatedAt": "2026-12-25T14:55:22+08:00"
+    },
+    {
+      "id": "D9-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D9-04-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "D9-OPEN-PLATFORM",
+      "updatedAt": "2026-12-25T14:55:26+08:00"
+    },
+    {
+      "id": "D9-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D9-05-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T14:06:58+08:00"
+    },
+    {
+      "id": "GS-01",
+      "status": "passed",
+      "evidenceDir": "evidence/GS-01",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "COLLAB-TASK-WORKBENCH",
+      "updatedAt": "2026-12-24T22:52:59+08:00"
+    },
+    {
+      "id": "GS-02",
+      "status": "failed",
+      "evidenceDir": "evidence/GS-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "COLLAB-TASK-WORKBENCH",
+      "updatedAt": "2026-12-27T00:13:31+08:00"
+    },
+    {
+      "id": "GS-03",
+      "status": "passed",
+      "evidenceDir": "evidence/GS-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T00:53:15+08:00"
+    },
+    {
+      "id": "HARDENING",
+      "status": "passed",
+      "evidenceDir": "evidence/HARDENING",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "IM-AI-NATIVE-4.0",
+      "status": "passed",
+      "evidenceDir": "evidence/IM-AI-NATIVE-4.0",
+      "evidenceGrade": null,
+      "evidenceRegistered": true,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "D2-IM-AI-WORKSPACE",
+      "updatedAt": "2026-12-28T01:08:55+08:00"
+    },
+    {
+      "id": "MENU-ADMIN-01",
+      "status": "passed",
+      "evidenceDir": "evidence/MENU-ADMIN-01",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "MENU-ADMIN",
+      "updatedAt": "2026-12-28T01:08:37+08:00"
+    },
+    {
+      "id": "P0-ACCEPTANCE",
+      "status": "PASS",
+      "evidenceDir": "evidence/P0-ACCEPTANCE",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "P1-ACCEPTANCE",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/P1-ACCEPTANCE",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "P2-ACCEPTANCE",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/P2-ACCEPTANCE",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "PORTAL-CAROUSEL-01",
+      "status": "passed",
+      "evidenceDir": "evidence/PORTAL-CAROUSEL-01",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "PORTAL-CAROUSEL",
+      "updatedAt": "2026-12-28T01:08:31+08:00"
+    },
+    {
+      "id": "ROOT-MERGE",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/ROOT-MERGE",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "STUDIO-AI-06",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/STUDIO-AI-06",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "STUDIO-AI-07",
+      "status": "COMPLETED_WITH_CAVEATS",
+      "evidenceDir": "evidence/STUDIO-AI-07",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "STUDIO-AI-08",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-AI-08",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-27T20:46:00+08:00"
+    },
+    {
+      "id": "STUDIO-AI-09",
+      "status": "passed_with_notes",
+      "evidenceDir": "evidence/STUDIO-AI-09",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-27T21:15:00+08:00"
+    },
+    {
+      "id": "STUDIO-AI-10",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-AI-10",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-28T00:06:00+08:00"
+    },
+    {
+      "id": "STUDIO-AI-11",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-11",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "STUDIO-AI-12",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-AI-12",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "STUDIO-AI-13",
+      "status": "passed_with_notes",
+      "evidenceDir": "evidence/STUDIO-AI-13",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-27T21:22:00+08:00"
+    },
+    {
+      "id": "STUDIO-AI-21",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-21",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-27T21:28:30+08:00"
+    },
+    {
+      "id": "STUDIO-AI-22",
+      "status": "R1_NOT_ACCEPTED_PENDING_R2",
+      "evidenceDir": "evidence/STUDIO-AI-22",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-28T00:23:41+08:00"
+    },
+    {
+      "id": "STUDIO-AI-24",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-24",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "STUDIO-BE-01",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-BE-01",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "STUDIO-PROJECT",
+      "updatedAt": "2026-12-27T16:39:56+08:00"
+    },
+    {
+      "id": "STUDIO-BE-01-03",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-BE-01-03",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": "STUDIO-AI-ASSISTANT",
+      "updatedAt": "2026-12-26T22:57:01+08:00"
+    },
+    {
+      "id": "STUDIO-BE-02",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-BE-02",
+      "evidenceGrade": null,
+      "evidenceRegistered": true,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "STUDIO-PROJECT",
+      "updatedAt": "2026-12-27T16:39:58+08:00"
+    },
+    {
+      "id": "STUDIO-BE-03",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-BE-03",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": "STUDIO-PROJECT",
+      "updatedAt": "2026-12-27T16:39:57+08:00"
+    },
+    {
+      "id": "STUDIO-BE-05",
+      "status": "passed",
+      "evidenceDir": "evidence/STUDIO-BE-05",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "grade_not_E-A",
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "W0-02",
+      "status": "passed",
+      "evidenceDir": "evidence/W0-02",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T00:54:36+08:00"
+    },
+    {
+      "id": "W0-06",
+      "status": "passed",
+      "evidenceDir": "evidence/W0-06",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:04:24+08:00"
+    },
+    {
+      "id": "W0-10",
+      "status": "passed",
+      "evidenceDir": "evidence/W0-10",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": true,
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-25T09:24:04+08:00"
+    }
+  ],
+  "features": [
+    {
+      "feature_id": "APP-ADMIN",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "APP-ADMIN-01"
+      ]
+    },
+    {
+      "feature_id": "BASIC-SETTINGS",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "BASIC-SETTINGS-01"
+      ]
+    },
+    {
+      "feature_id": "CALENDAR-RILI",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D2-04-02",
+        "D2-04-03",
+        "D2-04-04",
+        "D2-04-05",
+        "D2-04-06"
+      ]
+    },
+    {
+      "feature_id": "COLLAB-TASK-WORKBENCH",
+      "status": "in_progress",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "GS-01",
+        "GS-02"
+      ]
+    },
+    {
+      "feature_id": "D2-COLLAB-TASK-LIFECYCLE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-02-01"
+      ]
+    },
+    {
+      "feature_id": "D2-EXAM-LEARNING",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-10-02"
+      ]
+    },
+    {
+      "feature_id": "D2-FILE-ASSET",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-08-01"
+      ]
+    },
+    {
+      "feature_id": "D2-IM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-06-01",
+        "D2-06-02",
+        "D2-06-03",
+        "D2-06-04",
+        "D2-06-05",
+        "D2-06-06"
+      ]
+    },
+    {
+      "feature_id": "D2-IM-AI-WORKSPACE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "IM-AI-NATIVE-4.0"
+      ]
+    },
+    {
+      "feature_id": "D2-INFO-CONTENT",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-09-01"
+      ]
+    },
+    {
+      "feature_id": "D2-MEETING-CENTER",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-05-01"
+      ]
+    },
+    {
+      "feature_id": "D2-NOTICE-POLICY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-07-01"
+      ]
+    },
+    {
+      "feature_id": "D2-PERSONAL-SPACE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-03-01"
+      ]
+    },
+    {
+      "feature_id": "D2-QA-COMMUNITY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-10-01"
+      ]
+    },
+    {
+      "feature_id": "D2-ROOM-BOOKING",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-05-02"
+      ]
+    },
+    {
+      "feature_id": "D2-SCHEDULE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-04-01"
+      ]
+    },
+    {
+      "feature_id": "D2-WORKBENCH-DUAL-TRACK",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-01-01"
+      ]
+    },
+    {
+      "feature_id": "D3-AVUE-CONFIG",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-04-01"
+      ]
+    },
+    {
+      "feature_id": "D3-DESKTOP-SYNC",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-09-01"
+      ]
+    },
+    {
+      "feature_id": "D3-FORM-DESIGN",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-02-01"
+      ]
+    },
+    {
+      "feature_id": "D3-FORM-PERM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-02-02"
+      ]
+    },
+    {
+      "feature_id": "D3-OFFICE-DOC",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-08-01"
+      ]
+    },
+    {
+      "feature_id": "D3-QUERY-DEF",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-07-01"
+      ]
+    },
+    {
+      "feature_id": "D3-STUDIO-AI",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-05-02"
+      ]
+    },
+    {
+      "feature_id": "D3-STUDIO-PROJECT",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-05-01"
+      ]
+    },
+    {
+      "feature_id": "D3-SUPERFORM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-03-01"
+      ]
+    },
+    {
+      "feature_id": "D3-TEABLE-APP",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-06-01"
+      ]
+    },
+    {
+      "feature_id": "D3-WF-AI-ORCH",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-03"
+      ]
+    },
+    {
+      "feature_id": "D3-WORKFLOW-INSTANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-02"
+      ]
+    },
+    {
+      "feature_id": "D3-WORKFLOW-MODEL",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-01"
+      ]
+    },
+    {
+      "feature_id": "D5-INDICATOR-ASK-ANOMALY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-04-02"
+      ]
+    },
+    {
+      "feature_id": "D5-INDICATOR-GOVERNANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-04-01"
+      ]
+    },
+    {
+      "feature_id": "D5-OKR-ALIGNMENT",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-03-01"
+      ]
+    },
+    {
+      "feature_id": "D5-OKR-REVIEW-SCORE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-03-02"
+      ]
+    },
+    {
+      "feature_id": "D5-PM-CORE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-01-01"
+      ]
+    },
+    {
+      "feature_id": "D5-PM-RISK-BUDGET",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-01-02"
+      ]
+    },
+    {
+      "feature_id": "D5-REPORT-INSIGHT",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-05-01"
+      ]
+    },
+    {
+      "feature_id": "D5-TASK-ACCEPTANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D5-02-01"
+      ]
+    },
+    {
+      "feature_id": "D8-COMMUNITY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-02-01"
+      ]
+    },
+    {
+      "feature_id": "D8-CONTENT-CENTER",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-01-01"
+      ]
+    },
+    {
+      "feature_id": "D8-EXAM-LEARNING",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-04-01"
+      ]
+    },
+    {
+      "feature_id": "D8-KNOWLEDGE-POLICY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-05-01"
+      ]
+    },
+    {
+      "feature_id": "D8-QA-BOUNTY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-03-01"
+      ]
+    },
+    {
+      "feature_id": "D9-IDENTITY-FEDERATION",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D9-02-01"
+      ]
+    },
+    {
+      "feature_id": "D9-MOBILE-WORKBENCH",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D9-01-01"
+      ]
+    },
+    {
+      "feature_id": "D9-OPEN-PLATFORM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D9-04-01"
+      ]
+    },
+    {
+      "feature_id": "D9-PAYMENT-GOVERNANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D9-03-01"
+      ]
+    },
+    {
+      "feature_id": "DATAQUERY",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D3-07-02",
+        "D3-07-03",
+        "D3-07-04",
+        "D3-07-05",
+        "D3-07-06"
+      ]
+    },
+    {
+      "feature_id": "FILEMANAGER",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D2-08-02",
+        "D2-08-03",
+        "D2-08-04",
+        "D2-08-05",
+        "D2-08-06"
+      ]
+    },
+    {
+      "feature_id": "HELP-DOCS",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D2-07-02",
+        "D2-07-03",
+        "D2-07-04",
+        "D2-07-05",
+        "D2-07-06"
+      ]
+    },
+    {
+      "feature_id": "INFO-PORTAL",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D2-09-02",
+        "D2-09-03",
+        "D2-09-04",
+        "D2-09-05",
+        "D2-09-06"
+      ]
+    },
+    {
+      "feature_id": "MENU-ADMIN",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "MENU-ADMIN-01"
+      ]
+    },
+    {
+      "feature_id": "OKR-DASHBOARDS",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D5-03-03",
+        "D5-03-04",
+        "D5-03-05",
+        "D5-03-06",
+        "D5-03-07"
+      ]
+    },
+    {
+      "feature_id": "ORG-GOVERNANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D0-02-01",
+        "D0-02-02"
+      ]
+    },
+    {
+      "feature_id": "PARTNER-INFO",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "D4-05-01"
+      ]
+    },
+    {
+      "feature_id": "PLATFORM-TENANT-GOVERNANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D0-01-01"
+      ]
+    },
+    {
+      "feature_id": "PORTAL-CAROUSEL",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "PORTAL-CAROUSEL-01"
+      ]
+    },
+    {
+      "feature_id": "STUDIO-AI-ASSISTANT",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "STUDIO-BE-01-03",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ]
+    },
+    {
+      "feature_id": "STUDIO-PAGE",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "STUDIO-BE-01",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ]
+    },
+    {
+      "feature_id": "STUDIO-PROJECT",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "STUDIO-BE-01",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ]
+    },
+    {
+      "feature_id": "STUDIO-RELEASE",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "STUDIO-BE-01",
+        "STUDIO-BE-02",
+        "STUDIO-BE-03"
+      ]
+    },
+    {
+      "feature_id": "WORKFLOW-RUNTIME",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-04"
+      ]
+    }
+  ]
+}

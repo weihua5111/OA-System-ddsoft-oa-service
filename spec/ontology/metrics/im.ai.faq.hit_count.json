@@ -1,0 +1,18 @@
+{
+  "metric": "im.ai.faq.hit_count",
+  "version": "1.0.0",
+  "display_name": "FAQ 采用命中次数",
+  "business_definition": "当前租户下 FAQ 推荐回复知识条目经 im.faq.hit 累计的采用命中次数之和",
+  "formula": "sum(im_ai_faq.hit_count where tenant_id = tenantId)",
+  "grain": ["tenant", "faq", "stat_date"],
+  "dimensions": ["category", "faq_id"],
+  "source": {"object_types": ["ImAiFaq"], "service": "ImAiReplyRecommendService"},
+  "exclusions": ["已删除 FAQ"],
+  "sensitivity": "INTERNAL",
+  "owner": "d2-workbench-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"faqHitCounts": [2, 1]}, "expect": {"hitCount": 3}},
+    {"given": {"faqHitCounts": []}, "expect": {"hitCount": 0}}
+  ]
+}

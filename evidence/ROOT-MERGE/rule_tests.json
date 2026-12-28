@@ -1,0 +1,1683 @@
+{
+  "rules": 18,
+  "total": 58,
+  "passed": 58,
+  "failed": 0,
+  "status": "passed",
+  "results": [
+    {
+      "rule": "appadmin-classify-delete-children-guard",
+      "path": "spec/ontology/rules/appadmin-classify-delete-children-guard.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "classify": {
+              "id": 1,
+              "childrenCount": 1
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "classify.childrenCount",
+                  0
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "classify": {
+              "id": 2,
+              "childrenCount": 0
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "appadmin-delete-requires-human-approval",
+      "path": "spec/ontology/rules/appadmin-delete-requires-human-approval.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "action": "app.delete",
+            "subject": {
+              "agent": true,
+              "humanApproved": true,
+              "permissions": [
+                "sys:app:remove"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "subject.agent",
+                  false
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "action": "app.delete",
+            "subject": {
+              "agent": false,
+              "humanApproved": false,
+              "permissions": [
+                "sys:app:remove"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": [
+                  "subject.humanApproved"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "action": "app.delete",
+            "subject": {
+              "agent": false,
+              "humanApproved": true,
+              "permissions": [
+                "sys:app:remove"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "action": "app.classify.delete",
+            "subject": {
+              "agent": true,
+              "humanApproved": true,
+              "permissions": [
+                "sys:appClassify:remove"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "sys:app:remove"
+              },
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "subject.agent",
+                  false
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "appadmin-status-valid-values",
+      "path": "spec/ontology/rules/appadmin-status-valid-values.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "action": "app.status",
+            "appShowStatus": 2
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "appShowStatus",
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "action": "app.status",
+            "appShowStatus": 1
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "action": "app.status",
+            "appShowStatus": 0
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.ai.no_auto_delete",
+      "path": "spec/ontology/rules/carousel.ai.no_auto_delete.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "agent.autoPublish": false,
+            "hitl.approval": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "agent.autoPublish": true,
+            "hitl.approval": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "forbid_agent_auto_publish",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "agent.autoPublish": false,
+            "hitl.approval": false
+          },
+          "expect": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED"
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": "hitl.approval"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.image.media_guard",
+      "path": "spec/ontology/rules/carousel.image.media_guard.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageUrl": "/userfiles/carousel/a.png",
+            "openMode": "current"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageUrl": "",
+            "openMode": "new"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "imageUrl"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageUrl": "/a.png",
+            "openMode": "popup"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "openMode",
+                  [
+                    "current",
+                    "new"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject.permissions": [],
+            "imageUrl": "/a.png",
+            "openMode": "new"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "carousel:manage"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.image.sort.guard",
+      "path": "spec/ontology/rules/carousel.image.sort.guard.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageIds": [
+              2,
+              1
+            ]
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "imageIds": []
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "imageIds"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject.permissions": [],
+            "imageIds": [
+              2,
+              1
+            ]
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "carousel:manage"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "carousel.manage.guard",
+      "path": "spec/ontology/rules/carousel.manage.guard.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "name": "首页轮播图",
+            "styleId": 1
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [],
+            "name": "首页轮播图",
+            "styleId": 1
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "carousel:manage"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "name": "  ",
+            "styleId": 1
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "name"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject.permissions": [
+              "carousel:manage"
+            ],
+            "name": "测试轮播",
+            "styleId": 5
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "styleId",
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "menu.node.delete.soft_delete",
+      "path": "spec/ontology/rules/menu.node.delete.soft_delete.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "menuId": 3001,
+            "checkReferences": false,
+            "childCount": 2,
+            "referenceConflict": false,
+            "subject": {
+              "permissions": [
+                "system:menu:remove"
+              ]
+            },
+            "approval": "HUMAN_APPROVED"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "menuId": 3002,
+            "checkReferences": true,
+            "childCount": 2,
+            "referenceConflict": true,
+            "subject": {
+              "permissions": [
+                "system:menu:remove"
+              ]
+            },
+            "approval": "HUMAN_APPROVED"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "referenceConflict",
+                  false
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "menu.type.delete.soft_delete",
+      "path": "spec/ontology/rules/menu.type.delete.soft_delete.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "typeId": 2001,
+            "existingType": {
+              "id": 2001,
+              "name": "OA菜单"
+            },
+            "delFlag": "0",
+            "subject": {
+              "permissions": [
+                "system:menu:remove"
+              ]
+            },
+            "approval": "HUMAN_APPROVED"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "typeId": 9999,
+            "existingType": null,
+            "subject": {
+              "permissions": [
+                "system:menu:remove"
+              ]
+            },
+            "approval": "HUMAN_APPROVED"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": [
+                  "existingType"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "menu.type.save.name_unique",
+      "path": "spec/ontology/rules/menu.type.save.name_unique.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "name": "OA菜单",
+            "menuTypeId": null,
+            "existingTypeNames": [
+              "OA菜单"
+            ],
+            "nameUnique": false
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "nameUnique",
+                  true
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "name": "",
+            "menuTypeId": null,
+            "existingTypeNames": [],
+            "nameUnique": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "name"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "name": "新菜单套",
+            "menuTypeId": null,
+            "existingTypeNames": [
+              "OA菜单"
+            ],
+            "nameUnique": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "org.delete.requires_human_approval",
+      "path": "spec/ontology/rules/org.delete.requires_human_approval.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "action": "org.dept.delete",
+            "actorType": "agent",
+            "twoDistinctApprovers": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "actorType",
+                  "human"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "action": "org.dept.delete",
+            "actorType": "human",
+            "twoDistinctApprovers": false
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "twoDistinctApprovers",
+                  true
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "action": "org.dept.delete",
+            "actorType": "human",
+            "twoDistinctApprovers": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "action": "org.role.delete",
+            "actorType": "human",
+            "twoDistinctApprovers": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "org.dept.create.guard",
+      "path": "spec/ontology/rules/org.dept.create.guard.json",
+      "status": "passed",
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:dept:add"
+              ],
+              "tenantId": "t1"
+            },
+            "deptName": "研发部",
+            "parentId": 0,
+            "confirmation": true,
+            "deptNameUnique": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "permissions": [],
+              "tenantId": "t1"
+            },
+            "deptName": "研发部",
+            "parentId": 0,
+            "confirmation": true,
+            "deptNameUnique": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "system:dept:add"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:dept:add"
+              ],
+              "tenantId": "t1"
+            },
+            "deptName": "",
+            "parentId": 0,
+            "confirmation": true,
+            "deptNameUnique": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "deptName"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:dept:add"
+              ],
+              "tenantId": "t1"
+            },
+            "deptName": "研发部",
+            "parentId": 0,
+            "confirmation": false,
+            "deptNameUnique": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": [
+                  "subject.tenantId",
+                  "confirmation"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 4,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:dept:add"
+              ],
+              "tenantId": "t1"
+            },
+            "deptName": "研发部",
+            "parentId": 0,
+            "confirmation": true,
+            "deptNameUnique": false
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_value",
+                "arg": [
+                  "deptNameUnique",
+                  true
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "org.role.grant.data_scope_guard",
+      "path": "spec/ontology/rules/org.role.grant.data_scope_guard.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "permission": "system:role:edit",
+              "permissions": [
+                "system:role:edit"
+              ]
+            },
+            "action": "org.role.data-scope",
+            "dataScope": "4",
+            "roleId": 3,
+            "userIds": [],
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "permission": "",
+              "permissions": []
+            },
+            "action": "org.role.data-scope",
+            "dataScope": "4",
+            "roleId": 3,
+            "userIds": [],
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "subject.permission",
+                  [
+                    "system:role:edit",
+                    "system:role:add",
+                    "system:user:edit"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject": {
+              "permission": "system:role:edit",
+              "permissions": [
+                "system:role:edit"
+              ]
+            },
+            "action": "org.role.data-scope",
+            "dataScope": "9",
+            "roleId": 3,
+            "userIds": [],
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "dataScope",
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject": {
+              "permission": "system:role:edit",
+              "permissions": [
+                "system:role:edit"
+              ]
+            },
+            "action": "org.role.auth-user.grant",
+            "dataScope": "3",
+            "roleId": 3,
+            "userIds": [
+              5
+            ],
+            "confirmation": false
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": [
+                  "confirmation"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "org.user.create.quota_guard",
+      "path": "spec/ontology/rules/org.user.create.quota_guard.json",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:user:add"
+              ]
+            },
+            "tenant": {
+              "accountBalance": true
+            },
+            "userName": "alice",
+            "phonenumber": "13800000001",
+            "email": "a@example.com",
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:user:add"
+              ]
+            },
+            "tenant": {
+              "accountBalance": false
+            },
+            "userName": "alice",
+            "phonenumber": "13800000001",
+            "email": "a@example.com",
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": [
+                  "tenant.accountBalance",
+                  "confirmation"
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject": {
+              "permissions": []
+            },
+            "tenant": {
+              "accountBalance": true
+            },
+            "userName": "alice",
+            "phonenumber": "13800000001",
+            "email": "a@example.com",
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "system:user:add"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 3,
+          "given": {
+            "subject": {
+              "permissions": [
+                "system:user:add"
+              ]
+            },
+            "tenant": {
+              "accountBalance": true
+            },
+            "userName": "",
+            "phonenumber": "13800000001",
+            "email": "a@example.com",
+            "confirmation": true
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "userName"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "settings.config.ai.write_requires_confirmation",
+      "path": "spec/ontology/rules/settings.config.ai.write_requires_confirmation.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "action": "settings.config.save",
+            "subject": {
+              "permissions": [
+                "system:user-config:save"
+              ]
+            },
+            "manifest": {
+              "requires_confirmation": true
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "action": "settings.config.save",
+            "subject": {
+              "permissions": [
+                "system:user-config:save"
+              ]
+            },
+            "manifest": {
+              "requires_confirmation": false
+            }
+          },
+          "expect": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED"
+          },
+          "actual": {
+            "allowed": false,
+            "code": "D5_HITL_REQUIRED",
+            "failedConsequences": [
+              {
+                "consequence": "require",
+                "arg": "manifest.requires_confirmation"
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "action": "settings.config.save",
+            "subject": {
+              "permissions": []
+            },
+            "manifest": {
+              "requires_confirmation": true
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "system:user-config:save"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "settings.config.content_size.guard",
+      "path": "spec/ontology/rules/settings.config.content_size.guard.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "action": "settings.config.save",
+            "configType": "theme-preference",
+            "configContent": "{\"theme\":\"light\"}"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "action": "settings.config.save",
+            "configType": "theme-preference",
+            "configContent": ""
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_non_empty",
+                "arg": "configContent"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "settings.config.self_only.guard",
+      "path": "spec/ontology/rules/settings.config.self_only.guard.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject": {
+              "userId": 1,
+              "tenantId": "000000"
+            },
+            "action": "settings.config.save",
+            "ownerId": 1
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject": {
+              "userId": 1,
+              "tenantId": "000000"
+            },
+            "action": "settings.config.save",
+            "ownerId": 2
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_owner",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "subject": {
+              "userId": 1,
+              "tenantId": "000000"
+            },
+            "action": "settings.config.get",
+            "ownerId": 2
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_owner",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "settings.config.type_whitelist.guard",
+      "path": "spec/ontology/rules/settings.config.type_whitelist.guard.json",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "action": "settings.config.save",
+            "configType": "account"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "action": "settings.config.save",
+            "configType": "unknown-type"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "configType",
+                  [
+                    "account",
+                    "contextmenu",
+                    "float",
+                    "im",
+                    "notification",
+                    "site",
+                    "workbench",
+                    "theme-preference",
+                    "tab-session",
+                    "split-screen",
+                    "shortcut",
+                    "security-config",
+                    "browser-basic",
+                    "browser-tabbar",
+                    "browser-contextmenu",
+                    "browser-float",
+                    "browser-blacklist-whitelist",
+                    "browser-access-monitoring",
+                    "app-ui-state",
+                    "eula"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "index": 2,
+          "given": {
+            "action": "settings.config.get",
+            "configType": ""
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_one_of",
+                "arg": [
+                  "configType",
+                  [
+                    "account",
+                    "contextmenu",
+                    "float",
+                    "im",
+                    "notification",
+                    "site",
+                    "workbench",
+                    "theme-preference",
+                    "tab-session",
+                    "split-screen",
+                    "shortcut",
+                    "security-config",
+                    "browser-basic",
+                    "browser-tabbar",
+                    "browser-contextmenu",
+                    "browser-float",
+                    "browser-blacklist-whitelist",
+                    "browser-access-monitoring",
+                    "app-ui-state",
+                    "eula"
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

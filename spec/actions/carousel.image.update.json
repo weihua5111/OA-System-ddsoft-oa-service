@@ -1,0 +1,51 @@
+{
+  "action": "carousel.image.update",
+  "version": "1.0.0",
+  "object_type": "CarouselImage",
+  "display_name": "更新轮播图图片",
+  "business_definition": "更新轮播图片描述、跳转链接、打开方式、排序号与状态（委派 CarouselApplicationService.updateImage，与 PUT /carousel/image/update 同源），校验 openMode(current/new)与 status(0/1)，需 carousel:manage 权限与人工确认，同事务写 ai_outbox_event 事件 CarouselImageUpdated",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: carousel:manage",
+    "human confirmation accepted"
+  ],
+  "effects": [
+    "sys_carousel_image 记录按入参更新",
+    "emit CarouselImageUpdated to ai_outbox_event"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演，返回参数预览不落库",
+  "audience": [
+    "portal_admin",
+    "business_admin"
+  ],
+  "permissions": [
+    "carousel:manage"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/carousel.image.update.input.json",
+  "output_schema": "spec/schema/action/carousel.image.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "CarouselImageUpdated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

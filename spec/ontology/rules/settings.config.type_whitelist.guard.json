@@ -1,0 +1,79 @@
+{
+  "rule": "settings.config.type_whitelist.guard",
+  "version": "1.0.0",
+  "display_name": "配置类型白名单守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "configType"
+  ],
+  "condition": "settings.config.get | settings.config.save invoked",
+  "consequences": [
+    {
+      "require_one_of": [
+        "configType",
+        [
+          "account",
+          "contextmenu",
+          "float",
+          "im",
+          "notification",
+          "site",
+          "workbench",
+          "theme-preference",
+          "tab-session",
+          "split-screen",
+          "shortcut",
+          "security-config",
+          "browser-basic",
+          "browser-tabbar",
+          "browser-contextmenu",
+          "browser-float",
+          "browser-blacklist-whitelist",
+          "browser-access-monitoring",
+          "app-ui-state",
+          "eula"
+        ]
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "action": "settings.config.save",
+        "configType": "account"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "action": "settings.config.save",
+        "configType": "unknown-type"
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "action": "settings.config.get",
+        "configType": ""
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

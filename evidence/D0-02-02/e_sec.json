@@ -1,15 +1,15 @@
 {
   "task": "D0-02-02",
-  "status": "passed",
+  "status": "failed",
   "bypassScan": {
-    "controllersScanned": 857,
-    "coreControllers": 56,
-    "coreWriteEndpoints": 229,
-    "coreMeshControllers": 56,
+    "controllersScanned": 889,
+    "coreControllers": 62,
+    "coreWriteEndpoints": 263,
+    "coreMeshControllers": 62,
     "coreMissingPermission": 0,
-    "legacyBaselineControllers": 683,
-    "newBypassControllers": 0,
-    "violations": 0
+    "legacyBaselineControllers": 678,
+    "newBypassControllers": 27,
+    "violations": 32
   },
   "coreControllers": [
     {
@@ -272,6 +272,34 @@
       "missingPermission": 0
     },
     {
+      "name": "D9IdentityController.java",
+      "mesh": true,
+      "requiredPort": "D9IdentityActionPort",
+      "writes": 4,
+      "missingPermission": 0
+    },
+    {
+      "name": "D9MobileWorkbenchController.java",
+      "mesh": true,
+      "requiredPort": "D9MobileActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D9OpenPlatformController.java",
+      "mesh": true,
+      "requiredPort": "D9OpenPlatformActionPort",
+      "writes": 7,
+      "missingPermission": 0
+    },
+    {
+      "name": "D9PaymentController.java",
+      "mesh": true,
+      "requiredPort": "D9PaymentActionPort",
+      "writes": 4,
+      "missingPermission": 0
+    },
+    {
       "name": "DigitalEmployeeController.java",
       "mesh": true,
       "requiredPort": "DigitalEmployeeActionPort",
@@ -290,6 +318,20 @@
       "mesh": true,
       "requiredPort": "EventBackboneActionPort",
       "writes": 5,
+      "missingPermission": 0
+    },
+    {
+      "name": "ImAiNativeGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "ImAiNativeActionPort",
+      "writes": 4,
+      "missingPermission": 0
+    },
+    {
+      "name": "ImAiWorkspaceController.java",
+      "mesh": true,
+      "requiredPort": "ImAiWorkspaceActionPort",
+      "writes": 13,
       "missingPermission": 0
     },
     {
@@ -405,8 +447,8 @@
       "missingPermission": 0
     }
   ],
-  "legacyDebtTracked": 683,
-  "newBypass": 0,
+  "legacyDebtTracked": 678,
+  "newBypass": 27,
   "securityFix": "SysUserController POST /system/user/importTemplate now requires system:user:import",
   "dataScopeContract": "every permission has scope TENANT or DEPT_AND_CHILD_OR_CUSTOM and enforcement binding"
 }

@@ -130,7 +130,8 @@ public class ImGroupFileService {
      * <p>只读、不改数据：翻页与关键字过滤都在 SQL 侧完成，避免全量加载历史消息。
      */
     private GroupFilePageDTO listFilesFromMessages(String groupId, String keyword, int pageNo, int pageSize) {
-        String trimmed = isBlank(keyword) ? null : keyword.trim();
+        String trimmed = isBlank(keyword) ? null
+                : keyword.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         long total = messageRepository.countFileMessagesBySessionId(groupId, trimmed);
         if (total <= 0) {
             return GroupFilePageDTO.builder()

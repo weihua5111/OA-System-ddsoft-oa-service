@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "answer",
+    "modelLive",
+    "degraded",
+    "model",
+    "message",
+    "sourceRefs",
+    "dataReady",
+    "notice"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "answer": {
+      "type": "string"
+    },
+    "modelLive": {
+      "type": "boolean"
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "model": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "dataReady": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

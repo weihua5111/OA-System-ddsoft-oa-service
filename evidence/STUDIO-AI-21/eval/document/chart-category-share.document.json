@@ -1,0 +1,737 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-1-s1c1",
+    "type" : "text",
+    "left" : 24.0,
+    "top" : 28.0,
+    "width" : 200.0,
+    "height" : 26.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比分析",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类销售占比分析"
+    }
+  }, {
+    "id" : "v-2-s1c2",
+    "type" : "text",
+    "left" : 24.0,
+    "top" : 62.0,
+    "width" : 180.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "2026 年度 · 销售品类结构",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "2026 年度 · 销售品类结构"
+    }
+  }, {
+    "id" : "v-3-s1c3",
+    "type" : "button",
+    "left" : 1324.0,
+    "top" : 34.0,
+    "width" : 92.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "导出数据",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "导出数据"
+    }
+  }, {
+    "id" : "v-4-s2c1",
+    "type" : "statistic",
+    "left" : 24.0,
+    "top" : 96.0,
+    "width" : 455.0,
+    "height" : 118.0,
+    "rotate" : 0.0,
+    "name" : "总销售额",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "总销售额",
+      "value" : "总销售额"
+    }
+  }, {
+    "id" : "v-5-s2c1t1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 116.0,
+    "width" : 80.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "总销售额",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "总销售额"
+    }
+  }, {
+    "id" : "v-6-s2c1t2",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 146.0,
+    "width" : 160.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "¥1,268,000",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "¥1,268,000"
+    }
+  }, {
+    "id" : "v-7-s2c1t3",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 188.0,
+    "width" : 80.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "总销售额",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "总销售额"
+    }
+  }, {
+    "id" : "v-8-s2c2",
+    "type" : "statistic",
+    "left" : 488.0,
+    "top" : 96.0,
+    "width" : 453.0,
+    "height" : 118.0,
+    "rotate" : 0.0,
+    "name" : "品类数",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "品类数",
+      "value" : "品类数"
+    }
+  }, {
+    "id" : "v-9-s2c2t1",
+    "type" : "text",
+    "left" : 506.0,
+    "top" : 116.0,
+    "width" : 70.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "品类数",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类数"
+    }
+  }, {
+    "id" : "v-10-s2c2t2",
+    "type" : "text",
+    "left" : 506.0,
+    "top" : 146.0,
+    "width" : 40.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "6",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "6"
+    }
+  }, {
+    "id" : "v-11-s2c2t3",
+    "type" : "text",
+    "left" : 506.0,
+    "top" : 188.0,
+    "width" : 70.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "品类数",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类数"
+    }
+  }, {
+    "id" : "v-12-s2c3",
+    "type" : "statistic",
+    "left" : 956.0,
+    "top" : 96.0,
+    "width" : 460.0,
+    "height" : 118.0,
+    "rotate" : 0.0,
+    "name" : "头部品类占比",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "头部品类占比",
+      "value" : "头部品类占比"
+    }
+  }, {
+    "id" : "v-13-s2c3t1",
+    "type" : "text",
+    "left" : 974.0,
+    "top" : 116.0,
+    "width" : 110.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "头部品类占比",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "头部品类占比"
+    }
+  }, {
+    "id" : "v-14-s2c3t2",
+    "type" : "text",
+    "left" : 974.0,
+    "top" : 146.0,
+    "width" : 70.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "32%",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "32%"
+    }
+  }, {
+    "id" : "v-15-s2c3t3",
+    "type" : "text",
+    "left" : 974.0,
+    "top" : 188.0,
+    "width" : 110.0,
+    "height" : 16.0,
+    "rotate" : 0.0,
+    "name" : "头部品类占比",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "头部品类占比"
+    }
+  }, {
+    "id" : "v-16-s3c1",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 238.0,
+    "width" : 688.0,
+    "height" : 398.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比（环形图）",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "品类销售占比（环形图）"
+    }
+  }, {
+    "id" : "v-17-s3c1t1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 254.0,
+    "width" : 190.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比（环形图）",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类销售占比（环形图）"
+    }
+  }, {
+    "id" : "v-18-s3c1c2",
+    "type" : "chart",
+    "left" : 40.0,
+    "top" : 290.0,
+    "width" : 520.0,
+    "height" : 340.0,
+    "rotate" : 0.0,
+    "name" : "chart 18",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "chartType" : "pie",
+      "categories" : [ "32.0%", "24.0%", "16.0%", "12.0%", "9.0%", "7.0%" ],
+      "title" : "品类销售占比（环形图）",
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-19-s3c1t3",
+    "type" : "text",
+    "left" : 60.0,
+    "top" : 292.0,
+    "width" : 170.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比（环形图）",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类销售占比（环形图）"
+    }
+  }, {
+    "id" : "v-20-s3c1t4",
+    "type" : "text",
+    "left" : 424.0,
+    "top" : 392.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "办公用品 32.0%",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "办公用品 32.0%"
+    }
+  }, {
+    "id" : "v-21-s3c1t5",
+    "type" : "text",
+    "left" : 424.0,
+    "top" : 418.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "电子设备 24.0%",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "电子设备 24.0%"
+    }
+  }, {
+    "id" : "v-22-s3c1t6",
+    "type" : "text",
+    "left" : 424.0,
+    "top" : 444.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "耗材 16.0%",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "耗材 16.0%"
+    }
+  }, {
+    "id" : "v-23-s3c1t7",
+    "type" : "text",
+    "left" : 424.0,
+    "top" : 470.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "服务 12.0%",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "服务 12.0%"
+    }
+  }, {
+    "id" : "v-24-s3c1t8",
+    "type" : "text",
+    "left" : 424.0,
+    "top" : 496.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "礼品 9.0%",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "礼品 9.0%"
+    }
+  }, {
+    "id" : "v-25-s3c1t9",
+    "type" : "text",
+    "left" : 424.0,
+    "top" : 522.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "其他 7.0%",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "其他 7.0%"
+    }
+  }, {
+    "id" : "v-26-s3c2",
+    "type" : "card",
+    "left" : 728.0,
+    "top" : 238.0,
+    "width" : 688.0,
+    "height" : 398.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比（饼图）",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "品类销售占比（饼图）"
+    }
+  }, {
+    "id" : "v-27-s3c2t1",
+    "type" : "text",
+    "left" : 746.0,
+    "top" : 254.0,
+    "width" : 180.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比（饼图）",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类销售占比（饼图）"
+    }
+  }, {
+    "id" : "v-28-s3c2c2",
+    "type" : "chart",
+    "left" : 744.0,
+    "top" : 290.0,
+    "width" : 520.0,
+    "height" : 340.0,
+    "rotate" : 0.0,
+    "name" : "chart 28",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "chartType" : "pie",
+      "categories" : [ "32.0%", "24.0%", "16.0%", "12.0%", "9.0%", "7.0%" ],
+      "title" : "品类销售占比（饼图）",
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-29-s3c2t3",
+    "type" : "text",
+    "left" : 766.0,
+    "top" : 292.0,
+    "width" : 160.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "品类销售占比（饼图）",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品类销售占比（饼图）"
+    }
+  }, {
+    "id" : "v-30-s3c2t4",
+    "type" : "text",
+    "left" : 1130.0,
+    "top" : 392.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "办公用品 32.0%",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "办公用品 32.0%"
+    }
+  }, {
+    "id" : "v-31-s3c2t5",
+    "type" : "text",
+    "left" : 1130.0,
+    "top" : 418.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "电子设备 24.0%",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "电子设备 24.0%"
+    }
+  }, {
+    "id" : "v-32-s3c2t6",
+    "type" : "text",
+    "left" : 1130.0,
+    "top" : 444.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "耗材 16.0%",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "耗材 16.0%"
+    }
+  }, {
+    "id" : "v-33-s3c2t7",
+    "type" : "text",
+    "left" : 1130.0,
+    "top" : 470.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "服务 12.0%",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "服务 12.0%"
+    }
+  }, {
+    "id" : "v-34-s3c2t8",
+    "type" : "text",
+    "left" : 1130.0,
+    "top" : 496.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "礼品 9.0%",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "礼品 9.0%"
+    }
+  }, {
+    "id" : "v-35-s3c2t9",
+    "type" : "text",
+    "left" : 1130.0,
+    "top" : 522.0,
+    "width" : 140.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "其他 7.0%",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "其他 7.0%"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

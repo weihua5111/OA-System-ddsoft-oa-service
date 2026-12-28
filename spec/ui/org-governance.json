@@ -1,0 +1,167 @@
+{
+  "uiSchemaId": "org-governance",
+  "version": "1.0.0",
+  "featureId": "ORG-GOVERNANCE",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "Dept",
+    "metrics": [
+      "org.dept_count",
+      "org.position_count",
+      "org.user_count",
+      "org.role_count"
+    ],
+    "terms": [
+      "org_department",
+      "org_position",
+      "org_user",
+      "org_role"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/system/system/temp/migrate/user",
+    "component": "src/views/_common/system/system_temp_migrate/user/index.vue"
+  },
+  "components": [
+    {
+      "type": "Tree",
+      "source": "org.tree.query",
+      "bindings": [
+        "rootId",
+        "keyword",
+        "limit"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "org.dept.query",
+      "columns": [
+        "deptId",
+        "deptName",
+        "deptCode",
+        "status"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "org.position.query",
+      "columns": [
+        "postId",
+        "postName",
+        "postCode",
+        "deptId",
+        "status"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "org.user.query",
+      "columns": [
+        "userId",
+        "userName",
+        "nickName",
+        "deptId",
+        "status"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "org.role.query",
+      "columns": [
+        "roleId",
+        "roleName",
+        "roleKey",
+        "dataScope",
+        "status"
+      ]
+    },
+    {
+      "type": "DataTable",
+      "source": "org.user.role.query",
+      "columns": [
+        "roleId",
+        "roleName",
+        "roleKey"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "org.dept.create",
+        "org.dept.update",
+        "org.dept.delete",
+        "org.position.create",
+        "org.position.update",
+        "org.position.delete",
+        "org.user.create",
+        "org.user.update",
+        "org.user.delete",
+        "org.user.status",
+        "org.user.reset-password",
+        "org.user.role.grant",
+        "org.role.create",
+        "org.role.update",
+        "org.role.delete",
+        "org.role.status",
+        "org.role.data-scope",
+        "org.role.auth-user.grant",
+        "org.role.auth-user.revoke"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "org.dept.create",
+        "org.dept.update",
+        "org.dept.delete",
+        "org.position.create",
+        "org.position.update",
+        "org.position.delete",
+        "org.user.create",
+        "org.user.update",
+        "org.user.delete",
+        "org.user.status",
+        "org.user.reset-password",
+        "org.user.role.grant",
+        "org.role.create",
+        "org.role.update",
+        "org.role.delete",
+        "org.role.status",
+        "org.role.data-scope",
+        "org.role.auth-user.grant",
+        "org.role.auth-user.revoke"
+      ]
+    }
+  ],
+  "bindings": {
+    "tree": "org.tree.query",
+    "queryDept": "org.dept.query",
+    "createDept": "org.dept.create",
+    "updateDept": "org.dept.update",
+    "deleteDept": "org.dept.delete",
+    "queryPosition": "org.position.query",
+    "createPosition": "org.position.create",
+    "updatePosition": "org.position.update",
+    "deletePosition": "org.position.delete",
+    "queryUser": "org.user.query",
+    "createUser": "org.user.create",
+    "updateUser": "org.user.update",
+    "deleteUser": "org.user.delete",
+    "changeUserStatus": "org.user.status",
+    "resetUserPassword": "org.user.reset-password",
+    "queryUserRoles": "org.user.role.query",
+    "grantUserRoles": "org.user.role.grant",
+    "queryRole": "org.role.query",
+    "createRole": "org.role.create",
+    "updateRole": "org.role.update",
+    "deleteRole": "org.role.delete",
+    "changeRoleStatus": "org.role.status",
+    "roleDataScope": "org.role.data-scope",
+    "grantRoleUsers": "org.role.auth-user.grant",
+    "revokeRoleUsers": "org.role.auth-user.revoke"
+  }
+}

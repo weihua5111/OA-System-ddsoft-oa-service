@@ -170,6 +170,7 @@ public class OpenAiCompatibleProtocol implements LlmProtocol {
         if (temperature != null) {
             root.put("temperature", Math.max(0.0, Math.min(2.0, temperature)));
         }
+        applyResponseFormat(root, request);
         ObjectNode streamOptions = root.putObject("stream_options");
         streamOptions.put("include_usage", true);
         ArrayNode arr = root.putArray("messages");
@@ -230,6 +231,46 @@ public class OpenAiCompatibleProtocol implements LlmProtocol {
             }
         }
         return root;
+    }
+
+    /**
+     * 20261227-chenweihua：补齐 OpenAI 兼容 chat completions 的 response_format。
+     * text（默认）不下发该字段，保证既有请求体完全不变；json_object 直接映射；
+     * json_schema 需携带合法 JSON Schema 对象，缺失/非法一律明确报请求错误而不是静默降级。
+     */
+    private void applyResponseFormat(ObjectNode root, ProtocolRequest request) {
+        String format = request.responseFormat();
+        if (format == null || format.isBlank() || "text".equalsIgnoreCase(format)) {
+            return;
+        }
+        if ("json_object".equalsIgnoreCase(format)) {
+            root.putObject("response_format").put("type", "json_object");
+            return;
+        }
+        if ("json_schema".equalsIgnoreCase(format)) {
+            String schemaJson = request.responseSchema();
+            if (schemaJson == null || schemaJson.isBlank()) {
+                throw new WaChatException(WaErrorCode.AI_INVALID_REQUEST,
+                        "responseFormat=json_schema 需要提供 responseSchema");
+            }
+            JsonNode schema;
+            try {
+                schema = MAPPER.readTree(schemaJson);
+            } catch (Exception e) {
+                throw new WaChatException(WaErrorCode.AI_INVALID_REQUEST,
+                        "responseSchema 不是合法 JSON: " + safe(e.getMessage()));
+            }
+            if (schema == null || !schema.isObject()) {
+                throw new WaChatException(WaErrorCode.AI_INVALID_REQUEST, "responseSchema 必须是 JSON Schema 对象");
+            }
+            ObjectNode responseFormat = root.putObject("response_format");
+            responseFormat.put("type", "json_schema");
+            ObjectNode jsonSchema = responseFormat.putObject("json_schema");
+            jsonSchema.put("name", "response");
+            jsonSchema.set("schema", schema);
+            return;
+        }
+        throw new WaChatException(WaErrorCode.AI_INVALID_REQUEST, "不支持的 responseFormat: " + format);
     }
 
     private StreamResult consumeSse(InputStream body, WaStreamListener listener) throws IOException {

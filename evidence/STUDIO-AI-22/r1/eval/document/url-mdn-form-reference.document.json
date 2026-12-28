@@ -1,0 +1,4628 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 7513.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "#f5f7fa",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-67-sec-2-content",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1425.0,
+    "height" : 6850.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-68-dom-1",
+    "type" : "card",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1425.0,
+    "height" : 91.0,
+    "rotate" : 0.0,
+    "name" : "card 66",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(247, 247, 248)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-69-dom-2",
+    "type" : "card",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1425.0,
+    "height" : 55.0,
+    "rotate" : 0.0,
+    "name" : "card 67",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-70-dom-3",
+    "type" : "text",
+    "left" : 466.0,
+    "top" : 0.0,
+    "width" : 494.0,
+    "height" : 54.0,
+    "rotate" : 0.0,
+    "name" : "Learn frontend, backend, and AI from our course partner",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Learn frontend, backend, and AI from our course partner"
+    }
+  }, {
+    "id" : "v-71-dom-4",
+    "type" : "text",
+    "left" : 897.0,
+    "top" : 17.0,
+    "width" : 62.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Scrimba",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Scrimba"
+    }
+  }, {
+    "id" : "v-72-dom-15",
+    "type" : "button",
+    "left" : 1279.0,
+    "top" : 107.0,
+    "width" : 80.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "Search the site",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "fontSize" : 13.33,
+      "textAlign" : "center",
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Search the site"
+    }
+  }, {
+    "id" : "v-73-dom-16",
+    "type" : "text",
+    "left" : 1375.0,
+    "top" : 107.0,
+    "width" : 34.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "Log in",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Log in"
+    }
+  }, {
+    "id" : "v-74-dom-17",
+    "type" : "icon",
+    "left" : 1375.0,
+    "top" : 107.0,
+    "width" : 34.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "icon 72",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 450,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "icon" : "icon"
+    }
+  }, {
+    "id" : "v-75-dom-25",
+    "type" : "button",
+    "left" : 1168.0,
+    "top" : 158.0,
+    "width" : 92.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Theme",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Theme"
+    }
+  }, {
+    "id" : "v-76-dom-26",
+    "type" : "button",
+    "left" : 1277.0,
+    "top" : 158.0,
+    "width" : 133.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "English (US)",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "English (US)"
+    }
+  }, {
+    "id" : "v-77-dom-248",
+    "type" : "input",
+    "left" : 16.0,
+    "top" : 197.0,
+    "width" : 257.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Filter",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "Filter",
+      "placeholder" : "Filter"
+    }
+  }, {
+    "id" : "v-78-dom-51",
+    "type" : "card",
+    "left" : 329.0,
+    "top" : 576.0,
+    "width" : 768.0,
+    "height" : 423.0,
+    "rotate" : 0.0,
+    "name" : "card 76",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-79-dom-54",
+    "type" : "button",
+    "left" : 1032.0,
+    "top" : 585.0,
+    "width" : 55.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "button 77",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 14.0,
+      "textAlign" : "center",
+      "fontWeight" : 450,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "按钮"
+    }
+  }, {
+    "id" : "v-80-dom-55",
+    "type" : "tabs",
+    "left" : 330.0,
+    "top" : 628.0,
+    "width" : 460.0,
+    "height" : 42.0,
+    "rotate" : 0.0,
+    "name" : "tabs 78",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-81-dom-56",
+    "type" : "text",
+    "left" : 330.0,
+    "top" : 628.0,
+    "width" : 97.0,
+    "height" : 41.0,
+    "rotate" : 0.0,
+    "name" : "HTML",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 12.8,
+      "fontWeight" : 400,
+      "color" : "rgb(10, 93, 189)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(247, 247, 248)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "HTML"
+    }
+  }, {
+    "id" : "v-82-dom-58",
+    "type" : "text",
+    "left" : 434.0,
+    "top" : 628.0,
+    "width" : 124.0,
+    "height" : 41.0,
+    "rotate" : 0.0,
+    "name" : "JavaScript",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 12.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "JavaScript"
+    }
+  }, {
+    "id" : "v-83-dom-59",
+    "type" : "text",
+    "left" : 566.0,
+    "top" : 628.0,
+    "width" : 86.0,
+    "height" : 41.0,
+    "rotate" : 0.0,
+    "name" : "CSS",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 12.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "CSS"
+    }
+  }, {
+    "id" : "v-84-dom-60",
+    "type" : "card",
+    "left" : 789.0,
+    "top" : 628.0,
+    "width" : 306.0,
+    "height" : 371.0,
+    "rotate" : 0.0,
+    "name" : "card 82",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-85-dom-61",
+    "type" : "text",
+    "left" : 1002.0,
+    "top" : 628.0,
+    "width" : 93.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "OUTPUT",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 10.0,
+      "fontWeight" : 600,
+      "color" : "rgb(81, 86, 93)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "OUTPUT"
+    }
+  }, {
+    "id" : "v-86-dom-57",
+    "type" : "codeBlock",
+    "left" : 330.0,
+    "top" : 670.0,
+    "width" : 460.0,
+    "height" : 328.0,
+    "rotate" : 0.0,
+    "name" : "1 2 3 4 5 6 7 8 9 10 11 12 13 14 <form action=\"\" method=\"get\" class=\"form-example\"> <div class=\"form-example\"> <label fo",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-87-dom-195",
+    "type" : "codeBlock",
+    "left" : 330.0,
+    "top" : 3717.0,
+    "width" : 766.0,
+    "height" : 760.0,
+    "rotate" : 0.0,
+    "name" : "<!-- Form which will send a GET request to the current URL --> <form method=\"get\"> <label> Name: <input name=\"submitted-",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-88-dom-208",
+    "type" : "table",
+    "left" : 329.0,
+    "top" : 5439.0,
+    "width" : 768.0,
+    "height" : 938.0,
+    "rotate" : 0.0,
+    "name" : "desktop | mobile | Chrome | Edge Chrome – Full support Chrome 1 | Edge – Full support Edge 12 | Firefox – Full support F",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-89-dom-235",
+    "type" : "text",
+    "left" : 346.0,
+    "top" : 6822.0,
+    "width" : 734.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Was this page helpful to you?",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-67-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Was this page helpful to you?"
+    }
+  }, {
+    "id" : "v-1-sec-1-nav",
+    "type" : "flex",
+    "left" : 16.0,
+    "top" : 0.0,
+    "width" : 1310.0,
+    "height" : 1606.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-2-dom-247",
+    "type" : "menu",
+    "left" : 16.0,
+    "top" : 0.0,
+    "width" : 265.0,
+    "height" : 1200.0,
+    "rotate" : 0.0,
+    "name" : "HTML",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-3-dom-249",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 0.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<del>",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<del>"
+    }
+  }, {
+    "id" : "v-4-dom-250",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 0.0,
+    "width" : 82.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<details>",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<details>"
+    }
+  }, {
+    "id" : "v-5-dom-251",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 0.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<dfn>",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<dfn>"
+    }
+  }, {
+    "id" : "v-6-dom-252",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 0.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<dialog>",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<dialog>"
+    }
+  }, {
+    "id" : "v-7-dom-253",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 0.0,
+    "width" : 74.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<dir>",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<dir>"
+    }
+  }, {
+    "id" : "v-8-dom-254",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 0.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<div>",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<div>"
+    }
+  }, {
+    "id" : "v-9-dom-255",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 14.0,
+    "width" : 36.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<dl>",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<dl>"
+    }
+  }, {
+    "id" : "v-10-dom-256",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 54.0,
+    "width" : 36.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<dt>",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<dt>"
+    }
+  }, {
+    "id" : "v-11-dom-257",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 94.0,
+    "width" : 36.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<em>",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<em>"
+    }
+  }, {
+    "id" : "v-12-dom-6",
+    "type" : "button",
+    "left" : 285.0,
+    "top" : 106.0,
+    "width" : 88.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "HTML",
+    "zIndex" : 36,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "HTML"
+    }
+  }, {
+    "id" : "v-13-dom-7",
+    "type" : "button",
+    "left" : 372.0,
+    "top" : 106.0,
+    "width" : 74.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "CSS",
+    "zIndex" : 37,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "CSS"
+    }
+  }, {
+    "id" : "v-14-dom-8",
+    "type" : "button",
+    "left" : 447.0,
+    "top" : 106.0,
+    "width" : 122.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "JavaScript",
+    "zIndex" : 38,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "JavaScript"
+    }
+  }, {
+    "id" : "v-15-dom-9",
+    "type" : "button",
+    "left" : 569.0,
+    "top" : 106.0,
+    "width" : 117.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Web APIs",
+    "zIndex" : 39,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Web APIs"
+    }
+  }, {
+    "id" : "v-16-dom-10",
+    "type" : "button",
+    "left" : 686.0,
+    "top" : 106.0,
+    "width" : 62.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "All",
+    "zIndex" : 40,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "All"
+    }
+  }, {
+    "id" : "v-17-dom-11",
+    "type" : "button",
+    "left" : 748.0,
+    "top" : 106.0,
+    "width" : 107.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Learn",
+    "zIndex" : 41,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Learn"
+    }
+  }, {
+    "id" : "v-18-dom-12",
+    "type" : "button",
+    "left" : 855.0,
+    "top" : 106.0,
+    "width" : 105.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "Tools",
+    "zIndex" : 42,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "Tools"
+    }
+  }, {
+    "id" : "v-19-dom-13",
+    "type" : "button",
+    "left" : 960.0,
+    "top" : 106.0,
+    "width" : 87.0,
+    "height" : 37.0,
+    "rotate" : 0.0,
+    "name" : "About",
+    "zIndex" : 43,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "textAlign" : "center",
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "About"
+    }
+  }, {
+    "id" : "v-20-dom-14",
+    "type" : "text",
+    "left" : 1047.0,
+    "top" : 106.0,
+    "width" : 56.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Blog",
+    "zIndex" : 44,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Blog"
+    }
+  }, {
+    "id" : "v-21-dom-258",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 134.0,
+    "width" : 64.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "[embed]",
+    "zIndex" : 45,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "[embed]"
+    }
+  }, {
+    "id" : "v-22-dom-259",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 174.0,
+    "width" : 147.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<fencedframe>",
+    "zIndex" : 46,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<fencedframe>"
+    }
+  }, {
+    "id" : "v-23-dom-42",
+    "type" : "text",
+    "left" : 1145.0,
+    "top" : 189.0,
+    "width" : 181.0,
+    "height" : 72.0,
+    "rotate" : 0.0,
+    "name" : "In this article",
+    "zIndex" : 47,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 24.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "In this article"
+    }
+  }, {
+    "id" : "v-24-dom-41",
+    "type" : "menu",
+    "left" : 1145.0,
+    "top" : 189.0,
+    "width" : 181.0,
+    "height" : 296.0,
+    "rotate" : 0.0,
+    "name" : "Try it",
+    "zIndex" : 48,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-25-dom-260",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 214.0,
+    "width" : 91.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<fieldset>",
+    "zIndex" : 49,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<fieldset>"
+    }
+  }, {
+    "id" : "v-26-dom-261",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 254.0,
+    "width" : 109.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<figcaption>",
+    "zIndex" : 50,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<figcaption>"
+    }
+  }, {
+    "id" : "v-27-dom-43",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 261.0,
+    "width" : 54.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Try it",
+    "zIndex" : 51,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(236, 244, 254)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Try it"
+    }
+  }, {
+    "id" : "v-28-dom-44",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 293.0,
+    "width" : 89.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Attributes",
+    "zIndex" : 52,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Attributes"
+    }
+  }, {
+    "id" : "v-29-dom-262",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 294.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<figure>",
+    "zIndex" : 53,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<figure>"
+    }
+  }, {
+    "id" : "v-30-dom-45",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 325.0,
+    "width" : 89.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Examples",
+    "zIndex" : 54,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Examples"
+    }
+  }, {
+    "id" : "v-31-dom-263",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 334.0,
+    "width" : 83.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<font>",
+    "zIndex" : 55,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<font>"
+    }
+  }, {
+    "id" : "v-32-dom-46",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 357.0,
+    "width" : 162.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Technical summary",
+    "zIndex" : 56,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Technical summary"
+    }
+  }, {
+    "id" : "v-33-dom-264",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 374.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<footer>",
+    "zIndex" : 57,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<footer>"
+    }
+  }, {
+    "id" : "v-34-dom-47",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 389.0,
+    "width" : 122.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Specifications",
+    "zIndex" : 58,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Specifications"
+    }
+  }, {
+    "id" : "v-35-dom-265",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 414.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<form>",
+    "zIndex" : 59,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<form>"
+    }
+  }, {
+    "id" : "v-36-dom-48",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 421.0,
+    "width" : 179.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Browser compatibility",
+    "zIndex" : 60,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Browser compatibility"
+    }
+  }, {
+    "id" : "v-37-dom-49",
+    "type" : "text",
+    "left" : 1147.0,
+    "top" : 453.0,
+    "width" : 80.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "See also",
+    "zIndex" : 61,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "See also"
+    }
+  }, {
+    "id" : "v-38-dom-266",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 454.0,
+    "width" : 92.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<frame>",
+    "zIndex" : 62,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<frame>"
+    }
+  }, {
+    "id" : "v-39-dom-267",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 494.0,
+    "width" : 119.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<frameset>",
+    "zIndex" : 63,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<frameset>"
+    }
+  }, {
+    "id" : "v-40-dom-268",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 534.0,
+    "width" : 140.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<geolocation>",
+    "zIndex" : 64,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<geolocation>"
+    }
+  }, {
+    "id" : "v-41-dom-269",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 574.0,
+    "width" : 82.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<h1>–<h6>",
+    "zIndex" : 65,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<h1>–<h6>"
+    }
+  }, {
+    "id" : "v-42-dom-270",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 614.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<head>",
+    "zIndex" : 66,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<head>"
+    }
+  }, {
+    "id" : "v-43-dom-271",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 654.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<header>",
+    "zIndex" : 67,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<header>"
+    }
+  }, {
+    "id" : "v-44-dom-272",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 694.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<hgroup>",
+    "zIndex" : 68,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<hgroup>"
+    }
+  }, {
+    "id" : "v-45-dom-273",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 734.0,
+    "width" : 36.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<hr>",
+    "zIndex" : 69,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<hr>"
+    }
+  }, {
+    "id" : "v-46-dom-274",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 774.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<html>",
+    "zIndex" : 70,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<html>"
+    }
+  }, {
+    "id" : "v-47-dom-275",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 814.0,
+    "width" : 27.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<i>",
+    "zIndex" : 71,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<i>"
+    }
+  }, {
+    "id" : "v-48-dom-276",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 854.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "[iframe]",
+    "zIndex" : 72,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "[iframe]"
+    }
+  }, {
+    "id" : "v-49-dom-277",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 894.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "[img]",
+    "zIndex" : 73,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "[img]"
+    }
+  }, {
+    "id" : "v-50-dom-278",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 934.0,
+    "width" : 64.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<input>",
+    "zIndex" : 74,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<input>"
+    }
+  }, {
+    "id" : "v-51-dom-279",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 974.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<ins>",
+    "zIndex" : 75,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<ins>"
+    }
+  }, {
+    "id" : "v-52-dom-280",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1014.0,
+    "width" : 103.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<install>",
+    "zIndex" : 76,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<install>"
+    }
+  }, {
+    "id" : "v-53-dom-281",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1054.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<kbd>",
+    "zIndex" : 77,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<kbd>"
+    }
+  }, {
+    "id" : "v-54-dom-282",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1094.0,
+    "width" : 64.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<label>",
+    "zIndex" : 78,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<label>"
+    }
+  }, {
+    "id" : "v-55-dom-283",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1134.0,
+    "width" : 73.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<legend>",
+    "zIndex" : 79,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<legend>"
+    }
+  }, {
+    "id" : "v-56-dom-284",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1174.0,
+    "width" : 36.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<li>",
+    "zIndex" : 80,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<li>"
+    }
+  }, {
+    "id" : "v-57-dom-285",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1214.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "[link]",
+    "zIndex" : 81,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "[link]"
+    }
+  }, {
+    "id" : "v-58-dom-286",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1254.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<main>",
+    "zIndex" : 82,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<main>"
+    }
+  }, {
+    "id" : "v-59-dom-287",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1294.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<map>",
+    "zIndex" : 83,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<map>"
+    }
+  }, {
+    "id" : "v-60-dom-288",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1334.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<mark>",
+    "zIndex" : 84,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<mark>"
+    }
+  }, {
+    "id" : "v-61-dom-289",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1374.0,
+    "width" : 110.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<marquee>",
+    "zIndex" : 85,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<marquee>"
+    }
+  }, {
+    "id" : "v-62-dom-290",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1414.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<menu>",
+    "zIndex" : 86,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<menu>"
+    }
+  }, {
+    "id" : "v-63-dom-291",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1454.0,
+    "width" : 55.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "[meta]",
+    "zIndex" : 87,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "[meta]"
+    }
+  }, {
+    "id" : "v-64-dom-292",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1494.0,
+    "width" : 64.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<meter>",
+    "zIndex" : 88,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<meter>"
+    }
+  }, {
+    "id" : "v-65-dom-293",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1534.0,
+    "width" : 46.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<nav>",
+    "zIndex" : 89,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<nav>"
+    }
+  }, {
+    "id" : "v-66-dom-294",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 1574.0,
+    "width" : 83.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "<nobr>",
+    "zIndex" : 90,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<nobr>"
+    }
+  }, {
+    "id" : "v-90-sec-3-header",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 91.0,
+    "width" : 1425.0,
+    "height" : 528.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 91,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-91-dom-5",
+    "type" : "pageHeader",
+    "left" : 0.0,
+    "top" : 91.0,
+    "width" : 1425.0,
+    "height" : 98.0,
+    "rotate" : 0.0,
+    "name" : "MDN",
+    "zIndex" : 92,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "MDN"
+    }
+  }, {
+    "id" : "v-92-dom-18",
+    "type" : "breadcrumb",
+    "left" : 0.0,
+    "top" : 157.0,
+    "width" : 1425.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "breadcrumb 89",
+    "zIndex" : 93,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(247, 247, 248)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-93-dom-19",
+    "type" : "breadcrumb",
+    "left" : 16.0,
+    "top" : 159.0,
+    "width" : 397.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "breadcrumb 90",
+    "zIndex" : 94,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-94-dom-20",
+    "type" : "text",
+    "left" : 18.0,
+    "top" : 161.0,
+    "width" : 34.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "Web",
+    "zIndex" : 95,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Web"
+    }
+  }, {
+    "id" : "v-95-dom-21",
+    "type" : "text",
+    "left" : 80.0,
+    "top" : 161.0,
+    "width" : 45.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "HTML",
+    "zIndex" : 96,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "HTML"
+    }
+  }, {
+    "id" : "v-96-dom-22",
+    "type" : "text",
+    "left" : 153.0,
+    "top" : 161.0,
+    "width" : 76.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "Reference",
+    "zIndex" : 97,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Reference"
+    }
+  }, {
+    "id" : "v-97-dom-23",
+    "type" : "text",
+    "left" : 258.0,
+    "top" : 161.0,
+    "width" : 69.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "Elements",
+    "zIndex" : 98,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Elements"
+    }
+  }, {
+    "id" : "v-98-dom-24",
+    "type" : "text",
+    "left" : 355.0,
+    "top" : 161.0,
+    "width" : 56.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "<form>",
+    "zIndex" : 99,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<form>"
+    }
+  }, {
+    "id" : "v-99-dom-53",
+    "type" : "text",
+    "left" : 1032.0,
+    "top" : 585.0,
+    "width" : 55.0,
+    "height" : 34.0,
+    "rotate" : 0.0,
+    "name" : "Reset",
+    "zIndex" : 100,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Reset"
+    }
+  }, {
+    "id" : "v-100-dom-52",
+    "type" : "text",
+    "left" : 346.0,
+    "top" : 592.0,
+    "width" : 159.0,
+    "height" : 19.0,
+    "rotate" : 0.0,
+    "name" : "HTML Demo: <form>",
+    "zIndex" : 101,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-90-sec-3-header",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "HTML Demo: <form>"
+    }
+  }, {
+    "id" : "v-101-sec-4-aside",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 189.0,
+    "width" : 1426.0,
+    "height" : 802.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 102,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-102-dom-246",
+    "type" : "menu",
+    "left" : 0.0,
+    "top" : 189.0,
+    "width" : 297.0,
+    "height" : 802.0,
+    "rotate" : 0.0,
+    "name" : "HTML",
+    "zIndex" : 103,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-101-sec-4-aside",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-103-dom-40",
+    "type" : "menu",
+    "left" : 1129.0,
+    "top" : 189.0,
+    "width" : 297.0,
+    "height" : 802.0,
+    "rotate" : 0.0,
+    "name" : "Try it",
+    "zIndex" : 104,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-101-sec-4-aside",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-104-sec-5-main",
+    "type" : "flex",
+    "left" : 329.0,
+    "top" : 205.0,
+    "width" : 768.0,
+    "height" : 191.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 105,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-105-dom-27",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 205.0,
+    "width" : 768.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "<form> HTML form element",
+    "zIndex" : 106,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-104-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 40.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<form> HTML form element"
+    }
+  }, {
+    "id" : "v-106-dom-28",
+    "type" : "text",
+    "left" : 394.0,
+    "top" : 288.0,
+    "width" : 64.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "Baseline",
+    "zIndex" : 107,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-104-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Baseline"
+    }
+  }, {
+    "id" : "v-107-dom-29",
+    "type" : "text",
+    "left" : 465.0,
+    "top" : 295.0,
+    "width" : 137.0,
+    "height" : 23.0,
+    "rotate" : 0.0,
+    "name" : "Widely available",
+    "zIndex" : 108,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-104-sec-5-main",
+    "style" : {
+      "fontSize" : 12.0,
+      "fontWeight" : 500,
+      "color" : "rgb(255, 255, 255)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(15, 122, 52)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Widely available"
+    }
+  }, {
+    "id" : "v-108-dom-30",
+    "type" : "text",
+    "left" : 346.0,
+    "top" : 348.0,
+    "width" : 734.0,
+    "height" : 48.0,
+    "rotate" : 0.0,
+    "name" : "This feature is well established and works across many devices and browser versions. It’s been available across browsers",
+    "zIndex" : 109,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-104-sec-5-main",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This feature is well established and works across many devices and browser versions. It’s been available across browsers since July 2015."
+    }
+  }, {
+    "id" : "v-109-sec-6-section",
+    "type" : "flex",
+    "left" : 329.0,
+    "top" : 357.0,
+    "width" : 768.0,
+    "height" : 6631.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 110,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-110-dom-31",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 357.0,
+    "width" : 768.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "The element represents a document section containing interactive controls for submitting information.",
+    "zIndex" : 111,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The element represents a document section containing interactive controls for submitting information."
+    }
+  }, {
+    "id" : "v-111-dom-32",
+    "type" : "text",
+    "left" : 362.0,
+    "top" : 359.0,
+    "width" : 63.0,
+    "height" : 25.0,
+    "rotate" : 0.0,
+    "name" : "<form>",
+    "zIndex" : 112,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 700,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<form>"
+    }
+  }, {
+    "id" : "v-112-dom-33",
+    "type" : "text",
+    "left" : 429.0,
+    "top" : 361.0,
+    "width" : 45.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "HTML",
+    "zIndex" : 113,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "HTML"
+    }
+  }, {
+    "id" : "v-113-dom-34",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 430.0,
+    "width" : 768.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "It is possible to use the and CSS to style a element based on whether the inside the form are valid.",
+    "zIndex" : 114,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "It is possible to use the and CSS to style a element based on whether the inside the form are valid."
+    }
+  }, {
+    "id" : "v-114-dom-38",
+    "type" : "text",
+    "left" : 927.0,
+    "top" : 432.0,
+    "width" : 63.0,
+    "height" : 25.0,
+    "rotate" : 0.0,
+    "name" : "<form>",
+    "zIndex" : 115,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<form>"
+    }
+  }, {
+    "id" : "v-115-dom-35",
+    "type" : "text",
+    "left" : 508.0,
+    "top" : 434.0,
+    "width" : 63.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : ":valid",
+    "zIndex" : 116,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ":valid"
+    }
+  }, {
+    "id" : "v-116-dom-36",
+    "type" : "text",
+    "left" : 607.0,
+    "top" : 434.0,
+    "width" : 81.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : ":invalid",
+    "zIndex" : 117,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ":invalid"
+    }
+  }, {
+    "id" : "v-117-dom-37",
+    "type" : "text",
+    "left" : 729.0,
+    "top" : 434.0,
+    "width" : 120.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "pseudo-classes",
+    "zIndex" : 118,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "pseudo-classes"
+    }
+  }, {
+    "id" : "v-118-dom-39",
+    "type" : "text",
+    "left" : 496.0,
+    "top" : 463.0,
+    "width" : 81.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "elements",
+    "zIndex" : 119,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "elements"
+    }
+  }, {
+    "id" : "v-119-dom-50",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 520.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Try it",
+    "zIndex" : 120,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Try it"
+    }
+  }, {
+    "id" : "v-120-dom-62",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 1013.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Attributes",
+    "zIndex" : 121,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Attributes"
+    }
+  }, {
+    "id" : "v-121-dom-63",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 1069.0,
+    "width" : 768.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "This element includes the .",
+    "zIndex" : 122,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This element includes the ."
+    }
+  }, {
+    "id" : "v-122-dom-64",
+    "type" : "text",
+    "left" : 526.0,
+    "top" : 1073.0,
+    "width" : 122.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "global attributes",
+    "zIndex" : 123,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "global attributes"
+    }
+  }, {
+    "id" : "v-123-dom-65",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 1117.0,
+    "width" : 90.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "accept",
+    "zIndex" : 124,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "accept"
+    }
+  }, {
+    "id" : "v-124-dom-66",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1150.0,
+    "width" : 752.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "Comma-separated the server accepts.",
+    "zIndex" : 125,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Comma-separated the server accepts."
+    }
+  }, {
+    "id" : "v-125-dom-67",
+    "type" : "text",
+    "left" : 489.0,
+    "top" : 1154.0,
+    "width" : 103.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "content types",
+    "zIndex" : 126,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "content types"
+    }
+  }, {
+    "id" : "v-126-dom-69",
+    "type" : "text",
+    "left" : 395.0,
+    "top" : 1203.0,
+    "width" : 686.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "Instead, use the attribute on elements.",
+    "zIndex" : 127,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Instead, use the attribute on elements."
+    }
+  }, {
+    "id" : "v-127-dom-70",
+    "type" : "text",
+    "left" : 395.0,
+    "top" : 1207.0,
+    "width" : 42.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "Note:",
+    "zIndex" : 128,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 700,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Note:"
+    }
+  }, {
+    "id" : "v-128-dom-71",
+    "type" : "text",
+    "left" : 441.0,
+    "top" : 1207.0,
+    "width" : 461.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "This attribute has been deprecated and should not be used.",
+    "zIndex" : 129,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 700,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This attribute has been deprecated and should not be used."
+    }
+  }, {
+    "id" : "v-129-dom-73",
+    "type" : "text",
+    "left" : 552.0,
+    "top" : 1233.0,
+    "width" : 163.0,
+    "height" : 25.0,
+    "rotate" : 0.0,
+    "name" : "<input type=file>",
+    "zIndex" : 130,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "<input type=file>"
+    }
+  }, {
+    "id" : "v-130-dom-72",
+    "type" : "text",
+    "left" : 395.0,
+    "top" : 1235.0,
+    "width" : 63.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "accept",
+    "zIndex" : 131,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "accept"
+    }
+  }, {
+    "id" : "v-131-dom-74",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 1297.0,
+    "width" : 136.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "accept-charset",
+    "zIndex" : 132,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "accept-charset"
+    }
+  }, {
+    "id" : "v-132-dom-75",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1330.0,
+    "width" : 752.0,
+    "height" : 85.0,
+    "rotate" : 0.0,
+    "name" : "The accepted by the server. The specification allows a single case-insensitive value of , reflecting the ubiquity of thi",
+    "zIndex" : 133,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The accepted by the server. The specification allows a single case-insensitive value of , reflecting the ubiquity of this encoding (historically multiple character encodings could be specified as a comma-separated or space-separated list)."
+    }
+  }, {
+    "id" : "v-133-dom-76",
+    "type" : "text",
+    "left" : 378.0,
+    "top" : 1334.0,
+    "width" : 146.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "character encoding",
+    "zIndex" : 134,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "character encoding"
+    }
+  }, {
+    "id" : "v-134-dom-77",
+    "type" : "text",
+    "left" : 409.0,
+    "top" : 1360.0,
+    "width" : 72.0,
+    "height" : 25.0,
+    "rotate" : 0.0,
+    "name" : "\"UTF-8\"",
+    "zIndex" : 135,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(237, 238, 240)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "\"UTF-8\""
+    }
+  }, {
+    "id" : "v-135-dom-78",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 1435.0,
+    "width" : 136.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "autocapitalize",
+    "zIndex" : 136,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "autocapitalize"
+    }
+  }, {
+    "id" : "v-136-dom-79",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1468.0,
+    "width" : 752.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "Controls whether inputted text is automatically capitalized and, if so, in what manner. See the global attribute page fo",
+    "zIndex" : 137,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Controls whether inputted text is automatically capitalized and, if so, in what manner. See the global attribute page for more information."
+    }
+  }, {
+    "id" : "v-137-dom-80",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1500.0,
+    "width" : 136.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "autocapitalize",
+    "zIndex" : 138,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "autocapitalize"
+    }
+  }, {
+    "id" : "v-138-dom-81",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 1545.0,
+    "width" : 117.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "autocomplete",
+    "zIndex" : 139,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(4, 76, 159)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "autocomplete"
+    }
+  }, {
+    "id" : "v-139-dom-82",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1578.0,
+    "width" : 752.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "Indicates whether input elements can by default have their values automatically completed by the browser. attributes on ",
+    "zIndex" : 140,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Indicates whether input elements can by default have their values automatically completed by the browser. attributes on form elements override it on . Possible values:"
+    }
+  }, {
+    "id" : "v-140-dom-85",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 1651.0,
+    "width" : 712.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : ": The browser may not automatically complete entries. (Browsers tend to ignore this for suspected login forms; see .)",
+    "zIndex" : 141,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": The browser may not automatically complete entries. (Browsers tend to ignore this for suspected login forms; see .)"
+    }
+  }, {
+    "id" : "v-141-dom-88",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 1708.0,
+    "width" : 712.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : ": The browser may automatically complete entries.",
+    "zIndex" : 142,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": The browser may automatically complete entries."
+    }
+  }, {
+    "id" : "v-142-dom-91",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1806.0,
+    "width" : 752.0,
+    "height" : 86.0,
+    "rotate" : 0.0,
+    "name" : "The name of the form. The value must not be the empty string, and must be unique among the elements in the forms collect",
+    "zIndex" : 143,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The name of the form. The value must not be the empty string, and must be unique among the elements in the forms collection that it is in, if any. The name becomes a property of the , , and objects, containing a reference to the form element."
+    }
+  }, {
+    "id" : "v-143-dom-97",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 1945.0,
+    "width" : 752.0,
+    "height" : 87.0,
+    "rotate" : 0.0,
+    "name" : "Controls the annotations and what kinds of links the form creates. Annotations include , , , , and . Link types include ",
+    "zIndex" : 144,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Controls the annotations and what kinds of links the form creates. Annotations include , , , , and . Link types include , , , , and . The value is a space-separated list of these enumerated values."
+    }
+  }, {
+    "id" : "v-144-dom-109",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 2048.0,
+    "width" : 768.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Attributes for form submission",
+    "zIndex" : 145,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 24.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Attributes for form submission"
+    }
+  }, {
+    "id" : "v-145-dom-110",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 2094.0,
+    "width" : 768.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "The following attributes control behavior during form submission.",
+    "zIndex" : 146,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The following attributes control behavior during form submission."
+    }
+  }, {
+    "id" : "v-146-dom-112",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 2175.0,
+    "width" : 752.0,
+    "height" : 87.0,
+    "rotate" : 0.0,
+    "name" : "The URL that processes the form submission. This value can be overridden by a attribute on a , , or element. This attrib",
+    "zIndex" : 147,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The URL that processes the form submission. This value can be overridden by a attribute on a , , or element. This attribute is ignored when is set."
+    }
+  }, {
+    "id" : "v-147-dom-119",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 2315.0,
+    "width" : 752.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "If the value of the attribute is , is the of the form submission. Possible values:",
+    "zIndex" : 148,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "If the value of the attribute is , is the of the form submission. Possible values:"
+    }
+  }, {
+    "id" : "v-148-dom-124",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2388.0,
+    "width" : 712.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : ": The default value.",
+    "zIndex" : 149,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": The default value."
+    }
+  }, {
+    "id" : "v-149-dom-126",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2417.0,
+    "width" : 712.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : ": Use this if the form contains elements with .",
+    "zIndex" : 150,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": Use this if the form contains elements with ."
+    }
+  }, {
+    "id" : "v-150-dom-130",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2446.0,
+    "width" : 712.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : ": Useful for debugging purposes.",
+    "zIndex" : 151,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": Useful for debugging purposes."
+    }
+  }, {
+    "id" : "v-151-dom-132",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 2507.0,
+    "width" : 752.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "This value can be overridden by attributes on , , or elements.",
+    "zIndex" : 152,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This value can be overridden by attributes on , , or elements."
+    }
+  }, {
+    "id" : "v-152-dom-138",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 2618.0,
+    "width" : 752.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "The method to submit the form with. The only allowed methods/values are (case insensitive):",
+    "zIndex" : 153,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "The method to submit the form with. The only allowed methods/values are (case insensitive):"
+    }
+  }, {
+    "id" : "v-153-dom-140",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2662.0,
+    "width" : 712.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : ": The method; form data sent as the .",
+    "zIndex" : 154,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": The method; form data sent as the ."
+    }
+  }, {
+    "id" : "v-154-dom-144",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2691.0,
+    "width" : 712.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : "(default): The ; form data appended to the URL with a separator. Use this method when the form .",
+    "zIndex" : 155,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "(default): The ; form data appended to the URL with a separator. Use this method when the form ."
+    }
+  }, {
+    "id" : "v-155-dom-149",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 2748.0,
+    "width" : 712.0,
+    "height" : 57.0,
+    "rotate" : 0.0,
+    "name" : ": When the form is inside a , closes the dialog and causes a event to be fired on submission, without submitting data or",
+    "zIndex" : 156,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": When the form is inside a , closes the dialog and causes a event to be fired on submission, without submitting data or clearing the form."
+    }
+  }, {
+    "id" : "v-156-dom-153",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 2837.0,
+    "width" : 752.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "This value is overridden by attributes on , , or elements.",
+    "zIndex" : 157,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This value is overridden by attributes on , , or elements."
+    }
+  }, {
+    "id" : "v-157-dom-159",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 2948.0,
+    "width" : 752.0,
+    "height" : 114.0,
+    "rotate" : 0.0,
+    "name" : "This Boolean attribute indicates that the form shouldn't be validated when submitted. If this attribute is not set (and ",
+    "zIndex" : 158,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This Boolean attribute indicates that the form shouldn't be validated when submitted. If this attribute is not set (and therefore the form validated), it can be overridden by a attribute on a , , or element belonging to the form."
+    }
+  }, {
+    "id" : "v-158-dom-166",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 3115.0,
+    "width" : 752.0,
+    "height" : 84.0,
+    "rotate" : 0.0,
+    "name" : "Indicates where to display the response after submitting the form. It is a name/keyword for a (for example, tab, window,",
+    "zIndex" : 159,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Indicates where to display the response after submitting the form. It is a name/keyword for a (for example, tab, window, or iframe). The following keywords have special meanings:"
+    }
+  }, {
+    "id" : "v-159-dom-168",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 3215.0,
+    "width" : 712.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "(default): Load into the same browsing context as the current one.",
+    "zIndex" : 160,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "(default): Load into the same browsing context as the current one."
+    }
+  }, {
+    "id" : "v-160-dom-170",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 3244.0,
+    "width" : 712.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : ": Load into a new unnamed browsing context. This provides the same behavior as setting which does not set .",
+    "zIndex" : 161,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": Load into a new unnamed browsing context. This provides the same behavior as setting which does not set ."
+    }
+  }, {
+    "id" : "v-161-dom-174",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 3302.0,
+    "width" : 712.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : ": Load into the parent browsing context of the current one. If no parent, behaves the same as .",
+    "zIndex" : 162,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": Load into the parent browsing context of the current one. If no parent, behaves the same as ."
+    }
+  }, {
+    "id" : "v-162-dom-177",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 3360.0,
+    "width" : 712.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : ": Load into the top-level browsing context (i.e., the browsing context that is an ancestor of the current one and has no",
+    "zIndex" : 163,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": Load into the top-level browsing context (i.e., the browsing context that is an ancestor of the current one and has no parent). If no parent, behaves the same as ."
+    }
+  }, {
+    "id" : "v-163-dom-180",
+    "type" : "text",
+    "left" : 385.0,
+    "top" : 3418.0,
+    "width" : 712.0,
+    "height" : 85.0,
+    "rotate" : 0.0,
+    "name" : ": Load the response from a form inside an embedded into the top-level frame (i.e., traversing beyond the root of the fen",
+    "zIndex" : 164,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : ": Load the response from a form inside an embedded into the top-level frame (i.e., traversing beyond the root of the fenced frame, unlike other reserved destinations). Only available inside fenced frames."
+    }
+  }, {
+    "id" : "v-164-dom-183",
+    "type" : "text",
+    "left" : 345.0,
+    "top" : 3535.0,
+    "width" : 752.0,
+    "height" : 58.0,
+    "rotate" : 0.0,
+    "name" : "This value can be overridden by a attribute on a , , or element.",
+    "zIndex" : 165,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This value can be overridden by a attribute on a , , or element."
+    }
+  }, {
+    "id" : "v-165-dom-188",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 3609.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Examples",
+    "zIndex" : 166,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Examples"
+    }
+  }, {
+    "id" : "v-166-dom-196",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 4494.0,
+    "width" : 768.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Result",
+    "zIndex" : 167,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 24.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Result"
+    }
+  }, {
+    "id" : "v-167-dom-200",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 4798.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Technical summary",
+    "zIndex" : 168,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Technical summary"
+    }
+  }, {
+    "id" : "v-168-dom-201",
+    "type" : "table",
+    "left" : 329.0,
+    "top" : 4854.0,
+    "width" : 768.0,
+    "height" : 320.0,
+    "rotate" : 0.0,
+    "name" : "Content categories | Permitted content | Tag omission | Permitted parents Flow content, palpable content | Flow content,",
+    "zIndex" : 169,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-169-dom-202",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 5190.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Specifications",
+    "zIndex" : 170,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Specifications"
+    }
+  }, {
+    "id" : "v-170-dom-203",
+    "type" : "table",
+    "left" : 329.0,
+    "top" : 5230.0,
+    "width" : 768.0,
+    "height" : 119.0,
+    "rotate" : 0.0,
+    "name" : "Specification HTML# the-form-element",
+    "zIndex" : 171,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontSize" : 16.0,
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "header" : true
+    }
+  }, {
+    "id" : "v-171-dom-204",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 5365.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Browser compatibility",
+    "zIndex" : 172,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Browser compatibility"
+    }
+  }, {
+    "id" : "v-172-dom-209",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 6377.0,
+    "width" : 768.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "Tip: you can click/tap on a cell for more information.",
+    "zIndex" : 173,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 12.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Tip: you can click/tap on a cell for more information."
+    }
+  }, {
+    "id" : "v-173-dom-210",
+    "type" : "text",
+    "left" : 354.0,
+    "top" : 6415.0,
+    "width" : 72.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "Full support",
+    "zIndex" : 174,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 12.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Full support"
+    }
+  }, {
+    "id" : "v-174-dom-211",
+    "type" : "text",
+    "left" : 475.0,
+    "top" : 6415.0,
+    "width" : 68.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "No support",
+    "zIndex" : 175,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 12.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "No support"
+    }
+  }, {
+    "id" : "v-175-dom-212",
+    "type" : "text",
+    "left" : 592.0,
+    "top" : 6415.0,
+    "width" : 161.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "See implementation notes.",
+    "zIndex" : 176,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 12.8
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "See implementation notes."
+    }
+  }, {
+    "id" : "v-176-dom-213",
+    "type" : "text",
+    "left" : 329.0,
+    "top" : 6469.0,
+    "width" : 768.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "See also",
+    "zIndex" : 177,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "See also"
+    }
+  }, {
+    "id" : "v-177-dom-215",
+    "type" : "text",
+    "left" : 369.0,
+    "top" : 6553.0,
+    "width" : 728.0,
+    "height" : 87.0,
+    "rotate" : 0.0,
+    "name" : "Other elements that are used when creating forms: , , , , , , , , , , , , .",
+    "zIndex" : 178,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Other elements that are used when creating forms: , , , , , , , , , , , , ."
+    }
+  }, {
+    "id" : "v-178-dom-229",
+    "type" : "text",
+    "left" : 369.0,
+    "top" : 6640.0,
+    "width" : 728.0,
+    "height" : 29.0,
+    "rotate" : 0.0,
+    "name" : "Getting a list of the elements in the form:",
+    "zIndex" : 179,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Getting a list of the elements in the form:"
+    }
+  }, {
+    "id" : "v-179-dom-234",
+    "type" : "text",
+    "left" : 346.0,
+    "top" : 6774.0,
+    "width" : 734.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "Help improve MDN",
+    "zIndex" : 180,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 32.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Help improve MDN"
+    }
+  }, {
+    "id" : "v-180-dom-241",
+    "type" : "text",
+    "left" : 346.0,
+    "top" : 6960.0,
+    "width" : 734.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "This page was last modified on by .",
+    "zIndex" : 181,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-109-sec-6-section",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(0, 0, 0)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "This page was last modified on by ."
+    }
+  }, {
+    "id" : "v-181-sec-7-footer",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 7114.0,
+    "width" : 1425.0,
+    "height" : 399.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 182,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-182-dom-377",
+    "type" : "grid",
+    "left" : 0.0,
+    "top" : 7114.0,
+    "width" : 1425.0,
+    "height" : 302.0,
+    "rotate" : 0.0,
+    "name" : "grid(2col)",
+    "zIndex" : 183,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-181-sec-7-footer",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "columns" : 2.0
+    }
+  }, {
+    "id" : "v-183-dom-385",
+    "type" : "text",
+    "left" : 570.0,
+    "top" : 7146.0,
+    "width" : 269.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "MDN",
+    "zIndex" : 184,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-181-sec-7-footer",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "MDN"
+    }
+  }, {
+    "id" : "v-184-dom-392",
+    "type" : "text",
+    "left" : 855.0,
+    "top" : 7146.0,
+    "width" : 269.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Contribute",
+    "zIndex" : 185,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-181-sec-7-footer",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Contribute"
+    }
+  }, {
+    "id" : "v-185-dom-398",
+    "type" : "text",
+    "left" : 1140.0,
+    "top" : 7146.0,
+    "width" : 269.0,
+    "height" : 30.0,
+    "rotate" : 0.0,
+    "name" : "Developers",
+    "zIndex" : 186,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-181-sec-7-footer",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Developers"
+    }
+  }, {
+    "id" : "v-186-dom-379",
+    "type" : "text",
+    "left" : 16.0,
+    "top" : 7186.0,
+    "width" : 259.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "Your blueprint for a better internet.",
+    "zIndex" : 187,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-181-sec-7-footer",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Your blueprint for a better internet."
+    }
+  }, {
+    "id" : "v-187-dom-411",
+    "type" : "text",
+    "left" : 16.0,
+    "top" : 7489.0,
+    "width" : 997.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "Portions of this content are ©1998–2026 by individual mozilla.org contributors. Content available under .",
+    "zIndex" : 188,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-181-sec-7-footer",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(81, 86, 93)",
+      "fontSize" : 16.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Portions of this content are ©1998–2026 by individual mozilla.org contributors. Content available under ."
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

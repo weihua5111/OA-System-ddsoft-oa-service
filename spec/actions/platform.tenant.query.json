@@ -32,14 +32,15 @@
   },
   "agent_allowed": true,
   "capability_type": "QUERY",
-  "business_definition": "以当前登录员工身份查询查询租户与配额，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "平台级只读治理查询：按 tenantId/id/packageId/status/关键词条件列出 sys_tenant 租户档案，返回租户编号、企业名称、套餐、账号数、状态与过期时间；手机号等 PII 字段脱敏输出。不修改任何业务表、不产生 Outbox 事件；需 system:tenant:query 权限（超管放行）。",
   "audience": [
     "platform_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:tenant:query"
+    "permission: system:tenant:query",
+    "filter limit <= 30（默认 20）"
   ],
   "effects": [
     "read-only, no state mutation"

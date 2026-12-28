@@ -1,0 +1,35 @@
+{
+  "task": "D0-02-02",
+  "check": "N-07",
+  "feature": "ORG-GOVERNANCE",
+  "status": "passed",
+  "owner": "org-platform-team",
+  "memory_scope": "组织治理域不持久化跨会话对话记忆：Agent 仅持有单次请求/会话上下文，不写入长期 Memory；组织对象事实以 sys_dept/sys_post/sys_user/sys_role 为唯一来源",
+  "knowledge_scopes": [
+    "org-governance-contract（spec/ontology/{Org,Dept,Position,User,Role}.json 与 spec/actions/org.*.json 契约只读）",
+    "org-context-trimming（对象上下文按权限与 token 预算裁剪）",
+    "org-delete-runbook（spec/adr/ADR-008-组织域删除补偿Runbook.md 只读）",
+    "org-pii-masking（phonenumber/email/idCard/password 按 PII 策略脱敏）"
+  ],
+  "ttl": {
+    "session_memory_ttl_seconds": 0,
+    "session_memory_note": "不落库、不跨请求复用，会话结束即丢弃",
+    "ontology_manifest_cache_ttl_seconds": 60,
+    "ontology_manifest_cache_evidence": "OntologyJdbcContextProvider#manifest 60_000ms 刷新窗口",
+    "outbox_and_audit_retention": "沿用平台统一审计/Outbox 保留策略，不在本域额外写长期记忆副本"
+  },
+  "tenant_isolation": "所有查询/上下文加载均按 tenant_id 隔离：OntologyJdbcContextProvider 对 tenant_scoped=true 对象拼接 tenant_id 参数；写动作先经 TenantIsolationGuard.requireTenantId()；Outbox 事件携带 tenantId/operatorTenantId；禁止跨租户读取与写入",
+  "deletion_and_forgetting": "本域不构建持久化向量/对话记忆，因此无需遗忘清理；用户删除（org.user.delete，L4 人工双人审批）触发 UserDeleted Outbox 事件，下游消费者按 eventId 幂等清理其派生的会话/索引数据；上下文缓存最多 60s 内自动过期",
+  "pii_handling": "User/Dept 对象的 phonenumber/email/idCard/phone 标记 pii=true，Action Audit pii_fields 声明脱敏字段，禁止把明文 PII 写入 Prompt/事件/日志",
+  "evidence_refs": [
+    "spec/ontology/Org.json",
+    "spec/ontology/Dept.json",
+    "spec/ontology/Position.json",
+    "spec/ontology/User.json",
+    "spec/ontology/Role.json",
+    "spec/agents/org-governance-assistant.json",
+    "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/context/OntologyJdbcContextProvider.java"
+  ],
+  "measurement": "人工治理声明（N-07 attestation_only，GateEvaluator 无自动推导来源）；范围/TTL/隔离/删除策略与 org 域契约及代码实现核对一致",
+  "timestamp": "2026-12-28T00:30:00+08:00"
+}

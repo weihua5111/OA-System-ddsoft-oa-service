@@ -1,0 +1,18 @@
+{
+  "task": "D3-01-02",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "源码与契约静态核对",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "D3WorkflowInstanceStarted",
+    "D3WorkflowInstanceApproved",
+    "D3WorkflowInstanceRejected",
+    "D3WorkflowInstanceWithdrawn",
+    "D3WorkflowInstanceTransferred",
+    "D3WorkflowInstanceUrged",
+    "D3WorkflowInstancePrinted"
+  ],
+  "idempotency": "(tenant_id, request_key)",
+  "method": "源码与契约静态核对"
+}

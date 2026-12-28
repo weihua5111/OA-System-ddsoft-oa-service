@@ -1,0 +1,134 @@
+{
+  "type": "object",
+  "properties": {
+    "menuTypeId": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "菜单类型ID；为空表示新增"
+    },
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "menuTypeId 别名"
+    },
+    "name": {
+      "type": "string",
+      "description": "菜单类型名称（必填且唯一）"
+    },
+    "subNameOne": {
+      "type": "string"
+    },
+    "subNameTwo": {
+      "type": "string"
+    },
+    "subNameTre": {
+      "type": "string"
+    },
+    "subNameOneColor": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string"
+    },
+    "fontSize": {
+      "type": "string"
+    },
+    "menuLocal": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string"
+    },
+    "more": {
+      "type": "string"
+    },
+    "moreCounts": {
+      "type": "integer"
+    },
+    "moreCss": {
+      "type": "string"
+    },
+    "pushType": {
+      "type": "string"
+    },
+    "pointUrl": {
+      "type": "string"
+    },
+    "windowWidth": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "windowHeight": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "iconPath": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "iconLocal": {
+      "type": "string"
+    },
+    "imgList": {
+      "type": "string"
+    },
+    "displayType": {
+      "type": "string"
+    },
+    "effectPage": {
+      "type": "string"
+    },
+    "floatPosition": {
+      "type": "string"
+    },
+    "isMovable": {
+      "type": "string"
+    },
+    "isCollapsed": {
+      "type": "string"
+    },
+    "contextMenuId": {
+      "type": "string"
+    },
+    "sort": {
+      "type": "integer"
+    },
+    "orderNum": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "0",
+        "1"
+      ]
+    },
+    "isDefault": {
+      "type": "string",
+      "enum": [
+        "0",
+        "1"
+      ]
+    },
+    "configs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": true
+}

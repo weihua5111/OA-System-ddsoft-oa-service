@@ -1,0 +1,735 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-1-s1c1",
+    "type" : "pageHeader",
+    "left" : 24.0,
+    "top" : 26.0,
+    "width" : 220.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "员工入职登记表",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "员工入职登记表"
+    }
+  }, {
+    "id" : "v-2-s2c1",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 68.0,
+    "width" : 1392.0,
+    "height" : 272.0,
+    "rotate" : 0.0,
+    "name" : "一、基本信息",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "一、基本信息"
+    }
+  }, {
+    "id" : "v-3-s2c1c1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 88.0,
+    "width" : 120.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "一、基本信息",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "一、基本信息"
+    }
+  }, {
+    "id" : "v-4-s2c1c2",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 126.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "姓名",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "姓名"
+    }
+  }, {
+    "id" : "v-5-s2c1c3",
+    "type" : "input",
+    "left" : 42.0,
+    "top" : 146.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请输入姓名（必填）",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入姓名（必填）",
+      "placeholder" : "请输入姓名（必填）"
+    }
+  }, {
+    "id" : "v-6-s2c1c4",
+    "type" : "text",
+    "left" : 726.0,
+    "top" : 126.0,
+    "width" : 60.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "手机号",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "手机号"
+    }
+  }, {
+    "id" : "v-7-s2c1c5",
+    "type" : "input",
+    "left" : 726.0,
+    "top" : 146.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请输入手机号（必填）",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入手机号（必填）",
+      "placeholder" : "请输入手机号（必填）"
+    }
+  }, {
+    "id" : "v-8-s2c1c6",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 194.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "部门",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "部门"
+    }
+  }, {
+    "id" : "v-9-s2c1c7",
+    "type" : "select",
+    "left" : 42.0,
+    "top" : 214.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请选择部门",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "placeholder" : "请选择部门"
+    }
+  }, {
+    "id" : "v-10-s2c1c8",
+    "type" : "select",
+    "left" : 726.0,
+    "top" : 194.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "选择入职日期",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "placeholder" : "选择入职日期"
+    }
+  }, {
+    "id" : "v-11-s2c1c9",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 264.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "岗位",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "岗位"
+    }
+  }, {
+    "id" : "v-12-s2c1c10",
+    "type" : "input",
+    "left" : 42.0,
+    "top" : 284.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请输入岗位",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入岗位",
+      "placeholder" : "请输入岗位"
+    }
+  }, {
+    "id" : "v-13-s2c1c11",
+    "type" : "text",
+    "left" : 726.0,
+    "top" : 264.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "用工性质",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "用工性质"
+    }
+  }, {
+    "id" : "v-14-s2c1c12",
+    "type" : "select",
+    "left" : 726.0,
+    "top" : 284.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请选择用工性质",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "placeholder" : "请选择用工性质"
+    }
+  }, {
+    "id" : "v-15-s2c2",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 358.0,
+    "width" : 1392.0,
+    "height" : 210.0,
+    "rotate" : 0.0,
+    "name" : "二、合同与试用期",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "二、合同与试用期"
+    }
+  }, {
+    "id" : "v-16-s2c2c1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 378.0,
+    "width" : 160.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "二、合同与试用期",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "二、合同与试用期"
+    }
+  }, {
+    "id" : "v-17-s2c2c2",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 418.0,
+    "width" : 100.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "是否有试用期",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "是否有试用期"
+    }
+  }, {
+    "id" : "v-18-s2c2c3",
+    "type" : "switch",
+    "left" : 672.0,
+    "top" : 418.0,
+    "width" : 44.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "是否有试用期",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-19-s2c2c4",
+    "type" : "date",
+    "left" : 726.0,
+    "top" : 408.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "试用期开始日期",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "placeholder" : "试用期开始日期"
+    }
+  }, {
+    "id" : "v-20-s2c2c5",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 458.0,
+    "width" : 80.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "试用期时长",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "试用期时长"
+    }
+  }, {
+    "id" : "v-21-s2c2c6",
+    "type" : "input",
+    "left" : 42.0,
+    "top" : 478.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "如 3 个月",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "如 3 个月",
+      "placeholder" : "如 3 个月"
+    }
+  }, {
+    "id" : "v-22-s2c2c7",
+    "type" : "text",
+    "left" : 726.0,
+    "top" : 458.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "备注",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "备注"
+    }
+  }, {
+    "id" : "v-23-s2c2c8",
+    "type" : "textarea",
+    "left" : 726.0,
+    "top" : 478.0,
+    "width" : 670.0,
+    "height" : 66.0,
+    "rotate" : 0.0,
+    "name" : "请输入备注",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入备注",
+      "placeholder" : "请输入备注"
+    }
+  }, {
+    "id" : "v-24-s2c3",
+    "type" : "card",
+    "left" : 24.0,
+    "top" : 588.0,
+    "width" : 1392.0,
+    "height" : 234.0,
+    "rotate" : 0.0,
+    "name" : "三、紧急联系人",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "三、紧急联系人"
+    }
+  }, {
+    "id" : "v-25-s2c3c1",
+    "type" : "text",
+    "left" : 40.0,
+    "top" : 608.0,
+    "width" : 140.0,
+    "height" : 24.0,
+    "rotate" : 0.0,
+    "name" : "三、紧急联系人",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "三、紧急联系人"
+    }
+  }, {
+    "id" : "v-26-s2c3c2",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 638.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "姓名",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "姓名"
+    }
+  }, {
+    "id" : "v-27-s2c3c3",
+    "type" : "input",
+    "left" : 42.0,
+    "top" : 658.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请输入紧急联系人姓名",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入紧急联系人姓名",
+      "placeholder" : "请输入紧急联系人姓名"
+    }
+  }, {
+    "id" : "v-28-s2c3c4",
+    "type" : "text",
+    "left" : 726.0,
+    "top" : 638.0,
+    "width" : 40.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "关系",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "关系"
+    }
+  }, {
+    "id" : "v-29-s2c3c5",
+    "type" : "input",
+    "left" : 726.0,
+    "top" : 658.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "如 配偶 / 父母",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "如 配偶 / 父母",
+      "placeholder" : "如 配偶 / 父母"
+    }
+  }, {
+    "id" : "v-30-s2c3c6",
+    "type" : "text",
+    "left" : 42.0,
+    "top" : 708.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "联系电话",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "联系电话"
+    }
+  }, {
+    "id" : "v-31-s2c3c7",
+    "type" : "input",
+    "left" : 42.0,
+    "top" : 728.0,
+    "width" : 670.0,
+    "height" : 38.0,
+    "rotate" : 0.0,
+    "name" : "请输入联系电话",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入联系电话",
+      "placeholder" : "请输入联系电话"
+    }
+  }, {
+    "id" : "v-32-s2c3c8",
+    "type" : "text",
+    "left" : 726.0,
+    "top" : 708.0,
+    "width" : 70.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "联系地址",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "联系地址"
+    }
+  }, {
+    "id" : "v-33-s2c3c9",
+    "type" : "textarea",
+    "left" : 726.0,
+    "top" : 728.0,
+    "width" : 670.0,
+    "height" : 66.0,
+    "rotate" : 0.0,
+    "name" : "请输入联系地址",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入联系地址",
+      "placeholder" : "请输入联系地址"
+    }
+  }, {
+    "id" : "v-34-s3c1",
+    "type" : "button",
+    "left" : 1279.0,
+    "top" : 838.0,
+    "width" : 56.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "取消",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "size" : "md",
+      "text" : "取消"
+    }
+  }, {
+    "id" : "v-35-s3c2",
+    "type" : "button",
+    "left" : 1352.0,
+    "top" : 838.0,
+    "width" : 64.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "提交",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "tone" : "primary",
+      "size" : "md",
+      "text" : "提交"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

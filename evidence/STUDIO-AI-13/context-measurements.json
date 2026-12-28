@@ -1,0 +1,324 @@
+{
+  "taskId" : "STUDIO-AI-13",
+  "generatedBy" : "StudioContextMeasurementTest",
+  "note" : "真实 Catalog/设计系统/Block 快照 + 默认配置（flowengine.studio.ai.context 默认值）的可复现测量；estimatedTokens=ceil(chars/estimatedCharsPerToken)，不替代模型返回的真实 usage。",
+  "defaultBudget" : {
+    "totalBudgetChars" : 12000,
+    "catalogIndexBudgetChars" : 3000,
+    "catalogDetailBudgetChars" : 3000,
+    "designSystemBudgetChars" : 2400,
+    "pageSummaryBudgetChars" : 1800,
+    "blockSummaryBudgetChars" : 1200,
+    "estimatedCharsPerToken" : 4,
+    "catalogMaxDetailTypes" : 8,
+    "blockMaxResults" : 8
+  },
+  "catalog" : {
+    "schemaVersion" : "studio.catalog/v1",
+    "components" : 188,
+    "generatable" : 162,
+    "examplesIndexedTypes" : 162
+  },
+  "designSystem" : {
+    "schemaVersion" : "studio.design-system/v1",
+    "tokens" : 9,
+    "textStyles" : 0,
+    "themes" : 2,
+    "uiPresets" : 11
+  },
+  "blocks" : {
+    "snapshotAvailable" : true,
+    "blocks" : 39,
+    "source" : "D:\\dev\\ddsoft-oa-service\\spec\\studio\\blocks\\v1\\blocks.json"
+  },
+  "scenarios" : [ {
+    "name" : "create-dashboard",
+    "query" : "创建一个销售数据仪表盘，包含 KPI 指标卡、折线图、筛选栏和数据表格",
+    "blockCategory" : "",
+    "totalBudgetChars" : 12000,
+    "promptFragmentChars" : 8411,
+    "estimatedTokens" : 2103,
+    "withinBudget" : true,
+    "promptFragmentSha256" : "87205e29063ce8ffcb6bef36e828f33c7e227610d0f5532f721336b34317af95",
+    "sections" : [ {
+      "section" : "CATALOG_INDEX",
+      "budgetChars" : 3000,
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "estimatedTokens" : 747,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "CATALOG_DETAIL",
+      "budgetChars" : 3000,
+      "rawChars" : 2308,
+      "includedChars" : 2308,
+      "estimatedTokens" : 577,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "DESIGN_SYSTEM",
+      "budgetChars" : 2400,
+      "rawChars" : 1872,
+      "includedChars" : 1872,
+      "estimatedTokens" : 468,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "PAGE_SUMMARY",
+      "budgetChars" : 1800,
+      "rawChars" : 38,
+      "includedChars" : 38,
+      "estimatedTokens" : 10,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "budgetChars" : 1200,
+      "rawChars" : 1533,
+      "includedChars" : 1197,
+      "estimatedTokens" : 300,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    } ],
+    "trimRecords" : [ {
+      "section" : "CATALOG_INDEX",
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "rawChars" : 1533,
+      "includedChars" : 1197,
+      "reason" : "SECTION_BUDGET_CAP"
+    } ]
+  }, {
+    "name" : "edit-order-list",
+    "query" : "给订单列表页增加筛选栏和批量导出按钮，并调整表格列",
+    "blockCategory" : "table",
+    "totalBudgetChars" : 12000,
+    "promptFragmentChars" : 9163,
+    "estimatedTokens" : 2291,
+    "withinBudget" : true,
+    "promptFragmentSha256" : "fa17d22c566b9e9c075265ff2f4b4349ba79559e54464fda16b322fc67dcd73a",
+    "sections" : [ {
+      "section" : "CATALOG_INDEX",
+      "budgetChars" : 3000,
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "estimatedTokens" : 747,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "CATALOG_DETAIL",
+      "budgetChars" : 3000,
+      "rawChars" : 3834,
+      "includedChars" : 2660,
+      "estimatedTokens" : 665,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "DESIGN_SYSTEM",
+      "budgetChars" : 2400,
+      "rawChars" : 1872,
+      "includedChars" : 1872,
+      "estimatedTokens" : 468,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "PAGE_SUMMARY",
+      "budgetChars" : 1800,
+      "rawChars" : 562,
+      "includedChars" : 562,
+      "estimatedTokens" : 141,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "budgetChars" : 1200,
+      "rawChars" : 1621,
+      "includedChars" : 1073,
+      "estimatedTokens" : 269,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    } ],
+    "trimRecords" : [ {
+      "section" : "CATALOG_INDEX",
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "CATALOG_DETAIL",
+      "rawChars" : 3834,
+      "includedChars" : 2660,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "rawChars" : 1621,
+      "includedChars" : 1073,
+      "reason" : "SECTION_BUDGET_CAP"
+    } ]
+  }, {
+    "name" : "edit-large-page-selection",
+    "query" : "调整选中区域的表格列宽并新增状态筛选",
+    "blockCategory" : "filter",
+    "totalBudgetChars" : 12000,
+    "promptFragmentChars" : 8915,
+    "estimatedTokens" : 2229,
+    "withinBudget" : true,
+    "promptFragmentSha256" : "d06819e27fde30aa30bb3a45a49314bd7c54057c7bd5e22392b23272aaba0327",
+    "sections" : [ {
+      "section" : "CATALOG_INDEX",
+      "budgetChars" : 3000,
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "estimatedTokens" : 747,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "CATALOG_DETAIL",
+      "budgetChars" : 3000,
+      "rawChars" : 1150,
+      "includedChars" : 1150,
+      "estimatedTokens" : 288,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "DESIGN_SYSTEM",
+      "budgetChars" : 2400,
+      "rawChars" : 1872,
+      "includedChars" : 1872,
+      "estimatedTokens" : 468,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "PAGE_SUMMARY",
+      "budgetChars" : 1800,
+      "rawChars" : 3301,
+      "includedChars" : 1800,
+      "estimatedTokens" : 450,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "budgetChars" : 1200,
+      "rawChars" : 1611,
+      "includedChars" : 1097,
+      "estimatedTokens" : 275,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    } ],
+    "trimRecords" : [ {
+      "section" : "CATALOG_INDEX",
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "PAGE_SUMMARY",
+      "rawChars" : 3301,
+      "includedChars" : 1800,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "rawChars" : 1611,
+      "includedChars" : 1097,
+      "reason" : "SECTION_BUDGET_CAP"
+    } ]
+  }, {
+    "name" : "create-approval-detail",
+    "query" : "生成一个审批详情页，包含表单、时间线和操作按钮",
+    "blockCategory" : "form",
+    "totalBudgetChars" : 12000,
+    "promptFragmentChars" : 8950,
+    "estimatedTokens" : 2238,
+    "withinBudget" : true,
+    "promptFragmentSha256" : "293234d58d7d0d9f59f46128b8c6e1abfdb9be6a568eeb00e8d5b8aa75ee1767",
+    "sections" : [ {
+      "section" : "CATALOG_INDEX",
+      "budgetChars" : 3000,
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "estimatedTokens" : 747,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "CATALOG_DETAIL",
+      "budgetChars" : 3000,
+      "rawChars" : 3568,
+      "includedChars" : 2882,
+      "estimatedTokens" : 721,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "DESIGN_SYSTEM",
+      "budgetChars" : 2400,
+      "rawChars" : 1872,
+      "includedChars" : 1872,
+      "estimatedTokens" : 468,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "PAGE_SUMMARY",
+      "budgetChars" : 1800,
+      "rawChars" : 38,
+      "includedChars" : 38,
+      "estimatedTokens" : 10,
+      "trimmed" : false,
+      "note" : "within-budget"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "budgetChars" : 1200,
+      "rawChars" : 1502,
+      "includedChars" : 1162,
+      "estimatedTokens" : 291,
+      "trimmed" : true,
+      "note" : "SECTION_BUDGET_CAP"
+    } ],
+    "trimRecords" : [ {
+      "section" : "CATALOG_INDEX",
+      "rawChars" : 8627,
+      "includedChars" : 2988,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "CATALOG_DETAIL",
+      "rawChars" : 3568,
+      "includedChars" : 2882,
+      "reason" : "SECTION_BUDGET_CAP"
+    }, {
+      "section" : "BLOCK_SUMMARY",
+      "rawChars" : 1502,
+      "includedChars" : 1162,
+      "reason" : "SECTION_BUDGET_CAP"
+    } ]
+  } ],
+  "costExample" : {
+    "priceConfigIllustrative" : true,
+    "priceConfigNote" : "示例价格仅用于演示成本计算；ContextProperties 默认价格均为 0，运营需在配置/环境变量中登记真实单价。",
+    "defaultInputPricePer1k" : 0.5,
+    "defaultOutputPricePer1k" : 1.5,
+    "endpoint-a:model-x" : {
+      "inputPer1k" : 1.2,
+      "outputPer1k" : 4.8
+    },
+    "runs" : 3,
+    "promptTokens" : 8500,
+    "completionTokens" : 2300,
+    "totalTokens" : 10800,
+    "estimatedCostUsd" : 20.4,
+    "dailyDecisionLevel" : "DEGRADED",
+    "dailyDecisionReasons" : [ "DAILY_COST_BUDGET_EXCEEDED(costUsd=20.4>10.0)" ],
+    "runDecisionLevel" : "DEGRADED",
+    "runDecisionReasons" : [ "RUN_COST_BUDGET_EXCEEDED(costUsd=10.56>2.0)" ]
+  },
+  "visualBudgetDefaults" : {
+    "maxModelCalls" : 8,
+    "maxTokens" : 60000,
+    "maxCostUsd" : 1.0,
+    "maxDiffRounds" : 3
+  },
+  "promptVersions" : {
+    "version" : "v1",
+    "revisionTag" : "v1@212456cebf79",
+    "templates" : [ "studio.generation.json-constraint@v1#d238614f", "studio.generation.repair@v1#e35a6f7d", "studio.generation.system@v1#53b301e5", "studio.generation.user@v1#830af8ad" ]
+  }
+}

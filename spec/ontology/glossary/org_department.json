@@ -1,0 +1,18 @@
+{
+  "term": "org_department",
+  "version": "1.0.0",
+  "display_name": "组织部门",
+  "definition": "租户内以 sys_dept 表示的树形组织结构节点，包含部门名称、机构编码、上级部门与启停状态，是岗位与用户的归属单位",
+  "synonyms": [
+    "部门",
+    "dept"
+  ],
+  "metric_refs": [
+    "org.dept_count"
+  ],
+  "related_object_types": [
+    "Dept",
+    "Org"
+  ],
+  "owner": "org-platform-team"
+}

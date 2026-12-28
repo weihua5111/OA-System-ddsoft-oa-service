@@ -1,7 +1,7 @@
 {
   "action": "studio.collab.share",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioProject",
   "display_name": "生成设计分享链接",
   "business_definition": "生成或重置项目分享令牌，仅项目所有者/管理员可执行（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -15,8 +15,10 @@
     "project member or admin"
   ],
   "effects": [
-    "studio workspace mutated by studio.collab.share"
+    "studio workspace mutated by studio.collab.share",
+    "emit StudioShareTokenReset"
   ],
+  "compensation": "再次执行 studio.collab.share 重置分享令牌使本次生成的分享链接失效，并写入审计与 Outbox 补偿事件 StudioShareTokenReset",
   "dry_run": true,
   "audience": [
     "studio_admin"
@@ -37,7 +39,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioAiApplied"
+    "StudioShareTokenReset"
   ],
   "audit": {
     "required": true,

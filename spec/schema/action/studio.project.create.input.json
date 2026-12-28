@@ -13,6 +13,30 @@
     "description": {
       "type": "string",
       "description": "描述，可空，不超过1000字"
+    },
+    "libraryJson": {
+      "type": "string",
+      "description": "项目级组件库 JSON 字符串，可空"
+    },
+    "canvasWidth": {
+      "type": "integer",
+      "description": "画布宽度（px），可空，缺省 1440"
+    },
+    "canvasHeight": {
+      "type": "integer",
+      "description": "画布高度（px），可空，缺省 900"
+    },
+    "status": {
+      "type": "string",
+      "description": "状态（0正常 1停用），可空，缺省 0"
+    },
+    "coverUrl": {
+      "type": "string",
+      "description": "封面图地址，可空"
+    },
+    "starred": {
+      "type": "string",
+      "description": "是否收藏（0否 1是），可空，缺省 0"
     }
   },
   "required": [

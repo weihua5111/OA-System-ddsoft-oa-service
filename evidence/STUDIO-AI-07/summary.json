@@ -1,0 +1,235 @@
+{
+  "taskId": "STUDIO-AI-07",
+  "title": "模型网关扩展（含多模态）与 Studio 统一接入",
+  "status": "COMPLETED_WITH_CAVEATS",
+  "date": "2026-12-27",
+  "worker": "chenweihua",
+  "scope": "WP1 端口层与协议扩展；WP2 VISION 能力位/主备路由/迁移登记；WP3 Studio 统一经 ModelGateway 与 provider 只读收敛",
+  "deliverables": [
+    "WP1: AiLlmGateway 新增 StreamOptions 与带 options 的 default stream 重载（旧 invoke/stream 签名兼容）；ModelGatewayInvocationPort 扩展 system/messages(images)/tools/responseFormat/responseSchema/stream/timeoutMs 与 toolCalls/StreamEvent/StreamListener；WorkAiModelGatewayAdapter 透传并返回 toolCalls；OpenAI 兼容协议按 responseFormat 下发 response_format（text 不下发）；ModelGatewayTruncationSupport 处理 length/max_tokens/model_length 续写与超限报错",
+    "WP2: ModelGatewayActionService/Port 新增 invokeConversation、invokeConversationForAgent、availableModels；capability 归一化并精确匹配端点 capabilities；VISION 无可用端点显式抛 [MODEL_CAPABILITY_UNAVAILABLE] 不退化文本；非流式多端点故障转移、流式已出增量不再切端点；成功返回 content/usage/toolCalls/actualModel；迁移登记 qwen3.8-flash 与 vision 主备端点并含回滚脚本",
+    "WP3: 新增 StudioModelGatewayClient 统一调用平台模型网关（capability/responseFormat/tools/stream/timeout/截断续写）；StudioAiApplicationService 生产路径全部经网关，listAvailable/listManageable/testConnection 映射平台模型，saveConfig/deleteConfig/setEnabled 抛 [STUDIO_AI_PROVIDER_READONLY]；StudioAiController provider 写接口统一只读拒绝；无网关或降级时显式失败不直连上游"
+  ],
+  "acceptance": [
+    {
+      "id": "AC1-port-compat",
+      "item": "端口层扩展且兼容旧 invoke(InvocationRequest) 与旧 13 参请求/6 参结果构造",
+      "status": "PASSED",
+      "evidence": "AiLlmGateway.java; ModelGatewayInvocationPort.java; WorkAiModelGatewayAdapterTest (3/3); ModelGatewayActionServiceTest (26/26); mvn-targeted-system-workai.log; mvn-targeted-studio-compat.log"
+    },
+    {
+      "id": "AC2-response-format",
+      "item": "OpenAI 兼容协议支持 response_format：text/空白不下发，json_object/json_schema 下发，非法/缺 schema 快速失败",
+      "status": "PASSED",
+      "evidence": "OpenAiCompatibleProtocol.java; ProtocolRequest.java; OpenAiCompatibleProtocolResponseFormatTest (5/5); mvn-targeted-system-workai.log"
+    },
+    {
+      "id": "AC3-truncation",
+      "item": "截断检测 finishReason=length/max_tokens/model_length 并续写聚合用量，超过续写上限抛 MODEL_OUTPUT_TRUNCATED",
+      "status": "PASSED",
+      "evidence": "ModelGatewayTruncationSupport.java; ModelGatewayTruncationSupportTest (3/3); StudioModelGatewayClient.java"
+    },
+    {
+      "id": "AC4-vision-routing",
+      "item": "VISION 能力位按 capabilities 精确路由；主选失败自动切备选；无端点显式报 MODEL_CAPABILITY_UNAVAILABLE",
+      "status": "PASSED",
+      "evidence": "ModelGatewayActionService.java; ModelGatewayConversationTest (5 用例含 timeout/rate-limit/upstream-error 切换与无端点报错); smoke-live.log 场景2/3/4"
+    },
+    {
+      "id": "AC5-studio-unified",
+      "item": "Studio 生成/模型列表/连通性探测统一经 ModelGateway，生产路径无直连上游回落",
+      "status": "PASSED",
+      "evidence": "StudioModelGatewayClient.java; StudioAiApplicationService.java; StudioAiController.java; StudioAiApplicationGovernanceTest/ServiceTest/CatalogIntegrationTest/DesignSystemIntegrationTest (24/24); StudioAiControllerDraftTest (6/6); scan-studio-direct-upstream.log; smoke-live.log 场景5"
+    },
+    {
+      "id": "AC6-provider-readonly",
+      "item": "studio_ai_provider 私有配置写操作只读收敛",
+      "status": "PASSED",
+      "evidence": "StudioAiApplicationService saveConfig/deleteConfig/setEnabled 抛 [STUDIO_AI_PROVIDER_READONLY]; StudioAiController POST/PUT/DELETE /providers* 与 /enabled 返回 R.fail"
+    },
+    {
+      "id": "AC7-migration",
+      "item": "迁移登记 qwen3.8-flash 模型与含 vision 能力位的主备端点，幂等且可回滚",
+      "status": "PASSED_WITH_GATE_NOTE",
+      "evidence": "V20270214_01__ai07_vision_model_registration.sql; V20270214_01__ai07_vision_model_registration__down.sql; migration-apply.log（首次 3x INSERT 0 1，二次 3x INSERT 0 0；回读 fe_ai_model 新增 qwen3.8-flash；sys_model_endpoint id14 vision-primary-deepseek-v4.1-flash-1214 ACTIVE、id15 vision-backup-qwen3.8-flash GRAY；key_ref_governed=t）",
+      "note": "deepseek 已有 MODEL 评测 PASSED 落 ACTIVE；qwen 无 MODEL 门禁记录落 GRAY，须先通过 MODEL 评测门禁后经 registerEndpoint ACTIVE 或更新状态激活，未绕过门禁"
+    },
+    {
+      "id": "AC8-live-smoke",
+      "item": "真实上游冒烟：流式+结构化输出、deepseek 视觉、qwen 视觉、主选失败自动切备选、Studio 统一客户端路径",
+      "status": "PASSED",
+      "evidence": "smoke-live.log (pass=5 fail=0); 密钥仅从 WORKAI_AI_API_KEY 经 env:// 解析，日志无密钥/Authorization"
+    },
+    {
+      "id": "AC9-spec-lint",
+      "item": "spec_lint PASS",
+      "status": "PASSED",
+      "evidence": "spec-lint.log: [spec-lint] PASS, exit 0; 未修改 spec/actions（现有改动为其他 worker）"
+    },
+    {
+      "id": "AC10-evidence",
+      "item": "证据目录落盘脱敏日志与 summary.json",
+      "status": "PASSED",
+      "evidence": "evidence/STUDIO-AI-07/*.log, migration-apply.log, smoke-live.log, scan-studio-direct-upstream.log, spec-lint.log, summary.json"
+    }
+  ],
+  "filesAdded": [
+    "flowengine-workai-infrastructure/src/test/java/org/flowengine/workai/infrastructure/ai/gateway/OpenAiCompatibleProtocolResponseFormatTest.java",
+    "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/integration/ModelGatewayTruncationSupport.java",
+    "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/integration/WorkAiModelGatewayAdapterTest.java",
+    "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/integration/ModelGatewayTruncationSupportTest.java",
+    "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/ModelGatewayConversationTest.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/gateway/StudioModelGatewayClient.java",
+    "script/ddl/postgresql/migrations/V20270214_01__ai07_vision_model_registration.sql",
+    "script/ddl/postgresql/rollbacks/V20270214_01__ai07_vision_model_registration__down.sql"
+  ],
+  "filesModified": [
+    "flowengine-workai-domain/src/main/java/org/flowengine/workai/domain/port/AiLlmGateway.java",
+    "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/ai/gateway/ProtocolRequest.java",
+    "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/ai/OpenAiCompatibleLlmGateway.java",
+    "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/ai/gateway/OpenAiCompatibleProtocol.java",
+    "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/integration/ModelGatewayInvocationPort.java",
+    "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/integration/WorkAiModelGatewayAdapter.java",
+    "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/ModelGatewayActionPort.java",
+    "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/ModelGatewayActionService.java",
+    "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/ModelGatewayActionServiceTest.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiApplicationService.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiController.java",
+    "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiControllerDraftTest.java"
+  ],
+  "gates": {
+    "compile": {
+      "command": "mvn.cmd -o -f pom.xml -pl 'flowengine-workai-domain,flowengine-workai-infrastructure,flowengine-modules/flowengine-system,flowengine-studio-domain,flowengine-studio-application,flowengine-studio-api' -DskipTests compile",
+      "result": "BUILD SUCCESS (exit 0)",
+      "log": "evidence/STUDIO-AI-07/mvn-compile.log"
+    },
+    "targetedTests": [
+      {
+        "command": "mvn.cmd -o -f pom.xml -pl 'flowengine-workai-domain,flowengine-workai-infrastructure,flowengine-modules/flowengine-system' '-Dtest=OpenAiCompatibleProtocolResponseFormatTest,WorkAiModelGatewayAdapterTest,ModelGatewayTruncationSupportTest,ModelGatewayConversationTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+        "result": "BUILD SUCCESS; workai-infrastructure 5/5; system 10/10 (WorkAiModelGatewayAdapterTest 3 + ModelGatewayTruncationSupportTest 3 + ModelGatewayConversationTest 4)",
+        "log": "evidence/STUDIO-AI-07/mvn-targeted-system-workai.log"
+      },
+      {
+        "command": "mvn.cmd -o -f pom.xml -pl 'flowengine-workai-domain,flowengine-workai-infrastructure,flowengine-modules/flowengine-system,flowengine-studio-domain,flowengine-studio-application,flowengine-studio-api' '-Dtest=StudioAiApplicationServiceTest,StudioAiApplicationGovernanceTest,StudioAiCatalogIntegrationTest,StudioAiDesignSystemIntegrationTest,StudioAiControllerDraftTest,ModelGatewayActionServiceTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+        "result": "BUILD SUCCESS; system ModelGatewayActionServiceTest 26/26; studio-application 24/24; studio-api StudioAiControllerDraftTest 6/6",
+        "log": "evidence/STUDIO-AI-07/mvn-targeted-studio-compat.log"
+      }
+    ],
+    "fullModuleTests": {
+      "result": "workai-domain 4/4, system 492 tests (0 fail, 6 skipped, 排除外部无关 D1ControllerMockMvcTest), workai-infrastructure 92/92, studio-domain 43/43 全部通过；studio-application 306 tests 中 5 failures / 34 errors 全部来自其他 worker 未跟踪目录 ai/validation、ai/generation 等（StudioAiOutputValidatorTest、StudioAiDegradationPolicyTest、StudioAiRepairOrchestratorTest、StudioAiValidationMetricsTest、GenerationOutputParserTest、GenerationProtocolContractTest、StudioAiGenerationApplicationServiceTest、ChartOptionValidatorTest、StudioS6DualTrackTest），本任务涉及的 4 个 Studio 兼容测试类 24/24 通过；studio-api 全量 testCompile 被其他 worker 未跟踪文件 StudioAiGenerationControllerTest.java（mockMvc 未定义）阻断",
+      "additionalNote": "含 D1ControllerMockMvcTest 时 system 498 tests 2 failures（AiCompatActionService 缺类级 @Transactional / routeLegacy 返回体不符），为 HEAD 提交 54bec143b 后既有失败，非本任务改动文件",
+      "log": "evidence/STUDIO-AI-07/mvn-full-modules-excluding-D1-external.log, mvn-full-modules.log, mvn-full-studio-api.log"
+    },
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "result": "[spec-lint] PASS (exit 0)",
+      "log": "evidence/STUDIO-AI-07/spec-lint.log"
+    },
+    "migration": {
+      "result": "psql 应用两次：第一次 3x INSERT 0 1，第二次 3x INSERT 0 0（幂等）；回读 fe_ai_model 新增 qwen3.8-flash 行；sys_model_endpoint id14 vision-primary-deepseek-v4.1-flash-1214 capabilities=[\"vision\"] priority=200 status=ACTIVE；id15 vision-backup-qwen3.8-flash priority=100 status=GRAY；key_ref_governed=t；未写 flyway_schema_history",
+      "log": "evidence/STUDIO-AI-07/migration-apply.log"
+    },
+    "liveSmoke": {
+      "command": "java -cp <reactor classes + system jar + test deps> SmokeRunner（runner 位于 evidence/STUDIO-AI-07/smoke/SmokeRunner.java）",
+      "result": "pass=5 fail=0 (exit 0)",
+      "scenarios": [
+        "1-chat-stream-json_object PASS: deepseek-v4.1-flash-1214, deltaEvents=4, streamMatches=true, jsonParsed=true, finishReason=stop, usage prompt=79 completion=55 measured=true",
+        "2-vision-deepseek PASS: vision-primary-deepseek-v4.1-flash-1214, colorMatch=true, finishReason=stop, usage prompt=227 completion=114 measured=true",
+        "3-vision-qwen PASS: vision-backup-qwen3.8-flash (冒烟内存置 ACTIVE，未改库), colorMatch=true, finishReason=stop, usage prompt=140 completion=48 measured=true",
+        "4-vision-primary-failover-to-qwen PASS: attempts=[vision-primary-broken-smoke:FAILED, vision-backup-qwen3.8-flash:OK], endpoint=vision-backup-qwen3.8-flash, model=qwen3.8-flash, degraded=false",
+        "5-studio-model-gateway-client-json PASS: StudioModelGatewayClient 统一入口, deepseek-v4.1-flash-1214, jsonParsed true, deltaEvents=3, slices=1"
+      ],
+      "security": "密钥仅从环境变量 WORKAI_AI_API_KEY 经 env:// 解析；日志不含密钥、Authorization/Bearer；已扫描全部证据文件确认无泄露",
+      "log": "evidence/STUDIO-AI-07/smoke-live.log"
+    },
+    "studioDirectUpstreamScan": {
+      "result": "Studio application main 源码无直连上游（HttpClient/HttpRequest/OpenAiCompatibleAiProvider/AnthropicAiProvider 匹配 0）；仅 StudioAiApplicationService 保留 legacy 分支用于旧 3 参构造单测（生产 @Autowired 4 参构造不注入 legacy fallback，无网关显式抛 MODEL_GATEWAY_UNAVAILABLE）；testConnection/list 映射平台模型；provider 写接口只读拒绝",
+      "log": "evidence/STUDIO-AI-07/scan-studio-direct-upstream.log"
+    },
+    "secretLeakScan": {
+      "result": "全部 evidence/STUDIO-AI-07 下 .log/.txt/.json 文件扫描：环境变量确值未出现，无 Authorization/Bearer 模式",
+      "log": "evidence/STUDIO-AI-07/summary.json"
+    }
+  },
+  "limitations": [
+    "qwen3.8-flash 视觉端点在数据库仍为 GRAY：需先跑 MODEL 评测获得 sys_eval_run PASSED + gate_passed，再通过 registerEndpoint ACTIVE 或更新状态激活；本次未绕过门禁，冒烟场景3/4用内存副本置 ACTIVE 验证真实连通性，未改库",
+    "fe_ai_model.max_output 仍为 4096，未擅自上调生产配置；当前实测 deepseek 在 8192 截断、qwen 约 11k 自然停止（规划文档 §1.4）；请求 maxTokens>0 时网关按请求值透传，Studio 平台路径默认 4096/上限 32768，是否上调由模型注册与评测决定",
+    "迁移通过 psql 原生执行并两次验证幂等，未写 flyway_schema_history；应用下次启动 Flyway 将幂等执行并登记",
+    "未修改 spec/actions：现有 model.route 契约 capability 为自由字符串，无需新增/扩展 Action；spec_lint 已 PASS",
+    "Studio 旧 provider（legacyProviderFallback）分支代码保留但仅旧三参测试构造开启；生产 @Autowired 四参构造走网关且不注入 AiProviderRegistry 回落",
+    "未执行回滚脚本（仅提供并保持幂等）"
+  ],
+  "notCompleted": [
+    "其他 worker 未跟踪目录（ai/validation、ai/generation 等）与未跟踪测试 StudioAiGenerationControllerTest.java 导致的全量测试失败未处理（非本任务文件域）",
+    "HEAD 既有 D1ControllerMockMvcTest 2 处失败未处理（AiCompatActionService/AiCompatController 非本任务文件域）",
+    "qwen 视觉端点正式激活（需 MODEL 评测通过，门禁流程不由本任务代办）"
+  ],
+  "blockers": [
+    "无阻断本任务交付的内部阻塞；真实冒烟在当日上游可用/额度范围内 5/5 通过",
+    "集成者需在合并前处理/忽略其他 worker 未提交文件导致的全量测试编译/运行失败，并确认是否将 qwen 视觉端点走 MODEL 评测激活"
+  ],
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-07/summary.json",
+    "evidence/STUDIO-AI-07/mvn-compile.log",
+    "evidence/STUDIO-AI-07/mvn-targeted-system-workai.log",
+    "evidence/STUDIO-AI-07/mvn-targeted-studio-compat.log",
+    "evidence/STUDIO-AI-07/mvn-full-modules.log",
+    "evidence/STUDIO-AI-07/mvn-full-modules-excluding-D1-external.log",
+    "evidence/STUDIO-AI-07/mvn-full-other-modules.log",
+    "evidence/STUDIO-AI-07/mvn-full-studio-api.log",
+    "evidence/STUDIO-AI-07/migration-apply.log",
+    "evidence/STUDIO-AI-07/spec-lint.log",
+    "evidence/STUDIO-AI-07/scan-studio-direct-upstream.log",
+    "evidence/STUDIO-AI-07/smoke-live.log",
+    "evidence/STUDIO-AI-07/smoke/SmokeRunner.java",
+    "evidence/STUDIO-AI-07/smoke/compile.log",
+    "evidence/STUDIO-AI-07/smoke/cp-system.txt"
+  ],
+  "notes": [
+    "未执行任何 git 写操作；未修改 docs/ai-native/*.md；未执行 pnpm/npm install；未新增 pom 依赖；未执行 mvn clean",
+    "测试期间遇到其他 worker 并发编译/改写 target/classes 导致的临时编译失败，已等待其结束后重试成功；冒烟 runner 使用 system jar 与稳定后的 classes 完成"
+  ],
+  "integratorVerification": {
+    "date": "2026-12-27",
+    "verifier": "root session integrator",
+    "result": "PASS_WITH_LIMITATIONS",
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "output": "[spec-lint] PASS",
+      "rerunByIntegrator": true
+    },
+    "mavenRerun": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-workai-domain,flowengine-workai-infrastructure,flowengine-modules/flowengine-system -Dtest=OpenAiCompatibleProtocolResponseFormatTest,WorkAiModelGatewayAdapterTest,ModelGatewayTruncationSupportTest,ModelGatewayConversationTest,ModelGatewayActionServiceTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS; flowengine-system 36 tests 0 failures (ModelGatewayActionServiceTest 26 + 新增 10); flowengine-workai-infrastructure 5 tests 0 failures",
+      "log": "evidence/P2-ACCEPTANCE/integrator-ai07-targeted.log"
+    },
+    "studioCompatRerun": {
+      "note": "Studio 侧兼容由 Studio 四模块全量复跑覆盖（application 321 含 AI-07 兼容 24 用例；api 48 含 StudioAiControllerDraftTest 6）",
+      "log": "evidence/P2-ACCEPTANCE/integrator-studio-4modules.log"
+    },
+    "directUpstreamScan": {
+      "method": "grep HttpClient|HttpRequest|OpenAiCompatibleAiProvider|AnthropicAiProvider|studio_ai_provider on flowengine-studio-application/src/main/java/org/flowengine/studio/application",
+      "result": "仅 1 处注释匹配（StudioModelGatewayClient.java:23 说明性注释）；无直连上游实现"
+    },
+    "secretLeakScan": {
+      "method": "grep Authorization|Bearer |sk-...|WORKAI_AI_API_KEY= on evidence/STUDIO-AI-07",
+      "result": "仅 summary.json 描述性文字命中 3 处，无密钥值/明文"
+    },
+    "dbStateReadOnlyCheck": {
+      "method": "集成者只读 psycopg2 查询（不打印口令）",
+      "fe_ai_model": "deepseek-v4.1-flash-1214 CHAT default=1 max_output=4096；qwen3.8-flash CHAT default=0 max_output=4096（已落库）",
+      "sys_model_endpoint": "vision-primary-deepseek-v4.1-flash-1214 capabilities=['vision'] priority=200 ACTIVE；vision-backup-qwen3.8-flash capabilities=['vision'] priority=100 GRAY",
+      "flywayMaxVersion": "20270213.02（V20270214_01 未写 flyway_schema_history；迁移经 psql 两次幂等应用；8083 下次启动 Flyway 将幂等执行并登记）"
+    },
+    "liveSmoke": {
+      "result": "采用 worker 实跑日志 smoke-live.log（pass=5 fail=0，含 deepseek/qwen 视觉、主选故障切备选、Studio 客户端 JSON 调用）；集成者核验日志内容与代码路径，未重复消耗真实模型额度重跑"
+    },
+    "notes": [
+      "集成者复跑 maven 定向测试全绿、spec_lint PASS、直连扫描通过、证据无密钥；验收结论：AI-07 验收通过（PASS_WITH_LIMITATIONS）。",
+      "局限维持 worker 登记：qwen 视觉端点 GRAY（需 MODEL 评测门禁激活，冒烟以内存副本置 ACTIVE 验证连通，未改库）；fe_ai_model.max_output 仍 4096；迁移未写 flyway history；未执行回滚脚本。",
+      "系统模块全量测试中 D1ControllerMockMvcTest/AiCompatActionService 2 失败为 HEAD 既有问题（非 AI-07 改动文件），本轮未跑含无关 D1 的全量 system 测试。"
+    ]
+  }
+}

@@ -12,8 +12,6 @@ package org.flowengine.im.domain.model.row;
  */
 public interface ImGroupQuickApp {
 
-    Long getId();
-
     String getGroupId();
 
     void setGroupId(String value);

@@ -73,12 +73,13 @@ public class TenantColumnBootstrap implements ApplicationRunner {
         try (Connection conn = dataSource.getConnection()) {
             String schema = resolveSchema(conn);
             List<String> allTables = fetchAllTables(conn, schema);
+            Set<String> tablesWithTenant = fetchTablesWithColumn(conn, schema, TENANT_ID_COLUMN);
 
             for (String table : allTables) {
                 if (excludeTables.contains(table.toLowerCase())) {
                     continue;
                 }
-                if (!hasColumn(conn, schema, table, TENANT_ID_COLUMN)) {
+                if (!tablesWithTenant.contains(table.toLowerCase())) {
                     missingTables.add(table);
                 }
             }
@@ -140,13 +141,23 @@ public class TenantColumnBootstrap implements ApplicationRunner {
     }
 
     /**
-     * 检查表是否已含指定列。
+     * 一次查询拿到 schema 下所有含指定列的表名（小写）。
+     * 替代逐表 DatabaseMetaData.getColumns：1400+ 张表即 1400+ 次 JDBC 往返，
+     * 曾使启动就绪阶段多耗 40 秒以上。
      */
-    private boolean hasColumn(Connection conn, String schema, String table, String column) throws SQLException {
-        DatabaseMetaData meta = conn.getMetaData();
-        try (ResultSet rs = meta.getColumns(null, schema, table, column)) {
-            return rs.next();
+    private Set<String> fetchTablesWithColumn(Connection conn, String schema, String column) throws SQLException {
+        Set<String> tables = new HashSet<>();
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT table_name FROM information_schema.columns WHERE table_schema = ? AND column_name = ?")) {
+            ps.setString(1, schema);
+            ps.setString(2, column);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    tables.add(rs.getString(1).toLowerCase());
+                }
+            }
         }
+        return tables;
     }
 
     /**

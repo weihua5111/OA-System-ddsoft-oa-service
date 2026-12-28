@@ -2,6 +2,7 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioPageApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,7 @@ import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -36,6 +38,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioPageController {
 
     private final StudioPageApplicationService studioPageService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /**
      * 查询某项目的页面列表（默认不含 content 大字段）
@@ -103,9 +106,25 @@ public class StudioPageController {
      */
     @PostMapping
     public R<String> add(@RequestBody StudioPage entity) {
-        Long id = studioPageService.insert(entity);
+        // 20261227-chenweihua：新建页面统一委派 Action Gateway（studio.page.create），
+        // 补齐 legacy 读取的 canvasId/sortOrder/content/background；返回字符串 ID 保持既有形状。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        args.put("pageName", entity.getPageName());
+        StudioRestActionSupport.putIfNotNull(args, "width", entity.getWidth());
+        StudioRestActionSupport.putIfNotNull(args, "height", entity.getHeight());
+        StudioRestActionSupport.putIfNotNull(args, "canvasId", StudioRestActionSupport.text(entity.getCanvasId()));
+        StudioRestActionSupport.putIfNotNull(args, "sortOrder", entity.getSortOrder());
+        StudioRestActionSupport.putIfNotNull(args, "content", entity.getContent());
+        StudioRestActionSupport.putIfNotNull(args, "background", entity.getBackground());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.page.create", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String id = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "pageId");
         // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        return R.ok("操作成功", id);
     }
 
     /**
@@ -122,14 +141,22 @@ public class StudioPageController {
         // 保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
         log.debug("[StudioPage] PUT /studio/page 到达: pageId={}, revision={}",
                 entity.getId(), entity.getRevision());
-        try {
-            int newRevision = studioPageService.update(entity);
-            return R.ok(newRevision);
-        } catch (Exception e) {
-            log.error("[StudioPage] 保存失败: pageId={}, revision={}, error={}",
-                    entity.getId(), entity.getRevision(), e.getMessage(), e);
-            throw e;
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "pageId", StudioRestActionSupport.text(entity.getId()));
+        StudioRestActionSupport.putIfNotNull(args, "revision", entity.getRevision());
+        StudioRestActionSupport.putIfNotNull(args, "pageName", entity.getPageName());
+        StudioRestActionSupport.putIfNotNull(args, "width", entity.getWidth());
+        StudioRestActionSupport.putIfNotNull(args, "height", entity.getHeight());
+        StudioRestActionSupport.putIfNotNull(args, "background", entity.getBackground());
+        StudioRestActionSupport.putIfNotNull(args, "content", entity.getContent());
+        // 20261227-chenweihua：REST 兼容入口统一委派 Action Gateway（studio.page.update），
+        // 与 AI 原生 /action/invoke 共用同一 Policy / 幂等 / HITL / Outbox / 审计链。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.page.update", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
         }
+        return R.ok(StudioRestActionSupport.integerValue(StudioRestActionSupport.result(outcome).get("revision")));
     }
 
     /**
@@ -151,38 +178,66 @@ public class StudioPageController {
         Long id = body.getId() == null ? null : parseIdSafely(body.getId());
         log.debug("[StudioPage] PUT /studio/page/patch 到达: pageId={}, revision={}",
                 body.getId(), body.getRevision());
-        try {
-            int newRevision = studioPageService.updateByPatch(
-                    id, body.getRevision(), toJsonStrings(body.getUpserts()),
-                    body.getDeletes() == null ? null : new java.util.HashSet<>(body.getDeletes()),
-                    toJsonString(body.getView()));
-            return R.ok(newRevision);
-        } catch (Exception e) {
-            log.error("[StudioPage] 保存补丁失败: pageId={}, revision={}, error={}",
-                    body.getId(), body.getRevision(), e.getMessage(), e);
-            throw e;
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "pageId", StudioRestActionSupport.text(id));
+        StudioRestActionSupport.putIfNotNull(args, "revision", body.getRevision());
+        if (body.getUpserts() != null) {
+            args.put("upserts", toUpsertMaps(body.getUpserts()));
         }
+        if (body.getDeletes() != null) {
+            args.put("deletes", new ArrayList<>(body.getDeletes()));
+        }
+        Map<String, Object> view = toViewMap(body.getView());
+        if (view != null) {
+            args.put("view", view);
+        }
+        // 20261227-chenweihua：差分保存统一委派 Action Gateway（studio.page.patch），
+        // 请求体里的 Jackson 3 节点在此边界转成通用 Map 交给网关，业务合并规则仍在领域服务。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.page.patch", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        return R.ok(StudioRestActionSupport.integerValue(StudioRestActionSupport.result(outcome).get("revision")));
     }
 
-    /** Jackson 3 节点 → JSON 字符串；null 元素/空列表原样交给应用层按「缺省即空」处理 */
-    private static List<String> toJsonStrings(List<JsonNode> nodes) {
-        if (nodes == null || nodes.isEmpty()) {
-            return List.of();
+    /** 页面补丁节点解析器（Jackson 2，与应用层 NodePatchApplier 同源，避免跨 Jackson 大版本） */
+    private static final com.fasterxml.jackson.databind.ObjectMapper PATCH_JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+
+    /** Jackson 3 节点 → 通用 Map（Action 契约 upserts 为 array&lt;object&gt;；JSON null 节点跳过） */
+    private static List<Map<String, Object>> toUpsertMaps(List<JsonNode> nodes) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (nodes == null) {
+            return out;
         }
-        List<String> out = new ArrayList<>(nodes.size());
         for (JsonNode node : nodes) {
-            out.add(node == null || node.isNull() ? null : node.toString());
+            if (node == null || node.isNull()) {
+                continue;
+            }
+            try {
+                out.add(PATCH_JSON.readValue(node.toString(),
+                        new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {
+                        }));
+            } catch (Exception e) {
+                throw new IllegalArgumentException("节点补丁解析失败: " + e.getMessage(), e);
+            }
         }
         return out;
     }
 
-    /** 单个 Jackson 3 节点 → JSON 字符串；null / JSON null 都归一成 null（= 本次不带view） */
-    private static String toJsonString(JsonNode node) {
+    /** 视口节点 → 通用 Map；null / JSON null 都归一成 null（= 本次不带 view） */
+    private static Map<String, Object> toViewMap(JsonNode node) {
         if (node == null || node.isNull()) {
             return null;
         }
-
-        return node.toString();
+        try {
+            return PATCH_JSON.readValue(node.toString(),
+                    new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {
+                    });
+        } catch (Exception e) {
+            throw new IllegalArgumentException("视口参数解析失败: " + e.getMessage(), e);
+        }
     }
 
     /**

@@ -61,6 +61,23 @@ public class StudioAiDraftRepositoryImpl implements StudioAiDraftRepository {
     }
 
     @Override
+    public int markAppliedTarget(Long id, Integer expectedVersion, Long projectId, Long pageId,
+                                 Integer appliedRevision, Long appliedVersionId) {
+        LambdaUpdateWrapper<StudioAiDraftPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioAiDraftPO::getId, id)
+                .eq(StudioAiDraftPO::getVersion, expectedVersion)
+                .eq(StudioAiDraftPO::getStatus, "DRAFT")
+                .set(StudioAiDraftPO::getStatus, "APPLIED")
+                .set(StudioAiDraftPO::getProjectId, projectId)
+                .set(StudioAiDraftPO::getPageId, pageId)
+                .set(StudioAiDraftPO::getAppliedRevision, appliedRevision)
+                .set(StudioAiDraftPO::getAppliedVersionId, appliedVersionId)
+                .set(StudioAiDraftPO::getVersion, expectedVersion + 1)
+                .set(StudioAiDraftPO::getUpdateTime, LocalDateTime.now());
+        return studioAiDraftMapper.update(null, wrapper);
+    }
+
+    @Override
     public int markReverted(Long id, Integer expectedVersion, Integer newRevision) {
         LambdaUpdateWrapper<StudioAiDraftPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(StudioAiDraftPO::getId, id)

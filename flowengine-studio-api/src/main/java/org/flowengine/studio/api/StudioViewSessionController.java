@@ -4,11 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioViewSessionApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioViewSession;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
@@ -29,6 +31,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioViewSessionController {
 
     private final StudioViewSessionApplicationService studioViewSessionService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /** 读取当前用户在某项目某页的视口 */
     @GetMapping("/{projectId}/{pageId}")
@@ -57,13 +60,19 @@ public class StudioViewSessionController {
             log.warn("[StudioViewSession] 无效的项目/页面ID: {}/{}", projectId, pageId);
             return R.fail("项目ID或页面ID格式错误");
         }
-        studioViewSessionService.save(
-                longProjectId,
-                longPageId,
-                toDecimal(body.get("x"), BigDecimal.ZERO),
-                toDecimal(body.get("y"), BigDecimal.ZERO),
-                toDecimal(body.get("zoom"), BigDecimal.ONE)
-        );
+        // 20261227-chenweihua：保存视口统一委派 Action Gateway（studio.view.save），
+        // 与 AI 原生路径共用同一 Policy / 幂等 / HITL / Outbox / 审计链。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("projectId", String.valueOf(longProjectId));
+        args.put("pageId", String.valueOf(longPageId));
+        args.put("x", toDecimal(body.get("x"), BigDecimal.ZERO));
+        args.put("y", toDecimal(body.get("y"), BigDecimal.ZERO));
+        args.put("zoom", toDecimal(body.get("zoom"), BigDecimal.ONE));
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.view.save", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 

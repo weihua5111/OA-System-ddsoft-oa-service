@@ -1,7 +1,7 @@
 {
   "action": "studio.version.create",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "保存设计版本快照",
   "business_definition": "为当前页面内容创建版本快照（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_version snapshot created by studio.version.create",
-    "emit D3StudioSaved"
+    "emit StudioVersionCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioVersionCreated"
   ],
   "audit": {
     "required": true,

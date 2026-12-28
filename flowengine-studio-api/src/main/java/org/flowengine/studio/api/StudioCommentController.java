@@ -2,12 +2,15 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioCommentApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioComment;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
@@ -22,6 +25,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioCommentController {
 
     private final StudioCommentApplicationService studioCommentService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /**
      * 查询某项目的评论列表
@@ -50,15 +54,43 @@ public class StudioCommentController {
     /** 新增评论 / 回复（返回字符串 ID，避免前端 JSON Number 精度丢失） */
     @PostMapping
     public R<String> add(@RequestBody StudioComment entity) {
-        Long id = studioCommentService.insert(entity);
-        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        // 20261227-chenweihua：新增评论统一委派 Action Gateway（studio.comment.add），
+        // 与 AI 原生路径共用同一 Policy / 幂等 / HITL / Outbox / 审计链。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        StudioRestActionSupport.putIfNotNull(args, "pageId", StudioRestActionSupport.text(entity.getPageId()));
+        StudioRestActionSupport.putIfNotNull(args, "parentId", StudioRestActionSupport.text(entity.getParentId()));
+        StudioRestActionSupport.putIfNotNull(args, "nodeId", entity.getNodeId());
+        StudioRestActionSupport.putIfNotNull(args, "content", entity.getContent());
+        StudioRestActionSupport.putIfNotNull(args, "posX", entity.getPosX());
+        StudioRestActionSupport.putIfNotNull(args, "posY", entity.getPosY());
+        if (entity.getResolved() != null && !entity.getResolved().isBlank()) {
+            args.put("resolved", entity.getResolved().trim());
+        }
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.comment.add", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String commentId = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "commentId");
+        return R.ok("操作成功", commentId);
     }
 
     /** 更新评论（改内容 / 标记解决） */
     @PutMapping
     public R<Void> edit(@RequestBody StudioComment entity) {
-        studioCommentService.update(entity);
+        // 20261227-chenweihua：更新评论统一委派 Action Gateway（studio.comment.update）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "commentId", StudioRestActionSupport.text(entity.getId()));
+        StudioRestActionSupport.putIfNotNull(args, "content", entity.getContent());
+        if (entity.getResolved() != null && !entity.getResolved().isBlank()) {
+            args.put("resolved", entity.getResolved().trim());
+        }
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.comment.update", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 
@@ -73,7 +105,13 @@ public class StudioCommentController {
             log.warn("[StudioComment] 批量删除时ID列表为空: {}", ids);
             return R.fail("请选择要删除的评论");
         }
-        studioCommentService.deleteByIds(idList);
+        // 20261227-chenweihua：删除评论统一委派 Action Gateway（studio.comment.delete）。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.comment.delete",
+                Map.of("ids", StudioRestActionSupport.stringList(idList)),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 }

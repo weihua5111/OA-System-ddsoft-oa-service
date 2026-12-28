@@ -1,0 +1,56 @@
+{
+  "task": "BASIC-SETTINGS-01",
+  "check": "E-TRACE",
+  "feature": "BASIC-SETTINGS",
+  "outboxTable": "ai_outbox_event",
+  "events": [
+    "UserConfigSaved"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId",
+    "operatorId",
+    "body"
+  ],
+  "codeEvidence": {
+    "outboxPort": "org.flowengine.domain.event.AiEventOutbox.append(OutboxMessage) -> JdbcAiEventOutbox INSERT INTO ai_outbox_event (status='PENDING')",
+    "service": "flowengine-server/src/main/java/org/flowengine/web/service/SettingsActionService.java",
+    "extension": "flowengine-server/src/main/java/org/flowengine/web/service/SettingsActionExtension.java",
+    "transactionalWriteMethods": 1,
+    "appendOutboxEventNamesPresent": [
+      "UserConfigSaved"
+    ],
+    "envelopeKeysPresent": [
+      "eventId",
+      "event",
+      "occurredAt",
+      "tenantId",
+      "aggregateId",
+      "correlationId",
+      "operatorId",
+      "body"
+    ],
+    "eventManifestPresent": true,
+    "eventPayloadSchemaPresent": true,
+    "outboxSqlWritesAiOutboxEvent": true,
+    "idempotentReplay": "Action Gateway sys_action_invocation request_key (settings.config.save idempotency request_key TTL=86400); traditional PUT is idempotent overwrite",
+    "payloadDigestOnly": true
+  },
+  "skipped": [
+    {
+      "item": "在线 HTTP 写入后按 correlationId 查询 ai_outbox_event 真实行",
+      "reason": "本任务为离线 compile 级验证，未启动后端服务；为避免向现有数据库写入真实/测试数据，未执行在线写入"
+    },
+    {
+      "item": "Outbox 中继投递观测与事件重复消费核对",
+      "reason": "需要运行中的中继器与消费者进程，离线环境未执行"
+    }
+  ],
+  "status": "passed",
+  "measurement": "静态核对：SettingsActionService 写方法带 @Transactional(rollbackFor=Exception.class) 且调用 appendOutbox -> AiEventOutbox.append；envelope 字段逐项在源码中确认；JdbcAiEventOutbox 源码确认写 ai_outbox_event(status='PENDING')；在线写入/中继观测 SKIPPED（原因见 skipped）",
+  "timestamp": "2026-12-28T00:58:13+08:00"
+}

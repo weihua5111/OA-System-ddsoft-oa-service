@@ -1,0 +1,772 @@
+{
+  "taskId": "STUDIO-AI-24",
+  "startedAt": "2026-12-27T12:21:53.364Z",
+  "finishedAt": "2026-12-27T12:24:28.240Z",
+  "repoRoot": "D:\\dev\\ddsoft-oa-service",
+  "webDir": "D:\\dev\\ddsoft-oa-web",
+  "args": {
+    "skipUrl": false,
+    "forcePlaceholder": false
+  },
+  "browser": {
+    "executablePath": "C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe",
+    "launched": true,
+    "reason": null
+  },
+  "assetsDir": "spec/studio/visual-samples/assets",
+  "results": [
+    {
+      "id": "proto-login",
+      "kind": "prototype",
+      "assetPath": "assets/proto-login-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 34269,
+      "assetSha256": "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "登录/注册页",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:54.261Z"
+      },
+      "durationMs": 395
+    },
+    {
+      "id": "proto-workbench",
+      "kind": "prototype",
+      "assetPath": "assets/proto-workbench-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 53915,
+      "assetSha256": "18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "门户首页/工作台",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:54.654Z"
+      },
+      "durationMs": 393
+    },
+    {
+      "id": "proto-dashboard",
+      "kind": "prototype",
+      "assetPath": "assets/proto-dashboard-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 68657,
+      "assetSha256": "33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "数据仪表盘",
+        "scrollHeight": 997,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:55.067Z"
+      },
+      "durationMs": 415
+    },
+    {
+      "id": "proto-crud-list",
+      "kind": "prototype",
+      "assetPath": "assets/proto-crud-list-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 39462,
+      "assetSha256": "aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "列表管理页（CRUD）",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:55.533Z"
+      },
+      "durationMs": 464
+    },
+    {
+      "id": "proto-tree-table",
+      "kind": "prototype",
+      "assetPath": "assets/proto-tree-table-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 36106,
+      "assetSha256": "e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "树表/层级管理",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:55.965Z"
+      },
+      "durationMs": 433
+    },
+    {
+      "id": "proto-detail",
+      "kind": "prototype",
+      "assetPath": "assets/proto-detail-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 47502,
+      "assetSha256": "582433e6ccd3eadd7264527e3030cb893bbcbf0d17b5fe376c526d0ab1210e56",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "详情页",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:56.327Z"
+      },
+      "durationMs": 358
+    },
+    {
+      "id": "proto-form",
+      "kind": "prototype",
+      "assetPath": "assets/proto-form-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 41318,
+      "assetSha256": "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "新建/编辑表单",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:56.699Z"
+      },
+      "durationMs": 373
+    },
+    {
+      "id": "proto-approval",
+      "kind": "prototype",
+      "assetPath": "assets/proto-approval-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 32121,
+      "assetSha256": "3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "审批/流程页",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:57.094Z"
+      },
+      "durationMs": 394
+    },
+    {
+      "id": "proto-calendar",
+      "kind": "prototype",
+      "assetPath": "assets/proto-calendar-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 45674,
+      "assetSha256": "4c756629f1ab37a9146afc3e2b6ed1b218d24f68c6e56b6d26aaf9d24ddd5e06",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "日历/排班/会议",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:57.483Z"
+      },
+      "durationMs": 390
+    },
+    {
+      "id": "proto-kanban",
+      "kind": "prototype",
+      "assetPath": "assets/proto-kanban-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 37719,
+      "assetSha256": "fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "看板/任务板",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:57.866Z"
+      },
+      "durationMs": 383
+    },
+    {
+      "id": "proto-report",
+      "kind": "prototype",
+      "assetPath": "assets/proto-report-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 52401,
+      "assetSha256": "2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "报表/统计分析",
+        "scrollHeight": 936,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:58.265Z"
+      },
+      "durationMs": 397
+    },
+    {
+      "id": "proto-settings",
+      "kind": "prototype",
+      "assetPath": "assets/proto-settings-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 31106,
+      "assetSha256": "aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "系统设置/个人中心",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:58.644Z"
+      },
+      "durationMs": 379
+    },
+    {
+      "id": "chart-sales-trend",
+      "kind": "chart",
+      "assetPath": "assets/chart-sales-trend-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 62617,
+      "assetSha256": "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "折线图与面积图：月度销售趋势",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:59.059Z"
+      },
+      "durationMs": 415
+    },
+    {
+      "id": "chart-dept-compare",
+      "kind": "chart",
+      "assetPath": "assets/chart-dept-compare-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 44508,
+      "assetSha256": "ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "柱状图：部门出勤对比",
+        "scrollHeight": 970,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:59.452Z"
+      },
+      "durationMs": 393
+    },
+    {
+      "id": "chart-category-share",
+      "kind": "chart",
+      "assetPath": "assets/chart-category-share-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 56590,
+      "assetSha256": "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "饼图与环形图：品类销售占比",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:21:59.820Z"
+      },
+      "durationMs": 369
+    },
+    {
+      "id": "chart-radar-gauge",
+      "kind": "chart",
+      "assetPath": "assets/chart-radar-gauge-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 69054,
+      "assetSha256": "28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "title": "雷达图与仪表盘：项目健康度",
+        "scrollHeight": 900,
+        "scrollWidth": 1440,
+        "engine": "chromium-headless+deterministic-html",
+        "screenshotAt": "2026-12-27T12:22:00.226Z"
+      },
+      "durationMs": 405
+    },
+    {
+      "id": "url-httpbin-form-post",
+      "kind": "url",
+      "assetPath": "assets/url-httpbin-form-post-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 18718,
+      "assetSha256": "aa9d2e5a0b101fcf987e6963efb826ba072dbbe638acbe729b8e686e73820bba",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://httpbin.org/forms/post",
+        "title": "",
+        "h1": "",
+        "headings": [],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:03.653Z"
+      },
+      "durationMs": 3428,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    },
+    {
+      "id": "url-mdn-form-reference",
+      "kind": "url",
+      "assetPath": "assets/url-mdn-form-reference-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 200896,
+      "assetSha256": "5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+        "title": "<form> HTML form element - HTML | MDN",
+        "h1": "<form> HTML form element",
+        "headings": [
+          "<form> HTML form element",
+          "In this article",
+          "Try it",
+          "Attributes",
+          "Examples",
+          "Technical summary",
+          "Specifications",
+          "Browser compatibility"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:20.636Z"
+      },
+      "durationMs": 16985,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    },
+    {
+      "id": "url-playwright-docs-intro",
+      "kind": "url",
+      "assetPath": "assets/url-playwright-docs-intro-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 108547,
+      "assetSha256": "067734e6591dc39938de7764c93b0a00d912238253ee1c9236a9b0e2845c61a7",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://playwright.dev/docs/intro",
+        "title": "Installation | Playwright",
+        "h1": "Installation",
+        "headings": [
+          "Installation",
+          "Introduction​",
+          "Installing Playwright​",
+          "What's Installed​",
+          "Running the Example Test​",
+          "HTML Test Reports​",
+          "Running the Example Test in UI Mode​",
+          "Updating Playwright​"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:27.762Z"
+      },
+      "durationMs": 7123,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    },
+    {
+      "id": "url-antd-table",
+      "kind": "url",
+      "assetPath": "assets/url-antd-table-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 87447,
+      "assetSha256": "2d5d2067661788becb0ccf2ab85177bb90e75e48a51a5e66ebb40b7a585df341",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://ant.design/components/table",
+        "title": "Table - Ant Design",
+        "h1": "Ant Design",
+        "headings": [
+          "Ant Design",
+          "Table",
+          "When To Use",
+          "How To Use",
+          "Promotion",
+          "Examples",
+          "API",
+          "Using in TypeScript"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "allow: /",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:22:46.738Z"
+      },
+      "durationMs": 18993,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "allow: /",
+        "note": null
+      }
+    },
+    {
+      "id": "url-element-plus-form",
+      "kind": "url",
+      "assetPath": "assets/url-element-plus-form-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 143165,
+      "assetSha256": "08be5964ec65239055223f59651ae367173ef3871506ccb03fdf636d0c5feeec",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://element-plus.org/en-US/component/form.html",
+        "title": "Form | Element Plus",
+        "h1": "Form ​",
+        "headings": [
+          "Form ​",
+          "Basic Form ​",
+          "Inline Form ​",
+          "Alignment ​",
+          "Validation ​",
+          "Custom Validation Rules ​",
+          "Add/Delete Form Item ​",
+          "Number Validate ​"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": true,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:23:35.308Z"
+      },
+      "durationMs": 48559,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    },
+    {
+      "id": "url-element-plus-calendar",
+      "kind": "url",
+      "assetPath": "assets/url-element-plus-calendar-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 119561,
+      "assetSha256": "296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://element-plus.org/en-US/component/calendar.html",
+        "title": "Calendar | Element Plus",
+        "h1": "Calendar ​",
+        "headings": [
+          "Calendar ​",
+          "Basic ​",
+          "Controller Type 2.13.1 ​",
+          "Custom Content ​",
+          "Range ​",
+          "Customize header ​",
+          "Localization ​",
+          "API ​"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": true,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:24:20.179Z"
+      },
+      "durationMs": 44870,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    },
+    {
+      "id": "url-echarts-examples",
+      "kind": "url",
+      "assetPath": "assets/url-echarts-examples-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 329379,
+      "assetSha256": "979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://echarts.apache.org/examples/en/index.html",
+        "title": "Examples - Apache ECharts",
+        "h1": "",
+        "headings": [],
+        "robots": {
+          "allowed": true,
+          "status": 404,
+          "rule": null,
+          "note": "robots.txt unavailable -> allow"
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:24:23.522Z"
+      },
+      "durationMs": 3339,
+      "robots": {
+        "allowed": true,
+        "status": 404,
+        "rule": null,
+        "note": "robots.txt unavailable -> allow"
+      }
+    },
+    {
+      "id": "url-bootstrap-dashboard",
+      "kind": "url",
+      "assetPath": "assets/url-bootstrap-dashboard-v1.png",
+      "assetType": "screenshot-png",
+      "captureStatus": "captured",
+      "assetBytes": 65341,
+      "assetSha256": "47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030",
+      "assetDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "captureError": null,
+      "captureEvidence": {
+        "httpStatus": 200,
+        "finalUrl": "https://getbootstrap.com/docs/5.3/examples/dashboard/",
+        "title": "Dashboard Template · Bootstrap v5.3",
+        "h1": "Dashboard",
+        "headings": [
+          "Dashboard",
+          "Section title"
+        ],
+        "robots": {
+          "allowed": true,
+          "status": 200,
+          "rule": "no matching disallow",
+          "note": null
+        },
+        "loadTimedOut": false,
+        "engine": "chromium-headless+playwright",
+        "screenshotAt": "2026-12-27T12:24:28.059Z"
+      },
+      "durationMs": 4538,
+      "robots": {
+        "allowed": true,
+        "status": 200,
+        "rule": "no matching disallow",
+        "note": null
+      }
+    }
+  ],
+  "counts": {
+    "total": 24,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 8
+    },
+    "byArchetype": {
+      "login": 1,
+      "workbench": 1,
+      "dashboard": 2,
+      "crud-list": 2,
+      "tree-table": 1,
+      "detail": 3,
+      "form": 3,
+      "approval": 1,
+      "calendar": 2,
+      "kanban": 1,
+      "report": 2,
+      "settings": 1,
+      "chart": 4
+    },
+    "bySourceType": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 8
+    },
+    "captureStatus": {
+      "captured": 24
+    },
+    "assetType": {
+      "screenshot-png": 24
+    },
+    "totalAssetBytes": 1826073
+  },
+  "coverage": {
+    "prototypeArchetypeCoverage": {
+      "login": true,
+      "workbench": true,
+      "dashboard": true,
+      "crud-list": true,
+      "tree-table": true,
+      "detail": true,
+      "form": true,
+      "approval": true,
+      "calendar": true,
+      "kanban": true,
+      "report": true,
+      "settings": true
+    },
+    "allPrototypeArchetypesCovered": true,
+    "prototypeSamples": 12,
+    "chartSamples": 4,
+    "urlSamples": 8,
+    "capturedSamples": 24,
+    "nonCapturedSamples": 0
+  }
+}

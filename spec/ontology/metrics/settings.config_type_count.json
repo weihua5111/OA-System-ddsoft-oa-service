@@ -1,0 +1,54 @@
+{
+  "metric": "settings.config_type_count",
+  "version": "1.0.0",
+  "display_name": "可用个人配置类型数",
+  "business_definition": "基础设置页允许读写的配置类型白名单基数（与后端 ALLOWED_CONFIG_TYPES 及 ObjectType UserConfig.configType.values 一致）",
+  "formula": "count(distinct configType in ALLOWED_CONFIG_TYPES)",
+  "grain": [
+    "platform"
+  ],
+  "dimensions": [],
+  "source": {
+    "object_types": [
+      "UserConfig"
+    ],
+    "service": "settings.config.list"
+  },
+  "exclusions": [
+    "未在白名单登记的历史配置类型"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "system-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "allowedConfigTypes": [
+          "account",
+          "contextmenu",
+          "float",
+          "im",
+          "notification",
+          "site",
+          "workbench",
+          "theme-preference",
+          "tab-session",
+          "split-screen",
+          "shortcut",
+          "security-config",
+          "browser-basic",
+          "browser-tabbar",
+          "browser-contextmenu",
+          "browser-float",
+          "browser-blacklist-whitelist",
+          "browser-access-monitoring",
+          "app-ui-state",
+          "eula"
+        ]
+      },
+      "expect": {
+        "count": 20
+      }
+    }
+  ]
+}

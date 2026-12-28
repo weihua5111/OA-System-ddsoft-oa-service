@@ -1,0 +1,38 @@
+{
+  "test" : "D3-01-01-save-idempotent-outbox",
+  "tenant" : "D3WFIT",
+  "recordedAt" : "2026-12-28T11:33:49.253236100",
+  "method" : "真实 PostgreSQL 事务内执行 + 回滚后独立连接核对零污染",
+  "id" : 122,
+  "requestKey" : "it-wf-model-398990ac-a206-4a0b-892f-dcd74ca23c4b",
+  "rowsByRequestKey" : 1,
+  "firstCallMs" : 329.116,
+  "repeatCallMs" : 61.01,
+  "outbox" : [ {
+    "outboxId" : 2182,
+    "eventId" : "b935602a-72a6-473e-a578-f8e0bd8cd831",
+    "eventType" : "D3WorkflowModelSaved",
+    "aggregateType" : "D3WorkflowModel",
+    "aggregateId" : "122",
+    "correlationId" : "ca1fe91a-323a-4b95-a6f8-529c3d8a247a",
+    "status" : "NEW",
+    "envelopeComplete" : true,
+    "envelopeEvent" : "D3WorkflowModelSaved",
+    "envelopeTenantId" : "D3WFIT"
+  } ],
+  "countsBefore" : {
+    "sys_d3_workflow_model" : 0,
+    "sys_d3_workflow_instance" : 0,
+    "sys_d3_wf_ai_orch" : 0,
+    "sys_d3_confirmation" : 0,
+    "sys_event_outbox" : 0
+  },
+  "countsAfterRollback" : {
+    "sys_d3_workflow_model" : 0,
+    "sys_d3_workflow_instance" : 0,
+    "sys_d3_wf_ai_orch" : 0,
+    "sys_d3_confirmation" : 0,
+    "sys_event_outbox" : 0
+  },
+  "transactionRolledBack" : true
+}

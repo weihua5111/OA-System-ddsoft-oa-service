@@ -4,7 +4,7 @@
   "object_type": "Role",
   "display_name": "新增角色",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:role:add"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-role-create.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,14 +31,15 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行新增角色，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "在当前租户新增角色：校验 system:role:add、角色名称与权限字符唯一后写入 sys_role 及菜单授权，同一事务写 RoleCreated Outbox；L2 需确认",
   "audience": [
     "role_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:role:add"
+    "permission: system:role:add",
+    "confirmation required before execution (requires_confirmation=true)"
   ],
   "effects": [
     "Role state mutated by org.role.create",

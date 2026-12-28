@@ -11,7 +11,7 @@
   3. form.design.delete 逻辑删除真正落库：本轮经 /admin/formDesign/formSave 新建表单，
      走 /action/invoke L4 双人复核确认后执行 form.design.delete，psql 回读 form_design.del_flag=1；
   4. 显式 version 命中 spec 契约：GET /action/manifest/collab.task.create?version=1.0.0 返回契约，
-     ?version=9.9.9 拒绝并带 ACTION_VERSION_NOT_FOUND。
+     ?version=9.9.9 拒绝并带 ACTION_NOT_FOUND。
 
 其余 2 项由既有脚本复验：confirm 过期 ESCALATED 见 live_d10302_e2e.py，
 数字员工 rollback 清空 previous_* 见 live_d10801_lifecycle.py。
@@ -56,7 +56,7 @@ def main() -> int:
     m_bad = rec("manifest_unknown_version_rejected", "GET /action/manifest/collab.task.create?version=9.9.9",
                 C.get("/action/manifest/collab.task.create?version=9.9.9", token=TOK))
     assertions["manifest_unknown_version_rejected"] = (
-        C.rejected(m_bad) and "ACTION_VERSION_NOT_FOUND" in str(m_bad.get("msg") or ""))
+        C.rejected(m_bad) and "ACTION_NOT_FOUND" in str(m_bad.get("msg") or ""))
 
     # ---------- 1) EvalOps：网关拒绝 → 结构化 FAILED run，不再 500
     suite = "w9-runtime-%s" % SFX
@@ -74,8 +74,8 @@ def main() -> int:
     assertions["evalops_run_structured_failed"] = (
         ev_data.get("status") == "FAILED" and ev_data.get("gatePassed") is False
         and fail0.get("reasonCode") == "EXECUTION_ERROR"
-        and ("ACTION_VERSION_NOT_FOUND" in str(fail0.get("detail"))
-             or "ACTION_VERSION_NOT_FOUND" in str(fail0.get("actual"))))
+        and ("ACTION_NOT_FOUND" in str(fail0.get("detail"))
+             or "ACTION_NOT_FOUND" in str(fail0.get("actual"))))
     ev_db = C.psql_json("select coalesce(json_agg(t), '[]'::json) from ("
                         "select run_id, suite_code, status, gate_passed, "
                         "left(coalesce(failures_json::text,''), 300) as failures_head "

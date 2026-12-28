@@ -1,0 +1,52 @@
+{
+  "action": "menu.type.delete",
+  "version": "1.0.0",
+  "object_type": "MenuType",
+  "display_name": "删除菜单类型",
+  "business_definition": "删除指定菜单类型（typeId/id 必填；不存在返回 MENU_TYPE_NOT_FOUND）：经 SysMenuTypeService.deleteMenuType 执行 @TableLogic 逻辑删除（del_flag='1'，不再物理 DELETE 磁盘行），并在同一事务向 ai_outbox_event 追加 MenuTypeDeleted 事件（payload 留存 typeId/name/status/isDefault/delFlag 快照供人工恢复）；L4 高风险动作，禁止 Agent 直接执行，必须经人工审批确认；写权限校验 system:menu:remove。",
+  "capability_type": "COMMAND",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:remove",
+    "typeId 必填且目标菜单类型存在"
+  ],
+  "effects": [
+    "MenuType logically deleted (del_flag='1') by menu.type.delete",
+    "emit MenuTypeDeleted"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "permissions": [
+    "system:menu:remove"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.type.delete.input.json",
+  "output_schema": "spec/schema/action/menu.type.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "MenuTypeDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "compensation": "软删可逆：依据 MenuTypeDeleted 事件 payload 中的 {typeId,name,status,isDefault} 快照，将 sys_menu_type.del_flag 恢复为 '0'（或按快照重建同名字段行）并清空 sysMenuType 缓存。"
+}

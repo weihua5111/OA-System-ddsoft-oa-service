@@ -1,0 +1,46 @@
+{
+  "action": "settings.config.list",
+  "version": "1.0.0",
+  "object_type": "UserConfig",
+  "display_name": "查询当前用户个人配置列表",
+  "business_definition": "列出当前登录用户在本人租户下已保存的基础设置配置项（system_user_config），仅返回白名单内的配置类型；口径与 GET /system/user-config/{configType} 及基础设置页 /svc/basic 一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:user-config:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "end_user"
+  ],
+  "permissions": [
+    "system:user-config:query"
+  ],
+  "data_scope": "tenant_and_self",
+  "input_schema": "spec/schema/action/settings.config.list.input.json",
+  "output_schema": "spec/schema/action/settings.config.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

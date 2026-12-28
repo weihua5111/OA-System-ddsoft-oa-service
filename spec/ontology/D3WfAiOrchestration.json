@@ -77,7 +77,10 @@
     "D3WfAiSimulated",
     "D3WfAiPublished"
   ],
-  "context_providers": [],
+  "context_providers": [
+    "workflow.ai_orch.context",
+    "tenant.context"
+  ],
   "relations": [],
   "owner": "d3-workflow-team"
 }

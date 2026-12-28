@@ -20,7 +20,7 @@
     "e_verify": "passed"
   },
   "grade": "E-A",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "timestamp": "2026-12-26T20:40:54+08:00",
   "evidence": {
     "e_eval": {
@@ -45,7 +45,7 @@
     }
   },
   "source_script": "scripts/ai-native/e2e_oa_modules_ai_native.py",
-  "measurement": "真实 HTTP 调用被测 Spring Boot 实例（8083/8084）+ 真实 PostgreSQL Outbox 取证；未通过项如实标注 failed，不伪造 passed",
+  "measurement": "真实 HTTP 调用被测 Spring Boot 实例（被测实例）+ 真实 PostgreSQL Outbox 取证；未通过项如实标注 failed，不伪造 passed",
   "evidenceGrade": "E-A",
   "method": "真实 Chrome headless 访问 9527 dev 页面（自动登录），点击 AI 原生入口并真实调用 /action/invoke（经 9527 代理到 8083）完成端到端断言；含失败回退与人工接手上下文携带；verify.py 复核 PASS",
   "evidenceConfidence": "high",

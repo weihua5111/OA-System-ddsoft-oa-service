@@ -1,0 +1,62 @@
+{
+  "uiSchemaId": "basic-settings",
+  "version": "1.0.0",
+  "featureId": "BASIC-SETTINGS",
+  "mode": "hybrid",
+  "semanticRefs": {
+    "objectType": "UserConfig",
+    "metrics": [
+      "settings.user_config_count",
+      "settings.config_type_count"
+    ],
+    "terms": [
+      "settings_user_config",
+      "settings_config_type",
+      "settings_config_content"
+    ]
+  },
+  "fallback": {
+    "classicRoute": "/svc/basic",
+    "component": "src/views/_common/basic-settings/index.vue"
+  },
+  "components": [
+    {
+      "type": "ConfigList",
+      "source": "settings.config.list",
+      "columns": [
+        "configType",
+        "updateTime"
+      ]
+    },
+    {
+      "type": "ConfigPanel",
+      "source": "settings.config.get",
+      "bindings": [
+        "item",
+        "configType"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "settings.config.list",
+        "settings.config.get"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "settings.config.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "settings.config.list",
+    "config": "settings.config.get",
+    "saveConfig": "settings.config.save"
+  }
+}

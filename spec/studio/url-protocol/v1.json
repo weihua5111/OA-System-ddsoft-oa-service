@@ -1,0 +1,300 @@
+{
+  "schemaVersion": "studio.url-protocol/v1",
+  "protocolVersion": "1.0",
+  "taskId": "STUDIO-AI-22",
+  "title": "Studio URL 抓取与网页复刻（URL → 同款低代码页面）协议",
+  "description": "受控只读 URL 抓取（独立 node 子进程 + 无头 Chromium，SSRF/域名/协议/端口/robots/重定向/超时/大小/并发多重限制）→ DOM/样式/布局抽取 → SIR → Catalog 映射 → AI-07 网关 VISION 能力位只读补充（不可用时真实降级 DOM_ONLY）→ AI-11 校验修复（≤2 轮）→ UI Document v2 编译 → 后端 Playwright 草稿预览 + SSIM 定点 patch（≤3 轮）。只产出 SIR 与 UI Document，不输出 HTML/脚本/代码；不代填凭据、不提交表单、不落库页面/草稿/版本。",
+  "deliverable": {
+    "intermediate": "SIR（本文件 #sir，DOM 为主 + 可选 VLM 语义/图表补充）",
+    "output": "UI Document v2（spec/studio/ui-document-v2.schema.json）",
+    "forbidden": ["HTML", "script", "code", "SVG 输出", "外部图片热链"]
+  },
+  "action": {
+    "newActionContract": true,
+    "actions": [
+      "studio.ai.url.clone",
+      "studio.ai.url.run.detail",
+      "studio.ai.url.run.cancel"
+    ],
+    "reason": "URL 抓取/复刻为新增高风险 COMMAND 能力，登记 Action 四件套（action/policy/input_schema/output_schema）；object_type 复用 StudioAiGeneration，事件复用 StudioAiGenerationCancelled；FeatureRecord 登记由集成者在 spec/features/registry.json 补录（本任务独占文件域不含 registry.json）。"
+  },
+  "endpoints": {
+    "config": { "method": "GET", "path": "/studio/ai/url/config", "auth": "SaCheckLogin", "returns": ["enabled", "tenantEnabled", "allowedSchemes", "allowedPorts", "allowedDomains", "internalAllowlistConfigured", "maxRedirects", "timeoutMs", "maxResponseBytes", "maxTotalBytes", "maxSubresourceRequests", "maxConcurrentCaptures", "maxElements", "robotsEnabled", "viewports", "modes", "noticeText"] },
+    "clone": { "method": "POST", "path": "/studio/ai/url/clone", "auth": "SaCheckLogin", "contentType": "application/json", "body": ["url", "instruction?", "projectId?", "pageId?", "generateDraftPreview?", "multiViewport?", "sessionId?", "workaiRunId?"] },
+    "run": { "method": "GET", "path": "/studio/ai/url/runs/{runId}", "auth": "SaCheckLogin" },
+    "cancel": { "method": "POST", "path": "/studio/ai/url/runs/{runId}/cancel", "auth": "SaCheckLogin" }
+  },
+  "capture": {
+    "engine": "独立 node 子进程（scripts/studio/url-capture.mjs）+ 本机 ms-playwright Chromium；Java 侧 PlaywrightUrlCaptureClient 启动并解析 JSON 输出",
+    "method": "GET 只读；POST/PUT/PATCH/DELETE 等非 GET 请求在 context.route 拦截并计入 blockedNonGet，不发送",
+    "schemes": ["http", "https"],
+    "blockedSchemes": ["file", "ftp", "data", "javascript", "blob", "about", "chrome", "view-source"],
+    "ssrf": {
+      "javaPolicy": "UrlSecurityPolicy（请求前静态校验 + DNS 解析校验 + 重定向逐跳重校验）",
+      "workerDefenseInDepth": "url-capture.mjs 复用同口径规则并在路由层对每个请求/重定向再做内网地址校验（自定义 dns.lookup 二次解析，防 DNS 重绑定）",
+      "blockedRanges": ["0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16（含 169.254.169.254 云元数据）", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32", "::/128", "::1/128", "::ffff:0:0/96（映射 IPv4 按嵌入 IPv4 判定）", "64:ff9b::/96", "100::/64", "2001:db8::/32", "fc00::/7", "fe80::/10", "ff00::/8"],
+      "ipv4Encodings": "十进制/十六进制/八进制/简写 IPv4（如 2130706433、0x7f000001、0177.0.0.1、127.1）归一后拦截",
+      "metadataAlwaysBlocked": ["169.254.169.254", "fd00:ec2::254"],
+      "adminInternalAllowlist": { "property": "flowengine.studio.ai.url.internal-allowlist", "default": "空（不放开任何内网地址）", "note": "仅运营方部署配置可设；即使命中白名单，云元数据与链路本地地址仍始终拒绝；配置视图不回显清单内容，只返回 internalAllowlistConfigured 布尔" },
+      "dnsRebinding": "域名解析得到私网/保留地址或混合结果即拒绝（URL_BLOCKED_PRIVATE_ADDRESS）；解析失败 URL_DNS_FAILED",
+      "userinfo": "拒绝带 user:pass@ 的 URL（URL_USERINFO_NOT_ALLOWED），不代填凭据",
+      "singleLabelHost": "拒绝无点单标签主机与保留后缀（.local/.internal/.localhost/.home.arpa）"
+    },
+    "domainAllowlist": { "property": "flowengine.studio.ai.url.allowed-domains", "syntax": "example.com 或 *.example.com，逗号分隔；空表示仅受 SSRF 规则约束", "errorCode": "URL_DOMAIN_NOT_ALLOWED" },
+    "portAllowlist": { "property": "flowengine.studio.ai.url.allowed-ports", "default": "80,443", "errorCode": "URL_PORT_NOT_ALLOWED" },
+    "redirects": { "maxRedirects": 5, "property": "flowengine.studio.ai.url.max-redirects", "perHopRevalidation": "每一跳都重新执行协议/端口/域名/DNS/内网校验；只允许 http/https；超过上限 URL_TOO_MANY_REDIRECTS" },
+    "robots": { "property": "flowengine.studio.ai.url.robots-enabled", "default": true, "rule": "禁止抓取即 URL_ROBOTS_DISALLOWED；robots.txt 返回 5xx/网络错误/过大时按保守策略拒绝；4xx 视为允许" },
+    "authRequired": { "errorCode": "URL_AUTH_REQUIRED", "triggers": ["主文档 401/403", "检测到可见密码输入框且页面可见文本 < 500 字符", "登录路径（/login、/signin 等）"] },
+    "content": {
+      "allowedContentTypes": ["text/html", "application/xhtml+xml"],
+      "attachmentBlocked": "Content-Disposition: attachment → URL_DOWNLOAD_BLOCKED；浏览器 download 事件同样拦截并计入 downloadsBlocked",
+      "nonGetBlocked": "非 GET 请求一律不计入转发：页面级非 GET 子请求 abort，顶层非 GET 表单导航回 204（保持当前文档）；均计入 blockedNonGet",
+      "formSubmitBlocked": "只读初始化脚本拦截页面表单提交（form.submit()/requestSubmit/submit 事件），不发起导航、不提交表单，计入 metrics.blockedFormSubmits",
+      "maxResponseBytes": 10485760,
+      "maxTotalBytes": 100663296,
+      "maxSubresourceRequests": 300
+    },
+    "limits": {
+      "timeoutMs": 30000,
+      "propertyTimeout": "flowengine.studio.ai.url.timeout-ms",
+      "processTimeoutMs": 120000,
+      "propertyProcessTimeout": "flowengine.studio.ai.url.capture-process-timeout-ms",
+      "maxElements": 400,
+      "maxConcurrentCaptures": 2,
+      "propertyMaxConcurrent": "flowengine.studio.ai.url.max-concurrent-captures",
+      "busyErrorCode": "URL_BUSY"
+    },
+    "viewports": [
+      { "label": "desktop", "width": 1440, "height": 900, "primary": true },
+      { "label": "tablet", "width": 768, "height": 900, "primary": false },
+      { "label": "mobile", "width": 390, "height": 900, "primary": false }
+    ],
+    "fixtureAlignment": "spec/studio/visual-samples/fixtures.json#fx-url-1440-light（1440×900、DPR1、locale en-US、settle 700ms、networkidle 容差 12s、禁用动画/隐藏光标/降低动态效果）",
+    "locale": { "default": "en-US", "property": "flowengine.studio.ai.url.locale" },
+    "settle": { "settleMs": 700, "networkIdleMs": 12000, "properties": ["flowengine.studio.ai.url.settle-ms", "flowengine.studio.ai.url.network-idle-ms"] },
+    "userAgent": { "default": "StudioAiUrlCapture/1.0 (+readonly; platform-configured)", "property": "flowengine.studio.ai.url.user-agent" },
+    "outputs": ["desktop/tablet/mobile PNG 截图", "DOM 结构 + 计算样式 + 布局树（bbox）", "无障碍树（CDP Accessibility.getFullAXTree）", "资源清单（请求数 requestCount/非 GET 拦截 blockedNonGet/表单提交拦截 blockedFormSubmits/下载拦截 downloadsBlocked）", "markers（iframe/shadowDom/hiddenTexts/duplicateTexts/canvases/svgCharts/chartImages/tableCells/pseudoTexts/forms/tables/charts/images/icons/links/buttons/inputs/loginPasswordFields）", "unmapped（iframe-*|IFRAME_NOT_PARSED、canvas-*|CANVAS_CHART_UNPARSED 等）"],
+    "externalAssets": "外部图片/图标不热链：SIR 与文档输出统一占位（placeholder-no-hotlink），设计侧使用内置图标/占位块",
+    "externalIsolation": {
+      "process": "Java 以独立 node 子进程执行抓取脚本（URL 经参数传递并做 shell 元字符拒绝，不经 shell 拼接）",
+      "noCredentials": "不读取/不携带任何用户 cookie/token/Authorization；不代填凭据",
+      "logsAndSummaries": "日志与 run 摘要仅记录脱敏 URL（去 userinfo/敏感 query 值）、urlSha256、主机与错误码；不落响应原文、cookie 或 base64"
+    }
+  },
+  "markers": {
+    "iframe": "iframe 不展开解析，标记 iframeCount 并入 unmapped（IFRAME_NOT_PARSED）",
+    "shadowDom": "R1：递归进入 open shadow DOM（最多嵌套 3 层）参与主 DOM 抽取，标记 shadowDom.openHosts/extractedElements/hosts",
+    "hiddenTexts": "隐藏文本（display:none/visibility:hidden/opacity:0/aria-hidden/offscreen/裁剪）标记入 hiddenTexts 与 unmapped（HIDDEN_TEXT）；注意 display:contents 与零尺寸塌缩容器不剪枝子树（见 rectification.domExtraction）",
+    "duplicateTexts": "同文本重复渲染标记 duplicateTexts 与 unmapped（DUPLICATE_TEXT），避免重复建节点",
+    "canvas": "canvas/svg 图表不解析像素数据，标记 canvases/svgCharts 并入 unmapped（CANVAS_CHART_UNPARSED），可由 VLM 补充语义/图表类型；R1：以 <img> 渲染图表的页面（如 ECharts 示例列表）标记 chartImages 并作为 VLM 图表候选（kind=image）；R2：chartImages 上限 12，已由 DOM emit 为 chart 节点（image-hint）的条目带 emittedAsChart=true，不再重复送 VLM 补图",
+    "tableCells": "R2：首屏可见表格额外 emit 可见 th/td 为独立 text 节点（文本上限 120、全页上限 48 个），table 节点只画底色/表头带/行线；markers.tableCells 记录单元格节点数量",
+    "pseudoTexts": "::before/::after 伪元素生成文本标记 pseudoTexts，不静默丢弃",
+    "loginPasswordFields": "检测到密码输入框标记 loginPasswordFields，可见文本不足或登录路径时返回 URL_AUTH_REQUIRED；否则输入框仅作只读占位，不代填"
+  },
+  "sir": {
+    "sirVersion": "1.0",
+    "builder": "UrlDomSirBuilder（DOM 为主）",
+    "shape": {
+      "sirVersion": "string",
+      "source": { "type": "URL", "requestedUrl": "脱敏后的请求 URL", "finalUrl": "脱敏后的最终 URL", "urlSha256": "string", "viewport": { "width": 1440, "height": 900 }, "title": "string?" },
+      "page": { "title": "string?", "archetype": "string?" },
+      "tokens": { "colors": ["string（safeColor 过滤）"], "backgroundColor": "string?（R2：页面真实底色，body 透明时回退浏览器白色画布）", "fontFamily": "string?", "fontSizes": ["number（6..200 去重）"], "radius": "number?" },
+      "sections": [
+        {
+          "id": "string",
+          "role": "string?",
+          "layout": { "type": "string?", "align": "string?", "justify": "string?", "gap": "number?", "columns": "number?", "direction": "string?" },
+          "bbox": ["number", "number", "number", "number"],
+          "children": [
+            {
+              "id": "string",
+              "catalogType": "string（Catalog generatable 类型或受支持别名，映射口径与 vision-protocol #mapping 一致）",
+              "text": "string?",
+              "props": "object?",
+              "confidence": "number?",
+              "bbox": ["x", "y", "width", "height"],
+              "chart": { "type": "line|bar|pie|area|scatter|radar|gauge|funnel|heatmap|treemap|sankey|graph?", "title": "string?", "series": ["string"], "categories": ["string"], "source": "echarts-instance|chartjs-instance|dom-hint|svg-hint|image-hint?（R2）", "values": ["number?（R2：首个系列真实数值，无则不写）"] },
+              "icon": "string?",
+              "interactive": "boolean?",
+              "style": "{ color?, fill?, fontSize?, fontWeight?, textAlign?, lineHeight?（R2：px 8..120） }",
+              "textSource": "dom|vlm?",
+              "children": "递归同构子节点数组"
+            }
+          ],
+          "confidence": "number?"
+        }
+      ],
+      "unmapped": [{ "elementId": "string", "reason": "string", "suggestion": "string?" }],
+      "perception": {
+        "mode": "DOM_ONLY | DOM_PLUS_VLM",
+        "degraded": "boolean",
+        "degradedReason": "string?",
+        "modelKey": "string?（实际网关路由到的端点:模型；降级为 null）",
+        "vlm": "object?（调用数/token/候选补充计数）",
+        "interactiveElements": "number",
+        "interactiveMapped": "number",
+        "interactiveMappingCoverage": "number",
+        "markers": "object（capture marker 计数）"
+      }
+    }
+  },
+  "vlmEnrich": {
+    "port": "VisionVlmPort（只读复用 AI-07 网关 VISION 能力位，ModelGatewayVisionClient → StudioModelGatewayClient capability=vision）",
+    "enabledProperty": "flowengine.studio.ai.url.vlm-enrich-enabled",
+    "default": true,
+    "maxTokens": { "default": 2048, "property": "flowengine.studio.ai.url.vlm-max-tokens" },
+    "scope": "仅对未解析 canvas/svg 图表候选补充 chart.type/title/series/categories，补充 page.archetype/sections 语义与 notes；不重写 DOM 已解析文本与结构",
+    "safety": "输出经净化：拒绝非法类型/archetype、含 < > javascript: script 等危险内容的语义文本；仅接受候选内元素 id；不输出 HTML/代码",
+    "fallback": "未配置端口/调用失败/输出非法/截断/空结果 → 真实降级 DOM_ONLY：perception.mode=DOM_ONLY、degraded=true、modelKey=null、degradedReason 记原因，并追加 warning；不阻断主链路",
+    "routing": "经 ModelGateway 按已激活端点路由，不绕过既有 GRAY 门禁，不新增/激活端点"
+  },
+  "mapping": {
+    "target": "spec/studio/catalog/v1/catalog.json 中 generatable=true 类型",
+    "mapper": "SirCatalogMapper（与图像复刻共用）",
+    "aliases": "与 spec/studio/vision-protocol/v1.json#mapping.aliases 一致（page-shell→frame、header→pageHeader、heading/title→text、button→button、input→input、data-table→table、chart-*→chart 等）；R1 对齐 URL 评测词表新增 sidebar/toc、sidebar/nav→menu，code-block→codeBlock，biz-calendar/calendar→biz-calendar；chart(canvas)、chart(canvas/svg) 等渲染载体限定在指标中按泛 chart 命中，真实图表类型限定（line/bar/pie 等）仍要求精确命中",
+    "nodeForm": "层级树（parentId 父子关系）；容器 bbox 自底向上并集并 clamp 至视口；style 仅白名单键；交互元素映射为节点并记录 placeholderEvent 占位事件标记（不输出脚本）",
+    "interactiveElementMapping": "DOM 中可交互元素（a/button/input/select/textarea/role=button|link|tab 等）映射为 Catalog 节点（button/input/text/link 等）的比例，写入 SIR.perception.interactiveMappingCoverage 与 run 摘要"
+  },
+  "validation": {
+    "pipeline": ["AI-11 StudioAiOutputValidator", "StudioCatalogValidator", "UiDocumentMapper.compile", "UiDocumentValidator"],
+    "repair": { "orchestrator": "VisionDocumentCompiler", "maxRepairRounds": 2, "proposalPort": "VlmRepairProposal（仅 VLM 可用时；DOM_ONLY 降级时不发起 VLM 修复，仅做规则修复）", "collapseGuard": "R1：候选节点数 ≥4 且修复后节点数 < max(2, 候选/2) 时拒绝该修复提案（failureCode=REPAIR_COLLAPSED），不把塌缩产物当作成功" },
+    "unsafeOutput": "禁止 HTML/script/代码/不安全 URL/ECharts 函数字符串；命中即校验失败，不静默降级"
+  },
+  "render": {
+    "engine": "后端 Playwright（node scripts/studio/render-draft-preview.mjs，本机 ms-playwright Chromium）",
+    "reference": "URL 抓取的 desktop 1440×900 截图为视觉 diff 参考图（referencePng）",
+    "fixedViewport": { "width": 1440, "height": 900, "dpr": 1, "animations": "disabled", "caret": "hide", "reducedMotion": "reduce" },
+    "multiViewport": [
+      { "label": "desktop", "width": 1440, "height": 900 },
+      { "label": "tablet", "width": 768, "height": 900 },
+      { "label": "mobile", "width": 390, "height": 900 }
+    ],
+    "multiViewportMetric": "tablet/mobile 以抓取的同视口截图为参考计算 SSIM（与 desktop 分列）；multiViewport=false 时仅 desktop",
+    "fallback": { "port": "DraftRenderPort", "implementation": "Java2DPreviewRenderer（确定性降级，method=java2d-fallback）", "property": "flowengine.studio.ai.vision.render-java-fallback" }
+  },
+  "diff": {
+    "loop": "VisionDiffLoop（与图像复刻共用）",
+    "metric": "SSIM",
+    "maxRounds": { "default": 3, "hardCap": 3, "property": "flowengine.studio.ai.url.diff-max-rounds" },
+    "ssimThreshold": { "default": 0.85, "property": "flowengine.studio.ai.url.diff-ssim-threshold" },
+    "minDelta": { "default": 0.002, "property": "flowengine.studio.ai.url.diff-min-delta" },
+    "earlyStop": ["threshold-reached", "no-improvement", "no-patch-candidates", "max-rounds"]
+  },
+  "fidelity": {
+    "evaluator": "VisionFidelityEvaluator（口径与阈值不改动，与 vision-protocol 一致）",
+    "metrics": ["componentMappingCoverage", "textAccuracy", "chartRecognition", "blockStructureConsistency", "ssim", "diffRounds", "converged"],
+    "thresholdsUrl": { "componentMappingCoverage": 0.9, "textAccuracy": 0.98, "chartRecognition": 0.9, "blockStructureConsistency": 0.92, "ssim": 0.85, "diffConvergence": 0.9 },
+    "expectedInput": "由调用方传入 ExpectedSpec（评测样本来自 spec/studio/visual-samples/index.json 的 kind=url 样本）；HTTP 入口不传期望（expected=null），此时 fidelityJudge={evaluated:false,note}，fidelity 仅含可计算的诊断指标"
+  },
+  "rectification": {
+    "round": "STUDIO-AI-22-R1",
+    "domExtraction": {
+      "zeroSizeContainers": "display:contents（如 MDN 正文 MAIN）与零尺寸塌缩容器（如 ECharts #main）不再剪枝整棵子树：自身不 emit，继续遍历可见子节点与 shadow；样式隐藏（display:none/visibility:hidden/opacity:0）仍剪枝",
+      "nestedShadow": "open shadow DOM 递归最多 3 层（如 MDN interactive-example → mdn-play-editor）",
+      "componentMapping": "新增/增强 codeBlock（pre/shiki/prism-code/cm-editor/monaco-editor/hljs）、select（el-select/ant-select 等可见容器）、switch（el-switch/ant-switch/role=switch）、form 容器（别名 form→card，子控件继续递归）、biz-calendar（el-calendar/ant-calendar/calendar-grid）、menu（role=menu/menubar + class）、tabs（role=tablist/ant-tabs/el-tabs）、pagination（ant-pagination/el-pagination/pager）；grid 兼容 CSS 多列/块级多列排布",
+      "priorityAndLimit": "首屏（1440×900）元素排序整体优先（+1000 排序权重）；提高 codeBlock/biz-calendar/grid/menu/tabs/pagination/select/switch/form 优先级；同页 table 抽取上限 16 且首屏外优先级降低；maxElements 默认仍为 180",
+      "textCoverage": "正文文本上限由 240 提升至 600；link 文本上限 160→240；table 文本补入前几行单元格（textLimit 320）；DOM 文本中的字面危险 HTML 标签（<embed>/<iframe>/<script> 等）中性化为 [tag] 纯文本，避免触发 AI-11 SCRIPT_INJECTION 校验（安全规则本身未放宽，<form> 等非危险标签保持原样）",
+      "containerBackground": "透明 menu/容器按祖先链有效背景色写入 style.fill，避免预览统一画成深色侧栏拉低 SSIM",
+      "sectionHint": "无 landmark 祖先的元素默认归入 content（原 main），避免顶部无 landmark banner 与真实 main 合并破坏区块顺序"
+    },
+    "evaluation": "评测输出新增 r1/eval-results-r1.json 与 r1-eval-full.log（保留既有 eval-results.json/eval-full.log）；阈值与指标口径未放宽；样本从 8 个增至 index.json 当前登记的全部 kind=url 样本（10 个）"
+  },
+  "rectificationR2": {
+    "round": "STUDIO-AI-22-R2",
+    "backwardCompatible": "仅新增可选字段/标记与默认值调整，既有协议消费者可忽略；阈值/指标公式/期望清单/安全规则/AI-11 校验均未改动",
+    "capture": "maxElements 默认 180→400（safeMaxElements 上限 450，配合映射层 MAX_CHILDREN=400 与 maxNodes=500）；tokens.background 输出页面真实底色；style.lineHeight（px）补抓；首屏可见表格 th/td 补 emit 为 text（markers.tableCells 上限 48）；图表 <img>（chart-area 等）补 emit chart（chart.source=image-hint，不写 chartType）+ 所属示例卡片 card；ECharts/Chart.js 图表解析真实数值 series values；纯内联子元素的段落/列表项合并整段文本避免预览重叠；shadow DOM 元素 sectionHint 经 ShadowRoot.host 上溯真实 landmark；日历容器内部日期文本继续递归抽取；零宽字符中性化口径沿用 R1（不改评估器归一化）",
+    "mappingAndRender": "根 page-shell 底色优先取 SIR tokens.backgroundColor（缺省仍 #f5f7fa）；菜单（DOM）items=[] 只画捕获底色；pageHeader 无真实标题不写占位；图表无真实标题不写占位、image-hint 不写 chartType、真实数值写为 props.series[0].data；codeBlock 写 props.code；breadcrumb 写 items；table 只画表头带/底色/行线（表体文字来自单元格 text 节点）；预览 HTML 根/画布底色白 + system-ui 字体栈，背景/容器节点先绘制（按面积降序）再绘制文字/控件，DOM 按钮/输入控件按捕获 fill/color 渲染、小尺寸图标按钮不铺 aria-label；新增 codeBlock/breadcrumb/pagination/biz-calendar/icon 渲染分支；chart SVG 用真实数值 + 坐标轴刻度/类目标签",
+    "vlmRobustness": "输出疑似 JSON（含 '{'）但解析失败时追加更严格「仅输出合法 JSON 对象」提示重试一次（累计 vlmCalls/tokens）；再次失败仍如实降级 DOM_ONLY，安全校验不放宽；emittedAsChart=true 的图表图不再作为 VLM 候选",
+    "diffLoop": "可修正底色补丁类型扩充至容器/控件（chart 除外），单轮补丁节点上限 24→40；轮次上限 ≤3、minDelta、接受/回滚及 SSIM 阈值 0.85 均未放宽",
+    "evaluation": "评测输出写入 r2/eval-results-r2.json 与 r2-eval-full.log（保留 r1/ 既有证据）；期望清单与样本集合未改动，live 页面物理缺失项（antd tabs、httpbin 原生 select、bootstrap stats-row 与 Overview/Weekly/Monthly、element-plus Basic usage、playwright Documentation）如实登记"
+  },
+  "runRecord": {
+    "table": "studio_ai_generation（复用既有表；不新建表/迁移）",
+    "intent": "CLONE_URL",
+    "referenceType": "URL",
+    "referenceRef": "脱敏后的 URL（截断 ≤ 500 字符；不含 userinfo/敏感 query 值）",
+    "fidelityJson": "保真度指标 JSON",
+    "requestSummary": "source=url、tenantId、脱敏 URL、urlSha256、instructionDigest、settings 摘要（无响应原文/cookie/密钥/base64）",
+    "resultSummary": "UrlRunResult.toMap() 去除 fidelity 后的结构化摘要（runId/status/urls/modelKey/mode/degraded/mapping/diff/multiViewport/usage/latencyMs）",
+    "statusMapping": "正常结束 SUCCEEDED（或按编译/渲染结果）；失败 FAILED（errorCode 为稳定 URL_* 码）；取消 CANCELLED / URL_CANCELLED",
+    "tenantIsolation": "getRun/cancel 校验 intent=CLONE_URL 且 requestSummary.tenantId 与调用租户一致；跨租户按不存在处理（URL_RUN_NOT_FOUND）"
+  },
+  "errorEnvelope": {
+    "shape": "{ code: 500, msg: string, data: { errorCode: \"URL_*|SIR_*|VALIDATION_FAILED|UNSAFE_OUTPUT|RENDER_FAILED|MODEL_*\", retryable: boolean } }",
+    "note": "R.fail 的 code 参数为 int，统一以 data.errorCode 承载稳定错误码，由 StudioAiUrlExceptionHandler 映射"
+  },
+  "errorCodes": [
+    "URL_BAD_REQUEST",
+    "URL_TENANT_DISABLED",
+    "URL_INVALID_URL",
+    "URL_SCHEME_NOT_ALLOWED",
+    "URL_USERINFO_NOT_ALLOWED",
+    "URL_INVALID_HOST",
+    "URL_HOST_NOT_PUBLIC",
+    "URL_PORT_NOT_ALLOWED",
+    "URL_DOMAIN_NOT_ALLOWED",
+    "URL_BLOCKED_PRIVATE_ADDRESS",
+    "URL_DNS_FAILED",
+    "URL_ROBOTS_DISALLOWED",
+    "URL_TOO_MANY_REDIRECTS",
+    "URL_HTTP_STATUS",
+    "URL_AUTH_REQUIRED",
+    "URL_DOWNLOAD_BLOCKED",
+    "URL_UNSUPPORTED_CONTENT_TYPE",
+    "URL_RESPONSE_TOO_LARGE",
+    "URL_TIMEOUT",
+    "URL_NETWORK_ERROR",
+    "URL_CAPTURE_FAILED",
+    "URL_BROWSER_UNAVAILABLE",
+    "URL_SCRIPT_MISSING",
+    "URL_CANCELLED",
+    "URL_BUSY",
+    "URL_RUN_NOT_FOUND",
+    "SIR_INVALID_JSON",
+    "VALIDATION_FAILED",
+    "UNSAFE_OUTPUT",
+    "RENDER_FAILED",
+    "MODEL_CAPABILITY_UNAVAILABLE",
+    "MODEL_TRUNCATED",
+    "URL_INTERNAL_ERROR"
+  ],
+  "settings": {
+    "prefix": "flowengine.studio.ai.url",
+    "properties": {
+      "enabled": { "default": true, "note": "全局开关" },
+      "disabled-tenants": { "default": "", "note": "租户级关闭名单（逗号分隔）" },
+      "allowed-domains": { "default": "", "note": "域名白名单，空=仅受 SSRF 规则约束" },
+      "internal-allowlist": { "default": "", "note": "内网白名单（仅管理员部署配置；元数据/链路本地始终禁止）" },
+      "block-private-networks": { "default": true },
+      "allowed-ports": { "default": "80,443" },
+      "max-redirects": { "default": 5 },
+      "timeout-ms": { "default": 30000 },
+      "capture-process-timeout-ms": { "default": 120000 },
+      "max-response-bytes": { "default": 10485760 },
+      "max-total-bytes": { "default": 100663296 },
+      "max-subresource-requests": { "default": 300 },
+      "max-concurrent-captures": { "default": 2 },
+      "max-elements": { "default": 400 },
+      "robots-enabled": { "default": true },
+      "user-agent": { "default": "StudioAiUrlCapture/1.0 (+readonly; platform-configured)" },
+      "locale": { "default": "en-US" },
+      "settle-ms": { "default": 700 },
+      "network-idle-ms": { "default": 12000 },
+      "capture-script": { "default": "D:\\dev\\ddsoft-oa-web\\scripts\\studio\\url-capture.mjs" },
+      "node-command": { "default": "node" },
+      "vlm-enrich-enabled": { "default": true },
+      "vlm-max-tokens": { "default": 2048 },
+      "diff-max-rounds": { "default": 3 },
+      "diff-ssim-threshold": { "default": 0.85 },
+      "diff-min-delta": { "default": 0.002 }
+    }
+  },
+  "cancellation": {
+    "registry": "UrlRunRegistry（进程内活动抓取/编排登记）",
+    "semantics": "命中活动登记 → 取消标记并终止子进程/编排，返回 { cancelled: true, status: \"CANCELLING\" }；非本进程的活动 RUNNING 记录 → 置 CANCELLED（errorCode=URL_CANCELLED）返回 { cancelled: false, status: \"CANCELLED\" }；已结束 run → { cancelled: false, status: <原状态> }"
+  },
+  "migration": {
+    "none": true,
+    "reason": "复用 studio_ai_generation（V20270214_02 已含 intent/reference_type/reference_ref/fidelity/request_summary/result_summary 列），无需新增迁移/V20270214_06"
+  }
+}

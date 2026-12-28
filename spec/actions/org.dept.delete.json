@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-dept-delete.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,18 +31,21 @@
   },
   "agent_allowed": false,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行删除部门，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "删除当前租户部门（L4 高风险）：校验 system:dept:remove、非默认部门、无下级部门/用户/岗位与部门数据范围后删除 sys_dept，同一事务写 DeptDeleted；禁止 Agent 自动执行，必须人工双人审批",
   "audience": [
     "dept_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:dept:remove"
+    "permission: system:dept:remove",
+    "dual approval required: two distinct approvers (双人复核)",
+    "agent_allowed=false: Agent 不得自动执行 L4 删除动作"
   ],
   "effects": [
     "Dept state mutated by org.dept.delete",
     "emit DeptDeleted"
   ],
-  "dry_run": true
+  "dry_run": true,
+  "compensation": "runbook:spec/adr/ADR-008-组织域删除补偿Runbook.md#org.dept.delete"
 }

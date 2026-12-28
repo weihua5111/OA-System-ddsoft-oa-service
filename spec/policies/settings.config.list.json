@@ -1,0 +1,17 @@
+{
+  "policy": "settings.config.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "UserConfig"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && resource.userId == subject.userId && subject.permissions contains 'system:user-config:query'",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "当前用户缺少权限：system:user-config:query，或尝试访问他人配置，无法执行 settings.config.list",
+  "audit": true
+}

@@ -1,0 +1,11 @@
+{
+  "policy": "im.faq.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiFaq"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'portal:layout:query'",
+  "require": ["hitl.confirmation", "audit.record", "idempotency.request_key"],
+  "deny_message": "当前用户无权保存该 FAQ 知识条目",
+  "audit": true
+}

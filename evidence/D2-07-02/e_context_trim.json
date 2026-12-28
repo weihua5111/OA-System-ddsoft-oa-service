@@ -1,0 +1,140 @@
+{
+  "task": "D2-07-02",
+  "status": "passed",
+  "base": "<OA_AI_BASE>",
+  "measuredAt": "2026-12-26T22:40:28+08:00",
+  "objects": [
+    {
+      "objectType": "HelpDocsConfig",
+      "table": "sys_personal_config",
+      "objectId": "2121075552064364545",
+      "tenantId": "000000",
+      "manifestProperties": [
+        "configKey",
+        "configValue",
+        "id",
+        "tenantId",
+        "updatedAt",
+        "updatedBy"
+      ],
+      "cases": [
+        {
+          "name": "unauthenticated_denied_no_leak",
+          "ok": true,
+          "detail": "http=401 leakedFields=False"
+        },
+        {
+          "name": "forged_token_denied_no_leak",
+          "ok": true,
+          "detail": "http=401 leakedFields=False"
+        },
+        {
+          "name": "not_found_no_leak",
+          "ok": true,
+          "detail": "http=200 code=500 blob={\"code\": 500, \"data\": null, \"msg\": \"[CONTEXT_OBJECT_NOT_FOUND] 对象不存在或无权访问\", \"success\": false}"
+        },
+        {
+          "name": "declared_fields_only_zero_leak",
+          "ok": true,
+          "detail": "http=200 fields=['configKey', 'configValue'] unexpected=[] extra=[] tokenUsed=8004",
+          "fields": [
+            "configKey",
+            "configValue"
+          ],
+          "tokenUsed": "8004",
+          "maskedFields": []
+        },
+        {
+          "name": "budget_trim_within_limit",
+          "ok": true,
+          "detail": "http=200 budget=128 truncated=True clipped=['configValue', 'configKey', 'id', 'tenantId'] fullChars=31987 smallChars=512 tokenUsed=132",
+          "tokenUsed": "132",
+          "budget": "128",
+          "truncated": true,
+          "clippedFields": [
+            "configValue",
+            "configKey",
+            "id",
+            "tenantId"
+          ]
+        },
+        {
+          "name": "snapshot_replay_checksum",
+          "ok": true,
+          "detail": "http=200 checksumMatch=True snapshotId=205"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "status": "passed"
+    },
+    {
+      "objectType": "HelpDoc",
+      "table": "fe_file_manager",
+      "objectId": "483",
+      "tenantId": "000000",
+      "manifestProperties": [
+        "createBy",
+        "createTime",
+        "fileName",
+        "fileParentId",
+        "filePath",
+        "fileSize",
+        "fileType",
+        "id"
+      ],
+      "cases": [
+        {
+          "name": "unauthenticated_denied_no_leak",
+          "ok": true,
+          "detail": "http=401 leakedFields=False"
+        },
+        {
+          "name": "forged_token_denied_no_leak",
+          "ok": true,
+          "detail": "http=401 leakedFields=False"
+        },
+        {
+          "name": "not_found_no_leak",
+          "ok": true,
+          "detail": "http=200 code=500 blob={\"code\": 500, \"data\": null, \"msg\": \"[CONTEXT_OBJECT_NOT_FOUND] 对象不存在或无权访问\", \"success\": false}"
+        },
+        {
+          "name": "declared_fields_only_zero_leak",
+          "ok": true,
+          "detail": "http=200 fields=['createBy', 'createTime', 'fileName', 'fileParentId', 'fileType', 'id'] unexpected=[] extra=[] tokenUsed=34",
+          "fields": [
+            "createBy",
+            "createTime",
+            "fileName",
+            "fileParentId",
+            "fileType",
+            "id"
+          ],
+          "tokenUsed": "34",
+          "maskedFields": []
+        },
+        {
+          "name": "budget_trim_within_limit",
+          "ok": true,
+          "detail": "http=200 budget=128 truncated=False clipped=[] fullChars=63 smallChars=63 tokenUsed=34",
+          "tokenUsed": "34",
+          "budget": "128",
+          "truncated": false,
+          "clippedFields": []
+        },
+        {
+          "name": "snapshot_replay_checksum",
+          "ok": true,
+          "detail": "http=200 checksumMatch=True snapshotId=207"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "status": "passed"
+    }
+  ],
+  "totalCases": 12,
+  "passedCases": 12,
+  "measurement": "真实 HTTP 调用 Spring Boot ContextEnvelopeController（POST /context/envelope、GET /context/snapshot/{id}）并对真实 PostgreSQL 样本行验证：未登录/伪造令牌 401 拒绝、不存在对象不泄漏、只返回 ObjectType Manifest 已声明属性、tokenBudget 裁剪与快照回放 checksum 一致"
+}

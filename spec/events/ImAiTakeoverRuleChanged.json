@@ -1,0 +1,14 @@
+{
+  "event": "ImAiTakeoverRuleChanged",
+  "version": "1.0.0",
+  "producer": "im.takeover.rule.*",
+  "aggregate": "ImAiTakeoverRule",
+  "aggregate_id_field": "id",
+  "tenant_field": "tenantId",
+  "partition_key": "tenantId",
+  "schema": "spec/schema/event/imiaitakeoverrulechanged.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": ["audit"],
+  "retention_days": 30
+}

@@ -1,7 +1,7 @@
 {
   "action": "studio.canvas.delete",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "删除设计画布",
   "business_definition": "将画布移入回收站（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_canvas soft-deleted by studio.canvas.delete",
-    "emit D3StudioSaved"
+    "emit StudioCanvasDeleted"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioCanvasDeleted"
   ],
   "audit": {
     "required": true,

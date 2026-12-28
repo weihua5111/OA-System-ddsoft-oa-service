@@ -67,9 +67,15 @@ public class D3ActionSupport {
     }
 
     public void appendEvent(String eventType, String aggregateType, String aggregateId, String tenantId, Object body) {
+        // 经 Action 网关执行时由网关统一经 Event Backbone 发布真实领域事件（避免双写 Outbox 或误发其它分支事件）；
+        // 非网关路径（经典 REST / 直接单测）上下文未开启，保持直写 Outbox 行为。
+        if (ActionGatewayExecutionScope.capture(eventType, aggregateType, aggregateId, tenantId, body)) {
+            return;
+        }
         String eventId = UUID.randomUUID().toString();
         String trace = MDC.get("traceId");
-        String correlationId = trace == null || trace.isBlank() ? UUID.randomUUID().toString() : trace;
+        String traceId = trace == null || trace.isBlank() ? UUID.randomUUID().toString() : trace;
+        String correlationId = traceId;
         Map<String, Object> env = new LinkedHashMap<>();
         env.put("eventId", eventId);
         env.put("event", eventType);
@@ -77,6 +83,7 @@ public class D3ActionSupport {
         env.put("tenantId", tenantId);
         env.put("aggregateId", aggregateId);
         env.put("correlationId", correlationId);
+        env.put("traceId", traceId);
         env.put("body", body);
         SysEventOutbox box = new SysEventOutbox();
         box.setTenantId(tenantId);

@@ -1,0 +1,367 @@
+{
+  "task": "STUDIO-AI-12",
+  "taskId": "STUDIO-AI-12",
+  "title": "数据、事件与交互生成（WP1 生成协议扩展 + WP2 后端受管 DataSource 代理与四件套契约）",
+  "status": "passed",
+  "statusNote": "R1 整改完成（2026-12-27，见 rectification）：apply 阶段运行期持久化缺口已补齐（PAGE_PATCH 生成 dataSources 按 id 合并进页面 content；页面级/节点级 events/variables 经既有 StudioEventApplicationService / StudioVariableApplicationService 写 studio_event / studio_variable；NEW_PAGE/NEW_PROJECT 逐页写入；导航事件不回归）；定向 85/85 全绿、spec_lint PASS；四模块全量 attempt2 中 domain 43/43 + infrastructure 103/103 + application 531/531 全绿，api 唯一既有 SSE 用例偶发失败经隔离重跑 7/7 与 api 全量重跑 70/70 通过。残余边界（运行期表仅新增行不回删、rollback 不回删事件/变量行、未做真实 DB 事务实测等）见 limitations。",
+  "date": "2026-12-27",
+  "worker": "STUDIO-AI-12 backend worker（chenweihua）",
+  "scope": [
+    "WP1：生成协议扩展 dataSources（static/mock/action 白名单）/ variables / fieldValidation / events / condition / repeat，贯通解析、校验、修复、草稿、编译全链路；写操作默认 HITL 且仅绑定既有受治理 Action",
+    "WP2：受管 DataSource 后端代理接口（POST /studio/data-source/proxy → Action 网关 studio.data.source.resolve），只允许 static/mock/白名单 action，拒绝任意外链 URL 直连",
+    "契约先行：spec/studio/generation-protocol/data-events-v1.json + data-events.schema.json + StudioDataSource 四件套（ontology/action/policy/input/output schema）+ evidence 契约说明，供 FE-08 消费（前端实现不在本任务范围）"
+  ],
+  "deliverables": [
+    {
+      "name": "spec/studio/generation-protocol/data-events-v1.json",
+      "role": "生成协议扩展唯一真源（protocol studio.generation.data-events/v1）：产出形状、dataSources/variables/fieldValidation/events/condition/repeat 规则、triggerEnum/pageTriggers/eventActionTypes、actionWhitelist（16 readOnly + 7 controlledWrite）、compileMapping、security、dataProxy"
+    },
+    {
+      "name": "spec/studio/generation-protocol/data-events.schema.json",
+      "role": "协议扩展 JSON Schema（供 FE-08 与外部消费）"
+    },
+    {
+      "name": "spec/ontology/StudioDataSource.json + spec/actions/studio.data.source.resolve.json + spec/policies/studio.data.source.resolve.json + spec/schema/action/studio.data.source.resolve.{input,output}.json",
+      "role": "DataProxy Action 四件套与本体：QUERY/L0/requires_confirmation=false、endpoint POST /studio/data-source/proxy"
+    },
+    {
+      "name": "ai/generation/GenerationProtocolActions + GenerationProtocolPayload + GeneratedPageData + GenerationProtocolValidator",
+      "role": "白名单常量（与契约逐项一致）；协议 payload 与节点扩展模型；协议校验器（compile → issues/dataSources/variables/events/nodeExtras；结构化错误码；上限与悬空引用；submitForm 强制 HITL）"
+    },
+    {
+      "name": "ai/validation/FieldValidationRules",
+      "role": "fieldValidation 规则校验（required/rules/pattern/min/max/message；rules 枚举 email/phone/number/url/regex/length），与 AI-11 StudioAiOutputValidator 同源"
+    },
+    {
+      "name": "StrictGenerationValidatorAdapter / DefaultGenerationValidatorAdapter / StudioAiOutputValidator / GenerationOutputParser / GenerationDocumentBuilder / GenerationValidatorPort / StudioAiGenerationApplicationService / StudioAiDraftApplicationService（修改）",
+      "role": "协议字段贯通解析、严格校验（AI-11 → Catalog → UI Document v2）、修复轮与草稿预览；新增 createDraftWithProtocol / createTargetDraftWithProtocol 重载保持旧路径兼容"
+    },
+    {
+      "name": "ai/dataproxy/{StudioDataSourceActionInvoker, GatewayStudioDataSourceActionInvoker, StudioDataSourceProxyApplicationService}",
+      "role": "受管 DataSource 代理应用服务：static/mock 直接返回文档数据；action/http 经白名单校验后委派 Action 网关；HITL PENDING_CONFIRMATION 透传回执；拒绝 url/未知类型/非白名单"
+    },
+    {
+      "name": "flowengine-studio-api/.../StudioDataSourceProxyController",
+      "role": "POST /studio/data-source/proxy（@SaCheckLogin），仅转发 StudioWriteActionPort.invoke(studio.data.source.resolve, args, requestKey, confirmCode)"
+    },
+    {
+      "name": "flowengine-server/.../web/service/StudioDataSourceActionExtension",
+      "role": "独立 ActionExecutorExtension Bean 执行 studio.data.source.resolve（权限/Schema/风险/幂等/审计由网关承担）"
+    },
+    {
+      "name": "evidence/STUDIO-AI-12/generation-protocol-contract.md",
+      "role": "契约说明：协议字段/规则/错误码/白名单/编译映射/DataProxy 链路与请求响应/FE-08 消费说明/验证记录/局限"
+    }
+  ],
+  "acceptance": [
+    {
+      "item": "协议能够产出并校验六类字段，且写绑定仅限白名单/HITL",
+      "status": "DONE",
+      "evidence": "GenerationProtocolValidatorTest（六类字段编译、submitForm 仅 controlledWrite 且强制 requiresConfirmation=true、false→HITL_REQUIRED）；GenerationDataEventsContractTest（16 只读 / 7 受治理写符合 QUERY/L0/false 与 COMMAND/L2/true）",
+      "tests": [
+        "GenerationProtocolValidatorTest",
+        "GenerationDataEventsContractTest"
+      ]
+    },
+    {
+      "item": "代理经控制器走 Action 网关委派",
+      "status": "DONE",
+      "evidence": "StudioDataSourceProxyControllerTest（委派 StudioWriteActionPort.invoke(\"studio.data.source.resolve\", args, requestKey, confirmCode)、body 优先于请求头、PENDING_CONFIRMATION→R.fail 带回执、FAILED 拒绝、缺参不委派）；GatewayStudioDataSourceActionInvokerTest（actionGateway.invoke(code, null, payload, key, \"studio-data-proxy\", false, confirm, false)）",
+      "tests": [
+        "StudioDataSourceProxyControllerTest",
+        "GatewayStudioDataSourceActionInvokerTest",
+        "StudioDataSourceProxyApplicationServiceTest"
+      ]
+    },
+    {
+      "item": "编译产物通过 spec/studio/ui-document-v2.schema.json 与 AI-11 严格校验（StrictGenerationValidatorAdapter）",
+      "status": "DONE",
+      "evidence": "StrictGenerationValidatorProtocolTest（完整协议样本经 compileAndValidate → UiDocumentValidator.validate 通过：version=2.0、4 nodes、3 dataSources、2 variables、2 events、节点 props.validation/condition/repeat/events 与 submitForm HITL 标记齐全；默认适配器协议路径亦通过）；spec/studio/ui-document-v2.schema.json sha256 保持 2C4D58106A447D823F5F09B19FC35DCDFCCB339310AFA5084749FD2A449C0CED 未修改",
+      "tests": [
+        "StrictGenerationValidatorProtocolTest"
+      ]
+    },
+    {
+      "item": "未知 Action、外链 URL、脚本注入、非法事件类型都会被拒绝或剥离并记录问题，不会静默忽略",
+      "status": "DONE",
+      "evidence": "未知 Action→ACTION_NOT_ALLOWED；外链 URL→DATA_SOURCE_URL_FORBIDDEN；脚本注入（解析阶段 UNSAFE_CONTENT / 直达严格适配器 SCRIPT_INJECTION）；openUrl/url→EVENT_ACTION_FORBIDDEN/EVENT_URL_FORBIDDEN；非法事件类型/trigger/悬空引用均产生结构化问题并进入修复轮；修复耗尽返回 FAILED/VALIDATION_FAILED 且不创建草稿；DataProxy 对 url/非白名单 Action 抛 DATASOURCE_FETCH_FORBIDDEN/DATASOURCE_ACTION_FORBIDDEN",
+      "tests": [
+        "GenerationProtocolValidatorTest",
+        "StrictGenerationValidatorProtocolTest",
+        "GenerationProtocolOrchestrationTest",
+        "StudioDataSourceProxyApplicationServiceTest"
+      ]
+    },
+    {
+      "item": "单元测试与评测夹具（不依赖真实 LLM）",
+      "status": "DONE",
+      "evidence": "8 个新增测试类共 42 用例（application 37 + api 5），全部 @Tag(\"local\")，使用脚本化假模型与静态 JSON 夹具，无真实 LLM 调用",
+      "tests": [
+        "GenerationProtocolValidatorTest",
+        "GenerationDataEventsContractTest",
+        "StrictGenerationValidatorProtocolTest",
+        "GenerationProtocolOrchestrationTest",
+        "StudioAiDraftProtocolTest",
+        "StudioDataSourceProxyApplicationServiceTest",
+        "GatewayStudioDataSourceActionInvokerTest",
+        "StudioDataSourceProxyControllerTest"
+      ]
+    },
+    {
+      "item": "spec_lint PASS",
+      "status": "DONE",
+      "evidence": "py scripts/ai-native/spec_lint.py → EXIT=0 [spec-lint] PASS（objects=112 actions=363 events=159 policies=283 agents=3 ui=55 features=56；仅既有 N-* WARN）",
+      "log": "evidence/STUDIO-AI-12/spec-lint.log"
+    },
+    {
+      "item": "证据在 evidence/STUDIO-AI-12/（summary.json 字段齐全、如实区分已实现/未完成/未实测）",
+      "status": "DONE",
+      "evidence": "summary.json + generation-protocol-contract.md + 测试/编译/spec_lint 日志"
+    }
+  ],
+  "filesAdded": {
+    "spec": [
+      "spec/studio/generation-protocol/data-events-v1.json",
+      "spec/studio/generation-protocol/data-events.schema.json",
+      "spec/ontology/StudioDataSource.json",
+      "spec/actions/studio.data.source.resolve.json",
+      "spec/policies/studio.data.source.resolve.json",
+      "spec/schema/action/studio.data.source.resolve.input.json",
+      "spec/schema/action/studio.data.source.resolve.output.json"
+    ],
+    "main": [
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/FieldValidationRules.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationProtocolActions.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationProtocolPayload.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GeneratedPageData.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationProtocolValidator.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/dataproxy/StudioDataSourceActionInvoker.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/dataproxy/GatewayStudioDataSourceActionInvoker.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/dataproxy/StudioDataSourceProxyApplicationService.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioDataSourceProxyController.java",
+      "flowengine-server/src/main/java/org/flowengine/web/service/StudioDataSourceActionExtension.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GeneratedRuntimeDataMapper.java"
+    ],
+    "tests": [
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationProtocolValidatorTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationDataEventsContractTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StrictGenerationValidatorProtocolTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationProtocolOrchestrationTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiDraftProtocolTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/dataproxy/StudioDataSourceProxyApplicationServiceTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/dataproxy/GatewayStudioDataSourceActionInvokerTest.java",
+      "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioDataSourceProxyControllerTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiApplyPersistenceTest.java"
+    ],
+    "evidence": [
+      "evidence/STUDIO-AI-12/summary.json",
+      "evidence/STUDIO-AI-12/generation-protocol-contract.md",
+      "evidence/STUDIO-AI-12/spec-lint.log",
+      "evidence/STUDIO-AI-12/mvn-compile5.log",
+      "evidence/STUDIO-AI-12/mvn-targeted-tests.log",
+      "evidence/STUDIO-AI-12/mvn-four-modules-tests.log",
+      "evidence/STUDIO-AI-12/mvn-four-modules-tests-excl-url.log",
+      "evidence/STUDIO-AI-12/mvn-server-compile2.log"
+    ]
+  },
+  "filesModified": {
+    "main": [
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDocumentBuilder.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationOutputParser.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidatorPort.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/DefaultGenerationValidatorAdapter.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StrictGenerationValidatorAdapter.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiDraftApplicationService.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiOutputValidator.java"
+    ],
+    "notModifiedInvariants": [
+      "spec/studio/ui-document-v2.schema.json 未修改（sha256 2C4D58106A447D823F5F09B19FC35DCDFCCB339310AFA5084749FD2A449C0CED）",
+      "spec/studio/generation-protocol/v2.json 未修改",
+      "docs/ai-native/**、ai/context/**、ai/vision/**、domain/ai/vision/**、ai/gateway/**、ai/catalog/**、ai/design/**、FlowEngine workai/system 模块、pom.xml、已应用迁移均未修改",
+      "无数据库迁移（未新增表）"
+    ]
+  },
+  "gates": {
+    "specLint": {
+      "command": "py D:\\dev\\ddsoft-oa-service\\scripts\\ai-native\\spec_lint.py",
+      "exitCode": 0,
+      "output": "[spec-lint] PASS",
+      "summary": "objects=112 actions=363 events=159 policies=283 agents=3 ui=55 features=56；仅既有 N-* WARN",
+      "log": "evidence/STUDIO-AI-12/spec-lint.log"
+    },
+    "compileStudioFourModules": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api -DskipTests compile",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS",
+      "log": "evidence/STUDIO-AI-12/mvn-compile5.log"
+    },
+    "targetedTests": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=GenerationProtocolValidatorTest,GenerationDataEventsContractTest,StrictGenerationValidatorProtocolTest,GenerationProtocolOrchestrationTest,StudioDataSourceProxyApplicationServiceTest,GatewayStudioDataSourceActionInvokerTest,StudioAiDraftProtocolTest,StudioDataSourceProxyControllerTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS",
+      "testsRun": 42,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "byClass": {
+        "GenerationProtocolValidatorTest": 8,
+        "GenerationDataEventsContractTest": 4,
+        "StrictGenerationValidatorProtocolTest": 6,
+        "GenerationProtocolOrchestrationTest": 5,
+        "StudioAiDraftProtocolTest": 4,
+        "StudioDataSourceProxyApplicationServiceTest": 8,
+        "GatewayStudioDataSourceActionInvokerTest": 2,
+        "StudioDataSourceProxyControllerTest": 5
+      },
+      "log": "evidence/STUDIO-AI-12/mvn-targeted-tests.log"
+    },
+    "fullTests": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api test",
+      "exitCode": 1,
+      "result": "domain 43/43 + infrastructure 103/103 通过；application 522 用例中 5 个失败/错误全部位于并发 worker（AI-22）的 ai.url.UrlCaptureNodeIntegrationTest；api 模块被跳过",
+      "ourClassesInFullRun": "7 个 application 测试类（37 用例）全绿；api 5 用例由定向测试与排除重跑验证全绿",
+      "unrelatedFailures": [
+        "ai.url.UrlCaptureNodeIntegrationTest.downloadsBinaryAndOversizedResponsesAreBlocked",
+        "ai.url.UrlCaptureNodeIntegrationTest.nonHttpSchemesAndMetadataAreRejectedByWorker",
+        "ai.url.UrlCaptureNodeIntegrationTest.capturesReadonlyFixtureWithMarkersScreenshotsAndNoPostMutation",
+        "ai.url.UrlCaptureNodeIntegrationTest.sameOriginRedirectIsFollowedAndRecorded",
+        "ai.url.UrlCaptureNodeIntegrationTest.redirectsToMetadataInternalNonAllowlistedAndFileSchemeAndLoopsAreBlocked"
+      ],
+      "log": "evidence/STUDIO-AI-12/mvn-four-modules-tests.log"
+    },
+    "fullTestsExcludingConcurrentUrlTest": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=!UrlCaptureNodeIntegrationTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+      "exitCode": 1,
+      "result": "domain 43/43、infrastructure 103/103、application 513/513 全绿；api 70 用例中仅并发 AI-22 的 StudioAiUrlControllerTest.configExposesPolicyLimitsAndNoticeWithoutInternalHosts 1 个失败（allowedSchemes[0] expected http but was https）；本任务 StudioDataSourceProxyControllerTest 5/5 通过",
+      "unrelatedFailures": [
+        "api.StudioAiUrlControllerTest.configExposesPolicyLimitsAndNoticeWithoutInternalHosts"
+      ],
+      "log": "evidence/STUDIO-AI-12/mvn-four-modules-tests-excl-url.log"
+    },
+    "serverCompile": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-server -am -DskipTests compile",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS；flowengine-server [152/152] 编译通过（107 source files），flowengine-server/target/classes/org/flowengine/web/service/StudioDataSourceActionExtension.class 已生成（4518 bytes）；studio 四模块（116-119/152）在本次 reactor 中亦全部编译通过",
+      "note": "首次尝试在并发四模块全量测试期间运行，flowengine-studio-application 因并发重建 flowengine-studio-domain/target/classes 报既有文件找不到 domain 包失败（非本任务代码）；排除并发后重跑成功",
+      "log": "evidence/STUDIO-AI-12/mvn-server-compile2.log"
+    }
+  },
+  "decisions": [
+    "白名单与触发/动作枚举唯一真源为 spec/studio/generation-protocol/data-events-v1.json；Java 常量 GenerationProtocolActions 由 GenerationDataEventsContractTest 逐项按顺序校验一致，并与 spec/actions 属性及 ui-document-v2.schema.json 的 trigger/actionType 枚举对齐",
+    "仅在 ui-document-v2.schema.json 固定约束内编译：mock → {type:\"static\", mock}；action 数据源 → {type:\"http\", method:\"GET\", params:{action, args(JSON 字符串)}}，不写 url/headers，不发明新 schema 字段",
+    "fieldValidation 落入 nodes[].props.validation；严格适配器 toNode(item,true) 先剥离保留 prop validation 避免 Catalog 丢弃，再从归一化文档 GeneratedPageData.fromCompiledDocument 重新注入",
+    "协议违规（未知 Action、外链 URL、脚本注入、非法事件类型、非法字段、悬空引用、HITL 违规）采用结构化 error 拒绝并进入修复轮，不静默剥离；解析阶段对协议字段也做 UNSAFE_CONTENT 扫描",
+    "不修改 spec/studio/generation-protocol/v2.json（保留 draft payload targetType enum 与事件 schema 强约束测试兼容），新增独立 data-events 契约文件；新 Action 不加入 spec/features/registry.json",
+    "DataProxy 链路：Controller → StudioWriteActionPort.invoke(\"studio.data.source.resolve\", args, requestKey, confirmCode) → Action 网关 → StudioDataSourceActionExtension → 代理应用服务；内层 Action 调用的 caller=studio-data-proxy、agent=false、不自动确认 HITL（透传 PENDING_CONFIRMATION 回执）",
+    "兼容旧路径：保留 ParseResult/ParsedPage 旧构造、compileAndValidate(List) 与 createDraft(7 参)/createTargetDraft(14 参)；协议数据走新重载（createDraftWithProtocol 8 参 / createTargetDraftWithProtocol 15 参），仅当 pageData 非空时调用",
+    "测试不使用真实 LLM：编排测试用既有 GenerationTestSupport.ScriptedModelPort + mock StudioAiDraftApplicationService 新重载；契约/严格校验测试用静态 JSON 夹具；全部新测试类加 @Tag(\"local\")"
+  ],
+  "limitations": [
+    "apply 阶段运行期持久化 R1 已补齐：PAGE_PATCH 将生成 dataSources 按 id 合并进页面 content 顶层 dataSources（存在生成数据源时经 patchOwned + updateOwned 两次页面写、同一事务，最终 revision 可能 +2；无生成数据源时保持单次 patchOwned 与 revision+1），页面级/节点级 events 写 studio_event、variables 写 studio_variable（复用既有 UiDocumentDomainMapper 口径：页面事件 scope=page/nodeId=''，节点事件 scope=component；变量 global→global、page/local→page；actions JSON 文本、enabled '1'/'0'）；NEW_PAGE/NEW_PROJECT 逐页写 dataSources（content）与 events/variables（运行期表），导航事件仍走既有 saveNavigationEvents。残余语义边界：运行时表仅新增行不删除既有行（同一草稿重复 apply 会追加重复行）；rollbackOwned 只恢复页面版本快照、不回删 apply 写入的事件/变量行；协议文档级事件/变量 id 不写 tempId（与导航事件一致留空）；未做真实数据库事务回滚实测（单测以 mock 异常传播 + 草稿 CAS 未回填 + @Transactional(rollbackFor=Exception.class) 声明校验覆盖）",
+    "未做真实 LLM 端到端调用；未做前端实现与联调（FE-08 属前端任务）",
+    "未做端到端启动/数据库联调；flowengine-server 的 StudioDataSourceActionExtension 仅编译验证，未新增 server 单测",
+    "不需要新数据库迁移；未运行 DDL 验证",
+    "并发 worker 影响：R1 全量 attempt1 因并发 Maven 重建 target/classes 出现 36 个与本任务无关的 NoClassDefFoundError/Mockito 初始化错误；attempt2 domain 43/43 + infrastructure 103/103 + application 531/531 全绿，api 仅既有 StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission 偶发失败（performSse 半帧竞态，非本任务文件/改动），该用例隔离重跑 7/7 通过、api 模块全量重跑 70/70 通过；本任务未修改他人文件"
+  ],
+  "notCompleted": [
+    "flowengine-server 扩展的独立单测",
+    "FE-08 前端消费实现与端到端联调（不属于本后端任务范围）",
+    "真实数据库/容器下的 apply 事务回滚与运行期表联调实测"
+  ],
+  "rectification": {
+    "round": "STUDIO-AI-12-R1",
+    "date": "2026-12-27",
+    "summaryFile": "evidence/STUDIO-AI-12/r1-summary.json",
+    "closedNotCompleted": [
+      "apply 阶段 events/variables 写入运行期表（studio_event/studio_variable）与 PAGE_PATCH 的 dataSources 持久化"
+    ],
+    "changes": [
+      "新增 flowengine-studio-application/.../ai/generation/GeneratedRuntimeDataMapper.java（生成 events/variables → StudioEventBatchRequest.StudioEventUpsertItem / StudioVariableBatchRequest.StudioVariableUpsertItem，复用 UiDocumentDomainMapper 口径）",
+      "修改 flowengine-studio-application/.../ai/StudioAiDraftApplicationService.java：applyOwned（PAGE_PATCH）合并 dataSources 进 content、写 studio_event/studio_variable；applyPreviewPages（NEW_PAGE/NEW_PROJECT）逐页写事件/变量；saveRuntimeData / mergeDataSourcesIntoContent / hasPersistableVariables 辅助；@Autowired(required=false) 注入 StudioVariableApplicationService；bindTargetDependencies 扩为 3 参；apply 返回体新增 appliedDataSources/appliedEvents/appliedVariables 计数（既有键保留）",
+      "新增 flowengine-studio-application/src/test/java/.../ai/StudioAiApplyPersistenceTest.java（9 用例 @Tag(\"local\")）：PAGE_PATCH dataSources 合并/content 保留既有项与顶层字段、事件/变量 upsert 字段映射断言、空协议字段 no-op、事件服务异常不 CAS、CAS=0 传播、服务未装配/事件损坏写入前拒绝、NEW_PROJECT 多页逐页事件/变量+导航事件不回归、NEW_PAGE 单页、事务声明校验",
+      "修改 flowengine-studio-application/src/test/java/.../ai/StudioAiTargetDraftApplicationServiceTest.java（bindTargetDependencies 3 参、variableService mock 与 never 断言、applied* 计数 0 断言）",
+      "更新 evidence/STUDIO-AI-12/generation-protocol-contract.md（§1.10 apply 持久化、§5 新增文件、§6 边界说明）与 summary.json / 新增 r1-summary.json 及 r1 日志"
+    ],
+    "gates": {
+      "targetedTests": {
+        "exitCode": 0,
+        "testsRun": 85,
+        "byModule": {
+          "flowengine-studio-application": 80,
+          "flowengine-studio-api": 5
+        },
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "evidence/STUDIO-AI-12/r1-targeted-tests.log"
+      },
+      "fullTests": {
+        "attempt1Raced": {
+          "exitCode": 1,
+          "note": "domain 43/43 + infrastructure 103/103 通过；application 477 用例 36 个错误全部为并发 Maven 重建 target/classes 竞态（NoClassDefFoundError/Mockito 初始化），本任务测试全绿",
+          "log": "evidence/STUDIO-AI-12/r1-four-modules-tests-attempt1-race.log"
+        },
+        "attempt2Full": {
+          "exitCode": 1,
+          "note": "domain 43/43 + infrastructure 103/103 + application 531/531 全绿；api 69/70，唯一失败为既有 StudioAiGenerationControllerTest.runStreamsV2SseFramesAndReleasesAdmission:136（performSse 异步半帧竞态）",
+          "log": "evidence/STUDIO-AI-12/r1-four-modules-tests.log"
+        },
+        "rerun": {
+          "isolatedClass": "StudioAiGenerationControllerTest 7/7 BUILD SUCCESS（evidence/STUDIO-AI-12/r1-api-generation-controller-rerun.log）",
+          "apiModuleFull": "flowengine-studio-api 70/70 BUILD SUCCESS（evidence/STUDIO-AI-12/r1-api-module-tests-rerun.log）"
+        }
+      },
+      "specLint": {
+        "exitCode": 0,
+        "output": "[spec-lint] PASS",
+        "summary": "objects=112 actions=366 events=159 policies=286 agents=3 ui=55 features=56",
+        "log": "evidence/STUDIO-AI-12/r1-spec-lint.log"
+      }
+    }
+  },
+  "integratorVerification": {
+    "verifiedAt": "2026-12-27T23:22:00+08:00",
+    "verdict": "ACCEPTED",
+    "reviewer": "integrator",
+    "checks": [
+      "亲读 R1 改动：GeneratedRuntimeDataMapper；StudioAiDraftApplicationService.applyOwned/applyPreviewPages/saveRuntimeData/mergeDataSourcesIntoContent；StudioPageContentSanitizer.stripRuntimeEvents 只剥 events/variables 且保留 dataSources；确认复用既有 StudioEventApplicationService.batchSaveOwned / StudioVariableApplicationService.batchSaveOwned 与 UiDocumentDomainMapper 口径，不新建平行表、不新增数据库迁移",
+      "独立复跑定向测试（13 类，四模块同一 reactor）：mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-infrastructure,flowengine-studio-application,flowengine-studio-api '-Dtest=StudioAiApplyPersistenceTest,StudioAiTargetDraftApplicationServiceTest,StudioAiDraftApplicationServiceTest,StudioAiDraftProtocolTest,GenerationProtocolValidatorTest,GenerationDataEventsContractTest,StrictGenerationValidatorProtocolTest,GenerationProtocolOrchestrationTest,StudioDataSourceProxyApplicationServiceTest,GatewayStudioDataSourceActionInvokerTest,StudioDataSourceProxyControllerTest,StudioAiCatalogIntegrationTest,StudioS6PerformanceFaultTest' '-Dsurefire.failIfNoSpecifiedTests=false' test → BUILD SUCCESS, MVN_EXIT=0；flowengine-studio-application 80/80 + flowengine-studio-api 5/5 = 85/85，failures=0 errors=0 skipped=0（log evidence/P2-ACCEPTANCE/integrator-ai12r1-targeted.log）",
+      "spec_lint 复跑 PASS（exit 0；集成者此前已在 spec/features/registry.json 为 studio.data.source.resolve 与 StudioDataSource 补登记并复跑通过）",
+      "修复 R1 全量中暴露的既有测试竞态：flowengine-studio-api/src/test/.../StudioAiGenerationControllerTest.performSse 改为 asyncStarted 时先 asyncDispatch 再解码响应体（20261227-chenweihua）；隔离复跑 StudioAiGenerationControllerTest 7/7 PASS，BUILD SUCCESS，MVN_EXIT=0（log evidence/P2-ACCEPTANCE/integrator-ai12-sse-test-fix.log）"
+    ],
+    "residualRisks": [
+      "运行期表（studio_event/studio_variable）仅新增行不回删、重复 apply 会追加重复行；rollback 不回删事件/变量行",
+      "真实数据库事务回滚与运行期表联调未实测（单测以 mock 异常传播 + @Transactional(rollbackFor=Exception.class) 声明校验覆盖）",
+      "未做真实 LLM 端到端与前端 FE-08 联调（属后续任务）"
+    ],
+    "evidence": [
+      "evidence/P2-ACCEPTANCE/integrator-ai12r1-targeted.log",
+      "evidence/P2-ACCEPTANCE/integrator-ai12-sse-test-fix.log",
+      "evidence/STUDIO-AI-12/r1-targeted-tests.log",
+      "evidence/STUDIO-AI-12/r1-spec-lint.log"
+    ]
+  },
+  "blockers": [
+    "并发 worker（AI-22）在共享模块新增/修改 ai/url/** 与 ai 目录下文件，导致：① server 首次全 reactor 编译在 flowengine-studio-application 因并发重建 flowengine-studio-domain/target/classes 报找不到 domain 包（既有文件报错，非本任务代码），重跑 mvn-server-compile2.log 已 BUILD SUCCESS；② 四模块全量测试中原始运行出现 5 个并发 URL 集成测试失败/错误、排除重跑出现 1 个并发 StudioAiUrlControllerTest 失败。均未修改他人文件，已通过重跑与排除并发失败类区分。"
+  ],
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-12/summary.json",
+    "evidence/STUDIO-AI-12/generation-protocol-contract.md",
+    "evidence/STUDIO-AI-12/spec-lint.log",
+    "evidence/STUDIO-AI-12/mvn-compile5.log",
+    "evidence/STUDIO-AI-12/mvn-targeted-tests.log",
+    "evidence/STUDIO-AI-12/mvn-four-modules-tests.log",
+    "evidence/STUDIO-AI-12/mvn-four-modules-tests-excl-url.log",
+    "evidence/STUDIO-AI-12/mvn-server-compile2.log",
+    "evidence/STUDIO-AI-12/r1-summary.json",
+    "evidence/STUDIO-AI-12/r1-targeted-tests.log",
+    "evidence/STUDIO-AI-12/r1-four-modules-tests.log",
+    "evidence/STUDIO-AI-12/r1-four-modules-tests-attempt1-race.log",
+    "evidence/STUDIO-AI-12/r1-four-modules-tests-attempt2-api-sse-flake.log",
+    "evidence/STUDIO-AI-12/r1-api-generation-controller-rerun.log",
+    "evidence/STUDIO-AI-12/r1-api-module-tests-rerun.log",
+    "evidence/STUDIO-AI-12/r1-spec-lint.log",
+    "evidence/P2-ACCEPTANCE/integrator-ai12r1-targeted.log"
+  ]
+}

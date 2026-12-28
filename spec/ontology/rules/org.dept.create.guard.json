@@ -1,0 +1,130 @@
+{
+  "rule": "org.dept.create.guard",
+  "version": "1.0.0",
+  "display_name": "组织新增部门守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "subject.tenantId",
+    "deptName",
+    "parentId",
+    "confirmation"
+  ],
+  "condition": "org.dept.create invoked",
+  "consequences": [
+    {
+      "require_permission": "system:dept:add"
+    },
+    {
+      "require": [
+        "subject.tenantId",
+        "confirmation"
+      ]
+    },
+    {
+      "require_non_empty": "deptName"
+    },
+    {
+      "require_value": [
+        "deptNameUnique",
+        true
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "org-platform-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:dept:add"
+          ],
+          "tenantId": "t1"
+        },
+        "deptName": "研发部",
+        "parentId": 0,
+        "confirmation": true,
+        "deptNameUnique": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": [],
+          "tenantId": "t1"
+        },
+        "deptName": "研发部",
+        "parentId": 0,
+        "confirmation": true,
+        "deptNameUnique": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:dept:add"
+          ],
+          "tenantId": "t1"
+        },
+        "deptName": "",
+        "parentId": 0,
+        "confirmation": true,
+        "deptNameUnique": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:dept:add"
+          ],
+          "tenantId": "t1"
+        },
+        "deptName": "研发部",
+        "parentId": 0,
+        "confirmation": false,
+        "deptNameUnique": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permissions": [
+            "system:dept:add"
+          ],
+          "tenantId": "t1"
+        },
+        "deptName": "研发部",
+        "parentId": 0,
+        "confirmation": true,
+        "deptNameUnique": false
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "0.0.0",
+    "strategy": "回退规则版本并重跑 guarded 规则测试用例"
+  }
+}

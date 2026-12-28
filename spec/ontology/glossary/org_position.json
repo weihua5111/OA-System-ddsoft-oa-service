@@ -1,0 +1,17 @@
+{
+  "term": "org_position",
+  "version": "1.0.0",
+  "display_name": "组织岗位",
+  "definition": "租户内以 sys_post 表示的岗位，归属某个部门，包含岗位编码、名称与启停状态，用于标识用户在组织中的职位",
+  "synonyms": [
+    "岗位",
+    "post"
+  ],
+  "metric_refs": [
+    "org.position_count"
+  ],
+  "related_object_types": [
+    "Position"
+  ],
+  "owner": "org-platform-team"
+}

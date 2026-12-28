@@ -1,0 +1,112 @@
+{
+  "object_type": "UserConfig",
+  "version": "1.0.0",
+  "display_name": "个人设置配置项",
+  "module": "flowengine-app-admin",
+  "table": "system_user_config",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "userId",
+      "type": "long",
+      "required": true,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "configType",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "account",
+        "contextmenu",
+        "float",
+        "im",
+        "notification",
+        "site",
+        "workbench",
+        "theme-preference",
+        "tab-session",
+        "split-screen",
+        "shortcut",
+        "security-config",
+        "browser-basic",
+        "browser-tabbar",
+        "browser-contextmenu",
+        "browser-float",
+        "browser-blacklist-whitelist",
+        "browser-access-monitoring",
+        "app-ui-state",
+        "eula"
+      ]
+    },
+    {
+      "name": "configContent",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "createTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "updateTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "EMPTY",
+    "CONFIGURED"
+  ],
+  "transitions": [
+    {
+      "from": "EMPTY",
+      "to": "CONFIGURED",
+      "action": "settings.config.save"
+    },
+    {
+      "from": "CONFIGURED",
+      "to": "CONFIGURED",
+      "action": "settings.config.save"
+    }
+  ],
+  "actions": [
+    "settings.config.list",
+    "settings.config.get",
+    "settings.config.save"
+  ],
+  "events": [
+    "UserConfigSaved"
+  ],
+  "context_providers": [
+    "settings.user_config.current_user"
+  ],
+  "relations": [],
+  "owner": "system-platform-team"
+}

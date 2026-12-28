@@ -1,0 +1,34 @@
+{
+  "action": "im.todo.persist",
+  "version": "1.0.0",
+  "object_type": "ImAiTodo",
+  "display_name": "落库 IM AI 待办",
+  "business_definition": "将用户确认后的 IM AI 待办写入 im_ai_todo（状态 PENDING，按租户+用户+会话+内容去重幂等）；委派既有 ImAiWorkspaceService.todoPersist（COMMAND L2，需确认单）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query",
+    "confirmation approved by current user (hitl)"
+  ],
+  "effects": [
+    "写入 im_ai_todo（status=PENDING）",
+    "emit ImAiTodoChanged 到事件 Outbox",
+    "写 im_ai_audit_log 审计记录"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "支持 dry-run 预检；真实写入经 Action Gateway 确认后落库并写审计与 Outbox",
+  "audience": ["im_participant"],
+  "permissions": ["portal:layout:query"],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.todo.persist.input.json",
+  "output_schema": "spec/schema/action/im.todo.persist.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": ["ImAiTodoChanged"],
+  "audit": {"required": true, "include_diff": true, "pii_fields": ["content"]},
+  "agent_allowed": true
+}

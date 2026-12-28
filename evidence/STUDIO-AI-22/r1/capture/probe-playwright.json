@@ -1,0 +1,403 @@
+﻿{
+  "counts": {
+    "pre": {
+      "total": 19,
+      "visible": 7
+    },
+    "code": {
+      "total": 28,
+      "visible": 16
+    },
+    "nav": {
+      "total": 4,
+      "visible": 4
+    },
+    "aside": {
+      "total": 1,
+      "visible": 1
+    },
+    ".theme-doc-sidebar-menu": {
+      "total": 1,
+      "visible": 1
+    },
+    "a": {
+      "total": 136,
+      "visible": 121
+    }
+  },
+  "samples": {
+    "pre": [
+      {
+        "tag": "PRE",
+        "cls": "prism-code language-bash codeBlock_bY9V thin-scrollbar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          316,
+          885,
+          823,
+          54
+        ],
+        "text": "npm init playwright@latest"
+      },
+      {
+        "tag": "PRE",
+        "cls": "prism-code language-bash codeBlock_bY9V thin-scrollbar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "yarn create playwright"
+      },
+      {
+        "tag": "PRE",
+        "cls": "prism-code language-bash codeBlock_bY9V thin-scrollbar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "pnpm create playwright"
+      },
+      {
+        "tag": "PRE",
+        "cls": "prism-code language-bash codeBlock_bY9V thin-scrollbar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          316,
+          1423,
+          823,
+          142
+        ],
+        "text": "playwright.config.ts # Test configuration package.json package-lock.json # Or ya"
+      },
+      {
+        "tag": "PRE",
+        "cls": "prism-code language-bash codeBlock_bY9V thin-scrollbar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          316,
+          1936,
+          823,
+          54
+        ],
+        "text": "npx playwright test"
+      },
+      {
+        "tag": "PRE",
+        "cls": "prism-code language-bash codeBlock_bY9V thin-scrollbar",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "yarn playwright test"
+      }
+    ],
+    "code": [
+      {
+        "tag": "CODE",
+        "cls": "codeBlockLines_e6Vv",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          316,
+          885,
+          823,
+          54
+        ],
+        "text": "npm init playwright@latest"
+      },
+      {
+        "tag": "CODE",
+        "cls": "codeBlockLines_e6Vv",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "yarn create playwright"
+      },
+      {
+        "tag": "CODE",
+        "cls": "codeBlockLines_e6Vv",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "pnpm create playwright"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          555,
+          1038,
+          47,
+          23
+        ],
+        "text": "tests"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          632,
+          1038,
+          30,
+          23
+        ],
+        "text": "e2e"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          681,
+          1038,
+          47,
+          23
+        ],
+        "text": "tests"
+      }
+    ],
+    "nav": [
+      {
+        "tag": "NAV",
+        "cls": "theme-layout-navbar navbar navbar--fixed-top",
+        "role": null,
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          1440,
+          60
+        ],
+        "text": "Playwright Docs MCP CLI API Node.js Search Ctrl K"
+      },
+      {
+        "tag": "NAV",
+        "cls": "menu thin-scrollbar menu_SIkG",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          60,
+          300,
+          840
+        ],
+        "text": "Getting Started Installation Writing tests Generating tests Running and debuggin"
+      },
+      {
+        "tag": "NAV",
+        "cls": "theme-doc-breadcrumbs breadcrumbsContainer_Z_bl",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          316,
+          76,
+          823,
+          31
+        ],
+        "text": "Getting StartedInstallation"
+      },
+      {
+        "tag": "NAV",
+        "cls": "docusaurus-mt-lg pagination-nav",
+        "role": null,
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          316,
+          5213,
+          823,
+          76
+        ],
+        "text": "Next Writing tests"
+      }
+    ],
+    "aside": [
+      {
+        "tag": "ASIDE",
+        "cls": "theme-doc-sidebar-container docSidebarContainer_YfHR",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          300,
+          5320
+        ],
+        "text": "Getting Started Installation Writing tests Generating tests Running and debuggin"
+      }
+    ],
+    ".theme-doc-sidebar-menu": [
+      {
+        "tag": "UL",
+        "cls": "theme-doc-sidebar-menu menu__list",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          8,
+          68,
+          282,
+          2552
+        ],
+        "text": "Getting Started Installation Writing tests Generating tests Running and debuggin"
+      }
+    ],
+    "a": [
+      {
+        "tag": "A",
+        "cls": "skipToContent_fXgn",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          1440,
+          16,
+          91,
+          95
+        ],
+        "text": "Skip to main content"
+      },
+      {
+        "tag": "A",
+        "cls": "navbar__brand",
+        "role": null,
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          16,
+          14,
+          126,
+          32
+        ],
+        "text": "Playwright"
+      },
+      {
+        "tag": "A",
+        "cls": "navbar__item navbar__link navbar__link--active",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          158,
+          13,
+          62,
+          34
+        ],
+        "text": "Docs"
+      },
+      {
+        "tag": "A",
+        "cls": "navbar__item navbar__link",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          220,
+          13,
+          60,
+          34
+        ],
+        "text": "MCP"
+      },
+      {
+        "tag": "A",
+        "cls": "navbar__item navbar__link",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          280,
+          13,
+          48,
+          34
+        ],
+        "text": "CLI"
+      },
+      {
+        "tag": "A",
+        "cls": "navbar__item navbar__link",
+        "role": null,
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          328,
+          13,
+          50,
+          34
+        ],
+        "text": "API"
+      }
+    ]
+  },
+  "regexHits": []
+}

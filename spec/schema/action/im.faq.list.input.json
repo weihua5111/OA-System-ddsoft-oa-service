@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {"type": "string", "maxLength": 200, "description": "按问题/关键词/分类/答案模糊过滤，可空"}
+  },
+  "additionalProperties": false
+}

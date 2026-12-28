@@ -1,0 +1,60 @@
+{
+  "task": "D4-05-01",
+  "check": "E-PARITY",
+  "status": "passed",
+  "measuredAt": "2026-12-26T22:51:13+08:00",
+  "base": "<OA_AI_BASE>",
+  "cases": [
+    {
+      "name": "partner.info.list:classic_vs_action",
+      "ok": true,
+      "detail": "classicTotal=31 actionCount=31 classicIds=31 actionIds=31 sameIds=True"
+    },
+    {
+      "name": "partner.info.detail:classic_vs_action",
+      "ok": true,
+      "detail": "id=8200000000000020261 classicName=伙伴探针-p1-1226225112 actionName=伙伴探针-p1-1226225112 classicStatus=auditing actionStatus=auditing exactEqual=True"
+    },
+    {
+      "name": "partner.info.stats:classic_vs_action",
+      "ok": true,
+      "detail": "classic={\"amount\": \"51280.00\", \"expiring\": \"0\", \"pending\": \"3\", \"qualified\": \"21\", \"total\": \"31\"} action={\"amount\": \"51280.00\", \"expiring\": \"0\", \"pending\": \"3\", \"qualified\": \"21\", \"total\": \"31\"} exactEqual=True"
+    },
+    {
+      "name": "partner.admission.list:classic_vs_action",
+      "ok": true,
+      "detail": "classicTotal=3 actionCount=3 sameIds=True"
+    }
+  ],
+  "totalCases": 4,
+  "passedCases": 4,
+  "details": {
+    "list": {
+      "classicCount": 31,
+      "actionCount": 31,
+      "sampleIds": [
+        "2122715459182624769",
+        "8200000000000020261",
+        "8200000000000020263"
+      ]
+    },
+    "admission": {
+      "classicCount": 3,
+      "actionCount": 3
+    }
+  },
+  "measurement": "经典 REST（/partner/info/list、/partner/info/{id}、/partner/info/stats、/partner/admission/list）与 Action Gateway 同参调用结果逐项比对（id 集、total/count、详情与统计字段归一化后完全相等）",
+  "cleanup": {
+    "sys_action_hitl": 6,
+    "sys_event_outbox": 8,
+    "sys_action_invocation": 60,
+    "fe_partner_change_log": 3,
+    "fe_partner_admission": 3,
+    "fe_partner": 6,
+    "sys_user_role": 1,
+    "sys_user": 1,
+    "sys_role_menu": 7,
+    "sys_role": 1
+  },
+  "probeTag": "1226225112"
+}

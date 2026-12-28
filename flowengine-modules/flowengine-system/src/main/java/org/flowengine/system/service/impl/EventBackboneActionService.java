@@ -60,7 +60,7 @@ public class EventBackboneActionService implements EventBackboneActionPort {
         return doPublish(eventType, version, aggregateType, aggregateId, payload, correlationId);
     }
 
-    /** Outbox 发布内核：Schema 兼容校验 + 事务内落库；调用方负责身份与权限边界。 */
+    /** Outbox 发布内核：统一事件 envelope + Schema 兼容校验 + 事务内落库；调用方负责身份与权限边界。 */
     private Map<String, Object> doPublish(String eventType, String version, String aggregateType, String aggregateId,
                                           Map<String, Object> payload, String correlationId) {
         String tenantId = TenantIsolationGuard.requireTenantId();
@@ -68,23 +68,48 @@ public class EventBackboneActionService implements EventBackboneActionPort {
             throw new ServiceException("[EVENT_PAYLOAD_REQUIRED] eventType/payload 不能为空");
         }
         String ver = version == null || version.isBlank() ? "1.0.0" : version;
+        // 20261227-chenweihua：ActionGateway 审计摘要与领域投影共用事件名时曾在 Outbox 写裸 payload，
+        // 导致 D2ImReplyDrafted 等事件缺 envelope。统一在发布内核补齐信封，保持旧顶层审计字段向后兼容。
+        String generatedId = UUID.randomUUID().toString();
+        String aggId = aggregateId == null ? null : String.valueOf(aggregateId);
+        String corrId = correlationId == null || correlationId.isBlank() ? generatedId : correlationId;
+        Map<String, Object> envelope = new LinkedHashMap<>();
+        envelope.put("eventId", payload.get("eventId") == null ? generatedId : String.valueOf(payload.get("eventId")));
+        envelope.put("event", eventType);
+        envelope.put("occurredAt", LocalDateTime.now().toString());
+        envelope.put("tenantId", tenantId);
+        envelope.put("aggregateId", aggId);
+        envelope.put("correlationId", corrId);
+        if (payload.get("traceId") != null && String.valueOf(payload.get("traceId")).length() > 0) {
+            envelope.put("traceId", String.valueOf(payload.get("traceId")));
+        }
+        Map<String, Object> body = new LinkedHashMap<>(payload);
+        for (String key : List.of("eventId", "event", "occurredAt", "tenantId", "aggregateId", "correlationId")) {
+            body.remove(key);
+        }
+        if (payload.get("body") instanceof Map<?, ?> nested) {
+            body.remove("body");
+            nested.forEach((k, v) -> body.put(String.valueOf(k), v));
+        }
+        envelope.put("body", body);
+        payload.forEach(envelope::putIfAbsent);
         SysEventSchema schema = latestSchema(tenantId, eventType);
         if (schema != null) {
-            validatePayload(parse(schema.getSchemaJson()), payload);
+            validatePayload(parse(schema.getSchemaJson()), envelope);
         }
         SysEventOutbox box = new SysEventOutbox();
         box.setTenantId(tenantId);
-        box.setEventId(UUID.randomUUID().toString());
+        box.setEventId(String.valueOf(envelope.get("eventId")));
         box.setEventType(eventType);
         box.setEventVersion(ver);
         box.setAggregateType(aggregateType);
-        box.setAggregateId(aggregateId == null ? null : String.valueOf(aggregateId));
+        box.setAggregateId(aggId);
         try {
-            box.setPayload(objectMapper.writeValueAsString(payload));
+            box.setPayload(objectMapper.writeValueAsString(envelope));
         } catch (Exception e) {
             throw new ServiceException("[EVENT_PAYLOAD_INVALID]");
         }
-        box.setCorrelationId(correlationId == null || correlationId.isBlank() ? UUID.randomUUID().toString() : correlationId);
+        box.setCorrelationId(corrId);
         box.setStatus("NEW");
         box.setRetryCount(0);
         box.setCreatedAt(LocalDateTime.now());
@@ -95,6 +120,9 @@ public class EventBackboneActionService implements EventBackboneActionPort {
         out.put("eventType", eventType);
         out.put("eventVersion", ver);
         out.put("correlationId", box.getCorrelationId());
+        if (envelope.get("traceId") != null) {
+            out.put("traceId", envelope.get("traceId"));
+        }
         out.put("status", "NEW");
         return out;
     }

@@ -1,7 +1,7 @@
 {
   "action": "studio.canvas.create",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "新建设计画布",
   "business_definition": "在有权访问的设计项目中新建画布（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_canvas created by studio.canvas.create",
-    "emit D3StudioSaved"
+    "emit StudioCanvasCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioCanvasCreated"
   ],
   "audit": {
     "required": true,

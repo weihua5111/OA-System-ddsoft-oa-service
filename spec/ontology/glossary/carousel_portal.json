@@ -1,0 +1,20 @@
+{
+  "term": "portal_carousel",
+  "version": "1.0.0",
+  "display_name": "门户轮播图",
+  "definition": "门户首页/页面中按配置样式、自动播放参数与排序展示的图片轮播容器，对应 sys_carousel 记录",
+  "synonyms": [
+    "轮播图",
+    "轮播配置",
+    "banner 配置"
+  ],
+  "metric_refs": [
+    "carousel.total_count",
+    "carousel.enabled_count"
+  ],
+  "related_object_types": [
+    "Carousel",
+    "CarouselImage"
+  ],
+  "owner": "portal-team"
+}

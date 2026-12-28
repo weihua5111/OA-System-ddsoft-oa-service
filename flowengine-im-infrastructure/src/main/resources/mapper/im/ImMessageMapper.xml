@@ -326,6 +326,40 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
+    <!--
+        20261227-chenweihua：群文件按关键字检索走动态 <if>，keyword 为 null/空串时完全不拼 ILIKE 条件。
+        原内联 SQL 的 (? IS NULL OR ext_data ILIKE ('%' || ? || '%')) 在 PG 中无法推导 $2 类型，
+        群文件列表恒报 could not determine data type of parameter $2。
+        keyword 的 LIKE 通配符由调用方转义，这里显式 ESCAPE '\'。
+    -->
+    <select id="selectFileMessagesBySessionIdPage" resultMap="ImMessagePOResult">
+        SELECT <include refid="BaseColumns"/>
+        FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND chat_type = 'group'
+          AND content_type IN ('1', '2', '4')
+          AND ext_data LIKE '%"fileUrl"%'
+        <if test="keyword != null and keyword != ''">
+            AND ext_data ILIKE '%' || #{keyword} || '%' ESCAPE '\'
+        </if>
+        ORDER BY send_time DESC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countFileMessagesBySessionId" resultType="long">
+        SELECT COUNT(*)
+        FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND chat_type = 'group'
+          AND content_type IN ('1', '2', '4')
+          AND ext_data LIKE '%"fileUrl"%'
+        <if test="keyword != null and keyword != ''">
+            AND ext_data ILIKE '%' || #{keyword} || '%' ESCAPE '\'
+        </if>
+    </select>
+
     <select id="countSearch" resultType="long">
         SELECT COUNT(1)
         FROM im_message

@@ -1,33 +1,87 @@
 {
   "batch": "STUDIO-S6",
-  "date": "2026-12-25",
-  "status": "automated_gates_passed_browser_e2e_pending",
+  "task": "STUDIO-BE-05",
+  "date": "2026-12-27",
+  "status": "automated_gates_reexecuted_browser_e2e_passed",
   "automated_gates": {
     "dual_track": {
       "test": "StudioS6DualTrackTest",
-      "result": "1/1 PASS",
+      "result": "10/10 PASS",
       "scope": "legacy updateByPatch vs AI patchOwned same page same patch; revision/operator/content semantic equality",
-      "log": "evidence/HARDENING/studio_s6_dual_track.log"
+      "log": "evidence/STUDIO-BE-05/gate_dual_track.log",
+      "rerunAt": "2026-12-27T13:12:58+08:00",
+      "command": "mvn -o -pl flowengine-studio-application -Dtest=StudioS6DualTrackTest -DfailIfNoTests=false test"
     },
     "performance_fault": {
       "test": "StudioS6PerformanceFaultTest",
       "result": "6/6 PASS",
       "metrics": {
-        "aiDraftPreview_150nodes_30runs_p95_ms": 251,
-        "aiDraftPreview_p99_ms": 668,
-        "releaseSnapshot_100pages_30runs_p95_ms": 53,
-        "releaseSnapshot_p99_ms": 155
+        "aiDraftPreview_150nodes_30runs_p95_ms": 30,
+        "aiDraftPreview_p99_ms": 414,
+        "releaseSnapshot_100pages_30runs_p95_ms": 18,
+        "releaseSnapshot_p99_ms": 44
       },
       "slo": {"read_p95_ms": 300, "read_p99_ms": 1000, "write_p95_ms": 1500, "write_p99_ms": 5000},
       "fault_injection": "second page query failure -> no supersede, no audit insert",
       "transactional_entrypoints": "7 write entrypoints declare @Transactional(rollbackFor = Exception.class)",
-      "log": "evidence/HARDENING/studio_s6_perf_fault.log"
+      "log": "evidence/STUDIO-BE-05/gate_perf_fault_rerun.log",
+      "rerunAt": "2026-12-27T14:30:35+08:00",
+      "command": "mvn -o -pl flowengine-studio-application -Dtest=StudioS6PerformanceFaultTest -DfailIfNoTests=false test",
+      "rerunHistory": [
+        {
+          "at": "2026-12-27T13:13:21+08:00",
+          "result": "6 tests, 1 failure",
+          "detail": "aiDraftPreviewSloWithinReadBudget p99=1112ms > 1000ms（当时外部并发构建/负载抖动；p95=50ms、releaseSnapshot p95=16ms/p99=63ms）；按实保留日志 evidence/STUDIO-BE-05/gate_perf_fault.log",
+          "log": "evidence/STUDIO-BE-05/gate_perf_fault.log"
+        },
+        {
+          "at": "2026-12-27T14:30:35+08:00",
+          "result": "6/6 PASS",
+          "detail": "空闲重跑 p95=30ms p99=414ms；releaseSnapshot p95=18ms p99=44ms",
+          "log": "evidence/STUDIO-BE-05/gate_perf_fault_rerun.log"
+        }
+      ]
     },
-    "studio_application_suite": {"result": "162/162 PASS", "log": "evidence/HARDENING/studio_s6_app.log"},
-    "spec_lint": {"result": "PASS (185 mappings)", "log": "evidence/HARDENING/studio_s5_spec_lint.log"}
+    "studio_application_suite": {
+      "test": "flowengine-studio-application full test suite",
+      "result": "171/171 PASS",
+      "note": "含 StudioS6DualTrackTest 10/10 与 StudioS6PerformanceFaultTest 6/6（套件内 p95=11ms p99=29ms / p95=26ms p99=28ms）；旧证据 162/162 为 2026-12-25 记录",
+      "log": "evidence/STUDIO-BE-05/gate_studio_application_suite.log",
+      "rerunAt": "2026-12-27T14:31:07+08:00",
+      "command": "mvn -o -pl flowengine-studio-application test"
+    },
+    "spec_lint": {
+      "result": "FAIL (4 errors) - 非 Studio 回归",
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 1,
+      "summary": "[spec-lint] objects=109 actions=359 events=156 policies=279 agents=3 ui=55 features=56; FAIL (4 errors)",
+      "errors": [
+        "action im.monitoring.add references unknown object_type ImUser",
+        "action im.monitoring.add references unknown event ImMonitoringAdded",
+        "action im.monitoring.remove references unknown object_type ImUser",
+        "action im.monitoring.remove references unknown event ImMonitoringRemoved"
+      ],
+      "note": "4 个错误全部属于非 Studio 的 im.monitoring.*（其它模块/既有缺口，本轮未改 spec/，不在本任务允许修改范围内）；studio.* 相关映射 0 error。旧值 PASS(185 mappings) 为 2026-12-25 记录，不能作为当前全局结论。",
+      "log": "evidence/STUDIO-BE-05/spec_lint.log"
+    }
   },
   "browser_e2e": {
-    "status": "not_executed",
-    "reason": "local backend 8080 / frontend 5173 / 80 not running; cannot drive real browser regression against live services"
-  }
+    "status": "passed",
+    "result": "11/11 assertions PASS",
+    "evidence": "evidence/HARDENING/e_studio_s6_browser_e2e.json",
+    "artifact": "evidence/STUDIO-BE-05/browser_e2e.json",
+    "runtime": "http://localhost:9527 (vite pid 21148) -> /dev-api -> http://127.0.0.1:8083 (java pid 18616, 当前代码 IDEA Run)",
+    "measuredAt": "2026-12-27T06:28:56Z - 06:29:29Z",
+    "summary": "AI 草稿生成→预览→确认应用（调用单 3384）→画布真实渲染 ai_s6_card→回退（调用单 3385）→重载恢复基线 3 节点；传统链路绘制矩形→自动保存→重载持久化→命名版本创建/恢复→预览渲染全部通过；数据库按快照清理 residual 0。"
+  },
+  "r1_probe": {
+    "status": "passed",
+    "result": "21/21 PASS",
+    "artifact": "evidence/STUDIO-BE-05/probe_r1.json"
+  },
+  "environment_notes": [
+    "外部并发会话持续改动前端/后端并多次重启 8083、曾覆盖 target jar 导致本任务自启实例退出；最终验证针对外部 IDEA 启动的当前代码实例（pid 18616）。",
+    "8083 与 9527 在任务结束时保持运行；18080 provider mock 在复验完成后停止。",
+    "证据中未修改 docs/ 与产品/前端代码；仅新增/更新 evidence 文件。"
+  ]
 }

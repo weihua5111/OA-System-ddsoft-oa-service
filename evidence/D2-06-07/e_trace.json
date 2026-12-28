@@ -1,0 +1,25 @@
+{
+  "task": "D2-06-07",
+  "check": "E-TRACE",
+  "passed": true,
+  "status": "passed",
+  "agent": "im-ai-assistant",
+  "models": [
+    "deepseek-v4.1-flash-1214"
+  ],
+  "liveModelCalls": 10,
+  "maxToolCalls": 2,
+  "maxTraceSteps": 3,
+  "distinctToolsUsed": [
+    "im.conversation.context",
+    "im.message.sensitive.check",
+    "im.message.todo.extract"
+  ],
+  "measuredCostCny": 0.1087,
+  "modelGatewayTables": [
+    "sys_model_usage",
+    "sys_model_decision",
+    "sys_ops_action_event"
+  ],
+  "measurement": "Model Gateway 真实 token/cost 归集与 Agent 多步规划轨迹"
+}

@@ -236,6 +236,9 @@ public class OnlinePresenceTracker {
                 Thread.currentThread().interrupt();
             }
         }
+        // 20261227-chenweihua：真实进入 Redis 不可用降级路径时上报观测，供状态端点/压测脚本读取真实降级路径
+        fi.recordObservation(FaultInjectionService.TYPE_REDIS, "degradeActivated", true);
+        fi.recordObservation(FaultInjectionService.TYPE_REDIS, "degradePath", "presence-local-fallback");
         return true;
     }
 

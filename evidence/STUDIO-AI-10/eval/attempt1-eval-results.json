@@ -1,0 +1,494 @@
+{
+  "schemaVersion" : "studio.ai.multi-turn.eval/v1",
+  "taskId" : "STUDIO-AI-10",
+  "status" : "COMPLETED",
+  "generatedAt" : "2026-12-27T23:58:54.646394100+08:00",
+  "generator" : "evidence/STUDIO-AI-10/eval/MultiTurnEvalRunner.java",
+  "gateway" : {
+    "capability" : "chat",
+    "endpointCode" : "chat-primary-deepseek-v4.1-flash-1214",
+    "model" : "deepseek-v4.1-flash-1214",
+    "baseUrl" : "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "apiKeyRef" : "env://WORKAI_AI_API_KEY",
+    "endpointStatus" : "ACTIVE",
+    "note" : "单个 ACTIVE chat 端点，经真实 ModelGatewayStudioGenerationModelAdapter/WorkAiModelGatewayAdapter/OpenAiCompatibleLlmGateway；密钥不打印不落盘"
+  },
+  "scenarioSet" : {
+    "pageId" : 11,
+    "sessionId" : "s-ai10-eval-001",
+    "initialRevision" : 3,
+    "initialNodeIds" : [ "n_root", "n_title", "n_desc", "n_btn" ],
+    "draftServiceMode" : "local-stub-matching-createPatchDraft-conflict-semantics（不写 DB/Action Gateway）",
+    "revisionProgression" : "每轮成功后 runner 将补丁 upserts/deletes 应用到本地页面并 revision+1，模拟用户应用草稿"
+  },
+  "scenarios" : [ {
+    "name" : "turn-1-edit-title",
+    "description" : "无选区整页：style+props 只改 n_title 元素",
+    "baseRevisionRequested" : 3,
+    "runId" : "01f08cbd-c31e-4b25-a53e-de619b56eb96",
+    "status" : "SUCCEEDED",
+    "errorCode" : null,
+    "draftId" : 4001,
+    "repairCount" : 0,
+    "modelCalls" : 1,
+    "durationMs" : 2751,
+    "promptTokens" : 6202,
+    "completionTokens" : 403,
+    "added" : [ ],
+    "updated" : [ "n_title" ],
+    "removed" : [ ],
+    "deletes" : [ ],
+    "appliedOps" : [ "props:n_title", "style:n_title" ],
+    "nodeCountAfterPatch" : 4,
+    "revisionBefore" : 3,
+    "revisionAfter" : 4,
+    "sessionTurnCount" : 1,
+    "sessionHistorySize" : 1,
+    "sessionLastDraftId" : 4001,
+    "sessionBaseRevision" : 3,
+    "sessionLastErrorCode" : null,
+    "promptChecks" : {
+      "historyPresent" : true,
+      "patchSystemPrompt" : true,
+      "patchUserMode" : true,
+      "pageSummaryPresent" : true,
+      "sensitiveLeakFree" : true
+    },
+    "events" : [ "run_started", "plan", "delta", "section", "validation", "diff", "draft", "done" ],
+    "totalChecks" : 13,
+    "passedChecks" : 13,
+    "passed" : true,
+    "checks" : [ {
+      "name" : "runSucceeded",
+      "pass" : true,
+      "detail" : ""
+    }, {
+      "name" : "draftCreated",
+      "pass" : true,
+      "detail" : "draftId=4001"
+    }, {
+      "name" : "updatedOnlyTitle",
+      "pass" : true,
+      "detail" : "updated=[n_title]"
+    }, {
+      "name" : "noAddedOrRemoved",
+      "pass" : true,
+      "detail" : "added=[] removed=[]"
+    }, {
+      "name" : "titleTextUpdated",
+      "pass" : true,
+      "detail" : "text=订单列表"
+    }, {
+      "name" : "titleFontSize22",
+      "pass" : true,
+      "detail" : "fontSize=22"
+    }, {
+      "name" : "titleColor2563eb",
+      "pass" : true,
+      "detail" : "color=#2563eb"
+    }, {
+      "name" : "promptPatchSystem",
+      "pass" : true,
+      "detail" : "firstSystemPromptHasPatchRules"
+    }, {
+      "name" : "promptPatchMode",
+      "pass" : true,
+      "detail" : "userPromptHasPatchMode"
+    }, {
+      "name" : "promptPageSummary",
+      "pass" : true,
+      "detail" : "userPromptHasPageSummary"
+    }, {
+      "name" : "promptNoSensitiveLeak",
+      "pass" : true,
+      "detail" : "no dataSource/events handler in prompt"
+    }, {
+      "name" : "sessionTurnRecorded",
+      "pass" : true,
+      "detail" : "turnCount=1 history=1 baseRevision=3 lastDraftId=4001"
+    }, {
+      "name" : "revisionAdvanced",
+      "pass" : true,
+      "detail" : "revisionAfter=4"
+    } ]
+  }, {
+    "name" : "turn-2-selection-edit",
+    "description" : "选区 n_title：历史上下文 + 摘要反映第 1 轮修改",
+    "baseRevisionRequested" : 4,
+    "runId" : "4176eb4d-c828-40ba-af3f-cdb746265503",
+    "status" : "SUCCEEDED",
+    "errorCode" : null,
+    "draftId" : 4002,
+    "repairCount" : 0,
+    "modelCalls" : 1,
+    "durationMs" : 470,
+    "promptTokens" : 6254,
+    "completionTokens" : 43,
+    "added" : [ ],
+    "updated" : [ "n_title" ],
+    "removed" : [ ],
+    "deletes" : [ ],
+    "appliedOps" : [ "props:n_title" ],
+    "nodeCountAfterPatch" : 4,
+    "revisionBefore" : 4,
+    "revisionAfter" : 5,
+    "sessionTurnCount" : 2,
+    "sessionHistorySize" : 2,
+    "sessionLastDraftId" : 4002,
+    "sessionBaseRevision" : 4,
+    "sessionLastErrorCode" : null,
+    "promptChecks" : {
+      "historyPresent" : true,
+      "patchSystemPrompt" : true,
+      "patchUserMode" : true,
+      "pageSummaryPresent" : true,
+      "sensitiveLeakFree" : true
+    },
+    "events" : [ "run_started", "plan", "delta", "section", "validation", "diff", "draft", "done" ],
+    "totalChecks" : 10,
+    "passedChecks" : 10,
+    "passed" : true,
+    "checks" : [ {
+      "name" : "runSucceeded",
+      "pass" : true,
+      "detail" : ""
+    }, {
+      "name" : "updatedOnlyTitle",
+      "pass" : true,
+      "detail" : "updated=[n_title]"
+    }, {
+      "name" : "titleTextUpdated",
+      "pass" : true,
+      "detail" : "text=全部订单"
+    }, {
+      "name" : "selectionScopeRespected",
+      "pass" : true,
+      "detail" : "scope ok"
+    }, {
+      "name" : "historyInPrompt",
+      "pass" : true,
+      "detail" : "historyBlockPresent"
+    }, {
+      "name" : "pageSummaryReflectsTurn1",
+      "pass" : true,
+      "detail" : "pageSummaryUpdatedBeforeTurn2"
+    }, {
+      "name" : "pageSummaryNodeCount4",
+      "pass" : true,
+      "detail" : "nodeCount=4"
+    }, {
+      "name" : "promptNoSensitiveLeak",
+      "pass" : true,
+      "detail" : "no dataSource/events handler in prompt"
+    }, {
+      "name" : "sessionTurnRecorded",
+      "pass" : true,
+      "detail" : "turnCount=2 history=2 baseRevision=4"
+    }, {
+      "name" : "revisionAdvanced",
+      "pass" : true,
+      "detail" : "revisionAfter=5"
+    } ]
+  }, {
+    "name" : "turn-3-batch-selection-edit",
+    "description" : "选区 n_root：子孙节点 n_desc/n_btn 批量 props 修改",
+    "baseRevisionRequested" : 5,
+    "runId" : "3c05b31b-a092-4a7a-afa7-7645fc1b2314",
+    "status" : "SUCCEEDED",
+    "errorCode" : null,
+    "draftId" : 4003,
+    "repairCount" : 0,
+    "modelCalls" : 1,
+    "durationMs" : 847,
+    "promptTokens" : 6300,
+    "completionTokens" : 88,
+    "added" : [ ],
+    "updated" : [ "n_desc", "n_btn" ],
+    "removed" : [ ],
+    "deletes" : [ ],
+    "appliedOps" : [ "props:n_desc", "props:n_btn" ],
+    "nodeCountAfterPatch" : 4,
+    "revisionBefore" : 5,
+    "revisionAfter" : 6,
+    "sessionTurnCount" : 3,
+    "sessionHistorySize" : 3,
+    "sessionLastDraftId" : 4003,
+    "sessionBaseRevision" : 5,
+    "sessionLastErrorCode" : null,
+    "promptChecks" : {
+      "historyPresent" : true,
+      "patchSystemPrompt" : true,
+      "patchUserMode" : true,
+      "pageSummaryPresent" : true,
+      "sensitiveLeakFree" : true
+    },
+    "events" : [ "run_started", "plan", "delta", "section", "validation", "diff", "draft", "done" ],
+    "totalChecks" : 9,
+    "passedChecks" : 9,
+    "passed" : true,
+    "checks" : [ {
+      "name" : "runSucceeded",
+      "pass" : true,
+      "detail" : ""
+    }, {
+      "name" : "descTextUpdated",
+      "pass" : true,
+      "detail" : "text=共 128 条订单"
+    }, {
+      "name" : "btnTextUpdated",
+      "pass" : true,
+      "detail" : "text=导出"
+    }, {
+      "name" : "noAddedOrRemoved",
+      "pass" : true,
+      "detail" : "added=[] removed=[]"
+    }, {
+      "name" : "updatedOnlyDescAndBtn",
+      "pass" : true,
+      "detail" : "updated=[n_desc, n_btn]"
+    }, {
+      "name" : "historyInPrompt",
+      "pass" : true,
+      "detail" : "historyBlockPresent"
+    }, {
+      "name" : "promptNoSensitiveLeak",
+      "pass" : true,
+      "detail" : "no dataSource/events handler in prompt"
+    }, {
+      "name" : "sessionTurnRecorded",
+      "pass" : true,
+      "detail" : "turnCount=3 history=3"
+    }, {
+      "name" : "revisionAdvanced",
+      "pass" : true,
+      "detail" : "revisionAfter=6"
+    } ]
+  }, {
+    "name" : "turn-4-remove",
+    "description" : "按元素 id 删除 n_desc，nodeCount 4→3",
+    "baseRevisionRequested" : 6,
+    "runId" : "9e2b078d-540a-4b5b-be3f-2aa29d540629",
+    "status" : "FAILED",
+    "errorCode" : "GENERATION_FAILED",
+    "draftId" : null,
+    "repairCount" : 0,
+    "modelCalls" : 1,
+    "durationMs" : 488,
+    "promptTokens" : 6335,
+    "completionTokens" : 42,
+    "added" : [ ],
+    "updated" : [ ],
+    "removed" : [ "n_desc" ],
+    "deletes" : [ "n_desc" ],
+    "appliedOps" : [ "remove:n_desc" ],
+    "nodeCountAfterPatch" : 3,
+    "revisionBefore" : 6,
+    "revisionAfter" : 6,
+    "sessionTurnCount" : 3,
+    "sessionHistorySize" : 3,
+    "sessionLastDraftId" : 4003,
+    "sessionBaseRevision" : 5,
+    "sessionLastErrorCode" : "GENERATION_FAILED",
+    "promptChecks" : {
+      "historyPresent" : true,
+      "patchSystemPrompt" : true,
+      "patchUserMode" : true,
+      "pageSummaryPresent" : true,
+      "sensitiveLeakFree" : true
+    },
+    "events" : [ "run_started", "plan", "delta", "section", "validation", "diff", "error", "done" ],
+    "totalChecks" : 8,
+    "passedChecks" : 5,
+    "passed" : false,
+    "checks" : [ {
+      "name" : "runSucceeded",
+      "pass" : false,
+      "detail" : "GENERATION_FAILED"
+    }, {
+      "name" : "descRemoved",
+      "pass" : true,
+      "detail" : "removed=[n_desc] deletes=[n_desc]"
+    }, {
+      "name" : "nodeCountReducedToOne",
+      "pass" : true,
+      "detail" : "nodeCount=3"
+    }, {
+      "name" : "noAddedOrUpdatedOtherNodes",
+      "pass" : true,
+      "detail" : "added=[] updated=[]"
+    }, {
+      "name" : "historyInPrompt",
+      "pass" : true,
+      "detail" : "historyBlockPresent"
+    }, {
+      "name" : "promptNoSensitiveLeak",
+      "pass" : true,
+      "detail" : "no dataSource/events handler in prompt"
+    }, {
+      "name" : "sessionTurnRecorded",
+      "pass" : false,
+      "detail" : "turnCount=3 history=3"
+    }, {
+      "name" : "revisionAdvanced",
+      "pass" : false,
+      "detail" : "revisionAfter=6"
+    } ]
+  }, {
+    "name" : "turn-5-stale-revision-conflict",
+    "description" : "过期 baseRevision=3 冲突安全拒绝（不调模型/不落草稿/保留会话）",
+    "baseRevisionRequested" : 3,
+    "runId" : "07c56814-d138-4211-9c23-fffaf9504c64",
+    "status" : "FAILED",
+    "errorCode" : "REVISION_CONFLICT",
+    "draftId" : null,
+    "repairCount" : 0,
+    "modelCalls" : 0,
+    "durationMs" : 0,
+    "promptTokens" : 0,
+    "completionTokens" : 0,
+    "added" : [ ],
+    "updated" : [ ],
+    "removed" : [ ],
+    "deletes" : [ ],
+    "appliedOps" : [ ],
+    "nodeCountAfterPatch" : null,
+    "revisionBefore" : 6,
+    "revisionAfter" : 6,
+    "sessionTurnCount" : 3,
+    "sessionHistorySize" : 3,
+    "sessionLastDraftId" : 4003,
+    "sessionBaseRevision" : 5,
+    "sessionLastErrorCode" : "REVISION_CONFLICT",
+    "promptChecks" : {
+      "historyPresent" : false,
+      "patchSystemPrompt" : false,
+      "patchUserMode" : false,
+      "pageSummaryPresent" : false,
+      "sensitiveLeakFree" : true
+    },
+    "events" : [ "run_started", "error", "done" ],
+    "totalChecks" : 7,
+    "passedChecks" : 4,
+    "passed" : false,
+    "checks" : [ {
+      "name" : "runFailed",
+      "pass" : true,
+      "detail" : "status=FAILED"
+    }, {
+      "name" : "errorCodeRevisionConflict",
+      "pass" : true,
+      "detail" : "errorCode=REVISION_CONFLICT"
+    }, {
+      "name" : "noDraftCreated",
+      "pass" : true,
+      "detail" : "draftId=null"
+    }, {
+      "name" : "modelNotCalled",
+      "pass" : true,
+      "detail" : "modelCalls=0"
+    }, {
+      "name" : "revisionUnchanged",
+      "pass" : false,
+      "detail" : "revision=6"
+    }, {
+      "name" : "sessionErrorRecordedWithoutLosingContext",
+      "pass" : false,
+      "detail" : "lastErrorCode=REVISION_CONFLICT turnCount=3 history=3 lastDraftId=4003"
+    }, {
+      "name" : "resultSummaryCarriesRevisions",
+      "pass" : false,
+      "detail" : "resultSummary has baseRevision/latestRevision"
+    } ]
+  }, {
+    "name" : "turn-6-refresh-and-continue",
+    "description" : "刷新到 revision=7 后继续编辑：完整历史 + 摘要反映 3 节点",
+    "baseRevisionRequested" : 7,
+    "runId" : "a584cd61-4f87-4703-9110-39a0e1442255",
+    "status" : "SUCCEEDED",
+    "errorCode" : null,
+    "draftId" : 4005,
+    "repairCount" : 0,
+    "modelCalls" : 1,
+    "durationMs" : 555,
+    "promptTokens" : 6336,
+    "completionTokens" : 69,
+    "added" : [ ],
+    "updated" : [ "n_title" ],
+    "removed" : [ ],
+    "deletes" : [ ],
+    "appliedOps" : [ "props:n_title" ],
+    "nodeCountAfterPatch" : 4,
+    "revisionBefore" : 6,
+    "revisionAfter" : 7,
+    "sessionTurnCount" : 4,
+    "sessionHistorySize" : 4,
+    "sessionLastDraftId" : 4005,
+    "sessionBaseRevision" : 6,
+    "sessionLastErrorCode" : null,
+    "promptChecks" : {
+      "historyPresent" : true,
+      "patchSystemPrompt" : true,
+      "patchUserMode" : true,
+      "pageSummaryPresent" : true,
+      "sensitiveLeakFree" : true
+    },
+    "events" : [ "run_started", "plan", "delta", "section", "validation", "diff", "draft", "done" ],
+    "totalChecks" : 8,
+    "passedChecks" : 4,
+    "passed" : false,
+    "checks" : [ {
+      "name" : "runSucceeded",
+      "pass" : true,
+      "detail" : ""
+    }, {
+      "name" : "titleTextUpdated",
+      "pass" : true,
+      "detail" : "text=订单中心"
+    }, {
+      "name" : "updatedOnlyTitle",
+      "pass" : true,
+      "detail" : "updated=[n_title]"
+    }, {
+      "name" : "historyIncludesFourTurns",
+      "pass" : false,
+      "detail" : "historyTurns1to4Present"
+    }, {
+      "name" : "pageSummaryReflectsAppliedState",
+      "pass" : false,
+      "detail" : "nodeCount3/title=全部订单/btn=导出/no n_desc"
+    }, {
+      "name" : "promptNoSensitiveLeak",
+      "pass" : true,
+      "detail" : "no dataSource/events handler in prompt"
+    }, {
+      "name" : "sessionErrorCleared",
+      "pass" : false,
+      "detail" : "turnCount=4 lastErrorCode=null baseRevision=6"
+    }, {
+      "name" : "revisionAdvanced",
+      "pass" : false,
+      "detail" : "revisionAfter=7"
+    } ]
+  } ],
+  "aggregate" : {
+    "totalScenarios" : 6,
+    "passedScenarios" : 3,
+    "failedScenarios" : 3,
+    "totalChecks" : 55,
+    "passedChecks" : 45,
+    "allChecksPassed" : false,
+    "modelCalls" : 5,
+    "promptTokens" : 31427,
+    "completionTokens" : 645,
+    "totalRepairRounds" : 0,
+    "multiTurnContinuity" : true,
+    "elementIdPatchOnly" : true,
+    "conflictSafelyRejected" : false,
+    "sensitiveFieldLeakFree" : true,
+    "revisionProgressionMonotonic" : false,
+    "finalRevision" : 7,
+    "finalNodeCount" : 4
+  },
+  "limitations" : [ "草稿服务为本地替身（按真实 createPatchDraft 的 expectedBaseRevision 冲突语义校验，返回 DRAFT 草稿；未写 studio_ai_draft 表、未走 Action Gateway apply）", "多轮页面演化由 runner 在成功后把 upserts/deletes 应用到本地页面并 revision+1 模拟；未对运行中的 Spring 服务做真实 HTTP+PostgreSQL 端到端集成", "评测样本为 6 场景（含 1 个冲突场景，共 5 次成功编辑），非大规模统计样本；真实模型输出确定性受温度 0.2 与上游影响", "仓库测试集禁止真实 LLM 调用，本 runner 仅作为 evidence 目录下的离线评测入口，不进入 maven 测试" ],
+  "notCompleted" : [ "未执行真实 PostgreSQL 上的 studio_ai_session 读写端到端（表结构/约束/回滚已由 evidence/STUDIO-AI-10/ddl-verify.py 验证）", "未对浏览器前端多轮交互做 E2E（本任务为后端交付）" ]
+}

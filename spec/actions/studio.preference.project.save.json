@@ -1,7 +1,7 @@
 {
   "action": "studio.preference.project.save",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioProject",
   "display_name": "保存项目设计偏好",
   "business_definition": "增量保存项目级设计偏好，值为 null 表示删除（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -15,7 +15,8 @@
     "project member or admin"
   ],
   "effects": [
-    "studio workspace mutated by studio.preference.project.save"
+    "studio workspace mutated by studio.preference.project.save",
+    "emit StudioProjectPreferenceSaved"
   ],
   "dry_run": true,
   "audience": [
@@ -37,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioAiApplied"
+    "StudioProjectPreferenceSaved"
   ],
   "audit": {
     "required": true,

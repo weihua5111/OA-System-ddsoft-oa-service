@@ -1,0 +1,19 @@
+{
+  "term": "menu_type",
+  "version": "1.0.0",
+  "display_name": "菜单类型（菜单套）",
+  "definition": "sys_menu_type 中的一套菜单展示/导航配置（主键 type_id，含 name/status/isDefault/orderNum/displayType/effectPage/窗口尺寸等与 sys_menu_type_config 多端配置）；菜单节点通过 sys_menu.type 归属菜单类型，同一时刻最多一个 is_default='1' 的默认菜单类型；删除为 del_flag='1' 逻辑删除",
+  "synonyms": [
+    "菜单类型",
+    "菜单套",
+    "默认菜单类型"
+  ],
+  "metric_refs": [
+    "menu.type_count"
+  ],
+  "related_object_types": [
+    "MenuType",
+    "MenuNode"
+  ],
+  "owner": "system-platform-team"
+}

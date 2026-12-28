@@ -1,0 +1,15 @@
+{
+  "term": "menu_default_type",
+  "version": "1.0.0",
+  "display_name": "默认菜单类型",
+  "definition": "sys_menu_type 中 is_default='1' 且 status='1' 的菜单类型（按 order_num 升序取第一条），由 menu.type.set-default 全量刷新并产生 MenuTypeDefaultChanged 事件，供 /fe/sys/menu/type/default 与前端菜单渲染使用",
+  "synonyms": [
+    "默认菜单",
+    "默认菜单套"
+  ],
+  "metric_refs": [],
+  "related_object_types": [
+    "MenuType"
+  ],
+  "owner": "system-platform-team"
+}

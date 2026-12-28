@@ -1,0 +1,177 @@
+﻿{
+  "counts": {
+    "pre": {
+      "total": 0,
+      "visible": 0
+    },
+    "code": {
+      "total": 344,
+      "visible": 344
+    },
+    "table": {
+      "total": 2,
+      "visible": 2
+    },
+    "article": {
+      "total": 0,
+      "visible": 0
+    },
+    "main": {
+      "total": 1,
+      "visible": 0
+    }
+  },
+  "samples": {
+    "pre": [],
+    "code": [
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          329,
+          203,
+          141,
+          54
+        ],
+        "text": "<form>"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          362,
+          359,
+          63,
+          25
+        ],
+        "text": "<form>"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          508,
+          432,
+          63,
+          25
+        ],
+        "text": ":valid"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          607,
+          432,
+          81,
+          25
+        ],
+        "text": ":invalid"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          927,
+          432,
+          63,
+          25
+        ],
+        "text": "<form>"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          496,
+          461,
+          81,
+          25
+        ],
+        "text": "elements"
+      }
+    ],
+    "table": [
+      {
+        "tag": "TABLE",
+        "cls": "properties",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          329,
+          4854,
+          768,
+          320
+        ],
+        "text": "Content categories Flow content, palpable content Permitted content Flow content"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "",
+        "role": null,
+        "display": "table",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          329,
+          5230,
+          768,
+          119
+        ],
+        "text": "Specification HTML # the-form-element"
+      }
+    ],
+    "article": [],
+    "main": [
+      {
+        "tag": "MAIN",
+        "cls": "layout__content",
+        "role": null,
+        "display": "contents",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": "<form> HTML form element Baseline WIDELY AVAILABLE The <form> HTML element repre"
+      }
+    ]
+  },
+  "regexHits": [
+    "de the form are valid. In this article Try it Attributes Examples Technical summary Specifications Browser compatibilit",
+    "lid. In this article Try it Attributes Examples Technical summary Specifications Browser compatibility See also Try it ",
+    "amples Technical summary Specifications Browser compatibility See also Try it Attributes This element includes the glob",
+    "ications Browser compatibility See also Try it Attributes This element includes the global attributes. accept Comma-",
+    "it\">, or <input type=\"image\"> element. Examples Result Technical summary Content categories Flow content, palpable cont",
+    "s Specification HTML # the-form-element Browser compatibility See also HTML forms guide Other elements that are used whe"
+  ]
+}

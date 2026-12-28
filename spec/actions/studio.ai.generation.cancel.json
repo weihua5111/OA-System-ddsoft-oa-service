@@ -1,0 +1,49 @@
+{
+  "action": "studio.ai.generation.cancel",
+  "version": "1.0.0",
+  "object_type": "StudioAiGeneration",
+  "display_name": "取消 AI 生成运行",
+  "business_definition": "取消运行中的 AI 生成 run（幂等；已结束的 run 返回 cancelled=false），并发出取消事件",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "run owned by subject or admin"
+  ],
+  "effects": [
+    "running generation run cancelled (no draft created)",
+    "emit StudioAiGenerationCancelled"
+  ],
+  "dry_run": false,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.ai.generation.cancel.input.json",
+  "output_schema": "spec/schema/action/studio.ai.generation.cancel.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 2000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "StudioAiGenerationCancelled"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

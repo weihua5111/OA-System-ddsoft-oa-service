@@ -1,0 +1,63 @@
+{
+  "rule": "studio.release.rollback.guard",
+  "version": "1.0.0",
+  "display_name": "设计发布回退守卫",
+  "scope": { "domain": "D3", "org": "*", "effective_from": "2026-12-27" },
+  "kind": "VALIDATION",
+  "facts": ["subject.permissions", "releaseId", "release.kind", "release.snapshotJson"],
+  "condition": "studio.release.rollback invoked",
+  "consequences": [
+    { "require_permission": "studio:template:save" },
+    { "require_non_empty": "releaseId" },
+    { "require_value": ["release.kind", "PUBLISH"] },
+    { "require_non_empty": "release.snapshotJson" }
+  ],
+  "priority": 100,
+  "owner": "studio-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "releaseId": "9001",
+        "release": { "kind": "PUBLISH", "snapshotJson": "[{\"id\":1001,\"content\":\"{}\"}]" }
+      },
+      "expect": { "allowed": true }
+    },
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "releaseId": "9002",
+        "release": { "kind": "EXPORT", "snapshotJson": "[{\"id\":1001,\"content\":\"{}\"}]" }
+      },
+      "expect": { "allowed": false }
+    },
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "releaseId": "9003",
+        "release": { "kind": "PUBLISH", "snapshotJson": "" }
+      },
+      "expect": { "allowed": false }
+    },
+    {
+      "given": {
+        "subject.permissions": ["studio:template:save"],
+        "releaseId": "",
+        "release": { "kind": "PUBLISH", "snapshotJson": "[]" }
+      },
+      "expect": { "allowed": false }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "releaseId": "9001",
+        "release": { "kind": "PUBLISH", "snapshotJson": "[]" }
+      },
+      "expect": { "allowed": false }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

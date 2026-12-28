@@ -13,16 +13,21 @@ import java.time.LocalDateTime;
 @TableName("im_attention_user")
 public class ImAttentionUserPO {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    /**
+     * 20261227-chenweihua：im_attention_user.id 是 bigint，PO 必须与列同类型。
+     * 原 String 主键按字符串绑定导致 selectById 报 bigint = character varying；
+     * ASSIGN_ID 由 MP 生成雪花 Long，不再用毫秒时间戳冒充主键。
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
     private String fromId;
     private String toUserId;
     private String isAttention;
     private LocalDateTime createDate;
     private Integer isShow;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getFromId() { return fromId; }
     public void setFromId(String fromId) { this.fromId = fromId; }
     public String getToUserId() { return toUserId; }

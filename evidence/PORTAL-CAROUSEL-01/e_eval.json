@@ -1,0 +1,33 @@
+{
+  "task": "PORTAL-CAROUSEL-01",
+  "check": "E-EVAL",
+  "feature": "PORTAL-CAROUSEL",
+  "suite": "spec/evals/portal-carousel-ai-native/cases.json",
+  "cases": 242,
+  "metrics": {
+    "total": 242,
+    "categories": {
+      "intent": 90,
+      "fallback": 20,
+      "unauthorized": 20,
+      "cross_tenant": 12,
+      "invalid_params": 24,
+      "empty_data": 10,
+      "duplicate_submit": 15,
+      "l4_approval": 15,
+      "injection": 12,
+      "confirmation_gate": 12,
+      "boundary": 12
+    }
+  },
+  "cover_actions": 9,
+  "status": "passed",
+  "timestamp": "2026-12-28T00:40:37+08:00",
+  "measurement": "Golden Set 用例集结构校验：242 条用例覆盖正例/回退/越权/跨租户/空数据/非法参数/重复提交/L4 人工审批/提示注入/L2 确认门禁/边界；全部 9 个 carousel.* 动作均被覆盖；用例 schema 已通过 py scripts/ai-native/spec_lint.py（EXIT=0）。8083 未监听且未配置在线模型，未执行在线模型评测（SKIPPED），不声称在线 pass_rate",
+  "skipped": [
+    {
+      "check": "live_model_eval",
+      "reason": "backend 8083 not listening / no live model eval run in this session"
+    }
+  ]
+}

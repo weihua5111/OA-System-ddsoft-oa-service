@@ -3,7 +3,7 @@
   "task": "D3-07-06",
   "module": "dataquery",
   "feature": "DATAQUERY",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "action": "dataquery.config.status",
   "classic": "POST /data-query/manage/status",
   "fieldsCompared": [

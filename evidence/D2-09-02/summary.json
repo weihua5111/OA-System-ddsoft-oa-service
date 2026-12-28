@@ -1,21 +1,23 @@
 {
   "task": "D2-09-02",
   "status": "passed",
-  "commit": "4b4ed0a14e2978a2847346ce3f73eae39a91a4f7",
-  "verifiedAt": "2026-12-26T16:43:37+08:00",
+  "commit": "eb930bda3793d4a2d384f6582dd48f3a4c5ac577",
+  "verifiedAt": "2026-12-26T22:40:41+08:00",
   "checks": [
     {
       "name": "semantic-base",
       "ok": true,
-      "output": "D2-09-02 static semantic base verified: spec-lint PASS; registry INFO-PORTAL route/ui aligned; objects=1 metrics=3 terms=5 rules=4 actions=3 events=1 evalCases=50 parity=present; backendSources=3; frontend-module-registered; rule tests declared-not-executed; runtime gates pending: N-04,N-05,N-07,N-10,N-11,N-12,N-13,N-14"
+      "output": "D2-09-02 semantic base verified: spec-lint PASS; registry INFO-PORTAL route/ui aligned; objects=1 metrics=3 terms=5 rules=4 actions=3 events=1 evalCases=50 parity=present; backendSources=3; frontend-module-registered; ruleTests=passed (8/8); contextTrim=passed (6/6); runtime gates pending: N-10"
     }
   ],
   "evidenceSummary": {
+    "e_context_trim": "passed",
+    "e_rule_tests": "passed",
     "e_verify": "passed"
   },
-  "evidenceGrade": "E-B",
-  "evidenceConfidence": "medium",
-  "method": "静态语义底座核对：真实执行 spec-lint 并逐项核对 registry/UI Schema/ObjectType 真实表/指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例文件/UI Parity/前后端源文件；另记录既有后端编译与前端单测实跑结果；未启动服务，未做运行时 HTTP/DB/浏览器验证，规则 tests 仅校验声明结构未由规则引擎执行",
+  "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "method": "静态语义底座核对（spec-lint PASS；registry 路由/UI 对齐；ObjectType 表/主键与真实库对齐；指标/术语/规则声明/Action Manifest+Schema+Policy/事件/评测样例/UI Parity/前后端源文件逐项核对）+ 真实运行层取证（临时实例）：verify_semantic_runtime.py 真实执行规则 tests 样例 8/8 全通过；真实 HTTP 调用 Context Envelope（POST /context/envelope、GET /context/snapshot/{id}），校验未登录/伪造令牌 401 不泄漏、不存在对象不泄漏、只返回 Manifest 已声明属性（0 未声明字段泄漏）、tokenBudget=128 预算处理与快照回放 checksum 一致，6/6 用例通过（InfoPortalArticle=6/6）；verify.py --task D2-09-02 复核 PASSED",
   "executedChecks": [
     {
       "check": "spec-lint",
@@ -35,22 +37,31 @@
     {
       "check": "semantic-verifier",
       "command": "py scripts/ai-native/verify.py --task D2-09-02",
-      "result": "static semantic-base PASSED"
+      "result": "semantic-base PASSED（ruleTests=8/8；contextTrim=6/6）"
+    },
+    {
+      "check": "runtime-rule-tests",
+      "command": "py scripts/ai-native/verify_semantic_runtime.py --base <OA_AI_BASE> --write",
+      "result": "8/8 规则样例通过（4 条规则）"
+    },
+    {
+      "check": "context-envelope-runtime",
+      "command": "py scripts/ai-native/verify_semantic_runtime.py --base <OA_AI_BASE> --write",
+      "result": "6/6 用例通过（InfoPortalArticle=6/6）"
     }
   ],
   "notExecuted": [
-    "运行时 HTTP / 数据库接口冒烟（未启动 8083 服务）",
     "浏览器页面主链路与截图",
-    "越权/安全用例实测",
     "Outbox 事件落库与 Trace 实测",
     "样例外测评测未执行（6 套各 50 条仅存在）",
-    "性能压测未执行",
-    "规则 tests 样例未由规则引擎执行（仓库无规则评测引擎）"
+    "性能压测未执行"
   ],
   "runtimeFollowups": [
     "D2-09-03",
     "D2-09-04",
     "D2-09-05",
     "D2-09-06"
-  ]
+  ],
+  "gradedAt": "2026-12-26",
+  "gradedBy": "MiniMax Code 基于真实运行证据与 verify.py 复核登记"
 }

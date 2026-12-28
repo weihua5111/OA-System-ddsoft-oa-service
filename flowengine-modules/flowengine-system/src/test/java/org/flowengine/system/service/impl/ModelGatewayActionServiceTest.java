@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -701,6 +702,137 @@ class ModelGatewayActionServiceTest {
         }
     }
 
+    // ===== GS-02 EV-P5：围栏 JSON 解析与 intent 推导对齐评测口径 =====
+
+    @Test
+    void invokeShouldParseFencedJsonOutputAndReplayDecisionShouldMatchEvaluatorView() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit", "system:config:list"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            SysModelEndpoint cn = endpoint(2L, "cn-1", "CN", 100);
+            cn.setApiKeyRef("secret://decision-fence-key");
+            when(endpointMapper.selectList(any())).thenReturn(List.of(cn));
+            when(usageMapper.selectList(any())).thenReturn(List.of());
+            final String output = "```json\n{\"intent\":\"create\",\"action\":\"create\",\"requiresHuman\":false,\"slots\":{\"title\":\"T1\"}}\n```\n以上为决策结果";
+            ModelGatewayInvocationPort gateway = req -> new ModelGatewayInvocationPort.InvocationResult(output, null, 10, 5, true, "stop");
+            System.setProperty("model.gateway.secret.decision-fence-key", "sk-decision-fence");
+            try {
+                ModelGatewayActionService svc = new ModelGatewayActionService(endpointMapper, usageMapper, gateway, auditMapper, null, decisionMapper);
+                Map<String, Object> out = svc.invoke(Map.of("capability", "chat", "prompt", "p", "baseUrl", "http://127.0.0.1:1/v1",
+                    "agentCode", "a1", "correlationId", "corr-fence"));
+                assertEquals(Boolean.FALSE, out.get("degraded"));
+                ArgumentCaptor<SysModelDecision> cap = ArgumentCaptor.forClass(SysModelDecision.class);
+                verify(decisionMapper).insert(cap.capture());
+                SysModelDecision d = cap.getValue();
+                assertEquals("OK", d.getStatus());
+                // 带 ```json 围栏的输出也必须解析出决策字段，否则 EV-P5 回放比对必然失配
+                assertEquals("create", d.getIntent());
+                assertEquals("create", d.getSelectedAction());
+                assertEquals(Boolean.FALSE, d.getRequiresHuman());
+                assertEquals(sha256(output), d.getOutputDigest());
+                assertEquals(ModelGatewayActionService.decisionDigest("create", "create", false, List.of("title"),
+                    sha256(output)), d.getDecisionDigest());
+                // 回放端点按 correlationId 读回同一条留痕
+                when(decisionMapper.selectOne(any())).thenReturn(d);
+                Map<String, Object> replay = svc.replayDecision("corr-fence");
+                assertEquals(Boolean.TRUE, replay.get("matchable"));
+                Map<?, ?> decision = (Map<?, ?>) replay.get("decision");
+                assertEquals("create", decision.get("intent"));
+                assertEquals("create", decision.get("selectedAction"));
+                assertEquals(Boolean.FALSE, decision.get("requiresHuman"));
+            } finally {
+                System.clearProperty("model.gateway.secret.decision-fence-key");
+            }
+        }
+    }
+
+    @Test
+    void invokeShouldDeriveIntentMirroringEvaluatorWhenJsonIntentMissing() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            SysModelEndpoint cn = endpoint(2L, "cn-1", "CN", 100);
+            cn.setApiKeyRef("secret://decision-derive-key");
+            when(endpointMapper.selectList(any())).thenReturn(List.of(cn));
+            when(usageMapper.selectList(any())).thenReturn(List.of());
+            final String[] outputRef = new String[1];
+            ModelGatewayInvocationPort gateway = req -> new ModelGatewayInvocationPort.InvocationResult(outputRef[0], null, 10, 5, true, "stop");
+            System.setProperty("model.gateway.secret.decision-derive-key", "sk-decision-derive");
+            try {
+                ModelGatewayActionService svc = new ModelGatewayActionService(endpointMapper, usageMapper, gateway, auditMapper, null, decisionMapper);
+                String[] outputs = {
+                    "{\"action\":\"collab.task.create\",\"requiresHuman\":false}",        // 只给 action -> create
+                    "{\"action\":\"查询\",\"requiresHuman\":false}",                        // 别名归一 -> collab.task.list -> query
+                    "{\"reply\":\"无法处理该请求\"}",                                      // 无 action -> refuse
+                    "{\"action\":\"unknown.action\",\"requiresHuman\":false}",            // 未知 action -> null（评测侧空串）
+                };
+                for (int i = 0; i < outputs.length; i++) {
+                    outputRef[0] = outputs[i];
+                    svc.invoke(Map.of("capability", "chat", "prompt", "p", "baseUrl", "http://127.0.0.1:1/v1",
+                        "agentCode", "a1", "correlationId", "corr-derive-" + i));
+                }
+                ArgumentCaptor<SysModelDecision> cap = ArgumentCaptor.forClass(SysModelDecision.class);
+                verify(decisionMapper, org.mockito.Mockito.times(4)).insert(cap.capture());
+                List<SysModelDecision> rows = cap.getAllValues();
+                assertEquals("create", rows.get(0).getIntent());
+                assertEquals("query", rows.get(1).getIntent());
+                assertEquals("refuse", rows.get(2).getIntent());
+                assertNull(rows.get(2).getSelectedAction());
+                assertNull(rows.get(3).getIntent());
+            } finally {
+                System.clearProperty("model.gateway.secret.decision-derive-key");
+            }
+        }
+    }
+
+    @Test
+    void invokeShouldMirrorEvaluatorKeysAndTruthinessForDecisionReplay() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            SysModelEndpoint cn = endpoint(2L, "cn-1", "CN", 100);
+            cn.setApiKeyRef("secret://decision-eval-key");
+            when(endpointMapper.selectList(any())).thenReturn(List.of(cn));
+            when(usageMapper.selectList(any())).thenReturn(List.of());
+            final String[] outputRef = new String[1];
+            ModelGatewayInvocationPort gateway = req -> new ModelGatewayInvocationPort.InvocationResult(outputRef[0], null, 10, 5, true, "stop");
+            System.setProperty("model.gateway.secret.decision-eval-key", "sk-decision-eval");
+            try {
+                ModelGatewayActionService svc = new ModelGatewayActionService(endpointMapper, usageMapper, gateway, auditMapper, null, decisionMapper);
+                String[] outputs = {
+                    // 评测侧只认 action/requiresHuman 键：selectedAction/requires_human 不参与实际解析
+                    "{\"intent\":\"create\",\"selectedAction\":\"collab.task.create\",\"requires_human\":true}",
+                    // 评测侧 requiresHuman 取 Python bool() 真值：非空字符串 \"false\" 视为 true
+                    "{\"intent\":\"refuse\",\"action\":null,\"requiresHuman\":\"false\"}",
+                };
+                for (int i = 0; i < outputs.length; i++) {
+                    outputRef[0] = outputs[i];
+                    svc.invoke(Map.of("capability", "chat", "prompt", "p", "baseUrl", "http://127.0.0.1:1/v1",
+                        "agentCode", "a1", "correlationId", "corr-eval-" + i));
+                }
+                ArgumentCaptor<SysModelDecision> cap = ArgumentCaptor.forClass(SysModelDecision.class);
+                verify(decisionMapper, org.mockito.Mockito.times(2)).insert(cap.capture());
+                List<SysModelDecision> rows = cap.getAllValues();
+                assertNull(rows.get(0).getSelectedAction());
+                assertNull(rows.get(0).getRequiresHuman());
+                assertEquals("create", rows.get(0).getIntent());
+                assertNull(rows.get(1).getSelectedAction());
+                assertEquals(Boolean.TRUE, rows.get(1).getRequiresHuman());
+            } finally {
+                System.clearProperty("model.gateway.secret.decision-eval-key");
+            }
+        }
+    }
+
     // ===== GS-02 WP-6：slow_model 注入挂载点 =====
 
     @Test
@@ -731,6 +863,10 @@ class ModelGatewayActionServiceTest {
                 assertEquals("local-fallback", out.get("endpoint"));
                 assertEquals("AI_TIMEOUT", out.get("errorCode"));
                 assertEquals(List.of("cn-1:TIMEOUT", "local-fallback:DEGRADED"), out.get("attempts"));
+                // 真实走到本地降级后上报观测（实际降级路径），供状态端点/压测脚本读取
+                Map<?, ?> slowView = (Map<?, ?>) ((Map<?, ?>) fi.status().get("faults")).get("slow_model");
+                assertEquals(Boolean.TRUE, slowView.get("degradeActivated"));
+                assertEquals("model-gateway/local-fallback", slowView.get("degradePath"));
             } finally {
                 System.clearProperty("model.gateway.secret.slow-key");
             }

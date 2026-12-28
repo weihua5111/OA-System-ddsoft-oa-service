@@ -1,0 +1,14 @@
+{
+  "event": "ImMonitoringAdded",
+  "version": "1.0.0",
+  "producer": "flowengine-im",
+  "aggregate": "ImUser",
+  "aggregate_id_field": "targetUserId",
+  "tenant_field": "tenantId",
+  "partition_key": "aggregate_id",
+  "schema": "spec/schema/event/immonitoringadded.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": ["audit"],
+  "retention_days": 180
+}

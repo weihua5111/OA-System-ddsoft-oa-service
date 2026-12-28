@@ -1,0 +1,10 @@
+{
+  "term": "im_ai_todo",
+  "version": "1.0.0",
+  "display_name": "IM AI 待办",
+  "definition": "从 IM 会话识别并经用户确认后落库到 im_ai_todo 的待办事项，可完成、删除或转个人日程；落库/完成/删除/转日程均需确认单",
+  "synonyms": ["AI待办", "待办落库", "IM AI 待办"],
+  "metric_refs": ["im.ai.todo.count"],
+  "related_object_types": ["ImAiTodo"],
+  "owner": "d2-workbench-team"
+}

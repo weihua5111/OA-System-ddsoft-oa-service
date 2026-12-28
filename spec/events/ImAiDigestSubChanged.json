@@ -1,0 +1,14 @@
+{
+  "event": "ImAiDigestSubChanged",
+  "version": "1.0.0",
+  "producer": "im.digest.sub.save",
+  "aggregate": "ImAiDigestSub",
+  "aggregate_id_field": "userId",
+  "tenant_field": "tenantId",
+  "partition_key": "tenantId",
+  "schema": "spec/schema/event/imiaidigestsubchanged.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": ["audit"],
+  "retention_days": 30
+}

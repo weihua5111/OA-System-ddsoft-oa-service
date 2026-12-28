@@ -1,0 +1,91 @@
+{
+  "rule": "studio.project.create.guard",
+  "version": "1.0.0",
+  "display_name": "创建设计项目守卫",
+  "scope": {
+    "domain": "D3",
+    "org": "*",
+    "effective_from": "2026-12-27"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "projectName"
+  ],
+  "condition": "studio.project.create invoked",
+  "consequences": [
+    {
+      "require_permission": "studio:template:save"
+    },
+    {
+      "require_non_empty": "projectName"
+    },
+    {
+      "max_length": [
+        "projectName",
+        200
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "studio-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "projectName": "客户管理后台"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [],
+        "projectName": "客户管理后台"
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "projectName": "   "
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "projectName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": [
+          "studio:template:save"
+        ],
+        "projectName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

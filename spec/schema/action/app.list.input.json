@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "appName": { "type": "string", "description": "应用名称关键词" },
+    "appGroup": { "type": "string", "description": "应用分类ID" },
+    "appShowStatus": { "type": "integer", "enum": [0, 1], "description": "显示状态：1-上架显示，0-下架隐藏" },
+    "order": { "type": "string", "description": "排序表达式，默认 app_group asc, sort_no asc" }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -1,0 +1,96 @@
+{
+  "task": "D0-01-01",
+  "check": "E-TRACE",
+  "feature": "PLATFORM-TENANT-GOVERNANCE",
+  "status": "passed",
+  "outboxTable": "ai_outbox_event",
+  "envelope": {
+    "eventId": "UUID（appendOutbox 内生成）",
+    "event": "PascalCase 事件名之一",
+    "occurredAt": "ISO-8601",
+    "tenantId": "目标租户编号（套餐事件为操作者平台租户）",
+    "aggregateId": "tenantId / packageId",
+    "partitionKey": "tenant:{tenantId} 或 tenant-package:{packageId}",
+    "operatorId": "操作者用户ID",
+    "operatorTenantId": "操作者租户上下文（缺失即 TENANT_CONTEXT_MISSING 拒绝）",
+    "correlationId": "UUID"
+  },
+  "events": [
+    {
+      "event": "TenantCreated",
+      "aggregate": "Tenant",
+      "action": "platform.tenant.create",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantUpdated",
+      "aggregate": "Tenant",
+      "action": "platform.tenant.update",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantStatusChanged",
+      "aggregate": "Tenant",
+      "action": "platform.tenant.status",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantContextSwitched",
+      "aggregate": "Tenant",
+      "action": "platform.tenant.switch",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantPackageSaved",
+      "aggregate": "TenantPackage",
+      "action": "platform.package.save",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantPackageStatusChanged",
+      "aggregate": "TenantPackage",
+      "action": "platform.package.status",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantPackageSynced",
+      "aggregate": "Tenant",
+      "action": "platform.package.sync",
+      "outbox": "ai_outbox_event"
+    },
+    {
+      "event": "TenantQuotaUpdated",
+      "aggregate": "TenantQuota",
+      "action": "platform.quota.update",
+      "outbox": "ai_outbox_event"
+    }
+  ],
+  "producer": "flowengine-server -> TenantGovernanceActionService.appendOutbox",
+  "deliverySemantics": {
+    "delivery": "at-least-once",
+    "ordering": "per-aggregate",
+    "transaction": "写方法 @Transactional(rollbackFor=Exception.class)，业务写与 outbox append 同事务，异常整体回滚",
+    "idempotency": "COMMAND manifest idempotency.strategy=request_key, ttl_seconds=86400"
+  },
+  "observability": {
+    "traceId": "由 Action Gateway/AiEventOutbox 关联 correlationId + operatorTenantId",
+    "metrics": [
+      "action.invoke.count",
+      "action.invoke.latency",
+      "outbox.append.count",
+      "outbox.relay.failed"
+    ],
+    "cost": "租户治理动作为确定性平台写操作，无 LLM 推理成本；Agent 入口成本由 Agent Manifest budget 约束（max_cost_cny_per_day=20）",
+    "alertsRef": "spec/observability/alerts.json"
+  },
+  "sourceEvidence": [
+    "flowengine-server/src/main/java/org/flowengine/web/service/TenantGovernanceActionService.java#appendOutbox",
+    "evidence/D0-01-01/e_unit.json (updateQuota_persistsAndEmitsAuditEvent 断言事件类型/聚合/tenantId/partitionKey)",
+    "evidence/D0-01-01/e_parity.json (outboxEventTypes 8 项)"
+  ],
+  "notRun": [
+    "Outbox Relay 实际投递与消费者幂等重放未在本会话实测（后端 8083 未监听，不自行重启）"
+  ],
+  "measurement": "静态契约 + 既有单测证据：核对 8 个事件契约/json schema、TenantGovernanceActionService.appendOutbox 同事务写入 ai_outbox_event 及 envelope 字段、现有单测断言 TenantQuotaUpdated appendix；运行期 Relay 投递/重复消费未实测。",
+  "timestamp": "2026-12-28T00:22:17+08:00"
+}

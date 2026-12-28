@@ -1,0 +1,328 @@
+{
+  "status": "passed",
+  "check": "E-PERF",
+  "task": "IM-AI-NATIVE-4.0",
+  "budget_p95_ms": 500,
+  "budget_p99_ms": 1500,
+  "actions": 21,
+  "measurement": "真实 8083 在线时延测量（每项 n=20 顺序请求；测量环境为多会话共享本机，含噪声）：21 条 IM Action 全部经 /action/invoke 逐一压测（QUERY/DRAFT 真实调用；COMMAND 动作 dryRun=true 无副作用返回 DRY_RUN；预算取各自 manifest slo p95/p99）：{\"im.unread.aggregate\": {\"n\": 20, \"p50\": 34.6, \"p95\": 44.8, \"p99\": 53.2, \"max\": 53.2, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.todo.list\": {\"n\": 20, \"p50\": 26.1, \"p95\": 38.1, \"p99\": 85.3, \"max\": 85.3, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.digest.generate\": {\"n\": 20, \"p50\": 50.2, \"p95\": 105.8, \"p99\": 107.7, \"max\": 107.7, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.digest.sub.get\": {\"n\": 20, \"p50\": 34.1, \"p95\": 122.4, \"p99\": 134.4, \"max\": 134.4, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.digest.history\": {\"n\": 20, \"p50\": 23.9, \"p95\": 107.4, \"p99\": 141.3, \"max\": 141.3, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.takeover.rule.list\": {\"n\": 20, \"p50\": 27.4, \"p95\": 73.3, \"p99\": 88.4, \"max\": 88.4, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.ai.audit.list\": {\"n\": 20, \"p50\": 23.7, \"p95\": 48.9, \"p99\": 49.6, \"max\": 49.6, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.faq.list\": {\"n\": 20, \"p50\": 24.4, \"p95\": 46.4, \"p99\": 48.5, \"max\": 48.5, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.reply.recommend\": {\"n\": 20, \"p50\": 27.4, \"p95\": 47.7, \"p99\": 50.7, \"max\": 50.7, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.faq.draft\": {\"n\": 20, \"p50\": 29.2, \"p95\": 294.2, \"p99\": 297.6, \"max\": 297.6, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": false, \"quotaRetries\": 0}, \"im.faq.hit\": {\"n\": 20, \"p50\": 21.3, \"p95\": 37.1, \"p99\": 59.1, \"max\": 59.1, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.digest.check\": {\"n\": 20, \"p50\": 29.2, \"p95\": 51.3, \"p99\": 66.1, \"max\": 66.1, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.todo.persist\": {\"n\": 20, \"p50\": 16.8, \"p95\": 33.0, \"p99\": 41.3, \"max\": 41.3, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.todo.complete\": {\"n\": 20, \"p50\": 16.0, \"p95\": 36.1, \"p99\": 40.2, \"max\": 40.2, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.todo.remove\": {\"n\": 20, \"p50\": 18.5, \"p95\": 34.5, \"p99\": 44.1, \"max\": 44.1, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.todo.schedule\": {\"n\": 20, \"p50\": 20.6, \"p95\": 29.6, \"p99\": 30.9, \"max\": 30.9, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.digest.sub.save\": {\"n\": 20, \"p50\": 17.9, \"p95\": 24.5, \"p99\": 42.2, \"max\": 42.2, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.takeover.rule.save\": {\"n\": 20, \"p50\": 16.3, \"p95\": 35.7, \"p99\": 49.6, \"max\": 49.6, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.takeover.rule.delete\": {\"n\": 20, \"p50\": 15.1, \"p95\": 39.1, \"p99\": 40.1, \"max\": 40.1, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.faq.save\": {\"n\": 20, \"p50\": 16.1, \"p95\": 22.9, \"p99\": 59.4, \"max\": 59.4, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}, \"im.faq.delete\": {\"n\": 20, \"p50\": 18.5, \"p95\": 35.9, \"p99\": 46.9, \"max\": 46.9, \"p95Budget\": 500, \"p99Budget\": 1500, \"dryRun\": true, \"quotaRetries\": 0}}；经典 REST 4 读端点：{\"GET /im/ai-native/faq/list\": {\"n\": 20, \"p50\": 23.6, \"p95\": 36.7, \"max\": 37.4, \"quotaRetries\": 0}, \"GET /im/ai-native/todos/persisted\": {\"n\": 20, \"p50\": 25.2, \"p95\": 43.7, \"max\": 50.6, \"quotaRetries\": 1}, \"GET /im/ai-native/unread/aggregate\": {\"n\": 20, \"p50\": 33.2, \"p95\": 56.4, \"max\": 57.1, \"quotaRetries\": 0}, \"GET /im/ai-native/digest/sub\": {\"n\": 20, \"p50\": 22.2, \"p95\": 40.2, \"max\": 41.8, \"quotaRetries\": 0}}；基线 GET /fe/im/session/list n=10 p50=32.2ms p95=86.4ms；im.faq.draft 性能治理：结果缓存（24h）+ 同问题在途合并 + 请求线程有界等待 250ms 超时返回 pending（客户端按 retryAfterMs 重试），后台有界线程池（core=2/max=4/queue=64）执行模型生成，在线观测 {\"pendingSeen\": false, \"polls\": 0, \"latenciesMs\": [26.5], \"maxMs\": 26.5, \"finalPending\": null, \"modelLive\": true, \"degraded\": false}；全部 21 动作 p95<=p95_ms 且 p99<=p99_ms：True，经典 4 读端点 p95<=500ms：True；平台 L2 单用户配额（UserQuotaInterceptor，Tier0 20 req/s 突发 20）在不间隔连发下返回的 HTTP 429 不计入时延样本，按 Retry-After 等待后重试并如实记录次数：{\"classic\": {\"GET /im/ai-native/faq/list\": 0, \"GET /im/ai-native/todos/persisted\": 1, \"GET /im/ai-native/unread/aggregate\": 0, \"GET /im/ai-native/digest/sub\": 0}, \"actions\": {\"im.unread.aggregate\": 0, \"im.todo.list\": 0, \"im.digest.generate\": 0, \"im.digest.sub.get\": 0, \"im.digest.history\": 0, \"im.takeover.rule.list\": 0, \"im.ai.audit.list\": 0, \"im.faq.list\": 0, \"im.reply.recommend\": 0, \"im.faq.draft\": 0, \"im.faq.hit\": 0, \"im.digest.check\": 0, \"im.todo.persist\": 0, \"im.todo.complete\": 0, \"im.todo.remove\": 0, \"im.todo.schedule\": 0, \"im.digest.sub.save\": 0, \"im.takeover.rule.save\": 0, \"im.takeover.rule.delete\": 0, \"im.faq.save\": 0, \"im.faq.delete\": 0}}。",
+  "recheckedAt": "2026-12-28T14:26:10+08:00",
+  "measured": {
+    "classic": {
+      "GET /im/ai-native/faq/list": {
+        "n": 20,
+        "p50": 23.6,
+        "p95": 36.7,
+        "max": 37.4,
+        "quotaRetries": 0
+      },
+      "GET /im/ai-native/todos/persisted": {
+        "n": 20,
+        "p50": 25.2,
+        "p95": 43.7,
+        "max": 50.6,
+        "quotaRetries": 1
+      },
+      "GET /im/ai-native/unread/aggregate": {
+        "n": 20,
+        "p50": 33.2,
+        "p95": 56.4,
+        "max": 57.1,
+        "quotaRetries": 0
+      },
+      "GET /im/ai-native/digest/sub": {
+        "n": 20,
+        "p50": 22.2,
+        "p95": 40.2,
+        "max": 41.8,
+        "quotaRetries": 0
+      }
+    },
+    "actions": {
+      "im.unread.aggregate": {
+        "n": 20,
+        "p50": 34.6,
+        "p95": 44.8,
+        "p99": 53.2,
+        "max": 53.2,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.todo.list": {
+        "n": 20,
+        "p50": 26.1,
+        "p95": 38.1,
+        "p99": 85.3,
+        "max": 85.3,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.digest.generate": {
+        "n": 20,
+        "p50": 50.2,
+        "p95": 105.8,
+        "p99": 107.7,
+        "max": 107.7,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.digest.sub.get": {
+        "n": 20,
+        "p50": 34.1,
+        "p95": 122.4,
+        "p99": 134.4,
+        "max": 134.4,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.digest.history": {
+        "n": 20,
+        "p50": 23.9,
+        "p95": 107.4,
+        "p99": 141.3,
+        "max": 141.3,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.takeover.rule.list": {
+        "n": 20,
+        "p50": 27.4,
+        "p95": 73.3,
+        "p99": 88.4,
+        "max": 88.4,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.ai.audit.list": {
+        "n": 20,
+        "p50": 23.7,
+        "p95": 48.9,
+        "p99": 49.6,
+        "max": 49.6,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.faq.list": {
+        "n": 20,
+        "p50": 24.4,
+        "p95": 46.4,
+        "p99": 48.5,
+        "max": 48.5,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.reply.recommend": {
+        "n": 20,
+        "p50": 27.4,
+        "p95": 47.7,
+        "p99": 50.7,
+        "max": 50.7,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.faq.draft": {
+        "n": 20,
+        "p50": 29.2,
+        "p95": 294.2,
+        "p99": 297.6,
+        "max": 297.6,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": false,
+        "quotaRetries": 0
+      },
+      "im.faq.hit": {
+        "n": 20,
+        "p50": 21.3,
+        "p95": 37.1,
+        "p99": 59.1,
+        "max": 59.1,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.digest.check": {
+        "n": 20,
+        "p50": 29.2,
+        "p95": 51.3,
+        "p99": 66.1,
+        "max": 66.1,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.todo.persist": {
+        "n": 20,
+        "p50": 16.8,
+        "p95": 33.0,
+        "p99": 41.3,
+        "max": 41.3,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.todo.complete": {
+        "n": 20,
+        "p50": 16.0,
+        "p95": 36.1,
+        "p99": 40.2,
+        "max": 40.2,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.todo.remove": {
+        "n": 20,
+        "p50": 18.5,
+        "p95": 34.5,
+        "p99": 44.1,
+        "max": 44.1,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.todo.schedule": {
+        "n": 20,
+        "p50": 20.6,
+        "p95": 29.6,
+        "p99": 30.9,
+        "max": 30.9,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.digest.sub.save": {
+        "n": 20,
+        "p50": 17.9,
+        "p95": 24.5,
+        "p99": 42.2,
+        "max": 42.2,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.takeover.rule.save": {
+        "n": 20,
+        "p50": 16.3,
+        "p95": 35.7,
+        "p99": 49.6,
+        "max": 49.6,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.takeover.rule.delete": {
+        "n": 20,
+        "p50": 15.1,
+        "p95": 39.1,
+        "p99": 40.1,
+        "max": 40.1,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.faq.save": {
+        "n": 20,
+        "p50": 16.1,
+        "p95": 22.9,
+        "p99": 59.4,
+        "max": 59.4,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      },
+      "im.faq.delete": {
+        "n": 20,
+        "p50": 18.5,
+        "p95": 35.9,
+        "p99": 46.9,
+        "max": 46.9,
+        "p95Budget": 500,
+        "p99Budget": 1500,
+        "dryRun": true,
+        "quotaRetries": 0
+      }
+    }
+  },
+  "baseline": {
+    "endpoint": "GET /fe/im/session/list",
+    "n": 10,
+    "p50": 32.2,
+    "p95": 86.4,
+    "max": 86.4
+  },
+  "perf_ok": true,
+  "scope": "21 IM actions via /action/invoke (n=20 each; COMMAND actions measured with dryRun=true) + 4 classic GET read endpoints (n=20 each)",
+  "quotaRetries": {
+    "classic": {
+      "GET /im/ai-native/faq/list": 0,
+      "GET /im/ai-native/todos/persisted": 1,
+      "GET /im/ai-native/unread/aggregate": 0,
+      "GET /im/ai-native/digest/sub": 0
+    },
+    "actions": {
+      "im.unread.aggregate": 0,
+      "im.todo.list": 0,
+      "im.digest.generate": 0,
+      "im.digest.sub.get": 0,
+      "im.digest.history": 0,
+      "im.takeover.rule.list": 0,
+      "im.ai.audit.list": 0,
+      "im.faq.list": 0,
+      "im.reply.recommend": 0,
+      "im.faq.draft": 0,
+      "im.faq.hit": 0,
+      "im.digest.check": 0,
+      "im.todo.persist": 0,
+      "im.todo.complete": 0,
+      "im.todo.remove": 0,
+      "im.todo.schedule": 0,
+      "im.digest.sub.save": 0,
+      "im.takeover.rule.save": 0,
+      "im.takeover.rule.delete": 0,
+      "im.faq.save": 0,
+      "im.faq.delete": 0
+    }
+  },
+  "draftAsync": {
+    "pendingSeen": false,
+    "polls": 0,
+    "latenciesMs": [
+      26.5
+    ],
+    "maxMs": 26.5,
+    "finalPending": null,
+    "modelLive": true,
+    "degraded": false
+  },
+  "classic_ok": true,
+  "actions_ok": true
+}

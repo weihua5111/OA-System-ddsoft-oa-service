@@ -1,0 +1,40 @@
+{
+  "object_type": "ImAiFaq",
+  "version": "1.0.0",
+  "display_name": "IM AI 推荐回复 FAQ 知识条目",
+  "module": "flowengine-system",
+  "table": "im_ai_faq",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "question", "type": "string", "required": true, "pii": false, "sensitive": true},
+    {"name": "answer", "type": "string", "required": true, "pii": false, "sensitive": true},
+    {"name": "keywords", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "category", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "enabled", "type": "integer", "required": true, "pii": false, "sensitive": false, "values": ["0", "1"]},
+    {"name": "hitCount", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "createdBy", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "createdAt", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "updatedAt", "type": "string", "required": true, "pii": false, "sensitive": false}
+  ],
+  "states": ["ENABLED", "DISABLED"],
+  "transitions": [
+    {"from": "ENABLED", "to": "DISABLED", "action": "im.faq.save"},
+    {"from": "DISABLED", "to": "ENABLED", "action": "im.faq.save"}
+  ],
+  "actions": [
+    "im.faq.list",
+    "im.faq.save",
+    "im.faq.delete",
+    "im.faq.hit",
+    "im.faq.draft",
+    "im.reply.recommend"
+  ],
+  "events": ["ImAiFaqChanged"],
+  "context_providers": ["im.faq.list"],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

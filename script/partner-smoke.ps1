@@ -1,13 +1,17 @@
 ﻿# 20261117-mavis 伙伴/供应商后端运行时冒烟（P0–06 卷，契约 v1.1）
-# 用法：powershell -File script\partner-smoke.ps1 [-Base http://localhost:8084]
+# 用法：先设置环境变量 OA_AI_BASE，再运行 powershell -File script\partner-smoke.ps1 [-Base <后端地址>]
 # 取证：56 通用资源 list 顶层 rows + info CRUD 全生命周期（version 递增/陈旧冲突固定文案/逻辑删）
 #       + 金额万元/比率 0–1 字段类型审计。逐资源原始 JSON 落盘 smoke-out\partner。
 param(
-  [string]$Base = 'http://localhost:8084',
+  [string]$Base = $env:OA_AI_BASE,
   # 默认落在本脚本同级的 script/smoke-out/partner，按脚本位置推导，跨平台通用
   [string]$OutDir = (Join-Path $PSScriptRoot 'smoke-out/partner')
 )
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($Base)) {
+  throw '未指定后端地址：请通过 -Base 或环境变量 OA_AI_BASE 传入（脚本内不写死 IP 与端口）'
+}
+$Base = $Base.TrimEnd('/')
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
 

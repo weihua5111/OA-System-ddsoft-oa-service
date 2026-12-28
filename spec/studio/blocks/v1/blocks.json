@@ -1,0 +1,566 @@
+{
+  "schemaVersion": "studio.blocks/v1",
+  "count": 39,
+  "blocks": [
+    {
+      "id": "block-chart-card",
+      "name": "图表卡",
+      "description": "卡片容器 + 标题 + ECharts 图表 + 汇总统计数值",
+      "category": "chart",
+      "dependencies": [
+        "frame",
+        "text",
+        "chart",
+        "statistic"
+      ],
+      "whenToUse": "仪表盘/报表页需要同时展示趋势图表与汇总数值时使用。",
+      "promptHint": "480x320 卡片：frame + text + chart(chartType=line) + statistic；props 仅填各组件 propsSchema 字段，图表数据用默认示例。"
+    },
+    {
+      "id": "block-stat-card",
+      "name": "数据卡片",
+      "description": "指标数值卡：容器 + 统计数值 + 同比说明",
+      "category": "data",
+      "dependencies": [
+        "frame",
+        "statistic",
+        "text"
+      ],
+      "whenToUse": "工作台/概览页需要展示单个关键指标（KPI）时使用，可并排多个。",
+      "promptHint": "260x120 卡片：frame + statistic + text；数值与说明文案按业务替换。"
+    },
+    {
+      "id": "block-filter-bar",
+      "name": "筛选栏",
+      "description": "关键字输入 + 状态下拉 + 日期范围 + 查询/重置按钮",
+      "category": "filter",
+      "dependencies": [
+        "frame",
+        "input",
+        "popselect",
+        "dateRange",
+        "button"
+      ],
+      "whenToUse": "列表页/表格页顶部需要按关键字、状态、日期等条件过滤数据时使用。",
+      "promptHint": "960x72 横条：frame + input + popselect(状态) + dateRange + 查询/重置 button；按业务增删筛选项。"
+    },
+    {
+      "id": "block-action-toolbar",
+      "name": "操作工具栏",
+      "description": "标题 + 主/次操作按钮 + 更多操作下拉",
+      "category": "toolbar",
+      "dependencies": [
+        "frame",
+        "text",
+        "button",
+        "dropdown"
+      ],
+      "whenToUse": "列表页/详情页需要在内容上方放置批量操作与主操作入口时使用。",
+      "promptHint": "720x56 工具栏：frame + text 标题 + button 主/次操作 + dropdown 更多操作。"
+    },
+    {
+      "id": "block-table-page",
+      "name": "表格页容器",
+      "description": "页头 + 搜索 + 新建 + 数据表格 + 分页",
+      "category": "table",
+      "dependencies": [
+        "frame",
+        "pageHeader",
+        "input",
+        "button",
+        "table",
+        "pagination"
+      ],
+      "whenToUse": "需要生成完整列表页主体（页头、搜索、新增、表格、分页）时使用。",
+      "promptHint": "1120x640 容器：frame + pageHeader + input + button + table(cells 含表头与 3 行示例) + pagination；替换表头与单元格数据。"
+    },
+    {
+      "id": "block-detail-description",
+      "name": "详情描述块",
+      "description": "页头 + 编辑按钮 + 分割线 + 描述列表",
+      "category": "detail",
+      "dependencies": [
+        "frame",
+        "pageHeader",
+        "button",
+        "divider",
+        "descriptions"
+      ],
+      "whenToUse": "详情页需要按字段展示一条记录的属性（只读描述列表）时使用。",
+      "promptHint": "760x360 容器：frame + pageHeader + button(编辑) + divider + descriptions(columns=2)；items 按业务字段替换。"
+    },
+    {
+      "id": "block-steps-header",
+      "name": "步骤页头",
+      "description": "标题 + 步骤条（多步流程页头）",
+      "category": "steps",
+      "dependencies": [
+        "frame",
+        "text",
+        "steps"
+      ],
+      "whenToUse": "多步骤表单/审批流程页面需要展示当前进度与步骤导航时使用。",
+      "promptHint": "960x132 页头：frame + text 标题 + steps(items/current/direction)；按流程步骤替换 items 与 current。"
+    },
+    {
+      "id": "block-kpi-card-group",
+      "name": "KPI 卡组",
+      "description": "标题 + 4 个统计数值卡（销售额/订单数/活跃客户/完成率）横向排开",
+      "category": "kpi",
+      "dependencies": [
+        "frame",
+        "text",
+        "statistic"
+      ],
+      "whenToUse": "工作台/仪表盘/报表页顶部需要并排展示 3~4 个关键指标（KPI）时使用。",
+      "promptHint": "880x156 容器：frame + text 标题 + 4×statistic（各 200x76）；按业务替换 label/value。"
+    },
+    {
+      "id": "block-kpi-progress-card",
+      "name": "进度指标卡",
+      "description": "标题 + 统计数值 + 进度条 + 差值说明",
+      "category": "kpi",
+      "dependencies": [
+        "frame",
+        "text",
+        "statistic",
+        "progress"
+      ],
+      "whenToUse": "需要展示目标完成度（百分比 + 进度条）的单个指标卡时使用。",
+      "promptHint": "320x164 卡片：frame + text + statistic + progress(value=72) + text 说明。"
+    },
+    {
+      "id": "block-kpi-ranking",
+      "name": "指标排行榜",
+      "description": "标题 + 榜单列表（TOP5）+ 更新时间",
+      "category": "kpi",
+      "dependencies": [
+        "frame",
+        "text",
+        "list"
+      ],
+      "whenToUse": "需要按名次展示排行榜（区域/商品/人员）时使用。",
+      "promptHint": "360x320 卡片：frame + text 标题 + list(items 5 条) + text 更新时间。"
+    },
+    {
+      "id": "block-filter-advanced",
+      "name": "高级筛选面板",
+      "description": "名称/状态/日期范围/金额上限 + 查询/重置/展开按钮",
+      "category": "filter",
+      "dependencies": [
+        "frame",
+        "text",
+        "input",
+        "popselect",
+        "dateRange",
+        "inputNumber",
+        "button"
+      ],
+      "whenToUse": "列表页需要多条件组合查询（文本 + 下拉 + 日期区间 + 数值区间）时使用。",
+      "promptHint": "960x176 面板：frame + text + input + popselect + dateRange + inputNumber + 查询/重置/展开 button。"
+    },
+    {
+      "id": "block-filter-tabs",
+      "name": "页签筛选条",
+      "description": "状态页签（全部/待处理/进行中/已完成）+ 搜索框 + 筛选/导出按钮",
+      "category": "filter",
+      "dependencies": [
+        "frame",
+        "tabs",
+        "input",
+        "button"
+      ],
+      "whenToUse": "任务/工单/审批列表需要按状态页签快速切换并配合搜索时使用。",
+      "promptHint": "960x112 横条：frame + tabs(4 项) + input + 筛选/导出 button。"
+    },
+    {
+      "id": "block-table-batch",
+      "name": "批量操作表格",
+      "description": "全选 + 已选计数 + 批量删除/导出/新建按钮 + 数据表格 + 分页",
+      "category": "table",
+      "dependencies": [
+        "frame",
+        "checkbox",
+        "text",
+        "button",
+        "table",
+        "pagination"
+      ],
+      "whenToUse": "需要批量勾选处理数据的列表页主体（全选、批量操作、表格、分页）时使用。",
+      "promptHint": "1080x560 容器：frame + checkbox(全选) + text 已选计数 + 3 button + table + pagination；替换表头单元格。"
+    },
+    {
+      "id": "block-table-tree",
+      "name": "树形数据表格",
+      "description": "页头 + 搜索/新增 + 左侧部门树 + 右侧数据表格 + 分页",
+      "category": "table",
+      "dependencies": [
+        "frame",
+        "pageHeader",
+        "input",
+        "button",
+        "tree",
+        "table",
+        "pagination"
+      ],
+      "whenToUse": "层级管理页（部门/分类/组织架构）需要左树右表联动时使用。",
+      "promptHint": "1080x580 容器：frame + pageHeader + input + button + tree(左侧 240) + table(右侧) + pagination。"
+    },
+    {
+      "id": "block-form-group",
+      "name": "表单分组卡片",
+      "description": "分组标题 + 两列输入字段 + 分割线 + 提交/取消",
+      "category": "form",
+      "dependencies": [
+        "frame",
+        "text",
+        "input",
+        "divider",
+        "button"
+      ],
+      "whenToUse": "表单页需要按分组展示基础信息字段并提供提交/取消操作时使用。",
+      "promptHint": "720x272 分组卡：frame + text 标题 + 4×input(两列) + divider + 提交/取消 button。"
+    },
+    {
+      "id": "block-form-validation",
+      "name": "表单校验提示块",
+      "description": "错误提示条 + 两个待校验字段 + 重新提交/返回",
+      "category": "form",
+      "dependencies": [
+        "frame",
+        "alert",
+        "input",
+        "button"
+      ],
+      "whenToUse": "表单提交失败或校验未通过，需要同时展示错误提示与待修正字段时使用。",
+      "promptHint": "560x260 容器：frame + alert(type=error) + 2×input + 重新提交/返回 button。"
+    },
+    {
+      "id": "block-form-stepper",
+      "name": "分步表单块",
+      "description": "步骤条 + 当前步骤字段 + 分割线 + 上一步/下一步",
+      "category": "form",
+      "dependencies": [
+        "frame",
+        "steps",
+        "text",
+        "input",
+        "divider",
+        "button"
+      ],
+      "whenToUse": "多步骤填写流程（如申请/新建项目）中的单步表单区域时使用。",
+      "promptHint": "760x340 容器：frame + steps(current=0) + text 步骤说明 + 3×input + divider + 上一步/下一步 button。"
+    },
+    {
+      "id": "block-detail-profile-header",
+      "name": "详情头部摘要卡",
+      "description": "头像 + 姓名/角色 + 状态标签 + 返回/编辑按钮",
+      "category": "detail",
+      "dependencies": [
+        "frame",
+        "avatar",
+        "text",
+        "tag",
+        "button"
+      ],
+      "whenToUse": "详情页顶部展示主体对象摘要（头像、姓名、角色、状态）与操作入口时使用。",
+      "promptHint": "760x144 卡片：frame + avatar + 2×text + tag(状态) + 返回/编辑 button。"
+    },
+    {
+      "id": "block-detail-tabs",
+      "name": "详情多页签块",
+      "description": "页签（基本信息/扩展信息/操作日志）+ 描述列表 + 导出按钮",
+      "category": "detail",
+      "dependencies": [
+        "frame",
+        "tabs",
+        "button",
+        "descriptions"
+      ],
+      "whenToUse": "详情页需要按页签分组展示属性字段并支持导出时使用。",
+      "promptHint": "760x392 容器：frame + tabs(3 项) + button(导出) + descriptions(columns=2)；items 按业务字段替换。"
+    },
+    {
+      "id": "block-approval-timeline",
+      "name": "审批时间线",
+      "description": "审批页头 + 流转时间线 + 审批信息描述",
+      "category": "approval",
+      "dependencies": [
+        "frame",
+        "pageHeader",
+        "timeline",
+        "descriptions"
+      ],
+      "whenToUse": "审批/流程详情页需要展示流转历史与当前节点信息时使用。",
+      "promptHint": "720x440 容器：frame + pageHeader + timeline(3 条) + descriptions(columns=1)。"
+    },
+    {
+      "id": "block-approval-actions",
+      "name": "审批操作栏",
+      "description": "待审批提示条 + 审批意见输入 + 转交/同意/驳回按钮",
+      "category": "approval",
+      "dependencies": [
+        "frame",
+        "alert",
+        "textarea",
+        "button"
+      ],
+      "whenToUse": "审批详情页底部需要填写审批意见并执行同意/驳回/转交时使用。",
+      "promptHint": "720x268 容器：frame + alert(info) + textarea + 转交/同意/驳回 button。"
+    },
+    {
+      "id": "block-calendar-month",
+      "name": "日历月视图块",
+      "description": "标题 + 新建日程按钮 + 月历业务日历组件",
+      "category": "calendar",
+      "dependencies": [
+        "frame",
+        "text",
+        "button",
+        "biz-calendar"
+      ],
+      "whenToUse": "日程/排班/会议室预约页需要月历视图时使用。",
+      "promptHint": "960x560 容器：frame + text + button(新建日程) + biz-calendar(props.type=calendar)。"
+    },
+    {
+      "id": "block-calendar-schedule",
+      "name": "今日日程列表块",
+      "description": "标题 + 日期选择 + 日程时间线 + 新建日程按钮",
+      "category": "calendar",
+      "dependencies": [
+        "frame",
+        "text",
+        "date",
+        "timeline",
+        "button"
+      ],
+      "whenToUse": "侧栏或日历页旁需要展示某天日程安排时使用。",
+      "promptHint": "380x360 卡片：frame + text + date + timeline(3 条) + button(新建日程)。"
+    },
+    {
+      "id": "block-kanban-board",
+      "name": "任务看板块",
+      "description": "标题 + 新建任务 + 三列看板（待处理/进行中/已完成）+ 任务卡与优先级标签",
+      "category": "kanban",
+      "dependencies": [
+        "frame",
+        "text",
+        "button",
+        "card",
+        "tag"
+      ],
+      "whenToUse": "项目/任务页面需要按状态列展示任务卡片（看板视图）时使用。",
+      "promptHint": "1120x540 容器：frame + text + button + 3 列 frame（各 344x464）+ card ×2 + tag 优先级。"
+    },
+    {
+      "id": "block-task-list",
+      "name": "任务清单块",
+      "description": "标题 + 任务列表（负责人/截止日期）+ 分页",
+      "category": "kanban",
+      "dependencies": [
+        "frame",
+        "text",
+        "list",
+        "pagination"
+      ],
+      "whenToUse": "需要以列表形式展示任务清单并分页浏览时使用。",
+      "promptHint": "760x440 容器：frame + text 标题 + list(items 4 条) + pagination。"
+    },
+    {
+      "id": "block-chart-bar-card",
+      "name": "柱状图分析卡",
+      "description": "标题 + 柱状图（bar）+ 数据来源说明",
+      "category": "chart",
+      "dependencies": [
+        "frame",
+        "text",
+        "chart"
+      ],
+      "whenToUse": "报表/分析页需要展示分类对比柱状图时使用。",
+      "promptHint": "480x340 卡片：frame + text 标题 + chart(chartType=bar) + text 说明。"
+    },
+    {
+      "id": "block-chart-pie-card",
+      "name": "饼图占比卡",
+      "description": "标题 + 饼图（pie）",
+      "category": "chart",
+      "dependencies": [
+        "frame",
+        "text",
+        "chart"
+      ],
+      "whenToUse": "仪表盘/报表页需要展示占比结构（饼图）时使用。",
+      "promptHint": "420x348 卡片：frame + text 标题 + chart(chartType=pie)。"
+    },
+    {
+      "id": "block-login-card",
+      "name": "登录卡片块",
+      "description": "欢迎语 + 账号/密码 + 记住我 + 登录按钮 + 忘记密码 + 注册入口",
+      "category": "auth",
+      "dependencies": [
+        "frame",
+        "text",
+        "input",
+        "checkbox",
+        "button",
+        "divider"
+      ],
+      "whenToUse": "登录页主体卡片，需要账号密码登录与记住我/忘记密码/注册入口时使用。",
+      "promptHint": "400x460 卡片：frame + 2×text + 2×input + checkbox(记住我) + button(登录) + button(忘记密码) + divider + text。"
+    },
+    {
+      "id": "block-register-card",
+      "name": "注册卡片块",
+      "description": "用户名/手机号/验证码/密码/确认密码 + 协议勾选 + 注册按钮",
+      "category": "auth",
+      "dependencies": [
+        "frame",
+        "text",
+        "input",
+        "inputOtp",
+        "button",
+        "checkbox"
+      ],
+      "whenToUse": "注册页主体卡片，需要手机号验证码与密码确认流程时使用。",
+      "promptHint": "420x572 卡片：frame + 2×text + 4×input + inputOtp + button(获取验证码) + checkbox(协议) + button(注册/去登录)。"
+    },
+    {
+      "id": "block-auth-qrcode",
+      "name": "扫码登录块",
+      "description": "标题 + 二维码 + 扫码提示 + 刷新二维码按钮",
+      "category": "auth",
+      "dependencies": [
+        "frame",
+        "text",
+        "qrcode",
+        "button"
+      ],
+      "whenToUse": "登录页需要企业微信/移动端扫码登录入口时使用。",
+      "promptHint": "360x400 容器：frame + text 标题 + qrcode(200x200) + text 提示 + button(刷新二维码)。"
+    },
+    {
+      "id": "block-profile-header",
+      "name": "个人中心头部卡",
+      "description": "头像 + 姓名/部门职位 + 简介 + 编辑资料按钮",
+      "category": "profile",
+      "dependencies": [
+        "frame",
+        "avatar",
+        "text",
+        "button"
+      ],
+      "whenToUse": "个人中心页顶部展示头像、姓名、部门职位与个人简介时使用。",
+      "promptHint": "760x156 卡片：frame + avatar + 3×text + button(编辑资料)。"
+    },
+    {
+      "id": "block-profile-info",
+      "name": "个人资料信息块",
+      "description": "标题 + 两列描述列表（手机号/邮箱/部门/职位/工号/入职日期）+ 编辑资料",
+      "category": "profile",
+      "dependencies": [
+        "frame",
+        "text",
+        "descriptions",
+        "button"
+      ],
+      "whenToUse": "个人中心/档案页需要按字段展示个人资料并按列排布时使用。",
+      "promptHint": "760x360 容器：frame + text 标题 + descriptions(columns=2, 6 项) + button(编辑资料)。"
+    },
+    {
+      "id": "block-settings-section",
+      "name": "设置分组块",
+      "description": "分组标题 + 三行开关（邮件/短信/系统消息）+ 分割线 + 保存",
+      "category": "settings",
+      "dependencies": [
+        "frame",
+        "text",
+        "switch",
+        "divider",
+        "button"
+      ],
+      "whenToUse": "设置页需要按分组展示可开关项并统一保存时使用。",
+      "promptHint": "720x340 容器：frame + text 标题 + 3 行(text + switch) + divider + button(保存)。"
+    },
+    {
+      "id": "block-settings-security",
+      "name": "安全设置块",
+      "description": "标题 + 安全项列表（密码/手机/设备）+ 两步验证开关 + 保存设置",
+      "category": "settings",
+      "dependencies": [
+        "frame",
+        "text",
+        "list",
+        "switch",
+        "button"
+      ],
+      "whenToUse": "设置页需要集中展示账号安全项并提供两步验证开关时使用。",
+      "promptHint": "720x332 容器：frame + text 标题 + list(3 条) + text(两步验证) + switch + button(保存设置)。"
+    },
+    {
+      "id": "block-empty-state",
+      "name": "空状态块",
+      "description": "空状态插图 + 新建记录按钮",
+      "category": "empty",
+      "dependencies": [
+        "frame",
+        "empty",
+        "button"
+      ],
+      "whenToUse": "列表/页面无数据时展示空状态并引导新建时使用。",
+      "promptHint": "480x296 容器：frame + empty(description=暂无数据) + button(新建记录)。"
+    },
+    {
+      "id": "block-error-result",
+      "name": "错误结果块",
+      "description": "错误结果页 + 重试/返回首页按钮",
+      "category": "empty",
+      "dependencies": [
+        "frame",
+        "result",
+        "button"
+      ],
+      "whenToUse": "加载失败/无权限/服务异常时展示错误结果与恢复操作时使用。",
+      "promptHint": "560x348 容器：frame + result(status=error) + 重试/返回首页 button。"
+    },
+    {
+      "id": "block-loading-skeleton",
+      "name": "加载骨架块",
+      "description": "骨架屏 + 加载中文案",
+      "category": "empty",
+      "dependencies": [
+        "frame",
+        "skeleton",
+        "text"
+      ],
+      "whenToUse": "内容加载中需要占位骨架屏避免布局跳动时使用。",
+      "promptHint": "520x248 容器：frame + skeleton(count=4) + text(加载中…)。"
+    },
+    {
+      "id": "block-notice-banner",
+      "name": "公告通知条",
+      "description": "信息提示条（标题 + 内容）+ 查看详情按钮",
+      "category": "other",
+      "dependencies": [
+        "frame",
+        "alert",
+        "button"
+      ],
+      "whenToUse": "页面顶部需要展示系统公告/维护通知并引导查看详情时使用。",
+      "promptHint": "760x76 横条：frame + alert(type=info) + button(查看详情)。"
+    },
+    {
+      "id": "block-breadcrumb-header",
+      "name": "面包屑页头块",
+      "description": "面包屑导航 + 页面页头（标题/副标题）+ 新建按钮",
+      "category": "other",
+      "dependencies": [
+        "frame",
+        "breadcrumb",
+        "pageHeader",
+        "button"
+      ],
+      "whenToUse": "管理页顶部需要同时展示面包屑导航、页面标题与主操作按钮时使用。",
+      "promptHint": "760x120 容器：frame + breadcrumb(3 项) + pageHeader + button(新建用户)。"
+    }
+  ]
+}

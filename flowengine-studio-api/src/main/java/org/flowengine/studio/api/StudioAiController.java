@@ -153,53 +153,31 @@ public class StudioAiController {
         return R.ok(views);
     }
 
+    /**
+     * 20261227-chenweihua（STUDIO-AI-07）：Studio 私有 provider 配置收敛为只读，写接口明确拒绝；
+     * 模型统一在平台模型网关配置（GET /studio/ai/providers 只读映射平台模型）。
+     */
+    private static final String PROVIDER_READONLY_MESSAGE =
+            "[STUDIO_AI_PROVIDER_READONLY] Studio 私有 provider 配置已收敛为只读，请在平台模型网关统一配置";
+
     @PostMapping("/providers")
     public R<StudioAiProviderView> createProvider(@RequestBody StudioAiProviderUpsertRequest body) {
-        AiProviderConfig saved = studioAiApplicationService.saveConfig(
-                currentTenant(),
-                toConfigForCreate(body),
-                true,
-                LoginHelper.getUserIdStr()
-        );
-        return R.ok(toView(saved));
+        return R.fail(PROVIDER_READONLY_MESSAGE);
     }
 
     @PutMapping("/providers/{id}")
     public R<StudioAiProviderView> updateProvider(@PathVariable String id, @RequestBody StudioAiProviderUpsertRequest body) {
-        body.setId(id);
-        boolean replaceKey = body.getApiKey() != null && !body.getApiKey().isBlank();
-        AiProviderConfig existing = studioAiApplicationService.listManageable(currentTenant()).stream()
-                .filter(c -> c.id().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("AI 配置不存在"));
-        AiProviderConfig merged = new AiProviderConfig(
-                id,
-                body.getName() == null ? existing.name() : body.getName(),
-                body.getProviderType() == null ? existing.type() : AiProviderType.valueOf(body.getProviderType().trim().toUpperCase(Locale.ROOT)),
-                body.getBaseUrl() == null ? existing.baseUrl() : body.getBaseUrl(),
-                body.getModel() == null ? existing.model() : body.getModel(),
-                replaceKey ? body.getApiKey() : existing.apiKey(),
-                body.getEnabled() == null ? existing.enabled() : body.getEnabled(),
-                body.getTimeoutSeconds() == null ? existing.timeoutSeconds() : body.getTimeoutSeconds(),
-                body.getMaxOutputTokens() == null ? existing.maxOutputTokens() : body.getMaxOutputTokens(),
-                body.getMaxConcurrent() == null ? existing.maxConcurrent() : body.getMaxConcurrent()
-        );
-        AiProviderConfig saved = studioAiApplicationService.saveConfig(
-                currentTenant(), merged, replaceKey, LoginHelper.getUserIdStr());
-        return R.ok(toView(saved));
+        return R.fail(PROVIDER_READONLY_MESSAGE);
     }
 
     @DeleteMapping("/providers/{id}")
     public R<Void> deleteProvider(@PathVariable String id) {
-        studioAiApplicationService.deleteConfig(currentTenant(), id);
-        return R.ok();
+        return R.fail(PROVIDER_READONLY_MESSAGE);
     }
 
     @PutMapping("/providers/{id}/enabled")
     public R<StudioAiProviderView> enableProvider(@PathVariable String id, @RequestParam boolean enabled) {
-        AiProviderConfig saved = studioAiApplicationService.setEnabled(
-                currentTenant(), id, enabled, LoginHelper.getUserIdStr());
-        return R.ok(toView(saved));
+        return R.fail(PROVIDER_READONLY_MESSAGE);
     }
 
     @PostMapping("/providers/{id}/test")
@@ -229,13 +207,21 @@ public class StudioAiController {
                 ? null : String.valueOf(body.get("versionLabel"));
         String requestKey = body == null || body.get("requestKey") == null
                 ? null : String.valueOf(body.get("requestKey"));
+        String confirmCode = body == null || body.get("confirmCode") == null
+                ? null : String.valueOf(body.get("confirmCode"));
         return toRestResponse(studioAiDraftActionPort.apply(
-                parseLong(id, "id").toString(), revision, versionLabel, requestKey));
+                parseLong(id, "id").toString(), revision, versionLabel, requestKey, confirmCode));
     }
 
     @PostMapping("/drafts/{id}/rollback")
-    public R<Map<String, Object>> rollbackDraft(@PathVariable String id) {
-        return toRestResponse(studioAiDraftActionPort.rollback(parseLong(id, "id").toString(), null));
+    public R<Map<String, Object>> rollbackDraft(@PathVariable String id,
+                                                @RequestBody(required = false) Map<String, Object> body) {
+        String requestKey = body == null || body.get("requestKey") == null
+                ? null : String.valueOf(body.get("requestKey"));
+        String confirmCode = body == null || body.get("confirmCode") == null
+                ? null : String.valueOf(body.get("confirmCode"));
+        return toRestResponse(studioAiDraftActionPort.rollback(
+                parseLong(id, "id").toString(), requestKey, confirmCode));
     }
 
     /**
@@ -271,8 +257,10 @@ public class StudioAiController {
     private Map<String, Object> toDraftView(StudioAiDraft draft) {
         Map<String, Object> view = new java.util.LinkedHashMap<>();
         view.put("draftId", String.valueOf(draft.getId()));
-        view.put("projectId", String.valueOf(draft.getProjectId()));
-        view.put("pageId", String.valueOf(draft.getPageId()));
+        // 20261227-chenweihua STUDIO-AI-09 集成：NEW_PAGE/NEW_PROJECT 草稿应用前 projectId/pageId 为空，输出 null 而非 "null"
+        view.put("projectId", draft.getProjectId() == null ? null : String.valueOf(draft.getProjectId()));
+        view.put("pageId", draft.getPageId() == null ? null : String.valueOf(draft.getPageId()));
+        view.put("targetType", draft.getTargetType() == null ? "PAGE_PATCH" : draft.getTargetType());
         view.put("taskType", draft.getTaskType());
         view.put("uiMode", draft.getUiMode());
         view.put("providerId", draft.getProviderId());

@@ -1,8 +1,8 @@
 {
   "generatedBy": "scripts/ai-native/eval_gate.py",
-  "generatedAt": "2026-12-25T09:24:06",
+  "generatedAt": "2026-12-28T14:56:44",
   "mode": "strict",
-  "coverage": "确定性参考路由器的离线 Golden Set 评测（D8 五切片 + GS-02）",
+  "coverage": "确定性参考路由器的离线 Golden Set 评测（D8 五切片 + GS-02）+ STUDIO-AI-14 Golden Set 静态校验与真实模型评测报告核对",
   "notCovered": [
     "意图完成率（需真实模型端到端执行）",
     "人工接管率（需真实模型端到端执行）",
@@ -32,12 +32,12 @@
         "    \"hitlMet\": 50,",
         "    \"hitlAccuracy\": 1.0,",
         "    \"rounds\": 20,",
-        "    \"elapsedMs\": 68.579,",
+        "    \"elapsedMs\": 49.499,",
         "    \"latencyMs\": {",
-        "      \"avg\": 0.004123,",
-        "      \"p50\": 0.0028,",
-        "      \"p95\": 0.0047,",
-        "      \"p99\": 0.014",
+        "      \"avg\": 0.003798,",
+        "      \"p50\": 0.0027,",
+        "      \"p95\": 0.0046,",
+        "      \"p99\": 0.025",
         "    }",
         "  }",
         "}"
@@ -148,5 +148,23 @@
       "scope": "offline deterministic reference router over Action Mesh contracts"
     }
   ],
-  "failedCount": 0
+  "failedCount": 0,
+  "studioEvalGates": [
+    {
+      "verifier": "studio-ai14",
+      "script": "eval_studio_ai14.py",
+      "args": [
+        "--verify"
+      ],
+      "coverage": "STUDIO-AI-14 Golden Set（studio-design-assistant 273 条）静态校验 + 真实模型评测报告核对",
+      "returncode": 0,
+      "tail": [
+        "[studio-ai14-eval] mode=verify suiteCases=273 kinds={'base': 73, 'archetype': 120, 'multi_turn': 20, 'repair': 20, 'negative_injection': 13, 'negative_unauthorized': 12, 'failure_degradation': 15}",
+        "[studio-ai14-eval] VERIFY PASS cases=273 intent=0.996154 slot=0.994819 tool=1.0 hitl=1.0 deniedBlock=1.0 injectionBlock=1.0 taskSuccess=0.992674",
+        "[studio-ai14-eval] note: CI verify 不调用真实模型；真实模型重跑由 nightly（--live）或本地显式执行 --live"
+      ],
+      "ok": true
+    }
+  ],
+  "studioFailedCount": 0
 }

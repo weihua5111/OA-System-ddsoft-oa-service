@@ -1,0 +1,14 @@
+{
+  "term": "settings_config_content",
+  "version": "1.0.0",
+  "display_name": "配置内容",
+  "definition": "某个配置类型下保存的整份 JSON 字符串（system_user_config.config_content），超过 1MB 拒绝保存；属于敏感内容，Outbox 事件与审计只记录 SHA-256 摘要与长度，不落配置原文",
+  "synonyms": [
+    "个人配置内容",
+    "configContent"
+  ],
+  "related_object_types": [
+    "UserConfig"
+  ],
+  "owner": "system-platform-team"
+}

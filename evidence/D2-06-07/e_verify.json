@@ -1,0 +1,14 @@
+{
+  "task": "D2-06-07",
+  "status": "passed",
+  "commit": "eb930bda3793d4a2d384f6582dd48f3a4c5ac577",
+  "verifiedAt": "2026-12-27T09:42:38+08:00",
+  "checks": [
+    {
+      "name": "im-autonomous-agent",
+      "ok": true,
+      "output": "IM AI 原生契约与运行证据校验全部通过"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

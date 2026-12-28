@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId",
+    "body"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "event": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "aggregateId": {
+      "type": "string"
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "styleId": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "logicalDelete": {
+          "type": "boolean"
+        },
+        "carouselId": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "imageIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

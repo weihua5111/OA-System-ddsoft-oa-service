@@ -1,7 +1,7 @@
 {
   "action": "studio.page.detail",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "设计页面详情",
   "business_definition": "查看指定设计项目下页面的配置与内容（校验项目成员权限）",
   "capability_type": "QUERY",

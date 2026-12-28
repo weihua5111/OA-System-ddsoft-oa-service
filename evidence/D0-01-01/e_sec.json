@@ -1,11 +1,113 @@
 {
   "task": "D0-01-01",
+  "check": "E-SEC",
+  "feature": "PLATFORM-TENANT-GOVERNANCE",
   "status": "passed",
   "crossTenantRows": 0,
   "unauthorizedActionSuccesses": 0,
+  "allowedCases": [
+    {
+      "case": "super_admin_with_permission_and_tenant_context",
+      "action": "platform.tenant.query",
+      "expected": "SUCCESS",
+      "basis": "OaPlatformCapabilities.requireTenantQueryPermission 超管放行 + TenantGovernanceActionService.requirePlatformOperator 通过"
+    },
+    {
+      "case": "super_admin_quota_update",
+      "action": "platform.quota.update",
+      "expected": "SUCCESS + TenantQuotaUpdated",
+      "basis": "e_unit: updateQuota_persistsAndEmitsAuditEvent"
+    },
+    {
+      "case": "super_admin_tenant_update_sync_quota",
+      "action": "platform.tenant.update",
+      "expected": "SUCCESS + 配额同步 + TenantUpdated",
+      "basis": "e_unit: updateTenant_canonicalTenantIdAndSyncQuota"
+    },
+    {
+      "case": "super_admin_switch_active_tenant",
+      "action": "platform.tenant.switch",
+      "expected": "SUCCESS + TenantHelper.setDynamic",
+      "basis": "e_unit: switchTenant_rejectsDisabledAndAcceptsActive"
+    }
+  ],
+  "deniedCases": [
+    {
+      "case": "non_super_admin_write",
+      "action": "platform.quota.update / platform.tenant.switch",
+      "expected": "TENANT_FORBIDDEN，零读写",
+      "basis": "e_unit: nonSuperAdmin_isDeniedBeforeAnyReadOrWrite"
+    },
+    {
+      "case": "missing_tenant_context",
+      "action": "所有平台治理动作",
+      "expected": "TENANT_CONTEXT_MISSING",
+      "basis": "TenantGovernanceActionService.requirePlatformOperator"
+    },
+    {
+      "case": "missing_system_tenant_query_permission",
+      "action": "platform.tenant.query / platform.quota.get",
+      "expected": "当前用户缺少权限: system:tenant:query",
+      "basis": "OaPlatformCapabilities.requireTenantQueryPermission"
+    },
+    {
+      "case": "policy_condition_denied",
+      "action": "10 个 platform.* 策略",
+      "expected": "ACTION_FORBIDDEN（Policy deny_message=仅平台超级管理员可执行租户治理动作）",
+      "basis": "spec/policies/platform.*.json condition: subject.isSuperAdmin == true && permissions contains ... && subject.tenantId != ''"
+    }
+  ],
+  "crossTenantBoundaries": [
+    {
+      "case": "unknown_tenant_quota_query",
+      "expected": "TENANT_NOT_FOUND，不读取配额/用量行",
+      "basis": "e_unit: getQuota_unknownTenantFailsClosed_crossTenantRowsZero"
+    },
+    {
+      "case": "unknown_tenant_switch",
+      "expected": "TENANT_NOT_FOUND",
+      "basis": "TenantGovernanceActionService.switchTenant"
+    },
+    {
+      "case": "disabled_tenant_switch",
+      "expected": "TENANT_DISABLED，未调用 TenantHelper.setDynamic",
+      "basis": "e_unit: switchTenant_rejectsDisabledAndAcceptsActive"
+    },
+    {
+      "case": "expired_tenant_switch",
+      "expected": "TENANT_EXPIRED",
+      "basis": "TenantGovernanceActionService.switchTenant checkExpireTime"
+    },
+    {
+      "case": "default_tenant_000000_protected",
+      "expected": "拒绝操作管理租户，无 updateTenantStatus/outbox",
+      "basis": "e_unit: changeTenantStatus_defaultTenantProtectedAndNoOutbox"
+    },
+    {
+      "case": "cross_tenant_package_sync",
+      "expected": "目标租户存在且非保护租户才可同步；tenantId 必须显式入参不回退上下文",
+      "basis": "OrgPlatformActionExtension.platform.package.sync + TenantGovernanceActionService.syncTenantPackage"
+    },
+    {
+      "case": "pii_masking",
+      "expected": "contactPhone 经 AiRules.maskSensitive 脱敏输出",
+      "basis": "OaPlatformCapabilities.oaPlatformTenantQuery"
+    }
+  ],
+  "policyAudit": {
+    "policies": 10,
+    "allAuditTrue": true,
+    "allConditionNonEmpty": true,
+    "allRequireTenantContext": true,
+    "noWildcardDataScope": true
+  },
   "cases": [
     "nonSuperAdmin_isDeniedBeforeAnyReadOrWrite",
     "getQuota_unknownTenantFailsClosed_crossTenantRowsZero",
-    "changeTenantStatus_defaultTenantProtectedAndNoOutbox"
-  ]
+    "changeTenantStatus_defaultTenantProtectedAndNoOutbox",
+    "switchTenant_rejectsDisabledAndAcceptsActive",
+    "updateQuota_negativeBelowMinusOneRejected"
+  ],
+  "measurement": "静态安全审计（Policy 10 份 + TenantGovernanceActionService/OaPlatformCapabilities 双重校验代码核对）+ 既有单测证据 evidence/D0-01-01/e_unit.json（7 项通过，含越权/跨租户/默认租户保护用例）；本会话未重跑 JUnit 与 HTTP 越权矩阵（后端 8083 未监听）。",
+  "timestamp": "2026-12-28T00:22:17+08:00"
 }

@@ -318,7 +318,9 @@ public class AppApplicationService implements AppService {
 
             appRepository.save(app);
 
-            return R.ok("保存成功", "保存成功");
+            // APP-ADMIN：返回落库后的应用 ID（仓储层回填），供 Action 事件 aggregateId 与 AI 输出使用；
+            // 传统 /sys/form/app/save 端点仍返回 R.ok()，响应体不变。
+            return R.ok("保存成功", app.getId());
         } catch (Exception e) {
             log.error("保存应用失败", e);
             return R.fail("保存失败：" + e.getMessage());

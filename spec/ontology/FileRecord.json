@@ -4,12 +4,12 @@
   "display_name": "文件管理记录",
   "module": "flowengine-filemanager",
   "table": "fe_file_manager",
-  "primary_key": "file_id",
+  "primary_key": "id",
   "tenant_scoped": true,
   "sensitive_level": "INTERNAL",
   "properties": [
     {
-      "name": "fileId",
+      "name": "id",
       "type": "long",
       "required": true,
       "pii": false,
@@ -30,7 +30,7 @@
       "sensitive": false
     },
     {
-      "name": "parentId",
+      "name": "fileParentId",
       "type": "long",
       "required": false,
       "pii": false,

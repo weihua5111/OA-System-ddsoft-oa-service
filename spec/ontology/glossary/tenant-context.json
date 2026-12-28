@@ -1,0 +1,15 @@
+{
+  "term": "tenant_context",
+  "version": "1.0.0",
+  "display_name": "租户上下文",
+  "definition": "当前请求归属的租户编号；平台级治理动作必须带操作者租户上下文（缺失返回 TENANT_CONTEXT_MISSING），超级管理员可通过 platform.tenant.switch 切换动态租户上下文，目标租户必须存在、正常且未过期",
+  "synonyms": [
+    "租户上下文",
+    "动态租户"
+  ],
+  "metric_refs": [],
+  "related_object_types": [
+    "Tenant"
+  ],
+  "owner": "platform-team"
+}

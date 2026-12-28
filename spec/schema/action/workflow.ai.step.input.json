@@ -19,6 +19,18 @@
       "type": "object",
       "description": "预算约束"
     },
+    "instanceKey": {
+      "type": "string",
+      "description": "流程实例业务标识（委派来源上下文，可空）"
+    },
+    "intent": {
+      "type": "string",
+      "description": "意图标识"
+    },
+    "maxSteps": {
+      "type": "integer",
+      "description": "最大步数"
+    },
     "feature": {
       "type": "string",
       "description": "AiCompat 兼容层注入的旧功能标识"
@@ -34,5 +46,6 @@
   },
   "required": [
     "goal"
-  ]
+  ],
+  "additionalProperties": false
 }

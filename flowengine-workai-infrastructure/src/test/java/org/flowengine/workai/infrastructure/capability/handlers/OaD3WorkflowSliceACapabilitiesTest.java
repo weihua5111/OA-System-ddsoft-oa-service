@@ -103,6 +103,32 @@ class OaD3WorkflowSliceACapabilitiesTest {
     }
 
     @Test
+    void allFifteenHandlersDelegateThroughGatewayWithEmptyArgsFallback() {
+        ObjectProvider<OaActionGateway> gateways = gatewayProvider();
+        List<WaCapabilityHandler> handlers = List.of(
+                capabilities.d30101Save(gateways), capabilities.d30101Publish(gateways),
+                capabilities.d30102Start(gateways), capabilities.d30102Decide(gateways),
+                capabilities.d30102Transfer(gateways),
+                capabilities.d30103Save(gateways), capabilities.d30103Act(gateways),
+                capabilities.d30201Save(gateways), capabilities.d30201Act(gateways),
+                capabilities.d30202Save(gateways), capabilities.d30202Act(gateways),
+                capabilities.d30301Save(gateways), capabilities.d30301Act(gateways),
+                capabilities.d30401Save(gateways), capabilities.d30401Act(gateways));
+
+        for (WaCapabilityHandler handler : handlers) {
+            calls.clear();
+            Map<String, Object> result = handler.execute(CTX, null);
+            assertEquals(Boolean.TRUE, result.get("delegated"), handler.code());
+            assertEquals(1, calls.size(), handler.code());
+            Object[] call = calls.get(0);
+            assertEquals(handler.code(), call[2], handler.code());
+            assertTrue(String.valueOf(call[5]).startsWith("kernel:" + handler.code() + ":"), handler.code());
+            assertEquals(Map.of(), call[4], handler.code());
+            assertEquals(Boolean.FALSE, call[8], handler.code());
+        }
+    }
+
+    @Test
     void missingGatewayFailsFast() {
         WaCapabilityHandler save = capabilities.d30101Save(emptyProvider());
         IllegalStateException ex = assertThrows(IllegalStateException.class,

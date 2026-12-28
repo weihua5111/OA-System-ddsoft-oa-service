@@ -1,0 +1,11 @@
+{
+  "policy": "im.unread.aggregate",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["D2ImMessage"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'portal:layout:query'",
+  "require": [],
+  "deny_message": "当前用户无权聚合 IM 未读会话",
+  "audit": true
+}

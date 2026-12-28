@@ -83,7 +83,16 @@ public class ImSyncRecordRepositoryImpl implements ImSyncRecordRepository {
 
     @Override
     public void deleteByUserIdAndDeviceId(String userId, String deviceId) {
-        mapper.deleteByUserIdAndDeviceId(userId, deviceId);
+        if (userId == null || userId.isBlank()) {
+            return;
+        }
+        Long numericUserId;
+        try {
+            numericUserId = Long.valueOf(userId.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("同步记录用户ID非法: " + userId, e);
+        }
+        mapper.deleteByUserIdAndDeviceId(numericUserId, deviceId);
     }
 
     @Override

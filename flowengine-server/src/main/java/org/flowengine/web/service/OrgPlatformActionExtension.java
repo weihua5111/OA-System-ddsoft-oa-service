@@ -9,6 +9,7 @@ import org.flowengine.system.domain.bo.SysUserBo;
 import org.flowengine.system.service.OrgGovernanceActionPort;
 import org.flowengine.system.service.TenantGovernanceActionPort;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -26,11 +27,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 组织治理 / 平台治理 Action 执行扩展（org.* 19 条 + platform.* 8 条写动作）。
+ * 组织治理 / 平台治理 Action 执行扩展（org.* 19 条 + platform.* 8 条写动作，
+ * 以及 org.* / platform.* 12 条只读查询动作）。
  *
- * <p>仅负责：动作码精确分派、入参 Map → BO 字段映射、委派既有 {@link OrgGovernanceActionPort} /
+ * <p>写动作：仅负责动作码精确分派、入参 Map → BO 字段映射、委派既有 {@link OrgGovernanceActionPort} /
  * {@link TenantGovernanceActionPort} 领域服务。权限、Schema、风险、HITL、幂等、审计与事件 Outbox
  * 均由 Action Gateway 闸门统一承担；本类不直写任何 SQL/业务表，也不吞异常或伪造成功。</p>
+ *
+ * <p>只读动作：委派 {@link OrgPlatformReadActionService} 做参数化 JDBC 查询，严格按传入的
+ * tenantId 过滤（{@code platform.tenant.query} 为平台级跨租户读，但仍要求租户上下文非空）。</p>
  *
  * <p>入参约定：单对象/删除/状态类动作优先读取具体字段名（deptId/postId/roleId/userId），
  * 缺失时回退 {@code id}；数量型字段同时接受数字与数字字符串；ID 列表同时接受 JSON 数组与逗号分隔字符串。</p>
@@ -38,7 +43,7 @@ import java.util.Set;
 @Component
 public class OrgPlatformActionExtension implements ActionExecutorExtension {
 
-    /** 本扩展负责的 27 个写动作码（读动作由能力处理器 JDBC 直查，不在扩展中实现）。 */
+    /** 本扩展负责的 27 个写动作码。 */
     private static final Set<String> WRITE_ACTIONS = Set.of(
             "org.dept.create", "org.dept.update", "org.dept.delete",
             "org.position.create", "org.position.update", "org.position.delete",
@@ -50,27 +55,57 @@ public class OrgPlatformActionExtension implements ActionExecutorExtension {
             "platform.package.save", "platform.package.status", "platform.package.sync",
             "platform.quota.update");
 
+    /** 本扩展负责的 12 个组织域 / 平台域只读查询动作码。 */
+    private static final Set<String> READ_ACTIONS = Set.of(
+            "org.dept.query", "org.dept.list", "org.tree.query", "org.position.query", "org.post.list",
+            "org.role.query", "org.user.query", "org.user.detail", "org.user.search", "org.user.role.query",
+            "platform.tenant.query", "platform.quota.get");
+
     private static final DateTimeFormatter SPACE_SECONDS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter SPACE_MINUTES = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final ObjectProvider<OrgGovernanceActionPort> orgPorts;
     private final ObjectProvider<TenantGovernanceActionPort> tenantPorts;
+    private final OrgPlatformReadActionService readService;
 
+    @Autowired
     public OrgPlatformActionExtension(ObjectProvider<OrgGovernanceActionPort> orgPorts,
-                                      ObjectProvider<TenantGovernanceActionPort> tenantPorts) {
+                                      ObjectProvider<TenantGovernanceActionPort> tenantPorts,
+                                      OrgPlatformReadActionService readService) {
         this.orgPorts = orgPorts;
         this.tenantPorts = tenantPorts;
+        this.readService = readService;
+    }
+
+    /** 兼容既有仅装配写端口的调用方（只读动作将显式失败）。 */
+    public OrgPlatformActionExtension(ObjectProvider<OrgGovernanceActionPort> orgPorts,
+                                      ObjectProvider<TenantGovernanceActionPort> tenantPorts) {
+        this(orgPorts, tenantPorts, null);
     }
 
     @Override
     public boolean supports(String actionCode) {
-        return actionCode != null && WRITE_ACTIONS.contains(actionCode);
+        return actionCode != null && (WRITE_ACTIONS.contains(actionCode) || READ_ACTIONS.contains(actionCode));
     }
 
     @Override
     public Map<String, Object> execute(String actionCode, Map<String, Object> args, String tenantId, Long userId) {
         Map<String, Object> a = args == null ? Map.of() : args;
         return switch (actionCode) {
+            // ---------- 只读查询（org.* / platform.*） ----------
+            case "org.dept.query" -> reads(actionCode).queryDept(tenantId, a);
+            case "org.dept.list" -> reads(actionCode).listDept(tenantId, a);
+            case "org.tree.query" -> reads(actionCode).queryTree(tenantId, a);
+            case "org.position.query" -> reads(actionCode).queryPosition(tenantId, a);
+            case "org.post.list" -> reads(actionCode).listPost(tenantId, a);
+            case "org.role.query" -> reads(actionCode).queryRole(tenantId, a);
+            case "org.user.query" -> reads(actionCode).queryUser(tenantId, a);
+            case "org.user.detail" -> reads(actionCode).getUserDetail(tenantId, a);
+            case "org.user.search" -> reads(actionCode).searchUser(tenantId, a);
+            case "org.user.role.query" -> reads(actionCode).queryUserRoles(tenantId, userId, a);
+            case "platform.tenant.query" -> reads(actionCode).queryTenant(tenantId, a);
+            case "platform.quota.get" -> reads(actionCode).getQuota(tenantId, a);
+
             // ---------- org.dept ----------
             case "org.dept.create" -> org().createDept(deptBo(actionCode, a, false));
             case "org.dept.update" -> org().updateDept(deptBo(actionCode, a, true));
@@ -122,6 +157,14 @@ public class OrgPlatformActionExtension implements ActionExecutorExtension {
                     optInt(actionCode, a, "rateLimitPerMinute"));
             default -> throw new IllegalStateException("[ACTION_EXECUTOR_NOT_WIRED] 扩展不支持该 Action: " + actionCode);
         };
+    }
+
+    private OrgPlatformReadActionService reads(String actionCode) {
+        if (readService == null) {
+            throw new IllegalStateException("[ORG_READ_SERVICE_MISSING] OrgPlatformReadActionService 未装配，只读 Action 不可用: "
+                    + actionCode);
+        }
+        return readService;
     }
 
     private OrgGovernanceActionPort org() {

@@ -1,0 +1,422 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1012",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2060,
+        "completionTokens" : 2178,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 414,
+        "textAuditItems" : 25,
+        "textAuditTextsAdded" : 1
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "个人中心",
+    "archetype" : "detail-form"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#f5f7fa", "#ffffff", "#1f2329", "#86909c", "#e5e6eb" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 20 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3578,
+      "completionTokens" : 2592,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 1,
+      "textAuditTextsEnriched" : 1,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 1,
+      "textsEnriched" : 1
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 24.0, 24.0, 1392.0, 96.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 24.0, 24.0, 1392.0, 96.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n4",
+            "catalogType" : "avatar",
+            "text" : "张",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 40.0, 44.0, 60.0, 60.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n5",
+            "catalogType" : "stack",
+            "props" : { },
+            "bbox" : [ 120.0, 44.0, 400.0, 60.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n6",
+              "catalogType" : "text",
+              "text" : "张三",
+              "props" : { },
+              "confidence" : 0.97,
+              "bbox" : [ 120.0, 48.0, 60.0, 26.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n7",
+              "catalogType" : "text",
+              "text" : "产品研发部 · 产品经理",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 120.0, 82.0, 160.0, 18.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        } ]
+      }, {
+        "id" : "n8",
+        "catalogType" : "stack",
+        "props" : { },
+        "bbox" : [ 24.0, 140.0, 1392.0, 364.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n9",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 24.0, 140.0, 1392.0, 364.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n10",
+            "catalogType" : "tabs",
+            "props" : { },
+            "bbox" : [ 24.0, 140.0, 1392.0, 50.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n11",
+              "catalogType" : "text",
+              "text" : "资料编辑",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 40.0, 160.0, 60.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n12",
+              "catalogType" : "text",
+              "text" : "安全设置",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 123.0, 160.0, 60.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n13",
+              "catalogType" : "text",
+              "text" : "通知设置",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 206.0, 160.0, 60.0, 20.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n14",
+            "catalogType" : "divider",
+            "props" : { },
+            "bbox" : [ 24.0, 190.0, 1392.0, 1.0 ],
+            "style" : { }
+          }, {
+            "id" : "n15",
+            "catalogType" : "grid",
+            "props" : {
+              "columns" : 2
+            },
+            "bbox" : [ 40.0, 200.0, 1360.0, 244.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n16",
+              "catalogType" : "input",
+              "text" : "姓名",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 40.0, 204.0, 674.0, 60.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n17",
+              "catalogType" : "input",
+              "text" : "手机号",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 727.0, 204.0, 674.0, 60.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n18",
+              "catalogType" : "input",
+              "text" : "邮箱",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 40.0, 280.0, 674.0, 60.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n19",
+              "catalogType" : "select",
+              "text" : "部门",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 727.0, 280.0, 674.0, 60.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n20",
+              "catalogType" : "textarea",
+              "text" : "个人简介",
+              "props" : {
+                "placeholder" : "介绍一下自己"
+              },
+              "confidence" : 0.94,
+              "bbox" : [ 40.0, 354.0, 674.0, 90.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          }, {
+            "id" : "n21",
+            "catalogType" : "row",
+            "props" : { },
+            "bbox" : [ 40.0, 456.0, 160.0, 32.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n22",
+              "catalogType" : "button",
+              "text" : "保存",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 40.0, 456.0, 64.0, 32.0 ],
+              "interactive" : true,
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n23",
+              "catalogType" : "button",
+              "text" : "取消",
+              "props" : { },
+              "confidence" : 0.96,
+              "bbox" : [ 112.0, 456.0, 64.0, 32.0 ],
+              "interactive" : true,
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        } ]
+      }, {
+        "id" : "n24",
+        "catalogType" : "stack",
+        "props" : { },
+        "bbox" : [ 24.0, 520.0, 1392.0, 200.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n25",
+          "catalogType" : "card",
+          "props" : { },
+          "bbox" : [ 24.0, 520.0, 1392.0, 200.0 ],
+          "style" : { },
+          "children" : [ {
+            "id" : "n26",
+            "catalogType" : "text",
+            "text" : "通知设置",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 40.0, 536.0, 80.0, 22.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n27",
+            "catalogType" : "list",
+            "props" : { },
+            "bbox" : [ 40.0, 572.0, 1360.0, 140.0 ],
+            "style" : { },
+            "children" : [ {
+              "id" : "n28",
+              "catalogType" : "row",
+              "props" : { },
+              "bbox" : [ 40.0, 572.0, 1360.0, 40.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n29",
+                "catalogType" : "text",
+                "text" : "邮件通知",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 40.0, 580.0, 64.0, 22.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n30",
+                "catalogType" : "text",
+                "text" : "邮件通知开关",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1250.0, 580.0, 96.0, 22.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n31",
+                "catalogType" : "switch",
+                "text" : "邮件通知开关",
+                "props" : { },
+                "confidence" : 0.93,
+                "bbox" : [ 1357.0, 582.0, 36.0, 20.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n32",
+              "catalogType" : "row",
+              "props" : { },
+              "bbox" : [ 40.0, 620.0, 1360.0, 40.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n33",
+                "catalogType" : "text",
+                "text" : "短信通知",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 40.0, 626.0, 64.0, 22.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n34",
+                "catalogType" : "text",
+                "text" : "短信通知开关",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1250.0, 626.0, 96.0, 22.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n35",
+                "catalogType" : "switch",
+                "text" : "短信通知开关",
+                "props" : { },
+                "confidence" : 0.93,
+                "bbox" : [ 1357.0, 628.0, 36.0, 20.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            }, {
+              "id" : "n36",
+              "catalogType" : "row",
+              "props" : { },
+              "bbox" : [ 40.0, 666.0, 1360.0, 40.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n37",
+                "catalogType" : "text",
+                "text" : "系统消息",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 40.0, 672.0, 64.0, 22.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n38",
+                "catalogType" : "text",
+                "text" : "系统消息开关",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1250.0, 672.0, 96.0, 22.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n39",
+                "catalogType" : "switch",
+                "text" : "系统消息开关",
+                "props" : { },
+                "confidence" : 0.93,
+                "bbox" : [ 1357.0, 674.0, 36.0, 20.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            } ]
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

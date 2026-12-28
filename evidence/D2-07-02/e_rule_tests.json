@@ -1,0 +1,173 @@
+{
+  "task": "D2-07-02",
+  "status": "passed",
+  "rules": 3,
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "measuredAt": "2026-12-26T22:40:27+08:00",
+  "measurement": "scripts/ai-native/rule_tests_runner.py 真实执行 spec/ontology/rules/*.json 的 tests 样例（逐条 given→expect）",
+  "results": [
+    {
+      "rule": "helpdocs.config.save.guard",
+      "path": "spec/ontology/rules/helpdocs.config.save.guard.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "subject.permissions": [
+              "system:config:edit"
+            ],
+            "config": {
+              "sections": [
+                "recent"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "subject.permissions": [],
+            "config": {
+              "sections": [
+                "recent"
+              ]
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "require_permission",
+                "arg": "system:config:edit"
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "helpdocs.config.visibility_invariant",
+      "path": "spec/ontology/rules/helpdocs.config.visibility_invariant.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "config": {
+              "sections": [
+                "recent"
+              ]
+            },
+            "documentVisibility": "unchanged"
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "config": {
+              "sections": [
+                "recent"
+              ]
+            },
+            "documentVisibility": "widened"
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "config_must_not_change_document_visibility",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "rule": "helpdocs.ai.no_autopublish",
+      "path": "spec/ontology/rules/helpdocs.ai.no_autopublish.json",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "index": 0,
+          "given": {
+            "agent": {
+              "autoPublish": false
+            }
+          },
+          "expect": {
+            "allowed": true
+          },
+          "actual": {
+            "allowed": true,
+            "code": null,
+            "failedConsequences": []
+          },
+          "ok": true
+        },
+        {
+          "index": 1,
+          "given": {
+            "agent": {
+              "autoPublish": true
+            }
+          },
+          "expect": {
+            "allowed": false
+          },
+          "actual": {
+            "allowed": false,
+            "code": null,
+            "failedConsequences": [
+              {
+                "consequence": "forbid_agent_auto_publish",
+                "arg": true
+              }
+            ]
+          },
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

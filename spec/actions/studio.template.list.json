@@ -1,7 +1,7 @@
 {
   "action": "studio.template.list",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "设计模板列表",
   "business_definition": "查询本地模板（租户级）",
   "capability_type": "QUERY",

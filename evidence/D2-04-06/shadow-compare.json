@@ -3,7 +3,7 @@
   "task": "D2-04-06",
   "module": "calendar",
   "feature": "CALENDAR-RILI",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "action": "calendar.event.create",
   "classic": "POST /fe/oa/calendar/events",
   "fieldsCompared": [

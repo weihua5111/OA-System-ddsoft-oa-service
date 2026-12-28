@@ -1,0 +1,41 @@
+{
+  "action": "partner.info.list",
+  "concurrency": 4,
+  "pacedIntervalMs": 70.0,
+  "requests": 40,
+  "completed": 40,
+  "errors": 0,
+  "errorSamples": [],
+  "wallMs": 2798.94,
+  "latencyMs": {
+    "min": 34.78,
+    "avg": 43.29,
+    "p50": 41.33,
+    "p95": 53.97,
+    "p99": 58.8,
+    "max": 58.8
+  },
+  "thresholds": {
+    "p95Ms": 1500.0,
+    "maxErrors": 0
+  },
+  "status": "passed",
+  "task": "D4-05-01",
+  "check": "E-PERF",
+  "measuredAt": "2026-12-26T22:51:17+08:00",
+  "base": "<OA_AI_BASE>",
+  "measurement": "4 并发 × 10 次 /action/invoke partner.info.list（L0 QUERY）真实 HTTP 延迟测量；预热 6 次不计入；按 70ms 间隔全局节流（~14rps，低于应用防刷限流阈值，避免 429）；阈值 p95 ≤ 1500ms 且 0 错误",
+  "cleanup": {
+    "sys_action_hitl": 6,
+    "sys_event_outbox": 8,
+    "sys_action_invocation": 60,
+    "fe_partner_change_log": 3,
+    "fe_partner_admission": 3,
+    "fe_partner": 6,
+    "sys_user_role": 1,
+    "sys_user": 1,
+    "sys_role_menu": 7,
+    "sys_role": 1
+  },
+  "probeTag": "1226225112"
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["keyword"],
+  "properties": {
+    "keyword": {"type": "string", "minLength": 1, "maxLength": 200, "description": "托管关键词，必填"},
+    "action": {"type": "string", "enum": ["REMIND"], "description": "命中动作，仅允许 REMIND，可空"},
+    "enabled": {"type": "boolean", "description": "是否启用，可空，默认 true"}
+  },
+  "additionalProperties": false
+}

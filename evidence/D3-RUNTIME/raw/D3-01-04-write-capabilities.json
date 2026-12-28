@@ -1,0 +1,17 @@
+{
+  "test" : "D3-01-04-write-capabilities",
+  "recordedAt" : "2026-12-28T11:35:07.001414800",
+  "method" : "真实 PostgreSQL 事务内执行 + 回滚（读能力真实 SQL；写能力参数校验+网关分派记录）",
+  "gatewayMissingFailClosed" : "流程写操作网关未装配，请确认部署在 server 模块",
+  "startDispatch" : true,
+  "approveDispatch" : true,
+  "rejectDispatch" : true,
+  "withdrawDispatch" : true,
+  "transferDispatch" : true,
+  "argumentGuards" : [ "start requires procId|procKey", "start requires title", "approve requires taskId", "reject rejects blank taskId", "withdraw requires instId", "transfer requires numeric targetUserId", "variables must be object with <=50 keys" ],
+  "missingTenantFailClosed" : true,
+  "sideEffects" : {
+    "write" : 5,
+    "read" : 2
+  }
+}

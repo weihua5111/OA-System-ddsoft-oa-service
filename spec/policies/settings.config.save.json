@@ -1,0 +1,18 @@
+{
+  "policy": "settings.config.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "UserConfig"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && resource.userId == subject.userId && subject.permissions contains 'system:user-config:save'",
+  "require": [
+    "tenant_context",
+    "hitl_confirmation"
+  ],
+  "deny_message": "当前用户缺少权限：system:user-config:save，或尝试写入他人配置、未完成确认，无法执行 settings.config.save",
+  "audit": true
+}

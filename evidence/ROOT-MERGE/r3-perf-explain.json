@@ -1,0 +1,289 @@
+{
+  "startedAt": "2026-12-28T13:22:18+08:00",
+  "base": "http://127.0.0.1:8083",
+  "adminLogin": "ok",
+  "concurrency": {
+    "workers": 8,
+    "totalRequests": 640,
+    "elapsedSec": 37.56,
+    "rps": 17.04,
+    "success": 640,
+    "failed": 0,
+    "successRate": 1.0,
+    "latencyMs": {
+      "avg": 129.21,
+      "p50": 76.42,
+      "p95": 442.53,
+      "p99": 830.3,
+      "max": 1164.57
+    },
+    "perAction": {
+      "app.list": {
+        "n": 80,
+        "ok": 80,
+        "p50": 76.09,
+        "p95": 201.29,
+        "p99": 226.75,
+        "max": 236.12,
+        "avg": 84.7
+      },
+      "org.user.query": {
+        "n": 80,
+        "ok": 80,
+        "p50": 60.6,
+        "p95": 233.65,
+        "p99": 298.52,
+        "max": 447.13,
+        "avg": 85.53
+      },
+      "org.user.search": {
+        "n": 80,
+        "ok": 80,
+        "p50": 65.23,
+        "p95": 187.89,
+        "p99": 272.61,
+        "max": 358.03,
+        "avg": 86.6
+      },
+      "org.dept.list": {
+        "n": 80,
+        "ok": 80,
+        "p50": 58.08,
+        "p95": 187.15,
+        "p99": 261.27,
+        "max": 442.53,
+        "avg": 77.58
+      },
+      "menu.node.list": {
+        "n": 80,
+        "ok": 80,
+        "p50": 420.51,
+        "p95": 854.41,
+        "p99": 1081.23,
+        "max": 1164.57,
+        "avg": 438.4
+      },
+      "org.role.query": {
+        "n": 80,
+        "ok": 80,
+        "p50": 69.43,
+        "p95": 173.43,
+        "p99": 374.73,
+        "max": 422.48,
+        "avg": 90.65
+      },
+      "carousel.list": {
+        "n": 80,
+        "ok": 80,
+        "p50": 58.28,
+        "p95": 190.65,
+        "p99": 293.98,
+        "max": 401.78,
+        "avg": 84.43
+      },
+      "settings.config.list": {
+        "n": 80,
+        "ok": 80,
+        "p50": 59.93,
+        "p95": 202.58,
+        "p99": 240.62,
+        "max": 465.33,
+        "avg": 85.82
+      }
+    },
+    "failuresByKind": {},
+    "rateLimited429Total": 260,
+    "attemptsTotal": 900,
+    "note": "8 并发 × 80 轮 × 8 动作 = 640 请求（每次随机 requestKey，不重放）；仅只读 Action，零业务写入；客户端不做额外节流（throttle=False），遇 429（容量准入令牌桶）退避 0.8s 重试并如实统计 rateLimited429Total；ms 为最终成功那次请求的服务延迟"
+  },
+  "explain": [
+    {
+      "name": "platform.tenant.query (tenant list + 实时 account_count 子查询)",
+      "sql": "SELECT t.id, t.tenant_id, t.company_name, t.contact_user_name, t.contact_phone, t.package_id, (SELECT COUNT(*) FROM sys_user u WHERE u.tenant_id = t.tenant_id AND COALESCE(u.del_flag, '0') = '0') AS account_count, t.status, t.expire_time FROM sys_tenant t WHERE COALESCE(t.del_flag, '0') = '0' ORDER BY t.id ASC LIMIT 20",
+      "executionMs": 0.194,
+      "planningMs": 1.052,
+      "topNode": "Limit",
+      "topRelation": null,
+      "topPlanRows": 1,
+      "actualRows": 1.0,
+      "nodeTypes": {
+        "Limit": 1,
+        "Result": 1,
+        "Sort": 1,
+        "Seq Scan": 2,
+        "Aggregate": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": false
+    },
+    {
+      "name": "org.user.search (ILIKE keyword)",
+      "sql": "SELECT u.user_id, u.user_name, u.nick_name, u.dept_id, u.phonenumber FROM sys_user u WHERE u.del_flag = '0' AND u.tenant_id = '000000' AND (u.user_name ILIKE '%admin%' OR u.nick_name ILIKE '%admin%' OR COALESCE(u.phonenumber, '') ILIKE '%admin%') ORDER BY u.user_id ASC LIMIT 20",
+      "executionMs": 0.107,
+      "planningMs": 0.862,
+      "topNode": "Limit",
+      "topRelation": null,
+      "topPlanRows": 1,
+      "actualRows": 1.0,
+      "nodeTypes": {
+        "Limit": 1,
+        "Sort": 1,
+        "Seq Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": false
+    },
+    {
+      "name": "org.user.query (user list join dept)",
+      "sql": "SELECT u.user_id, u.user_name, u.nick_name, u.dept_id, d.dept_name, u.phonenumber, u.status, u.create_time FROM sys_user u LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = '0' AND d.tenant_id = u.tenant_id WHERE u.del_flag = '0' AND u.tenant_id = '000000' ORDER BY u.user_id ASC LIMIT 20",
+      "executionMs": 0.166,
+      "planningMs": 1.504,
+      "topNode": "Limit",
+      "topRelation": null,
+      "topPlanRows": 20,
+      "actualRows": 20.0,
+      "nodeTypes": {
+        "Limit": 1,
+        "Nested Loop": 1,
+        "Index Scan": 1,
+        "Materialize": 1,
+        "Seq Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": true
+    },
+    {
+      "name": "menu.node.list (sys_menu del_flag=0)",
+      "sql": "SELECT * FROM sys_menu WHERE del_flag = '0' ORDER BY sort",
+      "executionMs": 1.265,
+      "planningMs": 0.94,
+      "topNode": "Sort",
+      "topRelation": null,
+      "topPlanRows": 1546,
+      "actualRows": 1778.0,
+      "nodeTypes": {
+        "Sort": 1,
+        "Seq Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": false
+    },
+    {
+      "name": "app.list (sys_app del_flag=0)",
+      "sql": "SELECT * FROM sys_app WHERE COALESCE(del_flag, '0') = '0' ORDER BY sort ASC LIMIT 50",
+      "executionMs": 0.098,
+      "planningMs": 1.054,
+      "topNode": "Limit",
+      "topRelation": null,
+      "topPlanRows": 1,
+      "actualRows": 4.0,
+      "nodeTypes": {
+        "Limit": 1,
+        "Sort": 1,
+        "Seq Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": false
+    },
+    {
+      "name": "carousel.detail (sys_carousel by id)",
+      "sql": "SELECT * FROM sys_carousel WHERE id = 4",
+      "executionMs": 0.066,
+      "planningMs": 0.352,
+      "topNode": "Seq Scan",
+      "topRelation": "sys_carousel",
+      "topPlanRows": 1,
+      "actualRows": 1.0,
+      "nodeTypes": {
+        "Seq Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": false
+    },
+    {
+      "name": "carousel.detail (sys_carousel_image by carousel_id)",
+      "sql": "SELECT * FROM sys_carousel_image WHERE carousel_id = 4 AND COALESCE(del_flag, '0') = '0' ORDER BY sort_order",
+      "executionMs": 0.074,
+      "planningMs": 0.579,
+      "topNode": "Sort",
+      "topRelation": null,
+      "topPlanRows": 1,
+      "actualRows": 0.0,
+      "nodeTypes": {
+        "Sort": 1,
+        "Seq Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": false
+    },
+    {
+      "name": "权限码查询 (sys_menu perms IN)",
+      "sql": "SELECT menu_id FROM sys_menu WHERE perms IN ('system:menu:edit', 'system:menu:add')",
+      "executionMs": 0.04,
+      "planningMs": 0.429,
+      "topNode": "Bitmap Heap Scan",
+      "topRelation": "sys_menu",
+      "topPlanRows": 2,
+      "actualRows": 2.0,
+      "nodeTypes": {
+        "Bitmap Heap Scan": 1,
+        "Bitmap Index Scan": 1
+      },
+      "seqScans": [],
+      "indexUsed": true
+    },
+    {
+      "name": "settings.config.get (system_user_config by user/type)",
+      "sql": "SELECT * FROM system_user_config WHERE user_id = 1 AND config_type = 'theme-preference' LIMIT 1",
+      "executionMs": 0.046,
+      "planningMs": 0.697,
+      "topNode": "Limit",
+      "topRelation": null,
+      "topPlanRows": 1,
+      "actualRows": 1.0,
+      "nodeTypes": {
+        "Limit": 1,
+        "Bitmap Heap Scan": 1,
+        "Bitmap Index Scan": 1
+      },
+      "seqScans": [],
+      "indexUsed": true
+    },
+    {
+      "name": "role_menu 授权查询 (sys_role_menu join sys_menu)",
+      "sql": "SELECT rm.role_id, m.perms FROM sys_role_menu rm JOIN sys_menu m ON m.menu_id = rm.menu_id WHERE m.perms LIKE 'system:%'",
+      "executionMs": 1.821,
+      "planningMs": 1.19,
+      "topNode": "Hash Join",
+      "topRelation": null,
+      "topPlanRows": 102,
+      "actualRows": 87.0,
+      "nodeTypes": {
+        "Hash Join": 1,
+        "Seq Scan": 1,
+        "Hash": 1,
+        "Bitmap Heap Scan": 1,
+        "Bitmap Index Scan": 1
+      },
+      "seqScans": [
+        "Seq Scan"
+      ],
+      "indexUsed": true
+    }
+  ],
+  "finishedAt": "2026-12-28T13:22:57+08:00"
+}

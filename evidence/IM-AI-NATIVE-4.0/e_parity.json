@@ -1,0 +1,173 @@
+{
+  "status": "passed",
+  "check": "E-PARITY",
+  "task": "IM-AI-NATIVE-4.0",
+  "sharedPort": "ImAiWorkspaceActionPort",
+  "sharedDelegate": "ImAiWorkspaceService/ImAiReplyRecommendService",
+  "legacyToGateway": "ImAiWorkspaceController → ImAiWorkspaceActionPort → ActionGatewayActionPort（caller=studio-rest, 本人归属键自确认）",
+  "aiToGateway": "/action/invoke → ActionGatewayActionPort → ImAiWorkspaceActionExtension → 同领域服务",
+  "pairs": [
+    {
+      "action": "im.unread.aggregate",
+      "classic": "GET /im/ai-native/unread/aggregate",
+      "ai": "/action/invoke im.unread.aggregate",
+      "consistent": true
+    },
+    {
+      "action": "im.todo.list",
+      "classic": "GET /im/ai-native/todos/persisted",
+      "ai": "/action/invoke im.todo.list",
+      "consistent": true
+    },
+    {
+      "action": "im.digest.generate",
+      "classic": "POST /im/ai-native/digest",
+      "ai": "/action/invoke im.digest.generate",
+      "consistent": true
+    },
+    {
+      "action": "im.digest.sub.get",
+      "classic": "GET /im/ai-native/digest/sub",
+      "ai": "/action/invoke im.digest.sub.get",
+      "consistent": true
+    },
+    {
+      "action": "im.digest.history",
+      "classic": "GET /im/ai-native/digest/history",
+      "ai": "/action/invoke im.digest.history",
+      "consistent": true
+    },
+    {
+      "action": "im.takeover.rule.list",
+      "classic": "GET /im/ai-native/takeover/rules",
+      "ai": "/action/invoke im.takeover.rule.list",
+      "consistent": true
+    },
+    {
+      "action": "im.ai.audit.list",
+      "classic": "GET /im/ai-native/audit/list",
+      "ai": "/action/invoke im.ai.audit.list",
+      "consistent": true
+    },
+    {
+      "action": "im.faq.list",
+      "classic": "GET /im/ai-native/faq/list",
+      "ai": "/action/invoke im.faq.list",
+      "consistent": true
+    },
+    {
+      "action": "im.reply.recommend",
+      "classic": "GET /im/ai-native/recommend-reply",
+      "ai": "/action/invoke im.reply.recommend",
+      "consistent": true
+    },
+    {
+      "action": "im.faq.draft",
+      "classic": "POST /im/ai-native/faq/ai-draft",
+      "ai": "/action/invoke im.faq.draft",
+      "consistent": true
+    },
+    {
+      "action": "im.faq.hit",
+      "classic": "POST /im/ai-native/faq/hit",
+      "ai": "/action/invoke im.faq.hit",
+      "consistent": true
+    },
+    {
+      "action": "im.digest.check",
+      "classic": "POST /im/ai-native/digest/check",
+      "ai": "/action/invoke im.digest.check",
+      "consistent": true
+    },
+    {
+      "action": "im.todo.persist",
+      "classic": "POST /im/ai-native/todos/persist",
+      "ai": "/action/invoke im.todo.persist",
+      "consistent": true
+    },
+    {
+      "action": "im.todo.complete",
+      "classic": "POST /im/ai-native/todos/complete",
+      "ai": "/action/invoke im.todo.complete",
+      "consistent": true
+    },
+    {
+      "action": "im.todo.remove",
+      "classic": "POST /im/ai-native/todos/remove",
+      "ai": "/action/invoke im.todo.remove",
+      "consistent": true
+    },
+    {
+      "action": "im.todo.schedule",
+      "classic": "POST /im/ai-native/todos/to-schedule",
+      "ai": "/action/invoke im.todo.schedule",
+      "consistent": true
+    },
+    {
+      "action": "im.digest.sub.save",
+      "classic": "POST /im/ai-native/digest/sub/save",
+      "ai": "/action/invoke im.digest.sub.save",
+      "consistent": true
+    },
+    {
+      "action": "im.takeover.rule.save",
+      "classic": "POST /im/ai-native/takeover/rules/save",
+      "ai": "/action/invoke im.takeover.rule.save",
+      "consistent": true
+    },
+    {
+      "action": "im.takeover.rule.delete",
+      "classic": "POST /im/ai-native/takeover/rules/delete",
+      "ai": "/action/invoke im.takeover.rule.delete",
+      "consistent": true
+    },
+    {
+      "action": "im.faq.save",
+      "classic": "POST /im/ai-native/faq/save",
+      "ai": "/action/invoke im.faq.save",
+      "consistent": true
+    },
+    {
+      "action": "im.faq.delete",
+      "classic": "POST /im/ai-native/faq/delete",
+      "ai": "/action/invoke im.faq.delete",
+      "consistent": true
+    }
+  ],
+  "consistent": true,
+  "aiOwnsBusinessState": false,
+  "measurement": "真实 8083 双轨对比（经典 REST vs /action/invoke 同一用户同一时刻）：6 项对比断言全部通过=True；含 unread.aggregate 经典/AI 会话数与 totals 一致，并按 DB 最新未撤回消息逐行核对 waitingReply/lastMessage 一致。在线验收整体 338/338 通过，失败 0。",
+  "recheckedAt": "2026-12-28T14:26:10+08:00",
+  "online": [
+    {
+      "name": "faq.list classic == AI invoke",
+      "ok": true,
+      "detail": "classicCount=1 aiCount=1"
+    },
+    {
+      "name": "todo.list classic == AI invoke",
+      "ok": true,
+      "detail": "classicCount=2 aiCount=2"
+    },
+    {
+      "name": "takeover.rule.list classic == AI invoke",
+      "ok": true,
+      "detail": "classicCount=1 aiCount=1"
+    },
+    {
+      "name": "digest.sub.get classic == AI invoke",
+      "ok": true,
+      "detail": "classic=True/10 ai=True/10"
+    },
+    {
+      "name": "unread.aggregate classic == AI invoke",
+      "ok": true,
+      "detail": "classicN=5 aiN=5"
+    },
+    {
+      "name": "unread.aggregate rows match latest non-withdrawn message in DB",
+      "ok": true,
+      "detail": "checked=5 mismatches=[]"
+    }
+  ]
+}

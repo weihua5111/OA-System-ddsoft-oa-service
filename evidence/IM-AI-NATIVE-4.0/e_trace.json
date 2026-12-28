@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "check": "E-TRACE",
+  "task": "IM-AI-NATIVE-4.0",
+  "outboxTable": "sys_event_outbox",
+  "projectionTable": "im_ai_audit_log",
+  "events": [
+    "ImAiTodoChanged",
+    "ImAiFaqChanged",
+    "ImAiTakeoverRuleChanged",
+    "ImAiDigestChanged",
+    "ImAiDigestSubChanged"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "measurement": "真实 8083 + PostgreSQL 在线观测（验收 338/338 通过）：5 类写事件均在 sys_event_outbox 落库（{\"ImAiDigestChanged\": 10, \"ImAiDigestSubChanged\": 10, \"ImAiFaqChanged\": 33, \"ImAiTakeoverRuleChanged\": 19, \"ImAiTodoChanged\": 38}），事件信封含 eventId/event/occurredAt/tenantId/aggregateId/correlationId；sys_action_invocation 记录 {\"count\": 982, \"distinctActions\": 27}；sys_action_hitl 状态分布 {\"APPROVED\": 86, \"WAIT_CONFIRM\": 28}；im_ai_audit_log 511 行，动作维度 {\"im.ai.digest\": 30, \"im.ai.digest.check\": 7, \"im.ai.digest.scheduled\": 1, \"im.ai.digest.subscribe\": 10, \"im.ai.faq.ai-draft\": 33, \"im.ai.faq.delete\": 9, \"im.ai.faq.hit\": 12, \"im.ai.faq.save\": 10, \"im.ai.recommend.reply\": 30, \"im.ai.rule.delete\": 9, \"im.ai.rule.save\": 10, \"im.ai.todo.complete\": 9, \"im.ai.todo.list\": 137, \"im.ai.todo.persist\": 11, \"im.ai.todo.remove\": 9, \"im.ai.todo.to-schedule\": 9, \"im.ai.unread.aggregate\": 175}。",
+  "recheckedAt": "2026-12-28T14:26:10+08:00",
+  "online": {
+    "outboxEvents": {
+      "ImAiDigestChanged": 10,
+      "ImAiDigestSubChanged": 10,
+      "ImAiFaqChanged": 33,
+      "ImAiTakeoverRuleChanged": 19,
+      "ImAiTodoChanged": 38
+    },
+    "outboxSamples": [
+      {
+        "event_type": "ImAiFaqChanged",
+        "payload": "{\"eventId\":\"e0ec836a-3724-4ded-a07e-799863e052e6\",\"event\":\"ImAiFaqChanged\",\"occurredAt\":\"2026-12-28T14:25:12.333552800\",\"tenantId\":\"000000\",\"aggregateId\":\"10\",\"correlationId\":\"im-live-l2-im.faq.delete-1798439103\",\"traceId\":\"im-live-l2-im.faq.delete-1798439103\",\"body\":{\"action\":\"im.faq.delete\",\"version\":\"1.0.0\",\"risk\":\"L2\",\"actorId\":\"1\",\"caller\":\"im-live-acceptance\",\"agent\":false,\"requestKey\":\"im-l",
+        "correlation_id": "im-live-l2-im.faq.delete-1798439103",
+        "created_at": "2026-12-28 14:25:12.335626"
+      },
+      {
+        "event_type": "ImAiTakeoverRuleChanged",
+        "payload": "{\"eventId\":\"7221b074-4702-48b1-b05e-43188e37248f\",\"event\":\"ImAiTakeoverRuleChanged\",\"occurredAt\":\"2026-12-28T14:25:11.894853200\",\"tenantId\":\"000000\",\"aggregateId\":\"10\",\"correlationId\":\"im-live-l2-im.takeover.rule.delete-1798439103\",\"traceId\":\"im-live-l2-im.takeover.rule.delete-1798439103\",\"body\":{\"action\":\"im.takeover.rule.delete\",\"version\":\"1.0.0\",\"risk\":\"L2\",\"actorId\":\"1\",\"caller\":\"im-live-accep",
+        "correlation_id": "im-live-l2-im.takeover.rule.delete-1798439103",
+        "created_at": "2026-12-28 14:25:11.897434"
+      },
+      {
+        "event_type": "ImAiTakeoverRuleChanged",
+        "payload": "{\"eventId\":\"4d40f85a-d749-4303-9edc-791b0e0543da\",\"event\":\"ImAiTakeoverRuleChanged\",\"occurredAt\":\"2026-12-28T14:25:11.450641600\",\"tenantId\":\"000000\",\"aggregateId\":null,\"correlationId\":\"im-live-l2-im.takeover.rule.save-1798439103\",\"traceId\":\"im-live-l2-im.takeover.rule.save-1798439103\",\"body\":{\"action\":\"im.takeover.rule.save\",\"version\":\"1.0.0\",\"risk\":\"L2\",\"actorId\":\"1\",\"caller\":\"im-live-acceptance\"",
+        "correlation_id": "im-live-l2-im.takeover.rule.save-1798439103",
+        "created_at": "2026-12-28 14:25:11.452188"
+      }
+    ],
+    "invocations": {
+      "count": 982,
+      "distinctActions": 27
+    },
+    "hitlStates": {
+      "APPROVED": 86,
+      "WAIT_CONFIRM": 28
+    },
+    "auditRows": 511,
+    "auditActions": {
+      "im.ai.digest": 30,
+      "im.ai.digest.check": 7,
+      "im.ai.digest.scheduled": 1,
+      "im.ai.digest.subscribe": 10,
+      "im.ai.faq.ai-draft": 33,
+      "im.ai.faq.delete": 9,
+      "im.ai.faq.hit": 12,
+      "im.ai.faq.save": 10,
+      "im.ai.recommend.reply": 30,
+      "im.ai.rule.delete": 9,
+      "im.ai.rule.save": 10,
+      "im.ai.todo.complete": 9,
+      "im.ai.todo.list": 137,
+      "im.ai.todo.persist": 11,
+      "im.ai.todo.remove": 9,
+      "im.ai.todo.to-schedule": 9,
+      "im.ai.unread.aggregate": 175
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "task": "STUDIO-BE-01-03",
+  "scope": "第一批切片：StudioAiDraft 真实对象语义契约（StudioProject/StudioPage/StudioRelease 及其余 studio.* Action 待后续切片）",
+  "status": "passed",
+  "measuredAt": "2026-12-26T22:58:16+08:00",
+  "checks": [
+    {
+      "name": "real_db_schema_matches_ontology",
+      "ok": true,
+      "detail": "table=studio_ai_draft columns=19 ontology_properties=19 missing=[] extra=[]"
+    },
+    {
+      "name": "state_machine_declared",
+      "ok": true,
+      "detail": "states=['DRAFT', 'APPLIED', 'REVERTED'] transitions=[('DRAFT', 'APPLIED', 'studio.ai.draft.apply'), ('APPLIED', 'REVERTED', 'studio.ai.draft.rollback')]"
+    },
+    {
+      "name": "rebound_actions_and_policies",
+      "ok": true,
+      "detail": "studio.ai.draft.list object_type=StudioAiDraft policy=present risk=L0; studio.ai.draft.detail object_type=StudioAiDraft policy=present risk=L0; studio.ai.draft.apply object_type=StudioAiDraft policy=present risk=L2; studio.ai.draft.rollback object_type=StudioAiDraft policy=present risk=L2"
+    },
+    {
+      "name": "events_registered",
+      "ok": true,
+      "detail": "StudioAiDraftApplied, StudioAiDraftReverted in spec/events"
+    },
+    {
+      "name": "rule_guard_has_allow_deny_boundary_tests",
+      "ok": true,
+      "detail": "tests=4 (allow/deny/code cases)"
+    },
+    {
+      "name": "ui_agent_eval_contracts",
+      "ok": true,
+      "detail": "fallback=/studio/editor/:projectId agent=studio-design-assistant allowed_actions=5 eval_cases=52"
+    },
+    {
+      "name": "runtime_state_transitions_and_events_observed",
+      "ok": true,
+      "detail": "dualTrack.status=passed cases=16/16 outbox.matched=4/4 events=['StudioAiDraftApplied', 'StudioAiDraftReverted']"
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "runtimeEvidenceRef": "evidence/STUDIO-BE-02/e_studio_dual_track.json"
+}

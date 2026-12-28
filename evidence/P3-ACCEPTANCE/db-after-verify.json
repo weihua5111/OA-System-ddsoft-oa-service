@@ -1,0 +1,121 @@
+{
+  "checkedAt": "2026-12-28T04:18:38+08:00",
+  "projectId": 2136374347903791105,
+  "pageId": 2136374348373553154,
+  "cleanupRecompute": {
+    "newProjectIdsBeforeCleanup": {
+      "studio_collab_op": 63,
+      "studio_version": 28,
+      "studio_ai_generation": 14,
+      "studio_ai_session": 9,
+      "studio_ai_draft": 9,
+      "studio_vision_asset": 1,
+      "studio_release": 0,
+      "studio_asset": 0,
+      "studio_component": 0,
+      "studio_event": 0,
+      "studio_canvas": 0,
+      "studio_page": 0
+    },
+    "deletedNewRows": {
+      "studio_collab_op": 63,
+      "studio_version": 28,
+      "studio_ai_generation": 14,
+      "studio_ai_session": 9,
+      "studio_ai_draft": 9,
+      "studio_vision_asset": 1,
+      "studio_release": 0,
+      "studio_asset": 0,
+      "studio_component": 0,
+      "studio_event": 0,
+      "studio_canvas": 0,
+      "studio_page": 0
+    },
+    "allNewRowsDeleted": true,
+    "ownedInvocationsLeft": 0,
+    "ownedOutboxLeft": 0,
+    "externalOutboxTypesAtCleanup": {
+      "knowledge.doc.expiry.reminder": 6
+    },
+    "cleanupReportOwnedResidualZero": false,
+    "cleanupReportBugNote": "db-cleanup.json 的 ownedResidualZero=false 系清理脚本用清理前捕获的 new_project_ids 快照在清理后再次判断（脚本判定缺陷）；deletedNew_* 与 newProjectIds 逐表一致，owned_invocations_left=0、owned_OUTBOX_left=0。"
+  },
+  "targetProjectTables": {
+    "studio_collab_op": {
+      "now": 44,
+      "snapshotBaseline": 44,
+      "match": true
+    },
+    "studio_version": {
+      "now": 8,
+      "snapshotBaseline": 8,
+      "match": true
+    },
+    "studio_ai_generation": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_ai_session": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_ai_draft": {
+      "now": 1,
+      "snapshotBaseline": 1,
+      "match": true
+    },
+    "studio_vision_asset": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_release": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_asset": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_component": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_event": {
+      "now": 0,
+      "snapshotBaseline": 0,
+      "match": true
+    },
+    "studio_canvas": {
+      "now": 1,
+      "snapshotBaseline": 1,
+      "match": true
+    },
+    "studio_page": {
+      "now": 1,
+      "snapshotBaseline": 1,
+      "match": true
+    }
+  },
+  "projectsTotal": 39,
+  "pagesTotal": 246,
+  "targetPage": {
+    "revision": 4,
+    "nodeCount": 3,
+    "nodeIds": [
+      "n_g2hsj3k65",
+      "n_g2hsj3k69",
+      "tx_g2hsj3k6b"
+    ],
+    "textNodeTexts": [
+      "文字内容"
+    ]
+  },
+  "studioOutboxAfterCleanupSnapshot": [],
+  "targetProjectOutboxEntriesInCleanupWindow": 0
+}

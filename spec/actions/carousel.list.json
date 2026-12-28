@@ -1,0 +1,47 @@
+{
+  "action": "carousel.list",
+  "version": "1.0.0",
+  "object_type": "Carousel",
+  "display_name": "查询轮播图列表",
+  "business_definition": "只读查询当前租户轮播图列表（委派 CarouselApplicationService.findList，与 GET /carousel/list 同源），支持按名称模糊匹配与状态(0禁用/1启用)筛选，返回含 imageCount 的列表项与空数据提示",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: carousel:manage"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "portal_admin",
+    "business_admin"
+  ],
+  "permissions": [
+    "carousel:manage"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/carousel.list.input.json",
+  "output_schema": "spec/schema/action/carousel.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

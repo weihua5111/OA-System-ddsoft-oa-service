@@ -1,0 +1,58 @@
+{
+  "metric": "org.dept_count",
+  "version": "1.0.0",
+  "display_name": "组织部门总数",
+  "business_definition": "当前租户下未停用的组织部门总数，按 tenant_id 隔离，不含已停用(status=1)部门",
+  "formula": "count(sys_dept where tenant_id = :tenantId and status = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "parentId",
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "Dept"
+    ],
+    "service": "org.dept.query"
+  },
+  "exclusions": [
+    "已停用部门(status=1)",
+    "其他租户部门"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "org-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "deptId": 1,
+            "status": "0"
+          },
+          {
+            "deptId": 2,
+            "status": "0"
+          },
+          {
+            "deptId": 3,
+            "status": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 2
+      }
+    },
+    {
+      "given": {
+        "rows": []
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

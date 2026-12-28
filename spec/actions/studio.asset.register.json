@@ -1,7 +1,7 @@
 {
   "action": "studio.asset.register",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "登记设计素材",
   "business_definition": "登记素材引用元信息（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_asset registered by studio.asset.register",
-    "emit D3StudioSaved"
+    "emit StudioAssetRegistered"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioAssetRegistered"
   ],
   "audit": {
     "required": true,

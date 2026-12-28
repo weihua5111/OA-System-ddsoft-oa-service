@@ -1,0 +1,282 @@
+{
+  "task": "STUDIO-BE-05",
+  "title": "STUDIO-S6 双轨浏览器复验与勾选：重建当前代码后端 + 真实 PG R1 探针 + 真实浏览器双轨 E2E + 证据更新",
+  "status": "passed",
+  "generatedAt": "2026-12-27T14:33:00+08:00",
+  "environment": {
+    "os": "Windows 10.0.26300 x64",
+    "shell": "Windows PowerShell 5.1",
+    "frontend": "http://localhost:9527 (vite dev, pid 21148, kept running)",
+    "backend": "http://127.0.0.1:8083 (java pid 18616, IDEA Run started 2026-12-27 14:16:21, current compiled classes, kept running)",
+    "ai_provider_mock": "http://127.0.0.1:18080/v1 (local OpenAI-compatible mock, used only by browser E2E, stopped after verification)",
+    "database": "real PostgreSQL (credentials loaded from pgpass at runtime, never printed/written)",
+    "test_project": {"project_id": "2136374347903791105", "name": "S6双轨回归-20261225", "page_id": "2136374348373553154"}
+  },
+  "results": {
+    "jar_build": {
+      "status": "passed",
+      "command": "mvn -o -pl flowengine-server -DskipTests package",
+      "artifact": "flowengine-server/target/flowengine-server.jar",
+      "size_bytes": 219342002,
+      "built_at": "2026-12-27T13:46:15+08:00",
+      "sha256": "105D28752F20B6E285D909D0D5AB86281D249B93F67F49989A1BF506A732DE7E",
+      "nested_jars_checked": ["system", "studio-api", "studio-application", "studio-domain", "studio-infrastructure", "im-domain", "im-application"],
+      "log": "evidence/STUDIO-BE-05/mvn-package-server.log",
+      "later_external_rebuild": "2026-12-27 14:11:07 外部会话再次构建，target jar 与本地仓库 jar 均为 219,347,602 bytes SHA256 85BB009539D22C6CFB2FE509F3B3A4BE8092284E1AE51B5161AAA5D495B58C13（同样为完整 fat jar）"
+    },
+    "backend_8083_switch": {
+      "status": "passed_via_current_code_instance",
+      "timeline": [
+        "13:46:15 本任务构建 fat jar 成功（219,342,002 bytes）并安装到本地仓库",
+        "13:47:02 本任务自启实例 pid 22516；13:48:55 就绪，13:49-13:51 成功服务 PG 探针（probe_r1_ourfatjar.*）",
+        "13:51:46 外部构建将 flowengine-server/target/flowengine-server.jar 覆盖为 4.95MB 瘦 jar，pid 22516 类加载失败退出（backend-8083-startfail1.log / backend-8083.err.log）",
+        "13:54:21 外部 IDEA 启动 pid 25364，13:57:36 起监听 8083；13:58 对其实例执行 PG 探针 21/21（probe_r1.*）",
+        "14:16:21 外部 IDEA 重启为当前 pid 18616（14:21:40 起监听）；最终成功轮浏览器 E2E 与重跑门禁均针对当前代码实例完成"
+      ],
+      "note": "旧 IDEA 进程 14116 已不存在；8083 最终由外部 IDEA 进程 18616 提供当前代码。外部 13:52 后改动仅涉及 AuthController / ImPolicyDecisionAdapter / common-mybatis / workai / workflow，studio 模块源码未变。"
+    },
+    "pg_probe_r1": {
+      "status": "passed",
+      "result": "21/21 PASS",
+      "artifact": "evidence/STUDIO-BE-05/probe_r1.json",
+      "log": "evidence/STUDIO-BE-05/probe_r1.log",
+      "measured_at": "2026-12-27 13:58:01 - 13:58:11",
+      "target": "http://127.0.0.1:8083 (pid 25364 当前代码实例；自启 fat jar 实例 pid 22516 结果见 probe_r1_ourfatjar.json/.log)",
+      "covered": [
+        "studio.project.create / studio.project.update（含过期 revision 业务冲突）",
+        "studio.page.create",
+        "studio.version.create（客户端 snapshot：pageId 为空与带 pageId 两种）",
+        "sys_action_invocation 6 条、sys_action_hitl 6 条 APPROVED、sys_event_outbox 5 条 eventId/correlationId 与成功调用匹配",
+        "探针数据清理后基线计数恢复、residual 0"
+      ],
+      "prior_failed_run": "probe_r1_run1.json/.log（断言契约误判：newRevision 为长整型字符串 '1'；修正后 21/21）"
+    },
+    "browser_e2e": {
+      "status": "passed",
+      "result": "11/11 assertions PASS",
+      "startedAt": "2026-12-27T06:28:56.001Z",
+      "finishedAt": "2026-12-27T06:29:29.428Z",
+      "artifact": "evidence/STUDIO-BE-05/browser_e2e.json",
+      "log": "evidence/STUDIO-BE-05/browser_e2e_run.log",
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "real_chain": "Playwright chromium headless -> http://localhost:9527 -> /dev-api proxy -> http://127.0.0.1:8083 -> real PostgreSQL；无 route mock；AI provider 为本地 18080 mock",
+      "ai_dual_track": {
+        "status": "passed",
+        "flow": "打开编辑器(3 基线节点) → AI 助手 → 生成草稿（预览 RECT · AI回归卡片 280×140）→ 确认应用到画布 → PENDING_CONFIRMATION → 确认执行 → studio.ai.draft.apply 成功（调用单 3384）→ 画布真实渲染 ai_s6_card（PAGE 模式 1 节点）→ 回退本次应用 → 确认执行 → studio.ai.draft.rollback 成功（调用单 3385）→ 重载恢复基线 3 节点无 ai_s6_card"
+      },
+      "traditional_smoke": {
+        "status": "passed",
+        "flow": "R 键绘制矩形 n_1e8ladb85（3→4）→ 自动保存（状态栏已保存）→ 重载节点仍在 → 创建命名版本 BE05冒烟版本 → 再画一矩形到 5 节点 → 恢复命名版本（已恢复版本）回到 4 节点 → 顶栏预览新标签 /studio/preview/... 画框可见、节点渲染、无错误态"
+      },
+      "screenshots": [
+        "evidence/STUDIO-BE-05/e2e-00-editor-baseline.png",
+        "evidence/STUDIO-BE-05/e2e-01-ai-draft-preview.png",
+        "evidence/STUDIO-BE-05/e2e-02-ai-apply-hitl-confirm.png",
+        "evidence/STUDIO-BE-05/ai-apply-canvas.png",
+        "evidence/STUDIO-BE-05/e2e-03-ai-applied-full.png",
+        "evidence/STUDIO-BE-05/e2e-04-ai-rollback-hitl-confirm.png",
+        "evidence/STUDIO-BE-05/ai-rollback-canvas.png",
+        "evidence/STUDIO-BE-05/e2e-05-traditional-version-created.png",
+        "evidence/STUDIO-BE-05/e2e-06-traditional-version-restored.png",
+        "evidence/STUDIO-BE-05/e2e-07-preview-tab.png"
+      ],
+      "db_cleanup": {
+        "status": "passed",
+        "artifact": "evidence/STUDIO-BE-05/browser_cleanup.json",
+        "deleted": {
+          "sys_event_outbox": 13,
+          "sys_action_hitl": 13,
+          "sys_action_invocation": 13,
+          "studio_ai_draft": 1,
+          "studio_version": 5,
+          "studio_page_restored": 1,
+          "studio_project_restored": 1,
+          "studio_canvas_restored": 1
+        },
+        "residual_all_zero": true,
+        "pageRevision": 4,
+        "pageContentEqual": true,
+        "pageUpdateTimeEqual": true,
+        "allRestored": true
+      },
+      "failed_prior_runs": [
+        "run1/run2: 外部前端缺失 audit 视图导致 vite 500；期间 target jar 被外部覆盖致 8083 中断",
+        "run3: 偏好首帧同步覆盖 leftTab 关闭 AI 面板（真实前端竞态已记录）",
+        "run4: apply 成功但脚本确认按钮禁用态误判",
+        "run5: AI 链全通，脚本误用旧完成文案未点回退确认（8/11）",
+        "run6: 撞上外部重启 8083 窗口",
+        "run7: 外部调试/暂停疑似冻结后端，请求 10s 超时/401",
+        "run8: 外部前端路由瞬时变动导致 /studio/editor 404（登录成功未渲染 studio）"
+      ],
+      "artifacts_kept": ["browser_e2e.json (最终 passed)", "browser_e2e_run1.json .. run5.json (历史失败轮)"]
+    },
+    "automated_gates_rerun": {
+      "dual_track": {
+        "status": "passed",
+        "result": "10/10 PASS",
+        "measured_at": "2026-12-27T13:12:58+08:00",
+        "log": "evidence/STUDIO-BE-05/gate_dual_track.log"
+      },
+      "performance_fault": {
+        "status": "passed_after_load_retry",
+        "first_run": {
+          "at": "2026-12-27T13:13:21+08:00",
+          "result": "6 tests, 1 failure: aiDraftPreviewSloWithinReadBudget p99=1112ms > 1000ms (external busy load)",
+          "log": "evidence/STUDIO-BE-05/gate_perf_fault.log"
+        },
+        "rerun": {
+          "at": "2026-12-27T14:30:35+08:00",
+          "result": "6/6 PASS",
+          "metrics": {"aiDraftPreview_150nodes_30runs_p95_ms": 30, "aiDraftPreview_p99_ms": 414, "releaseSnapshot_100pages_30runs_p95_ms": 18, "releaseSnapshot_p99_ms": 44},
+          "log": "evidence/STUDIO-BE-05/gate_perf_fault_rerun.log"
+        }
+      },
+      "studio_application_suite": {
+        "status": "passed",
+        "result": "171/171 PASS",
+        "measured_at": "2026-12-27T14:31:07+08:00",
+        "log": "evidence/STUDIO-BE-05/gate_studio_application_suite.log",
+        "note": "含 StudioS6DualTrackTest 10/10、StudioS6PerformanceFaultTest 6/6"
+      },
+      "spec_lint": {
+        "status": "failed_non_studio_external",
+        "command": "py scripts/ai-native/spec_lint.py",
+        "exitCode": 1,
+        "result": "FAIL (4 errors)",
+        "errors": [
+          "action im.monitoring.add references unknown object_type ImUser",
+          "action im.monitoring.add references unknown event ImMonitoringAdded",
+          "action im.monitoring.remove references unknown object_type ImUser",
+          "action im.monitoring.remove references unknown event ImMonitoringRemoved"
+        ],
+        "log": "evidence/STUDIO-BE-05/spec_lint.log",
+        "note": "全部 4 个错误属于非 Studio 的 im.monitoring.*；studio.* 映射 0 error；未改 spec/（超出范围/禁止修改）。不得宣称全局 spec_lint PASS。"
+      }
+    }
+  },
+  "rectification": {
+    "id": "STUDIO-BE-05-R1",
+    "date": "2026-12-27",
+    "finding": "人工审查 BE-05 截图（e2e-03-ai-applied-full.png / ai-apply-canvas.png）发现：AI 应用后画布肉眼空白；DOM 中 ai_s6_card 存在且边界框 280×140（aiNodeVisible=true），但该轮 E2E 未校验实际着色。",
+    "rootCause": "模型（及本地 mock）输出的节点 style.fill 为裸颜色字符串 \"#bbf7d0\"；后端 StudioAiDraftApplicationService.toCanvasUpsert 原样写入 preview_json；前端渲染 paintToCss 只识别结构化 Paint（paint.type==='solid' 等），字符串无 type 落到 'transparent'，节点呈透明不可见。",
+    "fixes": {
+      "frontend": [
+        "src/views/studio/core/paint.ts：paintToCss / fillLayerCss / gradientStrokeStyle / paintToCanvas 兼容裸 CSS 颜色字符串（'none'/'transparent'/空串仍为透明），避免历史数据与旧后端直出数据透明渲染",
+        "src/views/studio/core/paint.spec.ts：新增字符串填充/渐变描边兼容用例，paint.spec.ts 64/64 PASS"
+      ],
+      "backend": [
+        "flowengine-studio-application/.../StudioAiDraftApplicationService.toCanvasUpsert：新增 normalizeStyle/normalizePaint/normalizeStroke/normalizeStops/normalizeShadows，把模型 style 归一为画布 ComponentStyle 契约（裸颜色字符串 → {type:'solid',color,opacity:1}；白名单键；未知键丢弃；image url 拒绝 javascript:/vbscript: 与协议相对的地址）",
+        "flowengine-studio-application/.../StudioAiApplicationService：UI_GENERATION 系统提示补充结构化 Paint/Props 契约与禁止 HTML/脚本/外链说明",
+        "StudioAiDraftApplicationServiceTest：新增 createDraftNormalizesAiStyleIntoCanvasPaintSchema（字符串 fill/stroke、线性渐变、未知键丢弃、javascript: 图片地址拒绝）；StudioAiDraftApplicationServiceTest 13/13 + StudioAiApplicationServiceTest 7/7 = 20/20 PASS"
+      ]
+    },
+    "verification": {
+      "backend_runtime": "8083 pid 26672（外部 IDEA Run，14:41:25 启动，已含本轮后端归一代码）；真实 PG draft 12 证据见 r1_draft_preview_canonical.json：result_json.style.fill=\"#bbf7d0\" → preview_json.upserts[0].style.fill={\"type\":\"solid\",\"color\":\"#bbf7d0\",\"opacity\":1.0}",
+      "browser_e2e_run1": {
+        "status": "failed_assertion_wrong_probe",
+        "artifact": "evidence/STUDIO-BE-05/r1_visual_verification_run1.json",
+        "detail": "流程全部成功（apply 调用单 3398 / rollback 3399）；但断言误只查 SVG path fill（rect 实际经 .studio-node__body background 着色），且首轮缺少后端预热导致 preference/version 等请求 10s 超时噪声与 actuator/health 401 计数"
+      },
+      "browser_e2e_run2": {
+        "status": "passed",
+        "result": "10/10 assertions PASS（含 PIL 像素分析）",
+        "artifact": "evidence/STUDIO-BE-05/r1_visual_verification.json",
+        "chain": "Playwright chromium headless(MS-Playwright 缓存 chromium_headless_shell-1243，因 node_modules @playwright/test 1.65.0 期望 1254 缺失，显式 executablePath 复用已安装缓存) -> http://localhost:9527 -> /dev-api -> http://127.0.0.1:8083 -> real PostgreSQL；AI provider 为本地 18080 mock 返回 style.fill=\"#bbf7d0\"（string）",
+        "keyEvidence": {
+          "aiNodeVisual": "ai_s6_card rect {x:900,y:368,width:280,height:140}；.studio-node__body computed background = rgb(187, 247, 208)；outerHtml inline style 含 background: rgb(187, 247, 208)",
+          "pixelAnalysis": "e2e-r1-ai-visible-node.png 280×140：centerPixel=(187,247,208,255)，matchedFillPixels=39200/39200，matchedRatio=1.0",
+          "pixelArtifact": "evidence/STUDIO-BE-05/e2e-r1-ai-visible-node.png（另 e2e-r1-ai-visible-full.png 整页可见绿色卡片；e2e-r1-rollback-reloaded.png 回退后恢复基线 3 节点）",
+          "consoleErrors": 0,
+          "pageErrors": 0,
+          "failedResponses": 0,
+          "benignHealth": "actuator/health 401 轮询计数单独记录在 checks.benignHealthResponses / benignHealthConsoleErrors（非业务失败）"
+        }
+      },
+      "db_cleanup_run2": {
+        "status": "passed",
+        "artifact": "evidence/STUDIO-BE-05/r1_db_cleanup.json",
+        "deleted": {"sys_event_outbox": 6, "sys_action_hitl": 6, "sys_action_invocation": 6, "studio_ai_draft": 1, "studio_version": 3},
+        "restored": ["studio_page", "studio_project", "studio_canvas"],
+        "residualAllZero": true,
+        "pageRevision": 4,
+        "pageContentEqual": true,
+        "pageRevisionEqual": true,
+        "pageUpdateTimeEqual": true
+      }
+    },
+    "artifacts": [
+      "evidence/STUDIO-BE-05/r1_visual_verification.json",
+      "evidence/STUDIO-BE-05/r1_visual_verification_run1.json",
+      "evidence/STUDIO-BE-05/r1_draft_preview_canonical.json",
+      "evidence/STUDIO-BE-05/r1_db_cleanup.json",
+      "evidence/STUDIO-BE-05/r1_db_cleanup_run1.json",
+      "evidence/STUDIO-BE-05/r1_db_snapshot.json",
+      "evidence/STUDIO-BE-05/e2e-r1-ai-visible-full.png",
+      "evidence/STUDIO-BE-05/e2e-r1-ai-visible-node.png",
+      "evidence/STUDIO-BE-05/e2e-r1-rollback-reloaded.png"
+    ]
+  },
+  "evidence_updated": [
+    "evidence/HARDENING/e_studio_s6_browser_e2e.json (status passed，当前 runtime、步骤/断言/截图/清理/限制)",
+    "evidence/HARDENING/e_studio_s6_gate.json (automated_gates 复跑结果 + browser_e2e passed + spec_lint 如实记录)",
+    "evidence/STUDIO-BE-05/summary.json (本文件)"
+  ],
+  "evidence_files_studio_be_05": [
+    "summary.json",
+    "browser_e2e.json",
+    "browser_e2e_run.log",
+    "browser_cleanup.json",
+    "probe_r1.json",
+    "probe_r1.log",
+    "probe_r1_ourfatjar.json",
+    "probe_r1_ourfatjar.log",
+    "gate_dual_track.log",
+    "gate_perf_fault.log",
+    "gate_perf_fault_rerun.log",
+    "gate_studio_application_suite.log",
+    "spec_lint.log",
+    "mvn-package-server.log",
+    "browser_e2e_run1.json .. browser_e2e_run5.json",
+    "e2e-*.png (10 张成功轮截图 + 历史失败截图)",
+    "r1_visual_verification.json / r1_visual_verification_run1.json / r1_draft_preview_canonical.json",
+    "r1_db_snapshot.json / r1_db_cleanup.json / r1_db_cleanup_run1.json",
+    "e2e-r1-ai-visible-full.png / e2e-r1-ai-visible-node.png / e2e-r1-rollback-reloaded.png"
+  ],
+  "workspace_changes": {
+    "product_code_modified": true,
+    "product_code_r1_changes": [
+      "ddsoft-oa-service/flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiDraftApplicationService.java (style 归一为画布 Paint 契约)",
+      "ddsoft-oa-service/flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/StudioAiApplicationService.java (UI_GENERATION 提示补充结构化 style/props 契约与安全约束)",
+      "ddsoft-oa-service/flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/StudioAiDraftApplicationServiceTest.java (新增归一化用例)",
+      "ddsoft-oa-web/src/views/studio/core/paint.ts (裸颜色字符串兼容)",
+      "ddsoft-oa-web/src/views/studio/core/paint.spec.ts (兼容用例)"
+    ],
+    "frontend_modified": true,
+    "docs_modified": true,
+    "git_write_operations": "none",
+    "files_written": [
+      "evidence/HARDENING/e_studio_s6_browser_e2e.json",
+      "evidence/HARDENING/e_studio_s6_gate.json",
+      "evidence/STUDIO-BE-05/summary.json",
+      "evidence/STUDIO-BE-05/* (日志/截图/JSON 证据，含 r1_* / e2e-r1-* 整改证据)",
+      "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md / DDSOFT-OA-AI原生OA架构规划与实施验收标准-v5.md / STUDIO-AI-NATIVE-PLAN.md (集成者勾选与进展)"
+    ]
+  },
+  "limitations_and_risks": [
+    "外部并发会话持续改动前端/后端并多次重启 8083（13:46 后至少 3 次）、覆盖 target jar、并疑似有调试暂停窗口；最终成功轮之前有 8 轮外部干扰导致的失败历史，均保留代表 artifact。",
+    "8083 最终由外部 IDEA Run 进程（pid 18616）提供；本任务自启 fat jar 实例已因外部覆盖 target jar 退出。若外部会话再次重启/停止 8083，浏览器复验需在稳定窗口重跑。",
+    "spec_lint 当前全局 FAIL（4 个非 Studio 的 im.monitoring.* 错误），与 STUDIO-S6 无关但须如实报告，不能勾选为全局 spec_lint PASS。",
+    "前端现状记录：(1) 偏好首帧同步会覆盖 leftTab，存在 UI 竞态（R1 E2E 第 1 轮出现 attempts=3，第 2 轮 attempts=1；仍存在）；(2) AI 回退确认成功后不自动刷新页面，需重载才见恢复结果（R1 观察：回退后 reload 才恢复基线，属既有局限）；(3) 编辑器常规页面持久化走协作 WS（op/flush）而非 REST PUT /studio/page（FE-03 评估）。",
+    "BE-05 原成功轮（14:29）截图暴露的 AI 节点透明缺陷已在 STUDIO-BE-05-R1 修复并复验（前端兼容 + 后端归一 + 真实 PG 证据 + 10/10 浏览器断言 + 像素 39200/39200 命中）；原 BE-05 断言仅校验 DOM 存在与边界框，未校验实际着色，R1 已补齐着色与像素级断言。",
+    "R1 期间外部再次重启 8083（pid 18616 → 26672，14:41:25 启动），当前 8083 已含后端归一代码；外部并发会话仍在同一仓库活跃。",
+    "浏览器 E2E 的 AI 草稿由本地 18080 OpenAI 兼容 mock 提供（仅用于 E2E），未验证真实模型供应商链路。",
+    "E2E 过程中前端会写入 studio_user_preference（leftTab 等用户级偏好），按快照清理仅覆盖 studio 项目/页面/画布/版本/草稿/调用单/HITL/outbox，未回滚用户偏好（属正常用户态）。"
+  ],
+  "next_steps_for_integrator": [
+    "基于 evidence/HARDENING/e_studio_s6_browser_e2e.json 与 e_studio_s6_gate.json 勾选 S6/v5 清单项",
+    "spec_lint 的 4 个 im.monitoring.* 错误归其它模块/任务处理（不在 STUDIO-BE-05 范围）",
+    "如需保留可复跑脚本：本任务临时脚本已按约定清理，证据中的 artifact/日志可独立审阅"
+  ]
+}

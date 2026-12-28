@@ -1,0 +1,53 @@
+{
+  "action": "menu.type.copy",
+  "version": "1.0.0",
+  "object_type": "MenuType",
+  "display_name": "复制菜单类型",
+  "business_definition": "以既有菜单类型（typeId/id）为模板整份克隆：newName 必填且唯一（重复返回 MENU_TYPE_NAME_DUPLICATE），新建 sys_menu_type 行并复制其 sys_menu 节点（新旧 ID 映射）与 sys_menu_extend 扩展配置；同事务向 ai_outbox_event 追加 MenuTypeCopied 事件（含 sourceTypeId/newTypeId/copiedMenus）；领域层写权限校验 system:menu:add 或 system:menu:edit（较原兼容接口仅 @SaCheckLogin 属安全收紧）。",
+  "capability_type": "COMMAND",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:add or system:menu:edit",
+    "typeId 必填且源菜单类型存在",
+    "newName 非空且唯一"
+  ],
+  "effects": [
+    "New MenuType created with copied sys_menu nodes and sys_menu_extend rows by menu.type.copy",
+    "emit MenuTypeCopied"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:menu:add",
+    "system:menu:edit"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.type.copy.input.json",
+  "output_schema": "spec/schema/action/menu.type.copy.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "MenuTypeCopied"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

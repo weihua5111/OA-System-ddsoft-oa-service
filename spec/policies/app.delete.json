@@ -1,0 +1,11 @@
+{
+  "policy": "app.delete",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["App"],
+  "condition": "subject.tenantId != null && (subject.permissions contains 'sys:app:remove' || subject.isSuperAdmin) && subject.agent == false && subject.humanApproved == true",
+  "require": ["human_approval"],
+  "deny_message": "当前用户缺少权限：sys:app:remove 或未完成人工审批/禁止 Agent 执行，无法执行 app.delete",
+  "audit": true
+}

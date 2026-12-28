@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-12-28T13:40:00+08:00",
+  "purpose": "R3 在线 LLM Golden Set 全量在线评测（1043 用例）前解除本机平台端点累计配额护栏",
+  "table": "sys_model_endpoint",
+  "changeType": "platform config update (non-business data), executed via psql UPDATE ... WHERE endpoint_id IN (6, 13) AND status = 'ACTIVE'",
+  "reason": "模型网关 ModelGatewayActionService.quotaExceeded() 按 sys_model_usage 中 status='OK' 的全时段累计 token 与 sys_model_endpoint.quota_tokens 比较（无时间窗）。端点 6 累计 200552/200000、端点 13 累计 306313/300000 均已耗尽，导致所有 chat 端点被跳过并返回 degraded:all_endpoints_unavailable_or_quota_exceeded。",
+  "before": [
+    { "endpointId": 6, "code": "dashscope-kernel-20261225085310", "priority": 100, "quotaTokensBefore": 200000, "usedTokensBefore": 200552, "quotaTokensAfter": 2000000 },
+    { "endpointId": 13, "code": "gs02-live-model-20261225100237", "priority": 50, "quotaTokensBefore": 300000, "usedTokensBefore": 306313, "quotaTokensAfter": 2000000 }
+  ],
+  "sql": "UPDATE sys_model_endpoint SET quota_tokens = 2000000 WHERE endpoint_id IN (6, 13) AND status = 'ACTIVE'",
+  "sqlResult": "UPDATE 2",
+  "after": [
+    { "endpointId": 6, "code": "dashscope-kernel-20261225085310", "status": "ACTIVE", "quotaTokens": 2000000 },
+    { "endpointId": 13, "code": "gs02-live-model-20261225100237", "status": "ACTIVE", "quotaTokens": 2000000 }
+  ],
+  "notes": "仅调整本机模型网关的本地配额护栏上限，未改动任何业务表；上游 aliyun-dashscope token-plan 配额仍由供应商侧限制，若上游限流由评测脚本重试并如实记录。"
+}

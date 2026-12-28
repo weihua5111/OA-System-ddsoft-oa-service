@@ -1,8 +1,7 @@
 {
-  "task": "D3-01-01",
-  "status": "not-executed",
-  "executed": false,
-  "notExecutedReason": "源码与契约静态核对；未执行真机浏览器 Parity",
+  "status": "passed",
+  "errors": [],
+  "scope": "接口/契约 parity（模型发布 + 旧设计器快照原样返回）+ 真库双渠道逐表 parity（代表动作 d30101.save）+ 真机 Chrome(9527) 路由探测",
   "sharedPort": "D3WorkflowModelGovernanceController -> D3WorkflowModelActionPort -> D3WorkflowModelActionService",
   "legacyFields": [
     "modelEditorJson",
@@ -10,6 +9,385 @@
     "formJson",
     "formKey"
   ],
-  "compatibility": "render 原样返回旧设计器快照，不改写旧流程模型字段",
-  "method": "源码与契约静态核对；未执行真机浏览器 Parity"
+  "compatibility": "render 原样返回旧设计器快照（renderLegacyParity=true），未改写旧流程模型字段；相同动作契约由经典页与 AI 入口共用",
+  "browserParity": "executed:real-chrome-9527 route=/workflow/workflow/definition maeRoot=1 fabVisible=true aiEntryPresent=true errors=0 passSemantics=route-reachable-and-zero-errors",
+  "browserParityDetail": {
+    "rawFile": "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
+    "route": "/workflow/workflow/definition",
+    "finalUrl": "http://localhost:9527/workflow/workflow/definition",
+    "httpStatus": 200,
+    "maeRoot": 1,
+    "fabVisible": true,
+    "aiEntryPresent": true,
+    "entryReadyMs": 10187,
+    "errors": 0,
+    "pageErrors": [],
+    "consoleErrors": [],
+    "failedResponses": [],
+    "measuredAt": "2026-12-28T01:07:22.675Z",
+    "screenshot": "D:/dev/ddsoft-oa-service/evidence/D3-RUNTIME/raw/browser-parity-d30101-definition.png",
+    "pass": true
+  },
+  "dualChannelParity": {
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+    "recordedAt": "2026-12-28T11:37:36.043200100",
+    "test": "WorkflowRuntimeParityRealDbTest#workflowInstanceStartClassicVsGatewayParity",
+    "action": "d30101.save",
+    "entryFound": true,
+    "allParity": true,
+    "parity": true,
+    "risk": "L1",
+    "capabilityType": "COMMAND",
+    "classicChannel": "CLASSIC_REST",
+    "classicRequestKey": "D3PARITY-classic-d30101save-195bc38d",
+    "gatewayChannel": "AGENT",
+    "gatewayRequestKey": "D3PARITY-agent-d30101save-195bc38d",
+    "tableEqual": {
+      "businessTable": true,
+      "eventTable": true,
+      "auditTable": true
+    },
+    "comparisons": {
+      "businessTable": {
+        "equal": true,
+        "ignoredFields": [
+          "id",
+          "created_at",
+          "request_key",
+          "updated_at",
+          "tenant_id"
+        ]
+      },
+      "eventTable": {
+        "equal": true,
+        "eventType": "D3WorkflowModelSaved",
+        "aggregateType": "D3WorkflowModel",
+        "classicOutboxRows": 1,
+        "gatewayOutboxRows": 1,
+        "domainFieldsCompared": [
+          "steps",
+          "origin",
+          "status",
+          "modelKey",
+          "variables"
+        ]
+      },
+      "auditTable": {
+        "equal": true,
+        "comparedFields": [
+          "action",
+          "actionVersion",
+          "capabilityType",
+          "risk",
+          "outcome"
+        ],
+        "inputNormalizedEqual": true,
+        "afterNormalizedEqual": true,
+        "classicSuccessAuditRows": 1,
+        "gatewaySuccessAuditRows": 1,
+        "classicOperationLogRows": 1,
+        "gatewayOperationLogRows": 1,
+        "classicFeAiAuditLogRows": 1,
+        "gatewayFeAiAuditLogRows": 1
+      }
+    },
+    "channelMetadataDiffs": {
+      "event": {
+        "gatewayOnlyEnvelopeBodyFields": [
+          "action",
+          "version",
+          "risk",
+          "actorId",
+          "caller",
+          "agent",
+          "requestKey",
+          "traceId",
+          "paramsDigest",
+          "resultDigest"
+        ],
+        "fieldPairs": {
+          "eventId": {
+            "classic": "249e35e2-577a-4160-88c2-e9eeac6755ae",
+            "gateway": "93382d6f-bc44-4626-8023-a24198cd9581"
+          },
+          "occurredAt": {
+            "classic": "2026-12-28T11:33:41.166862900",
+            "gateway": "2026-12-28T11:33:41.482876500"
+          },
+          "aggregateId": {
+            "classic": "120",
+            "gateway": "121"
+          },
+          "correlationId": {
+            "classic": "D3PARITY-classic-d30101save-195bc38d",
+            "gateway": "D3PARITY-agent-d30101save-195bc38d"
+          },
+          "traceId": {
+            "classic": "D3PARITY-classic-d30101save-195bc38d",
+            "gateway": "D3PARITY-agent-d30101save-195bc38d"
+          },
+          "action": {
+            "classic": null,
+            "gateway": "d30101.save"
+          },
+          "version": {
+            "classic": null,
+            "gateway": "1.0.0"
+          },
+          "risk": {
+            "classic": null,
+            "gateway": "L1"
+          },
+          "actorId": {
+            "classic": null,
+            "gateway": 101
+          },
+          "caller": {
+            "classic": null,
+            "gateway": "agent"
+          },
+          "agent": {
+            "classic": null,
+            "gateway": true
+          },
+          "requestKey": {
+            "classic": null,
+            "gateway": "D3PARITY-agent-d30101save-195bc38d"
+          },
+          "paramsDigest": {
+            "classic": null,
+            "gateway": "1e34cad922afc76d4207ee9f575f1b246493ac338a3fd822dd95ca24f929a1c8"
+          },
+          "resultDigest": {
+            "classic": null,
+            "gateway": "b6bf5439cc51d639af1398fa4059625be097d4b58a9143c24f17e93a8949be65"
+          }
+        }
+      },
+      "audit": [
+        "auditId",
+        "traceId",
+        "channel",
+        "actorRole",
+        "idempotencyKey",
+        "inputHash",
+        "input",
+        "preconditionsResult",
+        "confirmation",
+        "approval",
+        "after",
+        "eventIds",
+        "outboxEventIds",
+        "durationMs",
+        "feAiAuditLogId",
+        "createdAt",
+        "requestKey",
+        "eventsDeclared"
+      ]
+    },
+    "verified": true
+  },
+  "gatewayRemediation": {
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-01-gateway-remediation.json",
+    "test": "D3-01-01-gateway-remediation",
+    "tenant": "D3WFGW",
+    "recordedAt": "2026-12-28T11:33:37.027143400",
+    "action": "d30101.save",
+    "version": "1.0.0",
+    "risk": "L1",
+    "capabilityType": "COMMAND",
+    "manifest": "spec/actions/d30101.save.json",
+    "declaredEvents": [
+      "D3WorkflowModelSaved"
+    ],
+    "manifestDataScope": "tenant",
+    "dataScope": "tenant",
+    "executor": "real D3WorkflowModelActionService via in-test ActionExecutorPort delegation (no business stub)",
+    "stubs": [
+      "PolicyKernelActionPort ALLOW/DECISION stub (Mockito)",
+      "LoginHelper/TenantHelper static identity context (Mockito static, test fixture)"
+    ],
+    "realComponents": [
+      "ActionGatewayActionService (real gateway code)",
+      "D3WorkflowModelActionService (real domain service + real MyBatis mappers)",
+      "PostgreSQL real tables/transactions",
+      "EventBackboneActionService (real Outbox writes)",
+      "D3AuditTrailService (real audit_operation_log + fe_ai_audit_log writes)"
+    ],
+    "traceId": "gw-d30101save-050fdb6b",
+    "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+    "auditRows": 1,
+    "feAiAuditLogRows": 1,
+    "execution": {
+      "requestKey": "gw-d30101save-050fdb6b",
+      "status": "SUCCESS",
+      "traceId": "gw-d30101save-050fdb6b",
+      "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+      "invocationId": 5400,
+      "idempotentReplay": false,
+      "confirmation": "NOT_REQUIRED",
+      "risk": "L1",
+      "eventsPublished": [
+        "D3WorkflowModelSaved"
+      ],
+      "result": {
+        "success": true,
+        "id": 118,
+        "modelKey": "gw-model-050fdb6b",
+        "status": "DRAFT",
+        "origin": "HUMAN",
+        "aiLabel": "",
+        "version": 1,
+        "idempotent": false
+      },
+      "executorCalls": 1,
+      "businessRowsBefore": 0,
+      "businessRowsForRequestKey": 1,
+      "invocationRowsForTrace": 1,
+      "auditRowsForTrace": 1,
+      "successAuditRows": 1,
+      "auditDetailAuditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+      "auditDetailOutcome": "SUCCESS",
+      "feAiAuditLogId": 1798428799074019,
+      "feAiAuditLogRows": 1,
+      "outboxRowsForTrace": 1,
+      "outboxEventTypes": [
+        "D3WorkflowModelSaved"
+      ],
+      "idempotencyConflict": {
+        "requestKey": "gw-d30101save-050fdb6b",
+        "status": "FAILED",
+        "code": "ACTION_IDEMPOTENCY_CONFLICT",
+        "expectedHttpStatus": 409,
+        "httpMappingTest": "ActionGatewayIdempotencyHttpTest",
+        "executorCallsOnConflict": 0,
+        "businessRowsAfterConflict": 1,
+        "invocationRowsAfterConflict": 1,
+        "outboxRowsAfterConflict": 1,
+        "sameKeyDifferentParamsConflict": true
+      },
+      "auditTraceQuery": "D3AuditTrailService.trace(tenant, traceId)"
+    },
+    "concurrentSameKey": {
+      "requestKey": "gw-conc-d30101save-050fdb6bc",
+      "threads": 6,
+      "executions": 1,
+      "firstSuccessCount": 1,
+      "replayCount": 0,
+      "inProgressCount": 5,
+      "invocationRowsForRequestKey": 1,
+      "businessRowsForRequestKey": 1,
+      "results": [
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "a2aea1a7-1449-4f1b-8963-dc91926c4114"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "960f6b7d-367b-4f0a-8eb5-145df46c2d82"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "b4120990-4198-4f3d-8a57-0682b0349085"
+        },
+        {
+          "status": "SUCCESS",
+          "code": null,
+          "idempotentReplay": false,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "207072b0-fced-436e-8286-f6d3c882027a"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "ed4a5ac9-d0b0-450d-8cc2-fac1659676f8"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "fb9fcc76-13ed-45c3-96fc-7a6bf343315c"
+        }
+      ]
+    },
+    "dryRun": {
+      "supportedDryRun": true,
+      "mainActionResult": {
+        "action": "d30101.save",
+        "requestedDryRun": true,
+        "status": "DRY_RUN",
+        "code": null,
+        "sideEffects": false,
+        "idempotencyRecorded": false,
+        "traceId": "gw-dry-d30101save-050fdb6bd",
+        "auditId": "7ed89adb-c2cc-42a1-be78-c415fcaf2a9e"
+      },
+      "dryRunFalseActionRejected": {
+        "action": "d30101.publish",
+        "requestedDryRun": true,
+        "status": "FAILED",
+        "code": "ACTION_DRY_RUN_UNSUPPORTED",
+        "traceId": "gw-dry-unsup-d30101publish-050fdb6bd",
+        "auditId": "fc2d3f0d-8d96-4d69-8d76-3979b11071f3"
+      },
+      "status": "DRY_RUN",
+      "sideEffects": false,
+      "idempotencyRecorded": false,
+      "code": null,
+      "traceId": "gw-dry-d30101save-050fdb6bd",
+      "auditId": "7ed89adb-c2cc-42a1-be78-c415fcaf2a9e",
+      "unsupportedAction": "d30101.publish",
+      "unsupportedStatus": "FAILED",
+      "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
+      "unsupportedTraceId": "gw-dry-unsup-d30101publish-050fdb6bd",
+      "unsupportedAuditId": "fc2d3f0d-8d96-4d69-8d76-3979b11071f3",
+      "executorCalls": 0,
+      "businessRowsBefore": 0,
+      "businessRowsAfter": 0,
+      "businessRowsDelta": 0,
+      "invocationRowsForKeys": 0,
+      "outboxRowsForKeys": 0,
+      "auditRowsForKeys": 2,
+      "zeroMutation": true
+    },
+    "dataScopeEvidence": {
+      "dataScope": "tenant",
+      "manifestDataScope": "tenant",
+      "enforcedBy": "TenantIsolationGuard.requireTenantId() + gateway tenant scope + D3 domain service tenant_id predicate / requireRow cross-tenant rejection",
+      "crossTenantRejected": "[D3_WORKFLOW_MODEL_NOT_FOUND] 流程模型不存在或跨租户",
+      "crossTenantEvidenceSource": "evidence/D3-RUNTIME/raw/D3-01-01-security-failclosed.json"
+    },
+    "businessRowsAfterCleanup": 0,
+    "note": "每段场景（执行/并发/dryRun）结束后均清理租户数据；执行结果由真实网关 + 真实 D3 领域服务 + 真实 PostgreSQL + 真实 D3AuditTrailService 产生；Policy Kernel 决策与登录/租户上下文为测试夹具桩。"
+  },
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-01-publish-deprecate-render.json",
+    "evidence/D3-RUNTIME/raw/D3-01-01-save-idempotent-outbox.json",
+    "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
+    "evidence/D3-RUNTIME/raw/D3-01-01-gateway-remediation.json",
+    "evidence/D3-RUNTIME/raw/D3-01-04-parity.json"
+  ],
+  "executed": true,
+  "executionKind": "real-runtime-evidence",
+  "runtimeVerified": true,
+  "method": "真实 PostgreSQL 集成测试断言 renderLegacyParity=true 与旧激活版本降级为 DEPRECATED；真库双渠道 parity（D3WorkflowParityRealDbTest，同对象/同前态/同参数分别经 CLASSIC_REST 与 AGENT 网关执行并逐表比对业务表/事件表/审计表）原始产物见 D3-01-04-parity.json；真机 Chrome 9527 路由探测原始产物见 browser-parity-9527.json",
+  "unverifiedScopes": [
+    "真库双渠道逐表 parity 以本 feature 代表动作 d30101.save 实测（同对象/同前态/同参数，业务表/事件表/审计表 equal=true）；其余动作未逐一做双渠道真库对比"
+  ],
+  "task": "D3-01-01",
+  "check": "E_PARITY",
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:53+08:00"
 }

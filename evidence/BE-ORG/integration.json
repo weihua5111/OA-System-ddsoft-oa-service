@@ -1,0 +1,403 @@
+{
+  "lane": "BE-ORG",
+  "features": [
+    {
+      "feature_id": "ORG-GOVERNANCE",
+      "domain": "D0",
+      "name": "组织/部门/岗位/用户/角色对象化治理",
+      "priority": "P0",
+      "classic_hci": {
+        "menu": "system:dept,system:post,system:user,system:role",
+        "route": "/system/dept,/system/post,/system/user,/system/role",
+        "component": "src/views/system/dept/index.vue",
+        "permissions": [
+          "system:dept:list",
+          "system:post:list",
+          "system:user:list",
+          "system:role:list"
+        ],
+        "apis": [
+          "GET/POST/PUT/DELETE /system/dept",
+          "GET/POST/PUT/DELETE /system/post",
+          "GET/POST/PUT/DELETE /system/user",
+          "GET/POST/PUT/DELETE /system/role"
+        ]
+      },
+      "ai_native": {
+        "intents": [
+          "查询组织树",
+          "查询部门",
+          "新增部门",
+          "修改部门",
+          "删除部门",
+          "查询岗位",
+          "新增岗位",
+          "修改岗位",
+          "删除岗位",
+          "查询用户",
+          "新增用户",
+          "修改用户",
+          "启停用户",
+          "重置用户密码",
+          "删除用户",
+          "查询角色",
+          "新增角色",
+          "修改角色",
+          "配置角色数据权限",
+          "启停角色",
+          "删除角色",
+          "用户授权角色",
+          "查询用户授权角色",
+          "角色授权用户",
+          "取消角色用户授权"
+        ],
+        "entry": [
+          "intent",
+          "page-copilot",
+          "agent"
+        ],
+        "ui_schema": "spec/ui/org-governance.json"
+      },
+      "object_types": [
+        "Org",
+        "Dept",
+        "Position",
+        "User",
+        "Role"
+      ],
+      "actions": [
+        "org.tree.query",
+        "org.dept.query",
+        "org.dept.create",
+        "org.dept.update",
+        "org.dept.delete",
+        "org.position.query",
+        "org.position.create",
+        "org.position.update",
+        "org.position.delete",
+        "org.user.query",
+        "org.user.create",
+        "org.user.update",
+        "org.user.delete",
+        "org.user.status",
+        "org.user.reset-password",
+        "org.user.role.query",
+        "org.user.role.grant",
+        "org.role.query",
+        "org.role.create",
+        "org.role.update",
+        "org.role.delete",
+        "org.role.status",
+        "org.role.data-scope",
+        "org.role.auth-user.grant",
+        "org.role.auth-user.revoke"
+      ],
+      "events": [
+        "DeptCreated",
+        "DeptDeleted",
+        "DeptUpdated",
+        "PostCreated",
+        "PostDeleted",
+        "PostUpdated",
+        "RoleCreated",
+        "RoleDataScopeChanged",
+        "RoleDeleted",
+        "RoleStatusChanged",
+        "RoleUpdated",
+        "RoleUsersGranted",
+        "RoleUsersRevoked",
+        "UserCreated",
+        "UserDeleted",
+        "UserPasswordReset",
+        "UserRolesGranted",
+        "UserStatusChanged",
+        "UserUpdated"
+      ],
+      "policies": [
+        "org.tree.query",
+        "org.dept.query",
+        "org.dept.create",
+        "org.dept.update",
+        "org.dept.delete",
+        "org.position.query",
+        "org.position.create",
+        "org.position.update",
+        "org.position.delete",
+        "org.user.query",
+        "org.user.create",
+        "org.user.update",
+        "org.user.delete",
+        "org.user.status",
+        "org.user.reset-password",
+        "org.user.role.query",
+        "org.user.role.grant",
+        "org.role.query",
+        "org.role.create",
+        "org.role.update",
+        "org.role.delete",
+        "org.role.status",
+        "org.role.data-scope",
+        "org.role.auth-user.grant",
+        "org.role.auth-user.revoke"
+      ],
+      "tasks": [
+        "D0-02-01",
+        "D0-02-02"
+      ],
+      "parity_cases": [
+        "ui-parity/d0/org-governance.yaml",
+        "ui-parity/platform/tenant-governance.yaml"
+      ],
+      "owner": "org-platform-team",
+      "status": "done",
+      "risk_tier": "high",
+      "gates": {
+        "N-01": {
+          "status": "passed",
+          "evidence": [
+            "spec/features/registry.json"
+          ],
+          "note": "Owner/优先级/任务编号已登记（owner=org-platform-team，tasks=D0-02-01,D0-02-02）"
+        },
+        "N-02": {
+          "status": "passed",
+          "evidence": [
+            "spec/ontology/Org.json",
+            "spec/ontology/Dept.json",
+            "spec/ontology/Position.json",
+            "spec/ontology/User.json",
+            "spec/ontology/Role.json"
+          ],
+          "note": "5 个 ObjectType manifest 齐全（properties/states/transitions/sensitive_level）"
+        },
+        "N-03": {
+          "status": "passed",
+          "evidence": [
+            "spec/actions/org.tree.query.json",
+            "spec/actions/org.dept.query.json",
+            "spec/actions/org.dept.create.json",
+            "spec/actions/org.dept.update.json",
+            "spec/actions/org.dept.delete.json",
+            "spec/actions/org.position.query.json",
+            "spec/actions/org.position.create.json",
+            "spec/actions/org.position.update.json",
+            "spec/actions/org.position.delete.json",
+            "spec/actions/org.user.query.json",
+            "spec/actions/org.user.create.json",
+            "spec/actions/org.user.update.json",
+            "spec/actions/org.user.delete.json",
+            "spec/actions/org.user.status.json",
+            "spec/actions/org.user.reset-password.json",
+            "spec/actions/org.user.role.query.json",
+            "spec/actions/org.user.role.grant.json",
+            "spec/actions/org.role.query.json",
+            "spec/actions/org.role.create.json",
+            "spec/actions/org.role.update.json",
+            "spec/actions/org.role.delete.json",
+            "spec/actions/org.role.status.json",
+            "spec/actions/org.role.data-scope.json",
+            "spec/actions/org.role.auth-user.grant.json",
+            "spec/actions/org.role.auth-user.revoke.json",
+            "spec/adr/ADR-008-组织域删除补偿Runbook.md"
+          ],
+          "note": "25 个 Action Manifest 字段齐全；6 个 QUERY 统一 L0 且 events=[]；15 个 L2 requires_confirmation=true；4 个 L4 agent_allowed=false + requires_human_approval=true + compensation 指向已登记 runbook（ADR-008）+ request_key TTL 86400"
+        },
+        "N-04": {
+          "status": "passed",
+          "evidence": [
+            "spec/events/DeptCreated.json",
+            "spec/events/DeptDeleted.json",
+            "spec/events/DeptUpdated.json",
+            "spec/events/PostCreated.json",
+            "spec/events/PostDeleted.json",
+            "spec/events/PostUpdated.json",
+            "spec/events/RoleCreated.json",
+            "spec/events/RoleDataScopeChanged.json",
+            "spec/events/RoleDeleted.json",
+            "spec/events/RoleStatusChanged.json",
+            "spec/events/RoleUpdated.json",
+            "spec/events/RoleUsersGranted.json",
+            "spec/events/RoleUsersRevoked.json",
+            "spec/events/UserCreated.json",
+            "spec/events/UserDeleted.json",
+            "spec/events/UserPasswordReset.json",
+            "spec/events/UserRolesGranted.json",
+            "spec/events/UserStatusChanged.json",
+            "spec/events/UserUpdated.json",
+            "spec/schema/event/deptcreated.json",
+            "spec/schema/event/deptdeleted.json",
+            "spec/schema/event/deptupdated.json",
+            "spec/schema/event/postcreated.json",
+            "spec/schema/event/postdeleted.json",
+            "spec/schema/event/postupdated.json",
+            "spec/schema/event/rolecreated.json",
+            "spec/schema/event/roledatascopechanged.json",
+            "spec/schema/event/roledeleted.json",
+            "spec/schema/event/rolestatuschanged.json",
+            "spec/schema/event/roleupdated.json",
+            "spec/schema/event/roleusersgranted.json",
+            "spec/schema/event/roleusersrevoked.json",
+            "spec/schema/event/usercreated.json",
+            "spec/schema/event/userdeleted.json",
+            "spec/schema/event/userpasswordreset.json",
+            "spec/schema/event/userrolesgranted.json",
+            "spec/schema/event/userstatuschanged.json",
+            "spec/schema/event/userupdated.json",
+            "evidence/D0-02-01/e_trace.json"
+          ],
+          "note": "19 个事件契约与 payload schema 齐全；e_trace.json 含 outboxTable=ai_outbox_event、envelope 字段与 actionEventMap；写事务内 appendOutbox 同事务"
+        },
+        "N-05": {
+          "status": "passed",
+          "evidence": [
+            "spec/policies/org.tree.query.json",
+            "spec/policies/org.dept.query.json",
+            "spec/policies/org.dept.create.json",
+            "spec/policies/org.dept.update.json",
+            "spec/policies/org.dept.delete.json",
+            "spec/policies/org.position.query.json",
+            "spec/policies/org.position.create.json",
+            "spec/policies/org.position.update.json",
+            "spec/policies/org.position.delete.json",
+            "spec/policies/org.user.query.json",
+            "spec/policies/org.user.create.json",
+            "spec/policies/org.user.update.json",
+            "spec/policies/org.user.delete.json",
+            "spec/policies/org.user.status.json",
+            "spec/policies/org.user.reset-password.json",
+            "spec/policies/org.user.role.query.json",
+            "spec/policies/org.user.role.grant.json",
+            "spec/policies/org.role.query.json",
+            "spec/policies/org.role.create.json",
+            "spec/policies/org.role.update.json",
+            "spec/policies/org.role.delete.json",
+            "spec/policies/org.role.status.json",
+            "spec/policies/org.role.data-scope.json",
+            "spec/policies/org.role.auth-user.grant.json",
+            "spec/policies/org.role.auth-user.revoke.json",
+            "evidence/D0-02-01/e_sec.json",
+            "evidence/D0-02-02/e_sec.json"
+          ],
+          "note": "25 个 policy condition 非空且 audit=true；e_sec 含允许/拒绝/跨租户/边界内容"
+        },
+        "N-06": {
+          "status": "passed",
+          "evidence": [
+            "spec/ontology/Org.json",
+            "spec/ontology/Dept.json",
+            "spec/ontology/Position.json",
+            "spec/ontology/User.json",
+            "spec/ontology/Role.json"
+          ],
+          "note": "context_providers 非空（org.context.tenant-tree），所有属性含 pii/sensitive 布尔标记"
+        },
+        "N-07": {
+          "status": "passed",
+          "evidence": [
+            "evidence/D0-02-02/memory_governance.json"
+          ],
+          "note": "人工治理声明：组织治理域不持久化跨会话记忆；TTL/租户隔离/删除遗忘策略见 memory_governance.json（N-07 attestation_only 人工确认）"
+        },
+        "N-08": {
+          "status": "passed",
+          "evidence": [
+            "ui-parity/d0/org-governance.yaml",
+            "ui-parity/platform/tenant-governance.yaml"
+          ],
+          "note": "classic_hci 五字段齐全；新增 org 域 parity 用例文件，与既有平台治理 parity 并存"
+        },
+        "N-09": {
+          "status": "passed",
+          "evidence": [
+            "spec/ui/org-governance.json",
+            "spec/agents/org-governance-assistant.json"
+          ],
+          "note": "ai_native.intents/entry 完整；ui_schema 指向 spec/ui/org-governance.json，fallback.classicRoute=/system/system/temp/migrate/user + component 真实兜底；L2 均 requires_confirmation=true，L4 均 requires_human_approval=true"
+        },
+        "N-10": {
+          "status": "passed",
+          "evidence": [
+            "spec/agents/org-governance-assistant.json",
+            "spec/evals/org-governance-ai-native/cases.json"
+          ],
+          "note": "Agent Manifest 覆盖 21 个 agent_allowed=true 的 org.* 动作；L4 删除列入 denied_actions；max_risk=L2、requires_human_for、budget、kpi、eval_suite 齐全"
+        },
+        "N-11": {
+          "status": "passed",
+          "evidence": [
+            "evidence/D0-02-01/e_eval.json",
+            "spec/evals/org-governance-ai-native/cases.json"
+          ],
+          "note": "Golden Set 238 条 ≥ 200（high）；覆盖正例/越权/跨租户/空数据/非法参数/重复提交/提示注入/L4 双人审批/L2 确认门禁"
+        },
+        "N-12": {
+          "status": "passed",
+          "evidence": [
+            "evidence/D0-02-01/e_sec.json",
+            "evidence/D0-02-02/e_sec.json"
+          ],
+          "note": "安全评审证据含越权/缺权限/缺租户/跨租户/边界拒绝及 bypassScan 结果；未做在线红队（服务未启动，已在 e_sec measurement 如实说明）"
+        },
+        "N-13": {
+          "status": "passed",
+          "evidence": [
+            "evidence/D0-02-01/e_trace.json",
+            "spec/observability/alerts.json"
+          ],
+          "note": "Trace/Outbox 证据含 outboxTable/envelope/events；仓库告警规则 spec/observability/alerts.json 存在"
+        },
+        "N-14": {
+          "status": "passed",
+          "evidence": [
+            "evidence/D0-02-01/e_perf.json"
+          ],
+          "note": "性能预算与降级说明：SLO 取自 Action manifest，历史实测样本 14.225ms 在预算内；8083 未监听未重跑并发压测（e_perf 如实标注 SKIPPED）"
+        },
+        "N-15": {
+          "status": "passed",
+          "evidence": [
+            "LICENSE",
+            "NOTICE",
+            "THIRD_PARTY_NOTICES.md",
+            "SECURITY.md",
+            "PRODUCTION-SECURITY.md",
+            "CONTRIBUTING.md",
+            "README.md",
+            "spec/site/index.html",
+            "examples/action-gateway/README.md",
+            "evidence/D10-08-01/sbom.cdx.json",
+            "spec/adr/ADR-008-组织域删除补偿Runbook.md"
+          ],
+          "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全；新增 ADR-008 组织域删除补偿 runbook"
+        },
+        "N-16": {
+          "status": "passed",
+          "evidence": [
+            "spec/ontology/Org.json",
+            "spec/ontology/Dept.json",
+            "spec/ontology/Position.json",
+            "spec/ontology/User.json",
+            "spec/ontology/Role.json",
+            "spec/ontology/metrics/org.dept_count.json",
+            "spec/ontology/metrics/org.position_count.json",
+            "spec/ontology/metrics/org.user_count.json",
+            "spec/ontology/metrics/org.active_user_count.json",
+            "spec/ontology/metrics/org.role_count.json",
+            "spec/ontology/glossary/org_department.json",
+            "spec/ontology/glossary/org_position.json",
+            "spec/ontology/glossary/org_user.json",
+            "spec/ontology/glossary/org_role.json",
+            "spec/ontology/glossary/org_data_scope.json",
+            "spec/ontology/rules/org.dept.create.guard.json",
+            "spec/ontology/rules/org.delete.requires_human_approval.json",
+            "spec/ontology/rules/org.role.grant.data_scope_guard.json",
+            "spec/ontology/rules/org.user.create.quota_guard.json"
+          ],
+          "note": "5 个 ObjectType 状态机/迁移齐全；新增 org 指标 5、术语 5、规则 4（规则均带通过/拒绝/边界 tests 与 rollback）"
+        }
+      }
+    }
+  ],
+  "permissions": [],
+  "notes": "ORG-GOVERNANCE 组织域从 8/16 补齐至 16/16 gates passed。未新增/变更权限码：25 个 org.* Action 引用的 21 个权限码均已在 spec/permissions/registry.json 登记。ui_schema 改指 spec/ui/org-governance.json（uiSchemaId=org-governance），parity_cases 新增 ui-parity/d0/org-governance.yaml。Java 侧核对：OaOrgCapabilities 6 READ + 19 WRITE 全部绑定；写动作经 OrgPlatformActionExtension -> OrgGovernanceActionPort(OrgGovernanceActionService) 在 @Transactional 内写 ai_outbox_event，无需改动 Java。共享文件未直接修改（registry/status/completed/permissions/verify.py/alerts.json），由主控合并本 integration.json。"
+}

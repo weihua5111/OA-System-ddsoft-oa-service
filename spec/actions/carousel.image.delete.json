@@ -1,0 +1,54 @@
+{
+  "action": "carousel.image.delete",
+  "version": "1.0.0",
+  "object_type": "CarouselImage",
+  "display_name": "删除轮播图图片",
+  "business_definition": "逻辑删除单张轮播图片（委派 CarouselApplicationService.deleteImage，与 DELETE /carousel/image/delete/{id} 同源）：sys_carousel_image 置 del_flag='1'；L4 不可逆，必须人工审批双人复核、禁止 Agent 自动执行，同事务写 ai_outbox_event 事件 CarouselImageDeleted",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: carousel:manage",
+    "human confirmation accepted",
+    "human approval completed (dual review for L4)",
+    "agent auto execution forbidden"
+  ],
+  "effects": [
+    "sys_carousel_image 记录逻辑删除(del_flag='1')",
+    "emit CarouselImageDeleted to ai_outbox_event"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "L4 删除支持 dry-run 预演，返回目标ID不落库",
+  "audience": [
+    "portal_admin",
+    "business_admin"
+  ],
+  "permissions": [
+    "carousel:manage"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/carousel.image.delete.input.json",
+  "output_schema": "spec/schema/action/carousel.image.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "CarouselImageDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "compensation": "runbook:spec/adr/ADR-009-轮播图删除补偿Runbook.md#carousel.image.delete"
+}

@@ -1,13 +1,224 @@
 {
-  "task": "D3-01-01",
-  "status": "not-executed",
-  "executed": false,
-  "notExecutedReason": "源码与单测断言核对",
-  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
-  "permissions": [
-    "workflow:step:query",
-    "workflow:step:edit"
+  "status": "passed",
+  "errors": [],
+  "allowedAndDenied": {
+    "invalidSchemaRejected": "[D3_WORKFLOW_MODEL_SCHEMA_INVALID] steps 必须包含 START 与 END",
+    "aiDraftPublishRejected": "[D3_WORKFLOW_AI_PUBLISH_FORBIDDEN] AI 草稿需人工复核后发布",
+    "missingPermissionRejected": "[D3_FORBIDDEN] 缺少权限: workflow:step:edit",
+    "unauthenticatedRejected": "[D3_UNAUTHENTICATED] 未登录用户不能操作流程治理能力",
+    "crossTenantRejected": "[D3_WORKFLOW_MODEL_NOT_FOUND] 流程模型不存在或跨租户",
+    "unauthorizedRowsWritten": 0
+  },
+  "dataScope": {
+    "manifestDataScope": [
+      "tenant"
+    ],
+    "actions": {
+      "d30101.save": "tenant",
+      "d30101.publish": "tenant"
+    },
+    "semantics": "Action Manifest data_scope=tenant；真实 PG 集成测试证明跨租户操作被 D3_WORKFLOW_MODEL_NOT_FOUND 拒绝（crossTenantRejected），未声明用户级数据范围。"
+  },
+  "tenantIsolation": "真实 PG 集成测试：租户 A 创建的模型对租户 B 不可见（crossTenantRejected），D3ActionSupport.requirePermission + TenantIsolationGuard.requireTenantId 生效",
+  "aiBoundary": "AI 草案 origin=AI_DRAFT 直接 publish 被拒绝（D3_WORKFLOW_AI_PUBLISH_FORBIDDEN），需人工复核后发布",
+  "gatewayRemediation": {
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-01-gateway-remediation.json",
+    "test": "D3-01-01-gateway-remediation",
+    "tenant": "D3WFGW",
+    "recordedAt": "2026-12-28T11:33:37.027143400",
+    "action": "d30101.save",
+    "version": "1.0.0",
+    "risk": "L1",
+    "capabilityType": "COMMAND",
+    "manifest": "spec/actions/d30101.save.json",
+    "declaredEvents": [
+      "D3WorkflowModelSaved"
+    ],
+    "manifestDataScope": "tenant",
+    "dataScope": "tenant",
+    "executor": "real D3WorkflowModelActionService via in-test ActionExecutorPort delegation (no business stub)",
+    "stubs": [
+      "PolicyKernelActionPort ALLOW/DECISION stub (Mockito)",
+      "LoginHelper/TenantHelper static identity context (Mockito static, test fixture)"
+    ],
+    "realComponents": [
+      "ActionGatewayActionService (real gateway code)",
+      "D3WorkflowModelActionService (real domain service + real MyBatis mappers)",
+      "PostgreSQL real tables/transactions",
+      "EventBackboneActionService (real Outbox writes)",
+      "D3AuditTrailService (real audit_operation_log + fe_ai_audit_log writes)"
+    ],
+    "traceId": "gw-d30101save-050fdb6b",
+    "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+    "auditRows": 1,
+    "feAiAuditLogRows": 1,
+    "execution": {
+      "requestKey": "gw-d30101save-050fdb6b",
+      "status": "SUCCESS",
+      "traceId": "gw-d30101save-050fdb6b",
+      "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+      "invocationId": 5400,
+      "idempotentReplay": false,
+      "confirmation": "NOT_REQUIRED",
+      "risk": "L1",
+      "eventsPublished": [
+        "D3WorkflowModelSaved"
+      ],
+      "result": {
+        "success": true,
+        "id": 118,
+        "modelKey": "gw-model-050fdb6b",
+        "status": "DRAFT",
+        "origin": "HUMAN",
+        "aiLabel": "",
+        "version": 1,
+        "idempotent": false
+      },
+      "executorCalls": 1,
+      "businessRowsBefore": 0,
+      "businessRowsForRequestKey": 1,
+      "invocationRowsForTrace": 1,
+      "auditRowsForTrace": 1,
+      "successAuditRows": 1,
+      "auditDetailAuditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+      "auditDetailOutcome": "SUCCESS",
+      "feAiAuditLogId": 1798428799074019,
+      "feAiAuditLogRows": 1,
+      "outboxRowsForTrace": 1,
+      "outboxEventTypes": [
+        "D3WorkflowModelSaved"
+      ],
+      "idempotencyConflict": {
+        "requestKey": "gw-d30101save-050fdb6b",
+        "status": "FAILED",
+        "code": "ACTION_IDEMPOTENCY_CONFLICT",
+        "expectedHttpStatus": 409,
+        "httpMappingTest": "ActionGatewayIdempotencyHttpTest",
+        "executorCallsOnConflict": 0,
+        "businessRowsAfterConflict": 1,
+        "invocationRowsAfterConflict": 1,
+        "outboxRowsAfterConflict": 1,
+        "sameKeyDifferentParamsConflict": true
+      },
+      "auditTraceQuery": "D3AuditTrailService.trace(tenant, traceId)"
+    },
+    "concurrentSameKey": {
+      "requestKey": "gw-conc-d30101save-050fdb6bc",
+      "threads": 6,
+      "executions": 1,
+      "firstSuccessCount": 1,
+      "replayCount": 0,
+      "inProgressCount": 5,
+      "invocationRowsForRequestKey": 1,
+      "businessRowsForRequestKey": 1,
+      "results": [
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "a2aea1a7-1449-4f1b-8963-dc91926c4114"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "960f6b7d-367b-4f0a-8eb5-145df46c2d82"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "b4120990-4198-4f3d-8a57-0682b0349085"
+        },
+        {
+          "status": "SUCCESS",
+          "code": null,
+          "idempotentReplay": false,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "207072b0-fced-436e-8286-f6d3c882027a"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "ed4a5ac9-d0b0-450d-8cc2-fac1659676f8"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-050fdb6bc",
+          "auditId": "fb9fcc76-13ed-45c3-96fc-7a6bf343315c"
+        }
+      ]
+    },
+    "dryRun": {
+      "supportedDryRun": true,
+      "mainActionResult": {
+        "action": "d30101.save",
+        "requestedDryRun": true,
+        "status": "DRY_RUN",
+        "code": null,
+        "sideEffects": false,
+        "idempotencyRecorded": false,
+        "traceId": "gw-dry-d30101save-050fdb6bd",
+        "auditId": "7ed89adb-c2cc-42a1-be78-c415fcaf2a9e"
+      },
+      "dryRunFalseActionRejected": {
+        "action": "d30101.publish",
+        "requestedDryRun": true,
+        "status": "FAILED",
+        "code": "ACTION_DRY_RUN_UNSUPPORTED",
+        "traceId": "gw-dry-unsup-d30101publish-050fdb6bd",
+        "auditId": "fc2d3f0d-8d96-4d69-8d76-3979b11071f3"
+      },
+      "status": "DRY_RUN",
+      "sideEffects": false,
+      "idempotencyRecorded": false,
+      "code": null,
+      "traceId": "gw-dry-d30101save-050fdb6bd",
+      "auditId": "7ed89adb-c2cc-42a1-be78-c415fcaf2a9e",
+      "unsupportedAction": "d30101.publish",
+      "unsupportedStatus": "FAILED",
+      "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
+      "unsupportedTraceId": "gw-dry-unsup-d30101publish-050fdb6bd",
+      "unsupportedAuditId": "fc2d3f0d-8d96-4d69-8d76-3979b11071f3",
+      "executorCalls": 0,
+      "businessRowsBefore": 0,
+      "businessRowsAfter": 0,
+      "businessRowsDelta": 0,
+      "invocationRowsForKeys": 0,
+      "outboxRowsForKeys": 0,
+      "auditRowsForKeys": 2,
+      "zeroMutation": true
+    },
+    "dataScopeEvidence": {
+      "dataScope": "tenant",
+      "manifestDataScope": "tenant",
+      "enforcedBy": "TenantIsolationGuard.requireTenantId() + gateway tenant scope + D3 domain service tenant_id predicate / requireRow cross-tenant rejection",
+      "crossTenantRejected": "[D3_WORKFLOW_MODEL_NOT_FOUND] 流程模型不存在或跨租户",
+      "crossTenantEvidenceSource": "evidence/D3-RUNTIME/raw/D3-01-01-security-failclosed.json"
+    },
+    "businessRowsAfterCleanup": 0,
+    "note": "每段场景（执行/并发/dryRun）结束后均清理租户数据；执行结果由真实网关 + 真实 D3 领域服务 + 真实 PostgreSQL + 真实 D3AuditTrailService 产生；Policy Kernel 决策与登录/租户上下文为测试夹具桩。"
+  },
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-01-security-failclosed.json",
+    "evidence/D3-RUNTIME/raw/D3-01-01-gateway-remediation.json"
   ],
-  "aiBoundary": "AI 草稿 origin=AI_DRAFT 禁止直接 publish，需人工复核后发布",
-  "method": "源码与单测断言核对"
+  "executed": true,
+  "executionKind": "real-runtime-evidence",
+  "runtimeVerified": true,
+  "method": "真实 PostgreSQL 事务内非法路径调用（未登录/缺权限/跨租户/坏 schema/AI 草案直发）+ 核对 unauthorizedRowsWritten=0；网关层整改 raw 存在时原样纳入",
+  "unverifiedScopes": [
+    "e_e2e 真机 HTTP 已验证未登录 401；已登录但缺权限的 live 403 未证明（由控制器 @SaCheckPermission 注解 + MockMvc 映射 + 服务层真实 PG 拒绝断言证明）"
+  ],
+  "task": "D3-01-01",
+  "check": "E_SEC",
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:53+08:00"
 }

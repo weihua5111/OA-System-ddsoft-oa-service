@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success", "id", "created"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "idempotent": { "type": "boolean" },
+    "projectionId": { "type": ["integer", "null"] },
+    "id": { "type": "string" },
+    "appName": { "type": "string" },
+    "appGroup": { "type": ["string", "null"] },
+    "appShowStatus": { "type": ["integer", "null"] },
+    "created": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

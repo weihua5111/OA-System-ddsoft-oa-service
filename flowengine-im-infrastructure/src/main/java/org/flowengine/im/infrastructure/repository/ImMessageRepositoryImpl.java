@@ -8,12 +8,9 @@ import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.converter.ImMessageAtFieldCodec;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 import com.alibaba.fastjson2.JSONObject;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,14 +26,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ImMessageRepositoryImpl implements ImMessageRepository {
 
-    private static final String CONV_SEQ_PREFIX = "im:conv:seq:";
-    private static final String CONV_SEQ_LOCK_PREFIX = "im:conv:seq:lock:";
-
     private final ImMessageMapper mapper;
-
-    /** 可选：无 Redis 时回退 DB max+1 */
-    @Autowired(required = false)
-    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Optional<ImMessage> findById(String msgId) {
@@ -372,67 +362,16 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public Long getNextConversationSeq(String sessionId) {
+        // 20261227-chenweihua：会话序列改 DB 事务内原子取号，事务内零远程调用；
+        // 原 Redis hasKey/INCR/setIfAbsent 锁既违反 §3.1，又在回滚时留下空洞。
         if (sessionId == null || sessionId.isBlank()) {
             return 1L;
         }
-        if (stringRedisTemplate != null) {
-            try {
-                seedConversationSeqIfNeeded(sessionId);
-                Long next = stringRedisTemplate.opsForValue().increment(CONV_SEQ_PREFIX + sessionId);
-                if (next != null && next > 0) {
-                    return next;
-                }
-            } catch (Exception e) {
-                log.warn("[IM-Seq] Redis 取号失败，回退 DB: sessionId={}, err={}", sessionId, e.getMessage());
-            }
+        long seq = mapper.nextSessionSeq(sessionId);
+        if (seq <= 0) {
+            throw new IllegalStateException("会话序列取号失败: sessionId=" + sessionId);
         }
-        return nextSeqFromDb(sessionId);
-    }
-
-    /** 首次取号前将 Redis 种子设为 DB max，避免冷启动从 1 与历史冲突 */
-    private void seedConversationSeqIfNeeded(String sessionId) {
-        String key = CONV_SEQ_PREFIX + sessionId;
-        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
-            return;
-        }
-        String lockKey = CONV_SEQ_LOCK_PREFIX + sessionId;
-        Boolean locked = stringRedisTemplate.opsForValue()
-                .setIfAbsent(lockKey, "1", Duration.ofSeconds(10));
-        try {
-            if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
-                return;
-            }
-            if (!Boolean.TRUE.equals(locked)) {
-                // 他机正在初始化：短暂等待 key 出现
-                for (int i = 0; i < 20; i++) {
-                    try {
-                        Thread.sleep(25L);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                    if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
-                        return;
-                    }
-                }
-            }
-            if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
-                return;
-            }
-            Long maxSeq = mapper.selectMaxConversationSeq(sessionId);
-            long seed = maxSeq == null ? 0L : maxSeq;
-            stringRedisTemplate.opsForValue().setIfAbsent(key, String.valueOf(seed));
-        } finally {
-            if (Boolean.TRUE.equals(locked)) {
-                stringRedisTemplate.delete(lockKey);
-            }
-        }
-    }
-
-    /** 无 Redis 或异常时的尽力取号（非绝对原子） */
-    private Long nextSeqFromDb(String sessionId) {
-        Long maxSeq = mapper.selectMaxConversationSeq(sessionId);
-        return maxSeq == null ? 1L : maxSeq + 1;
+        return seq;
     }
 
     @Override

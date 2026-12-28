@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -121,6 +122,31 @@ class FaultInjectionMountPointsTest {
 
         fi.deactivate(FaultInjectionService.TYPE_DB);
         assertEquals(1, interceptor.intercept(invocation));
+    }
+
+    @Test
+    void dbInterceptorShouldReportRealDegradeObservationWhenFaultActive() throws Throwable {
+        Executor executor = mock(Executor.class);
+        MappedStatement ms = mappedStatement("org.flowengine.system.mapper.DemoMapper.insert");
+        when(executor.update(any(MappedStatement.class), any())).thenReturn(1);
+        Invocation invocation = invocation(executor, ms);
+        FaultInjectionService fi = new FaultInjectionService((SysOpsActionEventMapper) null, true);
+        FaultDbInterceptor interceptor = new FaultDbInterceptor(fi);
+
+        fi.activate(FaultInjectionService.TYPE_DB, Map.of("delayMs", 10), 60);
+        interceptor.intercept(invocation);
+        Map<?, ?> delayView = (Map<?, ?>) ((Map<?, ?>) fi.status().get("faults")).get("db");
+        assertEquals(Boolean.TRUE, delayView.get("degradeActivated"));
+        assertEquals("db-write-delayed", delayView.get("degradePath"));
+
+        fi.activate(FaultInjectionService.TYPE_DB, Map.of("failClosed", true), 60);
+        assertThrows(RuntimeException.class, () -> interceptor.intercept(invocation));
+        Map<?, ?> failView = (Map<?, ?>) ((Map<?, ?>) fi.status().get("faults")).get("db");
+        assertEquals("db-write-fail-closed", failView.get("degradePath"));
+
+        // 恢复后观测随状态一起清理
+        fi.deactivate(FaultInjectionService.TYPE_DB);
+        assertNull(((Map<?, ?>) ((Map<?, ?>) fi.status().get("faults")).get("db")).get("degradePath"));
     }
 
     private static Invocation invocation(Executor target, MappedStatement ms) throws Exception {

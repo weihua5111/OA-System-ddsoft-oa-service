@@ -1,0 +1,62 @@
+{
+  "task": "PORTAL-CAROUSEL-01",
+  "check": "N-07-MEMORY-KNOWLEDGE",
+  "feature": "PORTAL-CAROUSEL",
+  "status": "passed",
+  "agent": "portal-carousel-assistant",
+  "memory_scope": {
+    "mode": "session_scoped_no_persistent_chat_memory",
+    "persistent_memory_written": false,
+    "description": "门户轮播图助手不写入长期对话记忆；会话内仅保留当前 run 的意图/槽位/待确认参数，会话结束即失效，不跨用户/跨租户复用",
+    "forbidden_content": [
+      "登录 token / Cookie / 密码",
+      "轮播图操作审批单中的个人信息明文",
+      "跨租户轮播图数据与查询结果缓存",
+      "系统提示词与内部 SQL"
+    ]
+  },
+  "knowledge_scopes": {
+    "portal-carousel-contract": {
+      "source": "spec/ontology/Carousel.json、CarouselImage.json + spec/actions/carousel.*.json + spec/events/Carousel*.json",
+      "tenant_scoped": false,
+      "content": "对象属性、动作契约、事件契约与权限口径说明"
+    },
+    "portal-carousel-media-rules": {
+      "source": "spec/ontology/rules/carousel.manage.guard.json、carousel.image.media_guard.json、carousel.image.sort.guard.json + spec/ontology/glossary/carousel_*.json",
+      "tenant_scoped": false,
+      "content": "名称/样式(1~4)/图片地址/openMode/排序等校验规则与术语口径"
+    },
+    "portal-carousel-l4-approval": {
+      "source": "spec/ontology/rules/carousel.ai.no_auto_delete.json + spec/adr/ADR-009-轮播图删除补偿Runbook.md + spec/agents/portal-carousel-assistant.json",
+      "tenant_scoped": false,
+      "content": "L4 删除人工审批、Agent 禁止自动执行与补偿 Runbook 说明"
+    }
+  },
+  "ttl": {
+    "session_memory": "run 结束即清除（0 留存）",
+    "outbox_events": "180 天（spec/events/Carousel*.json retention_days=180，表 ai_outbox_event / 网关 sys_event_outbox）",
+    "aic_projection": "action gateway 调用单与 sys_d2_ai_projection 幂等记录按平台既有保留策略，不作为对话记忆用于上下文注入",
+    "knowledge_snapshot": "随契约版本发布刷新，不缓存租户业务数据"
+  },
+  "tenantIsolation": {
+    "reads": "CarouselActionService.requireAuthenticatedTenant() 要求登录态非空 + TenantIsolationGuard.requireTenantId()；MyBatis-Plus 租户拦截器在 sys_carousel / sys_carousel_image 查询上按 tenant_id 过滤",
+    "writes": "requireWriteTenant() -> D2ActionSupport.requirePermission('carousel:manage') 强制登录+权限+租户上下文 fail-closed；跨租户写由租户插件限制",
+    "events": "ai_outbox_event.tenant_id 记录当前租户，partition_key=aggregateId；事件 payload 含 tenantId/aggregateId/body",
+    "knowledge": "knowledge_scopes 只包含契约/规则/Runbook 说明，不含任意用户输入的私有数据；用户输入仅作为动作参数处理"
+  },
+  "deletionPolicy": {
+    "memory": "会话/运行结束时删除会话态记忆，无持久化删除队列需求",
+    "outboxEvents": "按 retention_days=180 过期清理；审计账本按平台审计保留策略执行",
+    "businessData": "carousel.delete / carousel.image.delete 为逻辑删除（del_flag='1'），恢复须按 ADR-009 Runbook 人工审批执行",
+    "knowledge": "契约/规则变更随版本发布替换旧快照；无用户可删除的自由文本知识",
+    "pii": "remark/description/linkUrl 标记 sensitive=true，createBy/updateBy 标记 pii=true；不进入长期记忆与知识范围"
+  },
+  "references": [
+    "spec/agents/portal-carousel-assistant.json (memory_scope/knowledge_scopes)",
+    "spec/events/CarouselCreated.json .. CarouselImageSorted.json (retention_days=180)",
+    "spec/ontology/Carousel.json / CarouselImage.json (pii/sensitive flags)",
+    "spec/adr/ADR-009-轮播图删除补偿Runbook.md"
+  ],
+  "measurement": "设计声明（attestation）：依据 Agent Manifest memory_scope/knowledge_scopes、事件 retention_days、对象 PII/sensitive 标记与 ADR-009 删除补偿策略核对；无自动推导来源，按 N-07 要求人工声明并由评审确认",
+  "timestamp": "2026-12-28T00:40:37+08:00"
+}

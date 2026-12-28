@@ -9,9 +9,9 @@ import java.util.Map;
  */
 public interface StudioAiDraftActionPort {
 
-    /** 委派 studio.ai.draft.apply，返回 Action Gateway 完整调用结果。 */
-    Map<String, Object> apply(String draftId, Integer revision, String versionLabel, String requestKey);
+    /** 委派 studio.ai.draft.apply，返回 Action Gateway 完整调用结果；confirmCode 用于 HITL 确认后重放同一请求。 */
+    Map<String, Object> apply(String draftId, Integer revision, String versionLabel, String requestKey, String confirmCode);
 
-    /** 委派 studio.ai.draft.rollback，返回 Action Gateway 完整调用结果。 */
-    Map<String, Object> rollback(String draftId, String requestKey);
+    /** 委派 studio.ai.draft.rollback，返回 Action Gateway 完整调用结果；confirmCode 用于 HITL 确认后重放同一请求。 */
+    Map<String, Object> rollback(String draftId, String requestKey, String confirmCode);
 }

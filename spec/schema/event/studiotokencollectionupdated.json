@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["event", "tenantId", "aggregateId", "body"],
+  "properties": {
+    "event": { "type": "string" },
+    "tenantId": { "type": "string" },
+    "aggregateId": { "type": "string" },
+    "body": {
+      "type": "object",
+      "required": ["action", "risk", "actorId", "requestKey"],
+      "properties": {
+        "action": { "type": "string" },
+        "risk": { "type": "string" },
+        "actorId": { "type": ["integer", "string"] },
+        "requestKey": { "type": "string" },
+        "paramsDigest": { "type": "string" },
+        "resultDigest": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": true
+}

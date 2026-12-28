@@ -1,0 +1,197 @@
+{
+  "object_type": "Carousel",
+  "version": "1.0.0",
+  "display_name": "门户轮播图",
+  "module": "flowengine-carousel",
+  "table": "sys_carousel",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "styleId",
+      "type": "int",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "name": "gridColumns",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "autoPlay",
+      "type": "boolean",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "displayTime",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "transitionSpeed",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "sortOrder",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "imageCount",
+      "type": "int",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "remark",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "createTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "updateBy",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "updateTime",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ENABLED",
+    "DISABLED",
+    "DELETED"
+  ],
+  "transitions": [
+    {
+      "from": "ENABLED",
+      "to": "ENABLED",
+      "action": "carousel.update"
+    },
+    {
+      "from": "ENABLED",
+      "to": "DISABLED",
+      "action": "carousel.update"
+    },
+    {
+      "from": "DISABLED",
+      "to": "ENABLED",
+      "action": "carousel.update"
+    },
+    {
+      "from": "DISABLED",
+      "to": "DISABLED",
+      "action": "carousel.update"
+    },
+    {
+      "from": "ENABLED",
+      "to": "DELETED",
+      "action": "carousel.delete"
+    },
+    {
+      "from": "DISABLED",
+      "to": "DELETED",
+      "action": "carousel.delete"
+    }
+  ],
+  "actions": [
+    "carousel.list",
+    "carousel.detail",
+    "carousel.create",
+    "carousel.update",
+    "carousel.delete",
+    "carousel.image.sort"
+  ],
+  "events": [
+    "CarouselCreated",
+    "CarouselUpdated",
+    "CarouselDeleted",
+    "CarouselImageSorted"
+  ],
+  "context_providers": [
+    "carousel.list",
+    "carousel.detail"
+  ],
+  "relations": [
+    {
+      "name": "images",
+      "target": "CarouselImage",
+      "cardinality": "one_to_many"
+    }
+  ],
+  "owner": "portal-team"
+}

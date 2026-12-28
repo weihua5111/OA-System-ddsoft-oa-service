@@ -1,0 +1,259 @@
+{
+  "object_type": "MenuNode",
+  "version": "1.0.0",
+  "display_name": "菜单节点",
+  "module": "flowengine-system",
+  "table": "sys_menu",
+  "primary_key": "menuId",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "menuId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "menuName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "parentId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "type",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "sort",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "component",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "queryParam",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "isFrame",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "isCache",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "menuType",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "M",
+        "C",
+        "F"
+      ]
+    },
+    {
+      "name": "visible",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "perms",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isShow",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "delFlag",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "remark",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "VISIBLE",
+    "HIDDEN",
+    "DELETED"
+  ],
+  "transitions": [
+    {
+      "from": "VISIBLE",
+      "to": "VISIBLE",
+      "action": "menu.node.save"
+    },
+    {
+      "from": "HIDDEN",
+      "to": "VISIBLE",
+      "action": "menu.node.save"
+    },
+    {
+      "from": "VISIBLE",
+      "to": "HIDDEN",
+      "action": "menu.node.save"
+    },
+    {
+      "from": "VISIBLE",
+      "to": "VISIBLE",
+      "action": "menu.node.sort"
+    },
+    {
+      "from": "HIDDEN",
+      "to": "HIDDEN",
+      "action": "menu.node.sort"
+    },
+    {
+      "from": "VISIBLE",
+      "to": "DELETED",
+      "action": "menu.node.delete"
+    },
+    {
+      "from": "HIDDEN",
+      "to": "DELETED",
+      "action": "menu.node.delete"
+    }
+  ],
+  "actions": [
+    "menu.node.list",
+    "menu.node.save",
+    "menu.node.delete",
+    "menu.node.sort"
+  ],
+  "events": [
+    "MenuNodeSaved",
+    "MenuNodeDeleted",
+    "MenuNodeSortChanged"
+  ],
+  "context_providers": [
+    "context.menu.node.standard",
+    "context.menu.node.tree",
+    "context.menu.node.extend"
+  ],
+  "relations": [
+    {
+      "name": "menuType",
+      "target": "MenuType",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "children",
+      "target": "MenuNode",
+      "cardinality": "one-to-many"
+    }
+  ],
+  "owner": "system-platform-team"
+}

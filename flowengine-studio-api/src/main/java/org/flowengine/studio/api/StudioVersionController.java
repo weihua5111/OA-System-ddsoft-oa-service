@@ -2,12 +2,15 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioVersionApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioVersion;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
@@ -34,6 +37,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioVersionController {
 
     private final StudioVersionApplicationService studioVersionService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /** 查询某项目的版本列表（不含 snapshot 大字段） */
     @GetMapping("/list/{projectId}")
@@ -53,9 +57,22 @@ public class StudioVersionController {
      */
     @PostMapping
     public R<String> add(@RequestBody StudioVersion entity) {
-        Long id = studioVersionService.insert(entity);
+        // 20261227-chenweihua：保存版本统一委派 Action Gateway（studio.version.create），
+        // 客户端上传 snapshot/nodeCount 与可空 pageId 由契约执行器透传，归属/租户/事件仍走网关与领域服务。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        StudioRestActionSupport.putIfNotNull(args, "pageId", StudioRestActionSupport.text(entity.getPageId()));
+        StudioRestActionSupport.putIfNotNull(args, "versionLabel", entity.getVersionLabel());
+        StudioRestActionSupport.putIfNotNull(args, "snapshot", entity.getSnapshot());
+        StudioRestActionSupport.putIfNotNull(args, "nodeCount", entity.getNodeCount());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.version.create", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String id = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "versionId");
         // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        return R.ok("操作成功", id);
     }
 
     /** 恢复到指定版本（预览包缓存由页面服务按 projectId 精准失效） */
@@ -66,7 +83,14 @@ public class StudioVersionController {
             log.warn("[StudioVersion] 无效的版本ID格式: {}", id);
             return R.fail("版本ID格式错误");
         }
-        studioVersionService.restore(longId);
+        // 20261227-chenweihua：版本恢复统一委派 Action Gateway（studio.version.restore），
+        // 与 AI 原生路径共用同一 Policy / 幂等 / HITL / Outbox / 审计链。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.version.restore",
+                Map.of("versionId", String.valueOf(longId)),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 }

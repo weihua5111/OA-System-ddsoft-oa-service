@@ -1,0 +1,130 @@
+{
+  "rule": "org.role.grant.data_scope_guard",
+  "version": "1.0.0",
+  "display_name": "角色授权与数据范围守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "subject.permissions",
+    "action",
+    "dataScope",
+    "roleId",
+    "userIds",
+    "confirmation"
+  ],
+  "condition": "action in ['org.role.create','org.role.update','org.role.data-scope','org.role.status','org.role.auth-user.grant','org.role.auth-user.revoke','org.user.role.grant']",
+  "consequences": [
+    {
+      "require_one_of": [
+        "subject.permission",
+        [
+          "system:role:edit",
+          "system:role:add",
+          "system:user:edit"
+        ]
+      ]
+    },
+    {
+      "require_one_of": [
+        "dataScope",
+        [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      ]
+    },
+    {
+      "require": [
+        "confirmation"
+      ]
+    }
+  ],
+  "priority": 90,
+  "owner": "org-platform-team",
+  "tests": [
+    {
+      "given": {
+        "subject": {
+          "permission": "system:role:edit",
+          "permissions": [
+            "system:role:edit"
+          ]
+        },
+        "action": "org.role.data-scope",
+        "dataScope": "4",
+        "roleId": 3,
+        "userIds": [],
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permission": "",
+          "permissions": []
+        },
+        "action": "org.role.data-scope",
+        "dataScope": "4",
+        "roleId": 3,
+        "userIds": [],
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permission": "system:role:edit",
+          "permissions": [
+            "system:role:edit"
+          ]
+        },
+        "action": "org.role.data-scope",
+        "dataScope": "9",
+        "roleId": 3,
+        "userIds": [],
+        "confirmation": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "subject": {
+          "permission": "system:role:edit",
+          "permissions": [
+            "system:role:edit"
+          ]
+        },
+        "action": "org.role.auth-user.grant",
+        "dataScope": "3",
+        "roleId": 3,
+        "userIds": [
+          5
+        ],
+        "confirmation": false
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "0.0.0",
+    "strategy": "回退角色授权守卫规则并重跑规则测试"
+  }
+}

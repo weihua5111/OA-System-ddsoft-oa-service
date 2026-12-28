@@ -1,0 +1,52 @@
+{
+  "metric": "menu.type_count",
+  "version": "1.0.0",
+  "display_name": "菜单类型数",
+  "business_definition": "当前租户下未删除（del_flag='0'）的菜单类型（sys_menu_type）数量，用于菜单管理概览与类型清单统计",
+  "formula": "count(sys_menu_type where tenant_id = :tenantId and coalesce(del_flag,'0') = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "tenantId",
+    "status"
+  ],
+  "source": {
+    "object_types": [
+      "MenuType"
+    ],
+    "service": "menu.type.list"
+  },
+  "exclusions": [
+    "已逻辑删除（del_flag='1'）的菜单类型"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "system-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "typeId": 1,
+            "delFlag": "0",
+            "status": "1"
+          },
+          {
+            "typeId": 2,
+            "delFlag": "0",
+            "status": "0"
+          },
+          {
+            "typeId": 3,
+            "delFlag": "1",
+            "status": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 2
+      }
+    }
+  ]
+}

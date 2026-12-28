@@ -4,12 +4,11 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.carousel.dto.*;
+import org.flowengine.application.carousel.port.CarouselActionPort;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.FileStorageUtils;
-import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.application.carousel.dto.*;
-import org.flowengine.application.carousel.service.CarouselApplicationService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +22,10 @@ import java.util.Set;
  * 轮播图管理 Controller
  * 提供轮播图管理的 RESTful API 接口
  *
+ * <p>双轨同源（PORTAL-CAROUSEL）：读写全部委托 {@link CarouselActionPort}
+ * （与 Action Gateway 的 carousel.* Action 共用同一领域端口与确定性应用服务），
+ * 保持原 URL、权限注解、DTO 与返回体兼容。
+ *
  * 写端点统一由 carousel:manage 权限码授权。原先叠加的「仅超管」硬守卫与权限码
  * 双重校验冲突：已获授权的内容管理员仍会被业务层拒绝，授权数据形同虚设；
  * 门户轮播页对登录用户可见，写权限由角色管理收口即可。
@@ -33,7 +36,7 @@ import java.util.Set;
 @RequestMapping("/carousel")
 public class CarouselController {
 
-    private final CarouselApplicationService carouselService;
+    private final CarouselActionPort carouselActionPort;
 
     /**
      * 文件"业务确认"标记端口（可选注入）。
@@ -55,8 +58,7 @@ public class CarouselController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Integer status) {
         try {
-            List<CarouselListVO> result = carouselService.findList(name, status);
-            return R.ok(result);
+            return R.ok(items(carouselActionPort.list(name, status)));
         } catch (Exception e) {
             log.error("查询轮播图列表失败", e);
             return R.fail("查询失败：" + e.getMessage());
@@ -70,8 +72,9 @@ public class CarouselController {
     @GetMapping("/detail/{id}")
     public R<CarouselVO> detail(@PathVariable Long id) {
         try {
-            CarouselVO vo = carouselService.getDetail(id);
-            if (vo == null) {
+            Map<String, Object> result = carouselActionPort.detail(id);
+            Object item = result == null ? null : result.get("item");
+            if (!(item instanceof CarouselVO vo)) {
                 return R.fail("轮播图不存在");
             }
             return R.ok(vo);
@@ -89,11 +92,10 @@ public class CarouselController {
     @PostMapping("/add")
     public R<Map<String, String>> add(@Valid @RequestBody CarouselAddDTO dto) {
         try {
-            String userId = LoginHelper.getUserIdStr();
-            Long id = carouselService.add(dto, userId);
-            Map<String, String> result = new HashMap<>();
-            result.put("id", String.valueOf(id));
-            return R.ok(result);
+            Map<String, Object> result = carouselActionPort.create(dto, null, false);
+            Map<String, String> out = new HashMap<>();
+            out.put("id", String.valueOf(result.get("id")));
+            return R.ok(out);
         } catch (Exception e) {
             log.error("新建轮播图失败", e);
             return R.fail("新建失败：" + e.getMessage());
@@ -108,9 +110,8 @@ public class CarouselController {
     @PutMapping("/update")
     public R<Void> update(@Valid @RequestBody CarouselUpdateDTO dto) {
         try {
-            String userId = LoginHelper.getUserIdStr();
-            boolean success = carouselService.update(dto, userId);
-            if (!success) {
+            Map<String, Object> result = carouselActionPort.update(dto, null, false);
+            if (!Boolean.TRUE.equals(result.get("updated"))) {
                 return R.fail("轮播图不存在");
             }
             return R.ok();
@@ -128,8 +129,8 @@ public class CarouselController {
     @DeleteMapping("/delete/{id}")
     public R<Void> delete(@PathVariable Long id) {
         try {
-            boolean success = carouselService.deleteById(id);
-            if (!success) {
+            Map<String, Object> result = carouselActionPort.delete(id, null, false);
+            if (!Boolean.TRUE.equals(result.get("deleted"))) {
                 return R.fail("轮播图不存在");
             }
             return R.ok();
@@ -147,8 +148,8 @@ public class CarouselController {
     @PutMapping("/status")
     public R<Void> updateStatus(@RequestParam Long id, @RequestParam Integer status) {
         try {
-            boolean success = carouselService.updateStatus(id, status);
-            if (!success) {
+            Map<String, Object> result = carouselActionPort.updateStatus(id, status, null, false);
+            if (!Boolean.TRUE.equals(result.get("updated"))) {
                 return R.fail("轮播图不存在");
             }
             return R.ok();
@@ -166,11 +167,10 @@ public class CarouselController {
     @PostMapping("/image/add")
     public R<Map<String, String>> addImage(@Valid @RequestBody CarouselImageAddDTO dto) {
         try {
-            String userId = LoginHelper.getUserIdStr();
-            Long id = carouselService.addImage(dto, userId);
-            Map<String, String> result = new HashMap<>();
-            result.put("id", String.valueOf(id));
-            return R.ok(result);
+            Map<String, Object> result = carouselActionPort.addImage(dto, null, false);
+            Map<String, String> out = new HashMap<>();
+            out.put("id", String.valueOf(result.get("id")));
+            return R.ok(out);
         } catch (Exception e) {
             log.error("添加图片失败", e);
             return R.fail("添加失败：" + e.getMessage());
@@ -185,9 +185,8 @@ public class CarouselController {
     @PutMapping("/image/update")
     public R<Void> updateImage(@Valid @RequestBody CarouselImageUpdateDTO dto) {
         try {
-            String userId = LoginHelper.getUserIdStr();
-            boolean success = carouselService.updateImage(dto, userId);
-            if (!success) {
+            Map<String, Object> result = carouselActionPort.updateImage(dto, null, false);
+            if (!Boolean.TRUE.equals(result.get("updated"))) {
                 return R.fail("图片不存在");
             }
             return R.ok();
@@ -205,8 +204,8 @@ public class CarouselController {
     @DeleteMapping("/image/delete/{id}")
     public R<Void> deleteImage(@PathVariable Long id) {
         try {
-            boolean success = carouselService.deleteImage(id);
-            if (!success) {
+            Map<String, Object> result = carouselActionPort.deleteImage(id, null, false);
+            if (!Boolean.TRUE.equals(result.get("deleted"))) {
                 return R.fail("图片不存在");
             }
             return R.ok();
@@ -233,8 +232,8 @@ public class CarouselController {
                     .map(String::valueOf)
                     .map(Long::valueOf)
                     .toList();
-            boolean success = carouselService.sortImages(carouselId, imageIds);
-            return success ? R.ok() : R.fail("轮播图不存在");
+            Map<String, Object> result = carouselActionPort.sortImages(carouselId, imageIds, null, false);
+            return Boolean.TRUE.equals(result.get("sorted")) ? R.ok() : R.fail("轮播图不存在");
         } catch (Exception e) {
             log.error("更新图片排序失败", e);
             return R.fail("更新失败：" + e.getMessage());
@@ -268,6 +267,12 @@ public class CarouselController {
             log.error("[轮播图登记] 失败", e);
             return R.fail("登记失败，请稍后重试或联系管理员");
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<CarouselListVO> items(Map<String, Object> result) {
+        Object value = result == null ? null : result.get("items");
+        return value instanceof List<?> list ? (List<CarouselListVO>) list : List.of();
     }
 
     // 图片文件统一由 /admin/file_upload/direct 管理；本控制器只保存统一附件服务返回的 fileHref。

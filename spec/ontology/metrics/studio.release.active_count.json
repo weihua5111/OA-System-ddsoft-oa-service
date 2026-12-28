@@ -1,0 +1,30 @@
+{
+  "metric": "studio.release.active_count",
+  "version": "1.0.0",
+  "display_name": "当前生效发布数",
+  "business_definition": "当前租户指定设计项目下状态为 ACTIVE 的发布记录数量（studio_release，kind = 'PUBLISH'）",
+  "formula": "count(studio_release where tenant_id = :tenantId and project_id = :projectId and kind = 'PUBLISH' and status = 'ACTIVE')",
+  "grain": ["tenant", "project"],
+  "dimensions": ["projectId"],
+  "source": {
+    "object_types": ["StudioRelease"],
+    "service": "studio.release.list"
+  },
+  "exclusions": ["已被替换发布（status = 'SUPERSEDED'）", "导出记录（kind = 'EXPORT'）"],
+  "sensitivity": "INTERNAL",
+  "owner": "studio-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "releases": [
+          { "kind": "PUBLISH", "status": "ACTIVE" },
+          { "kind": "PUBLISH", "status": "SUPERSEDED" },
+          { "kind": "EXPORT", "status": "EXPORTED" }
+        ]
+      },
+      "expect": { "count": 1 }
+    },
+    { "given": { "releases": [] }, "expect": { "count": 0 } }
+  ]
+}

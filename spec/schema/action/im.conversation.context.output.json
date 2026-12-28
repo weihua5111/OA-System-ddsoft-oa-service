@@ -1,16 +1,46 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["success", "sessionId", "messageCount", "messages"],
+  "required": [
+    "success",
+    "sessionId",
+    "messageCount",
+    "messages"
+  ],
   "properties": {
-    "success": {"type": "boolean"},
-    "sessionId": {"type": "string"},
-    "sessionType": {"type": "string"},
-    "messageCount": {"type": "integer"},
-    "participants": {"type": "array", "items": {"type": "string"}},
-    "messages": {"type": "array", "items": {"type": "object"}},
-    "source": {"type": "string"},
-    "traceId": {"type": "string"}
+    "success": {
+      "type": "boolean"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "sessionType": {
+      "type": "string"
+    },
+    "messageCount": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string"
+    }
   },
   "additionalProperties": true
 }

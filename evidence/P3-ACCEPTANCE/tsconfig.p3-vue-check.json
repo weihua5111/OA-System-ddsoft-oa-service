@@ -1,0 +1,43 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client", "node", "unplugin-icons/types/vue", "naive-ui/volar"]
+  },
+  "include": [
+    "../../../../src/views/studio/components/ai/*.vue",
+    "../../../../src/views/studio/components/ai/*.ts",
+    "../../../../src/views/studio/components/ai/vision/*.vue",
+    "../../../../src/views/studio/components/ai/vision/*.ts",
+    "../../../../src/views/studio/components/selection/*.vue",
+    "../../../../src/views/studio/components/panels/AIAssistantPanel.vue",
+    "../../../../src/views/studio/composables/useSelectionAiEdit.ts",
+    "../../../../src/views/studio/composables/useContextMenu.ts",
+    "../../../../src/views/studio/composables/usePrototypeRuntime.ts",
+    "../../../../src/views/studio/core/ai/*.ts",
+    "../../../../src/views/studio/core/event/actionCatalog.ts",
+    "../../../../src/views/studio/core/event/actionExecutors.ts",
+    "../../../../src/views/studio/core/event/actions.ts",
+    "../../../../src/views/studio/core/event/expression.ts",
+    "../../../../src/views/studio/core/event/expressionSafety.ts",
+    "../../../../src/views/studio/core/event/runtime.ts",
+    "../../../../src/views/studio/core/event/runtimeDiagnostics.ts",
+    "../../../../src/views/studio/core/data/buildContext.ts",
+    "../../../../src/views/studio/core/data/expression.ts",
+    "../../../../src/views/studio/core/data/fetchSource.ts",
+    "../../../../src/views/studio/core/errorBoundary.ts",
+    "../../../../src/views/studio/core/perf/runtimePerf.ts",
+    "../../../../src/views/studio/types/datasource.ts",
+    "../../../../src/views/studio/preview/index.vue",
+    "../../../../src/views/studio/editor/index.vue",
+    "../../../../src/views/studio/repository/remote/studioAiHttp.ts",
+    "../../../../src/views/studio/repository/remote/studioVisualHttp.ts",
+    "../../../../src/views/_business/ai-native-shell/modules/studio.ts",
+    "../../../../src/views/_business/ai-native-shell/studio/*.vue",
+    "../../../../src/views/_business/ai-native-shell/useActionExecutor.ts",
+    "../../../../src/types/**/*.d.ts",
+    "../../../../src/typings/**/*.d.ts"
+  ],
+  "exclude": ["node_modules", "dist", "tests", "**/__tests__/**", "**/*.spec.ts"]
+}

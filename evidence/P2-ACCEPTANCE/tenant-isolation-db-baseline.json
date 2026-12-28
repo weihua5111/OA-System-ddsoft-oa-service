@@ -1,0 +1,140 @@
+{
+  "capturedAt": "2026-12-28T01:19:37.210901+08:00",
+  "readOnly": true,
+  "studioTables": {
+    "studio_ai_draft": 1,
+    "studio_ai_provider": 1,
+    "studio_asset": 0,
+    "studio_canvas": 130,
+    "studio_collab_op": 12411,
+    "studio_collab_snapshot": 12,
+    "studio_comment": 0,
+    "studio_component": 0,
+    "studio_component_set": 0,
+    "studio_event": 2,
+    "studio_folder": 33,
+    "studio_member": 387,
+    "studio_page": 246,
+    "studio_project": 39,
+    "studio_project_bak_20261109_04": 35,
+    "studio_project_preference": 11,
+    "studio_release": 0,
+    "studio_share": 2,
+    "studio_token_collection": 0,
+    "studio_user_preference": 31,
+    "studio_variable": 3,
+    "studio_version": 791,
+    "studio_view_session": 15
+  },
+  "flywayMaxSuccessVersion": "20270213.02",
+  "flywayRecent": {
+    "20270201.01": {
+      "description": "memory unify fe ai memory",
+      "success": true
+    },
+    "20270201.02": {
+      "description": "model endpoint base url",
+      "success": true
+    },
+    "20270201.03": {
+      "description": "automation lease idempotency",
+      "success": true
+    },
+    "20270202.01": {
+      "description": "studio ai draft",
+      "success": true
+    },
+    "20270202.02": {
+      "description": "studio release",
+      "success": true
+    },
+    "20270202.03": {
+      "description": "audit w1 risk control rcm",
+      "success": true
+    },
+    "20270203.01": {
+      "description": "ai team space template",
+      "success": true
+    },
+    "20270203.02": {
+      "description": "model endpoint weight",
+      "success": true
+    },
+    "20270204.01": {
+      "description": "audit w1 demo seed",
+      "success": true
+    },
+    "20270205.01": {
+      "description": "d9 mobile workbench",
+      "success": true
+    },
+    "20270205.02": {
+      "description": "d9 identity mapping",
+      "success": true
+    },
+    "20270205.03": {
+      "description": "d9 payment governance",
+      "success": true
+    },
+    "20270205.04": {
+      "description": "d9 open platform",
+      "success": true
+    },
+    "20270210.01": {
+      "description": "audit w1 process policy authority sod",
+      "success": true
+    },
+    "20270210.02": {
+      "description": "audit w1 csa control test",
+      "success": true
+    },
+    "20270210.03": {
+      "description": "audit w1 deficiency evaluation external",
+      "success": true
+    },
+    "20270210.04": {
+      "description": "audit std handbook riskmap",
+      "success": true
+    },
+    "20270211.01": {
+      "description": "audit w1 demo seed process policy sod",
+      "success": true
+    },
+    "20270211.02": {
+      "description": "audit w1 demo seed csa test",
+      "success": true
+    },
+    "20270211.03": {
+      "description": "audit w1 demo seed def eval ext",
+      "success": true
+    },
+    "20270211.04": {
+      "description": "audit w2 std seed",
+      "success": true
+    },
+    "20270202.04": {
+      "description": "studio ai draft created by varchar",
+      "success": true
+    },
+    "20270212.01": {
+      "description": "audit ai copilot agent",
+      "success": true
+    },
+    "20270212.02": {
+      "description": "gs02 model decision",
+      "success": true
+    },
+    "20270212.03": {
+      "description": "action gateway invoke permission",
+      "success": true
+    },
+    "20270213.01": {
+      "description": "ai governance ledger",
+      "success": true
+    },
+    "20270213.02": {
+      "description": "im message outbox",
+      "success": true
+    }
+  }
+}

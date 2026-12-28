@@ -1,0 +1,55 @@
+{
+  "task": "MENU-ADMIN-01",
+  "check": "N-07-MEMORY-KNOWLEDGE",
+  "feature": "MENU-ADMIN",
+  "status": "passed",
+  "agent": "menu-admin-assistant",
+  "memory_scope": {
+    "mode": "session_scoped_no_persistent_cross_tenant_memory",
+    "persistent_memory_written": false,
+    "description": "菜单管理助手不写入长期对话记忆；会话内仅保留当前 run 的意图/槽位（菜单类型ID、节点ID、排序号等）以完成单次动作编排，会话结束即失效",
+    "forbidden_content": [
+      "登录 session token",
+      "跨租户菜单数据缓存",
+      "未经授权用户输入的明文凭据"
+    ]
+  },
+  "knowledge_scopes": {
+    "menu-admin-contract": {
+      "source": "spec/ontology/MenuType.json、MenuNode.json + spec/actions/menu.*.json + spec/events/Menu*.json",
+      "tenant_scoped": false,
+      "content": "菜单类型/菜单节点对象、动作、事件、策略契约说明"
+    },
+    "menu-node-structure-policy": {
+      "source": "spec/ontology/rules/menu.*.json + spec/schema/action/menu.*.input.json",
+      "tenant_scoped": false,
+      "content": "名称唯一、逻辑删除留快照、L4 人工审批等规则与入参约束"
+    }
+  },
+  "ttl": {
+    "session_memory": "run 结束即清除（0 留存）",
+    "audit_and_outbox_events": "365 天（spec/events/Menu*.json retention_days=365）",
+    "menu_cache": "由 MenuCompatCache 按写操作失效，无独立长期记忆存储",
+    "knowledge_snapshot": "随契约版本发布刷新，不缓存租户业务数据"
+  },
+  "tenantIsolation": {
+    "events": "ai_outbox_event 记录 tenantId（操作者租户上下文）+ operatorTenantId，partition_key=menu-type:{typeId} / menu:{menuId}",
+    "reads": "所有读写要求登录 + 租户上下文（requireReader/requireWriter），Context Envelope 只携带当前租户上下文，不跨租户注入其他租户菜单数据",
+    "writes": "写操作强制 superAdmin 或对应 system:menu:* 权限；L4 删除动作 agent_allowed=false，必须人工审批",
+    "knowledge": "knowledge_scopes 不含租户私有菜单内容；查询结果按调用者权限裁剪"
+  },
+  "deletionPolicy": {
+    "memory": "会话/运行结束时删除会话态记忆，无持久化删除队列需求",
+    "outboxEvents": "按 retention_days=365 过期清理；审计账本按平台审计保留策略执行",
+    "knowledge": "契约/规则变更随版本发布替换旧快照；不含用户可删除的自由文本知识",
+    "pii": "菜单对象无 PII 字段（pii=false，audit.pii_fields=[]），不进入记忆与知识范围"
+  },
+  "references": [
+    "spec/agents/menu-admin-assistant.json (memory_scope/knowledge_scopes)",
+    "spec/events/MenuTypeSaved.json .. MenuNodeSortChanged.json (retention_days=365)",
+    "spec/ontology/MenuType.json + spec/ontology/MenuNode.json (pii/sensitive flags)",
+    "spec/ui/menu-admin.json (fallback classicRoute /menu-admin/home)"
+  ],
+  "measurement": "设计声明（attestation）：依据 Agent Manifest memory_scope/knowledge_scopes、事件 retention_days 与对象 PII 标记核对；无自动推导来源，按 N-07 要求人工声明并由评审确认",
+  "timestamp": "2026-12-28T00:42:08+08:00"
+}

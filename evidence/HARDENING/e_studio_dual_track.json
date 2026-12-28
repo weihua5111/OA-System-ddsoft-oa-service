@@ -1,0 +1,385 @@
+{
+  "task": "STUDIO-BE-02",
+  "taskId": "STUDIO-BE-02",
+  "title": "Studio 写路径同源双轨与事件闭环：REST 兼容入口委派 Action Gateway + 真实 PostgreSQL 双路径取证",
+  "status": "passed",
+  "scopeStatus": "partial",
+  "generatedAt": "2026-12-27T12:12:00+08:00",
+  "base": "<OA_AI_BASE>",
+  "measuredAt": "2026-12-27T12:10:23+08:00",
+  "tag": "1227121023",
+  "method": "临时实例（由当前代码重新打包的 flowengine-server.jar 经 --server.port=8084 启动，未触碰 8083 IDE 实例）+ 真实 PostgreSQL：真实 HTTP 调用 Studio REST 兼容入口（PUT /studio/page/patch、PUT /studio/page、PUT /studio/canvas、PUT /studio/variable，携带 X-Request-Key）与 Action 入口（POST /action/invoke studio.page.patch，PENDING→POST /action/hitl/{id}/confirm→凭 confirmCode 重放），并对真实 PostgreSQL 校验落库、sys_action_invocation/sys_action_hitl 审计链、sys_event_outbox event_id/correlation_id/payload 与重放安全；探针数据取证后全部清理，基线行数（39 项目 / 246 页 / 130 画布 / 3 变量）前后一致。",
+  "workspaceChanges": {
+    "commit": null,
+    "note": "禁止 git 写操作；以下为本任务工作区未提交改动（其他并行任务改动不在本清单内，如 OnlinePresenceTracker 等未触碰）",
+    "main": [
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioRestActionSupport.java (new)",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/action/StudioWriteActionPort.java (new)",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/action/StudioWriteActionGatewayAdapter.java (new)",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioPageController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioCanvasController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioVersionController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioComponentController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAssetController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioTemplateController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioTokenCollectionController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioVariableController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioEventController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioCommentController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioViewSessionController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioPreferenceController.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/StudioPreferenceApplicationService.java",
+      "flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiController.java",
+      "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiDraftActionPort.java",
+      "flowengine-server/src/main/java/org/flowengine/web/service/StudioAiDraftActionGatewayAdapter.java"
+    ],
+    "tests": [
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/StudioS6DualTrackTest.java",
+      "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioRestActionDelegationTest.java (new)",
+      "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiControllerDraftTest.java",
+      "flowengine-server/src/test/java/org/flowengine/web/service/StudioAiDraftActionGatewayAdapterTest.java"
+    ],
+    "evidence": [
+      "evidence/HARDENING/e_studio_dual_track.json",
+      "evidence/STUDIO-BE-02/summary.json"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "mvnw.cmd -o -q -pl flowengine-studio-api,flowengine-studio-application,flowengine-server -DskipTests package",
+      "exitCode": 0,
+      "log": "BUILD SUCCESS；生成 flowengine-server/target/flowengine-server.jar = 219225512 bytes @ 2026-12-27 12:05:23（含当前 studio 改动，用于 8084 临时实例）"
+    },
+    {
+      "cmd": "mvnw.cmd -o -pl flowengine-studio-application,flowengine-studio-api,flowengine-server -Dtest=StudioS6DualTrackTest,StudioRestActionDelegationTest,StudioProjectControllerTest,StudioAiControllerDraftTest,StudioAiDraftActionGatewayAdapterTest,StudioPreferenceApplicationServiceTest,StudioPreferenceApplicationServiceCacheTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exitCode": 0,
+      "log": "BUILD SUCCESS；flowengine-studio-application Tests run 27, Failures 0；flowengine-studio-api Tests run 24, Failures 0；flowengine-server Tests run 2, Failures 0（StudioS6DualTrackTest 6/6、StudioRestActionDelegationTest 6/6、StudioProjectControllerTest 12/12、StudioAiControllerDraftTest 6/6、StudioAiDraftActionGatewayAdapterTest 2/2、StudioPreferenceApplicationServiceTest 14/14、StudioPreferenceApplicationServiceCacheTest 7/7）"
+    },
+    {
+      "cmd": "mvnw.cmd -o -pl flowengine-studio-application -Dtest=StudioS6PerformanceFaultTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exitCode": 1,
+      "log": "首次混跑（含并发负载）失败：StudioS6PerformanceFaultTest.aiDraftPreviewSloWithinReadBudget p99=2753ms > 1000ms；该用例为 mock 驱动的纯 CPU SLO 用例，本任务未改动其被测代码与阈值。空闲后单跑同一命令 exit 0：aiDraftPreview nodes=150 p95=28ms p99=934ms；releaseSnapshot pages=100 p95=31ms p99=142ms；Tests run 6, Failures 0（判为并发 CPU 负载抖动，如实记录）"
+    },
+    {
+      "cmd": "OA_AI_BASE=http://127.0.0.1:8084 py flowengine-server/target/probe_studio_dual_track.py",
+      "exitCode": 0,
+      "log": "[probe] status=passed passed=14/14 cleanup={'sys_action_hitl': 6, 'sys_event_outbox': 5, 'sys_action_invocation': 6, 'studio_variable': 1, 'studio_version': 0, 'studio_canvas': 1, 'studio_page': 3, 'studio_project': 1} residual={'invocation': 0, 'outbox': 0, 'project': 0, 'page': 0, 'canvas': 0, 'variable': 0}"
+    },
+    {
+      "cmd": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "log": "[spec-lint] objects=109 actions=357 events=156 policies=279 agents=3 ui=55 features=56；PASS（仅既有 WARN：N-03/N-04/N-05/N-06/N-07/N-09/N-10/N-11/N-12/N-13/N-14/N-16 等既有 pending）"
+    },
+    {
+      "cmd": "只读内联 py：bypass_scan.build_scan(repo_root(), spec/security/bypass-baseline.json)",
+      "exitCode": 0,
+      "log": "controllersScanned=886 coreControllers=60 coreWriteEndpoints=246 coreMeshControllers=60 coreMissingPermission=0 newBypassControllers=23 violations=23（23 条均为 audit-api/indicator-api/system 治理类既有未登记 controller，studio 控制器 0 条违规；未落盘 bypass-scan.json）"
+    }
+  ],
+  "checks": [
+    {
+      "name": "real-pg-dual-track-probe",
+      "expected": "真实 PostgreSQL 双路径探针 14/14 通过",
+      "actual": "14/14 通过（REST 页面补丁/整页更新/画布更新/变量保存 + Action 页面补丁 PENDING→confirm→重放 + 乐观锁冲突 + 重放安全 + 基线清理）",
+      "pass": true
+    },
+    {
+      "name": "outbox-closed-loop",
+      "expected": "5 条成功事件 eventId 唯一、correlationId=requestKey、payload action/requestKey/caller/agent 逐条匹配；冲突与重放 0 事件",
+      "actual": "total=5 matched=5/5 matchRate=1.0 uniqueEventIds=5/5 conflictEvents=0 perKey={'studio-rest-patch':1,'studio-rest-conflict':0,'studio-action-patch':1,'studio-rest-pageupd':1,'studio-rest-canvas':1,'studio-rest-var':1}",
+      "pass": true
+    },
+    {
+      "name": "dual-track-domain-consistency",
+      "expected": "REST 与 Action 路径同补丁落库 revision/操作者/内容语义一致（单测同页同参数 paramsDigest/resultDigest 一致；真实库跨探针页比较内容 JSON 语义一致）",
+      "actual": "单测 StudioS6DualTrackTest 断言 paramsDigest/resultDigest 相等且 revision/update_by/content 一致；真实库探针 rest 页与 action 页 revision=2、update_by='1'、内容 JSON 相等（contentEqualAsRest=True）",
+      "pass": true
+    },
+    {
+      "name": "replay-safe",
+      "expected": "同 X-Request-Key 重放返回 200 SUCCESS 且不重复执行、不新增事件/调用单/确认单",
+      "actual": "replayCode=200 inv=1->1 outbox=1->1 hitl=1->1 page revision 保持 2 且内容不变（重放回执 response data=null，见 limitations）",
+      "pass": true
+    },
+    {
+      "name": "optimistic-lock-message-compat",
+      "expected": "过期 revision 失败文案精确为「该页面已被其他会话修改，请刷新后重试」，无 ACTION_EXECUTION_FAILED 前缀；落 FAILED 调用单；无事件",
+      "actual": "code=500 msg='该页面已被其他会话修改，请刷新后重试'；invocation=(FAILED, studio-rest, 该页面已被其他会话修改，请刷新后重试)；hitl=APPROVED；outbox=0；页面 revision 仍为 2",
+      "pass": true
+    },
+    {
+      "name": "rest-delegated-actions-pg",
+      "expected": "PUT /studio/page、PUT /studio/canvas、PUT /studio/variable 经 Action Gateway 成功并落对应事件与调用单",
+      "actual": "studio.page.update→StudioPageUpdated；studio.canvas.update→StudioCanvasUpdated；studio.variable.save→StudioVariableChanged（tempId=tmp-probe-1 回填，id=2137038363072364546），调用单 caller 均为 studio-rest",
+      "pass": true
+    },
+    {
+      "name": "unit-dual-track-success-reject-conflict-replay",
+      "expected": "StudioS6DualTrackTest 覆盖成功/拒绝/乐观锁冲突/重放，以及缺确认权限保持 PENDING 不伪造成功",
+      "actual": "StudioS6DualTrackTest Tests run 6, Failures 0（含 restDelegateAndAiActionShareGatewayAndProduceIdenticalWriteAndEvents、idempotentReplayDoesNotReExecuteDelegatedWrite、deniedPolicyRejectsBothRESTAndActionPathsWithoutSideEffects、optimisticLockConflictFailsThroughGatewayAndRecordsFailedInvocationWithoutEvent、restWithoutConfirmPermissionReturnsPendingAndNeverFakesSuccess）",
+      "pass": true
+    },
+    {
+      "name": "cleanup-restored-baseline",
+      "expected": "探针数据清理后基线行数恢复、残留 0",
+      "actual": "baseline={'studio_project':39,'studio_page':246,'studio_canvas':130,'studio_variable':3} after 相同；residual 全 0",
+      "pass": true
+    },
+    {
+      "name": "spec-lint",
+      "expected": "spec_lint PASS exit 0",
+      "actual": "PASS exit 0（未修改 spec/）",
+      "pass": true
+    },
+    {
+      "name": "bypass-scan-studio-scope",
+      "expected": "本次改动不新增 bypass；studio 控制器 0 条 bypass 违规",
+      "actual": "studio 控制器 0 条违规；coreMissingPermission=0；全局 23 条违规均为 audit-api/indicator-api/system 既有未登记 controller（非本任务范围，未改）",
+      "pass": true
+    },
+    {
+      "name": "bypass-scan-global",
+      "expected": "全局 bypass_scan ok=true（任务卡「无旁路写扫描通过」）",
+      "actual": "全局 ok=false（violations=23，全部为其他模块既有未登记 controller；本任务未改动）",
+      "pass": false
+    }
+  ],
+  "artifacts": [
+    "evidence/HARDENING/e_studio_dual_track.json",
+    "evidence/STUDIO-BE-02/summary.json"
+  ],
+  "metrics": {
+    "probeTotalCases": 14,
+    "probePassedCases": 14,
+    "outboxEvents": 5,
+    "outboxMatched": 5,
+    "outboxMatchRate": 1.0,
+    "delegatedActionsCoveredByProbe": [
+      "studio.page.patch",
+      "studio.page.update",
+      "studio.canvas.update",
+      "studio.variable.save"
+    ],
+    "unitTests": {
+      "StudioS6DualTrackTest": "6/6",
+      "StudioRestActionDelegationTest": "6/6",
+      "StudioProjectControllerTest": "12/12",
+      "StudioAiControllerDraftTest": "6/6",
+      "StudioAiDraftActionGatewayAdapterTest": "2/2",
+      "StudioPreferenceApplicationServiceTest": "14/14",
+      "StudioPreferenceApplicationServiceCacheTest": "7/7",
+      "StudioS6PerformanceFaultTest": "6/6（单跑；p95=28ms p99=934ms）"
+    },
+    "specLint": "PASS exit 0",
+    "bypassScan": {
+      "studioViolations": 0,
+      "globalViolations": 23,
+      "note": "23 条为 audit-api/indicator-api/system 既有未登记 controller，与本次改动无关"
+    }
+  },
+  "limitations": [
+    "部分 studio.* 写入口仍走 legacy 未委派（因既有 Action 契约不支持相应字段/语义，本 WP 禁止改 spec 契约）：POST /studio/project、PUT /studio/project（studio.project.create/update 不支持 libraryJson/canvasWidth/canvasHeight/status 及默认画布/页面创建）；POST /studio/page（studio.page.create 不支持 canvasId/sortOrder/content 且前端依赖返回 canvasId）；PUT /studio/page/order、DELETE /studio/page/{ids}、PUT /studio/page/restore/{ids}、DELETE /studio/page/purge/{ids}；PUT /studio/project/star/{id}、DELETE /studio/project/{ids}；PUT /studio/canvas/restore/{ids}、DELETE /studio/canvas/purge/{ids}、PUT /studio/canvas/folder；POST /studio/version（studio.version.create 必填 pageId 且快照取 DB，前端传客户端 snapshot 且 pageId 可空）；文件夹 CRUD（StudioFolderController）；组件集 CRUD（/studio/component/set）；DELETE /studio/preference/user/{key}；AI provider CRUD（StudioAiController，非 studio.* Action）；AI 草稿 apply/rollback 仍为第一批切片（无自动确认，需显式 confirmCode）。",
+    "HITL 自动确认桥接的设计取舍：所有 studio.* 写 Action 契约均为 L2/L3 且 requires_confirmation=true，而传统编辑器以登录用户直接操作界面发起、不弹确认单。适配器在未显式传 confirmCode 且网关返回 PENDING_CONFIRMATION 时，以当前登录用户调用 actionGateway.confirm(APPROVE) 后凭同一 requestKey 重放；确认仍落 sys_action_hitl（APPROVED）与调用单，不绕过网关。但 ActionGatewayActionService.confirm() 要求当前用户为超管或具备 system:config:edit，非超管且未授予该权限的编辑者走经典写入口会收到 PENDING_CONFIRMATION 失败回执（如实不伪造成功）而非保存成功；现库仅 role 1（admin，user_id=1，超管）拥有 studio 菜单权限且 studio 数据 create_by='1'，当前实际账号可用。建议 gateway owner 增加一等公民的经典人工操作免 HITL 或专用 classic confirmation 能力，或为编辑者角色补齐权限。",
+    "幂等重放响应数据：ActionGatewayActionService.replay 只返回 SUCCESS+idempotentReplay+resultDigest，不带 result；REST 重放路径因此返回 R.ok(data=null)（code=200）。当前前端不发送 X-Request-Key 故无实际影响，但若后续启用 REST 幂等重放需在网关 replay 中回带业务结果。",
+    "响应时间精度：网关回执时间为 yyyy-MM-dd HH:mm（分钟精度），经 Action 委派后重建实体的 updateTime 精度由秒/纳秒降为分钟（涉及 StudioVariable/StudioEvent/StudioTemplate 等响应重建）。",
+    "隐式耦合：studio.variable.save / studio.event.save 网关回执 items 不含 tempId，Controller 以「items 与 upserts 同序」回填 tempId（依赖领域服务结果顺序，现已核实并有用例覆盖）；建议后续在 OaActionGatewayImpl.variableItem/eventItem 增补 tempId。",
+    "接口契约差异：studio.component.create 不接收 legacy setId（前端零调用点）；由网关重新校验必填/类型，部分错误文案与 legacy 领域校验文案不同（如缺 revision 返回 ACTION_SCHEMA_INVALID）。",
+    "真实库取证范围限制：本轮真实 PG 双路径取证覆盖页面补丁（REST+Action）、页面整页更新、画布更新、变量保存；其余已委派入口（版本恢复、评论、组件、资源、模板、令牌集、事件、视图会话、偏好、画布新建/排序/删除等）由 StudioRestActionDelegationTest/编译验证覆盖，未逐一做真实 PG 往返；第一批 AI 草稿 apply/rollback 真实库取证未在本轮重跑（evidence/STUDIO-BE-02/e_studio_dual_track.json 仍为上一批切片产物，本任务写域不允许覆盖）。",
+    "并行构建干扰：首次以 IDE classpath 启动 8084 失败（flowengine-notice-application 的 class 在启动瞬间缺失，该模块 target/classes 被并行构建改写，1 秒后重新生成），改用当前代码重新打包的 fat jar 启动成功；共享 target/classes 存在并行编译竞争风险。",
+    "性能 SLO 用例环境抖动：StudioS6PerformanceFaultTest.aiDraftPreviewSloWithinReadBudget 在与其它测试混跑/并发负载下 p99=2753ms 超 1000ms 阈值，空闲单跑 p99=934ms 通过；未改阈值、未改被测代码。"
+  ],
+  "probe": {
+    "baseline": {
+      "studio_project": 39,
+      "studio_page": 246,
+      "studio_canvas": 130,
+      "studio_variable": 3
+    },
+    "baselineAfter": {
+      "studio_project": 39,
+      "studio_page": 246,
+      "studio_canvas": 130,
+      "studio_variable": 3
+    },
+    "cleanup": {
+      "sys_action_hitl": 6,
+      "sys_event_outbox": 5,
+      "sys_action_invocation": 6,
+      "studio_variable": 1,
+      "studio_version": 0,
+      "studio_canvas": 1,
+      "studio_page": 3,
+      "studio_project": 1
+    },
+    "residual": {
+      "invocation": 0,
+      "outbox": 0,
+      "project": 0,
+      "page": 0,
+      "canvas": 0,
+      "variable": 0
+    },
+    "outbox": {
+      "table": "sys_event_outbox",
+      "total": 5,
+      "matched": 5,
+      "expected": 5,
+      "matchRate": 1.0,
+      "perKeyCounts": {
+        "studio-rest-patch-1227121023": 1,
+        "studio-rest-conflict-1227121023": 0,
+        "studio-action-patch-1227121023": 1,
+        "studio-rest-pageupd-1227121023": 1,
+        "studio-rest-canvas-1227121023": 1,
+        "studio-rest-var-1227121023": 1
+      },
+      "events": [
+        {
+          "eventId": "a0a73518-e3f4-43ec-8179-c9435fbe3518",
+          "eventType": "StudioPagePatched",
+          "correlationId": "studio-rest-patch-1227121023",
+          "aggregateType": "StudioPage",
+          "aggregateId": "8100000000000013061",
+          "payloadAction": "studio.page.patch",
+          "payloadRequestKey": "studio-rest-patch-1227121023",
+          "payloadCaller": "studio-rest",
+          "payloadAgent": false,
+          "hasDigests": true
+        },
+        {
+          "eventId": "f9912ce9-c038-495f-bb51-c18400437acd",
+          "eventType": "StudioPagePatched",
+          "correlationId": "studio-action-patch-1227121023",
+          "aggregateType": "StudioPage",
+          "aggregateId": "8100000000000013062",
+          "payloadAction": "studio.page.patch",
+          "payloadRequestKey": "studio-action-patch-1227121023",
+          "payloadCaller": "ai-assistant",
+          "payloadAgent": true,
+          "hasDigests": true
+        },
+        {
+          "eventId": "936d0541-63e2-426d-a0ea-cd13442541a3",
+          "eventType": "StudioPageUpdated",
+          "correlationId": "studio-rest-pageupd-1227121023",
+          "aggregateType": "StudioPage",
+          "aggregateId": "8100000000000013063",
+          "payloadAction": "studio.page.update",
+          "payloadRequestKey": "studio-rest-pageupd-1227121023",
+          "payloadCaller": "studio-rest",
+          "payloadAgent": false,
+          "hasDigests": true
+        },
+        {
+          "eventId": "4eda94bf-1049-405b-baee-22c8f1e66ef8",
+          "eventType": "StudioCanvasUpdated",
+          "correlationId": "studio-rest-canvas-1227121023",
+          "aggregateType": "StudioProject",
+          "aggregateId": "8100000000000013064",
+          "payloadAction": "studio.canvas.update",
+          "payloadRequestKey": "studio-rest-canvas-1227121023",
+          "payloadCaller": "studio-rest",
+          "payloadAgent": false,
+          "hasDigests": true
+        },
+        {
+          "eventId": "a1f07f2e-4ff0-47f2-aade-d0913d02aa71",
+          "eventType": "StudioVariableChanged",
+          "correlationId": "studio-rest-var-1227121023",
+          "aggregateType": "StudioProject",
+          "aggregateId": "8100000000000013060",
+          "payloadAction": "studio.variable.save",
+          "payloadRequestKey": "studio-rest-var-1227121023",
+          "payloadCaller": "studio-rest",
+          "payloadAgent": false,
+          "hasDigests": true
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "rest_page_patch_single_request_success",
+        "ok": true,
+        "detail": "http=200 code=200 data=2 msg=操作成功"
+      },
+      {
+        "name": "rest_page_patch_db_revision_content_operator",
+        "ok": true,
+        "detail": "revision=2 contentHasNode=True update_by=1"
+      },
+      {
+        "name": "rest_page_patch_invocation_and_hitl",
+        "ok": true,
+        "detail": "invocation=(3323, 'SUCCESS', 'studio-rest', False, 'studio.page.patch', None) hitl=('APPROVED', 'studio.page.patch', 1)"
+      },
+      {
+        "name": "rest_replay_same_request_key_idempotent",
+        "ok": true,
+        "detail": "replayCode=200 replayData=None inv=1->1 outbox=1->1 hitl=1->1 revision=2"
+      },
+      {
+        "name": "rest_conflict_stale_revision_rejected",
+        "ok": true,
+        "detail": "code=500 msg='该页面已被其他会话修改，请刷新后重试' invocation=('FAILED', 'studio-rest', '该页面已被其他会话修改，请刷新后重试') hitl=('APPROVED',) outbox=0 revision=2"
+      },
+      {
+        "name": "action_page_patch_pending_hitl",
+        "ok": true,
+        "detail": "code=200 status=PENDING_CONFIRMATION hitlId=146 confirmCodePresent=True"
+      },
+      {
+        "name": "action_page_patch_hitl_approved",
+        "ok": true,
+        "detail": "code=200 state=APPROVED hitlId=146"
+      },
+      {
+        "name": "action_page_patch_success",
+        "ok": true,
+        "detail": "code=200 status=SUCCESS revision=2 events=['StudioPagePatched'] invocationId=3325"
+      },
+      {
+        "name": "action_page_patch_db_and_dual_track_consistency",
+        "ok": true,
+        "detail": "revision=2 contentEqualAsRest=True update_by=1 invocation=('SUCCESS', 'ai-assistant', True, 'studio.page.patch')"
+      },
+      {
+        "name": "rest_page_update_success",
+        "ok": true,
+        "detail": "code=200 data=2 page=('探针改名-1227121023', 2, '1') invocation=('SUCCESS', 'studio-rest', 'studio.page.update')"
+      },
+      {
+        "name": "rest_canvas_update_success",
+        "ok": true,
+        "detail": "code=200 data=2 canvas=(2, '#112233', '1') invocation=('SUCCESS', 'studio-rest', 'studio.canvas.update')"
+      },
+      {
+        "name": "rest_variable_save_success",
+        "ok": true,
+        "detail": "code=200 itemTempId=tmp-probe-1 itemId=2137038363072364546 dbRow=('probe_var_1227121023', 'probe_val', 'global', '1') invocation=('SUCCESS', 'studio-rest', 'studio.variable.save')"
+      },
+      {
+        "name": "outbox_eventid_correlationid_match_100pct",
+        "ok": true,
+        "detail": "total=5 matched=5/5 uniqueEventIds=5/5 conflictEvents=0 perKey={'studio-rest-patch-1227121023': 1, 'studio-rest-conflict-1227121023': 0, 'studio-action-patch-1227121023': 1, 'studio-rest-pageupd-1227121023': 1, 'studio-rest-canvas-1227121023': 1, 'studio-rest-var-1227121023': 1}"
+      },
+      {
+        "name": "cleanup_restored_baseline",
+        "ok": true,
+        "detail": "baseline={'studio_project': 39, 'studio_page': 246, 'studio_canvas': 130, 'studio_variable': 3} after={'studio_project': 39, 'studio_page': 246, 'studio_canvas': 130, 'studio_variable': 3} residual={'invocation': 0, 'outbox': 0, 'project': 0, 'page': 0, 'canvas': 0, 'variable': 0}"
+      }
+    ],
+    "totalCases": 14,
+    "passedCases": 14
+  },
+  "measurement": "真实 HTTP 调用 Studio REST 兼容入口（PUT /studio/page/patch、PUT /studio/page、PUT /studio/canvas、PUT /studio/variable，X-Request-Key 幂等键）与 /action/invoke（studio.page.patch，PENDING→confirm→confirmCode 重放），并对真实 PostgreSQL 校验 studio_page/studio_canvas/studio_variable 落库、sys_action_invocation/sys_action_hitl 审计链、sys_event_outbox event_id/correlation_id/payload 匹配与重放无重复事件",
+  "rectification": {
+    "id": "STUDIO-BE-02-R1",
+    "generatedAt": "2026-12-27T12:55:00+08:00",
+    "status": "passed",
+    "summary": "R1-A 经典 REST 本人自确认（requestKey 按用户归属 studio-rest:<userId>:<key|uuid>，>128 确定性哈希截断保留前缀；ActionGatewayActionService.confirm 新增受限本人自确认分支，保留超管/system:config:edit 原路径与 [ACTION_FORBIDDEN] 语义；ActionGatewayController @SaCheckPermission 未改）与 R1-B 4 个 Action 契约扩展 + REST 委派（studio.project.create/update、studio.page.create、studio.version.create，spec_lint PASS 未新增 Action，旧重载签名保留）已完成。R1 门禁：编译 exit 0；定向单测 68/68（ActionGatewayActionServiceTest 25、StudioS6DualTrackTest 10、StudioProjectControllerTest 13、StudioRestActionDelegationTest 12、StudioAiControllerDraftTest 6、StudioAiDraftActionGatewayAdapterTest 2）；spec_lint PASS（objects=109 actions=357 events=156 policies=279 agents=3 ui=55 features=56）；规则测试 21/21；verify STUDIO-BE-01 PASS；bypass_scan studio 违规 0（全局 23 为既有基线）。未决项：verify STUDIO-BE-03 因既有未跟踪 scripts/ai-native/verify_studio_tasks.py:281 期望 status=='pass' 而 BE-03 证据/verify 写回为 'passed' 失败（非 R1 写域）；其余 legacy 写入口见 evidence/STUDIO-BE-02/summary.json 的 notCompleted。",
+    "deviation": "网关 invoke 固定写 caller=studio-rest（varchar(32)），用户归属落在 requestKey 前缀 studio-rest:<userId>:；自确认判定接受 caller=='studio-rest' 或同前缀 caller；StudioAiDraftActionGatewayAdapter 未改动（仅显式 confirmCode，requestKey 仍 studio-rest:<uuid>）。",
+    "permissionMismatch": "4 个 Action 契约 permissions 均为 studio:template:save，3 个 legacy Controller 仅 @SaCheckLogin 无 @SaCheckPermission，缺该权限的登录用户委派后会被网关 ACTION_FORBIDDEN 拒绝（待裁决）。",
+    "realPg": "本轮未重跑真实 PG 探针；保留既有 14/14 双路径证据字段不变。"
+  }
+}

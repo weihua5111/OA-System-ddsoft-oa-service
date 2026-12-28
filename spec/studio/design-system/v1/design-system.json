@@ -1,0 +1,586 @@
+{
+  "counts": {
+    "textStyles": 0,
+    "themes": 2,
+    "tokenCollections": 1,
+    "tokens": 9,
+    "tokensByType": {
+      "color": 6,
+      "radius": 2,
+      "spacing": 1
+    },
+    "uiPresetGroups": 5,
+    "uiPresets": 11
+  },
+  "schemaVersion": "studio.design-system/v1",
+  "sources": {
+    "textStyles": "src/views/studio/stores/document.ts#textStyles（项目级，仓库默认空数组）",
+    "theme": "src/views/studio/core/document/theme.ts#DEFAULT_THEME_MODE",
+    "tokenCollections": "src/views/studio/core/token/builtin.ts#builtinTokenCollection",
+    "typography": "src/views/studio/core/text/fontStack.ts#DEFAULT_TEXT_FONT + TextStyleLibraryPanel.vue 预览默认字号/字重",
+    "uiPresets": "src/views/studio/templates/uiPresets.ts#UI_COMPONENT_PRESETS"
+  },
+  "textStyles": [],
+  "themes": {
+    "dark": {
+      "aliases": {
+        "accent": "color/accent",
+        "background": "color/bg/default",
+        "danger": "color/danger",
+        "radiusMd": "radius/md",
+        "radiusSm": "radius/sm",
+        "spacingBase": "spacing/base",
+        "surface": "color/bg/surface",
+        "textPrimary": "color/text/primary",
+        "textSecondary": "color/text/secondary"
+      },
+      "colorScheme": "dark",
+      "mode": "dark",
+      "textStyleIds": [],
+      "tokenCollectionIds": [
+        "col_builtin"
+      ],
+      "tokens": {
+        "color/accent": "#0d99ff",
+        "color/bg/default": "#1e1e1e",
+        "color/bg/surface": "#2c2c2c",
+        "color/danger": "#f24822",
+        "color/text/primary": "#ffffff",
+        "color/text/secondary": "#b3b3b3",
+        "radius/md": 6,
+        "radius/sm": 4,
+        "spacing/base": 8
+      }
+    },
+    "light": {
+      "aliases": {
+        "accent": "color/accent",
+        "background": "color/bg/default",
+        "danger": "color/danger",
+        "radiusMd": "radius/md",
+        "radiusSm": "radius/sm",
+        "spacingBase": "spacing/base",
+        "surface": "color/bg/surface",
+        "textPrimary": "color/text/primary",
+        "textSecondary": "color/text/secondary"
+      },
+      "colorScheme": "light",
+      "mode": "light",
+      "textStyleIds": [],
+      "tokenCollectionIds": [
+        "col_builtin"
+      ],
+      "tokens": {
+        "color/accent": "#0d99ff",
+        "color/bg/default": "#ffffff",
+        "color/bg/surface": "#f5f5f5",
+        "color/danger": "#f24822",
+        "color/text/primary": "#1e1e1e",
+        "color/text/secondary": "#757575",
+        "radius/md": 6,
+        "radius/sm": 4,
+        "spacing/base": 8
+      }
+    }
+  },
+  "tokenCollections": [
+    {
+      "id": "col_builtin",
+      "modes": [
+        {
+          "id": "light",
+          "name": "浅色"
+        },
+        {
+          "id": "dark",
+          "name": "深色"
+        }
+      ],
+      "name": "内置",
+      "readonly": true,
+      "tokens": [
+        {
+          "id": "tok_accent",
+          "name": "color/accent",
+          "type": "color",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": "#0d99ff"
+            },
+            "light": {
+              "kind": "literal",
+              "value": "#0d99ff"
+            }
+          }
+        },
+        {
+          "id": "tok_bg_default",
+          "name": "color/bg/default",
+          "type": "color",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": "#1e1e1e"
+            },
+            "light": {
+              "kind": "literal",
+              "value": "#ffffff"
+            }
+          }
+        },
+        {
+          "id": "tok_bg_surface",
+          "name": "color/bg/surface",
+          "type": "color",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": "#2c2c2c"
+            },
+            "light": {
+              "kind": "literal",
+              "value": "#f5f5f5"
+            }
+          }
+        },
+        {
+          "id": "tok_danger",
+          "name": "color/danger",
+          "type": "color",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": "#f24822"
+            },
+            "light": {
+              "kind": "literal",
+              "value": "#f24822"
+            }
+          }
+        },
+        {
+          "id": "tok_text_primary",
+          "name": "color/text/primary",
+          "type": "color",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": "#ffffff"
+            },
+            "light": {
+              "kind": "literal",
+              "value": "#1e1e1e"
+            }
+          }
+        },
+        {
+          "id": "tok_text_secondary",
+          "name": "color/text/secondary",
+          "type": "color",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": "#b3b3b3"
+            },
+            "light": {
+              "kind": "literal",
+              "value": "#757575"
+            }
+          }
+        },
+        {
+          "id": "tok_radius_md",
+          "name": "radius/md",
+          "type": "radius",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": 6
+            },
+            "light": {
+              "kind": "literal",
+              "value": 6
+            }
+          }
+        },
+        {
+          "id": "tok_radius_sm",
+          "name": "radius/sm",
+          "type": "radius",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": 4
+            },
+            "light": {
+              "kind": "literal",
+              "value": 4
+            }
+          }
+        },
+        {
+          "id": "tok_spacing_base",
+          "name": "spacing/base",
+          "type": "spacing",
+          "values": {
+            "dark": {
+              "kind": "literal",
+              "value": 8
+            },
+            "light": {
+              "kind": "literal",
+              "value": 8
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_accent",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "color/accent",
+      "resolved": {
+        "dark": "#0d99ff",
+        "light": "#0d99ff"
+      },
+      "type": "color",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": "#0d99ff"
+        },
+        "light": {
+          "kind": "literal",
+          "value": "#0d99ff"
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_bg_default",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "color/bg/default",
+      "resolved": {
+        "dark": "#1e1e1e",
+        "light": "#ffffff"
+      },
+      "type": "color",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": "#1e1e1e"
+        },
+        "light": {
+          "kind": "literal",
+          "value": "#ffffff"
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_bg_surface",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "color/bg/surface",
+      "resolved": {
+        "dark": "#2c2c2c",
+        "light": "#f5f5f5"
+      },
+      "type": "color",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": "#2c2c2c"
+        },
+        "light": {
+          "kind": "literal",
+          "value": "#f5f5f5"
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_danger",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "color/danger",
+      "resolved": {
+        "dark": "#f24822",
+        "light": "#f24822"
+      },
+      "type": "color",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": "#f24822"
+        },
+        "light": {
+          "kind": "literal",
+          "value": "#f24822"
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_text_primary",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "color/text/primary",
+      "resolved": {
+        "dark": "#ffffff",
+        "light": "#1e1e1e"
+      },
+      "type": "color",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": "#ffffff"
+        },
+        "light": {
+          "kind": "literal",
+          "value": "#1e1e1e"
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_text_secondary",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "color/text/secondary",
+      "resolved": {
+        "dark": "#b3b3b3",
+        "light": "#757575"
+      },
+      "type": "color",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": "#b3b3b3"
+        },
+        "light": {
+          "kind": "literal",
+          "value": "#757575"
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_radius_md",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "radius/md",
+      "resolved": {
+        "dark": 6,
+        "light": 6
+      },
+      "type": "radius",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": 6
+        },
+        "light": {
+          "kind": "literal",
+          "value": 6
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_radius_sm",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "radius/sm",
+      "resolved": {
+        "dark": 4,
+        "light": 4
+      },
+      "type": "radius",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": 4
+        },
+        "light": {
+          "kind": "literal",
+          "value": 4
+        }
+      }
+    },
+    {
+      "collectionId": "col_builtin",
+      "id": "tok_spacing_base",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "name": "spacing/base",
+      "resolved": {
+        "dark": 8,
+        "light": 8
+      },
+      "type": "spacing",
+      "values": {
+        "dark": {
+          "kind": "literal",
+          "value": 8
+        },
+        "light": {
+          "kind": "literal",
+          "value": 8
+        }
+      }
+    }
+  ],
+  "typography": {
+    "defaultFontFamily": "system-ui",
+    "defaultFontSize": 14,
+    "defaultFontWeight": 400,
+    "source": "src/views/studio/core/text/fontStack.ts#DEFAULT_TEXT_FONT + TextStyleLibraryPanel.vue 预览默认字号/字重"
+  },
+  "uiPresetGroups": [
+    {
+      "group": "button",
+      "label": "按钮",
+      "presetIds": [
+        "btn-primary",
+        "btn-secondary",
+        "btn-ghost",
+        "btn-pair"
+      ]
+    },
+    {
+      "group": "input",
+      "label": "输入框",
+      "presetIds": [
+        "input-plain",
+        "input-labeled",
+        "input-search"
+      ]
+    },
+    {
+      "group": "card",
+      "label": "卡片",
+      "presetIds": [
+        "card-basic",
+        "card-metric"
+      ]
+    },
+    {
+      "group": "nav",
+      "label": "导航",
+      "presetIds": [
+        "nav-top"
+      ]
+    },
+    {
+      "group": "tabs",
+      "label": "页签",
+      "presetIds": [
+        "tabs-line"
+      ]
+    }
+  ],
+  "uiPresets": [
+    {
+      "desc": "强调操作",
+      "group": "button",
+      "groupLabel": "按钮",
+      "id": "btn-primary",
+      "label": "主按钮"
+    },
+    {
+      "desc": "描边次要操作",
+      "group": "button",
+      "groupLabel": "按钮",
+      "id": "btn-secondary",
+      "label": "次按钮"
+    },
+    {
+      "desc": "轻量文字链",
+      "group": "button",
+      "groupLabel": "按钮",
+      "id": "btn-ghost",
+      "label": "文字按钮"
+    },
+    {
+      "desc": "确定 + 取消",
+      "group": "button",
+      "groupLabel": "按钮",
+      "id": "btn-pair",
+      "label": "确认取消组"
+    },
+    {
+      "desc": "单行占位",
+      "group": "input",
+      "groupLabel": "输入框",
+      "id": "input-plain",
+      "label": "基础输入"
+    },
+    {
+      "desc": "标题 + 输入",
+      "group": "input",
+      "groupLabel": "输入框",
+      "id": "input-labeled",
+      "label": "带标签输入"
+    },
+    {
+      "desc": "宽搜索占位",
+      "group": "input",
+      "groupLabel": "输入框",
+      "id": "input-search",
+      "label": "搜索框"
+    },
+    {
+      "desc": "标题 + 说明",
+      "group": "card",
+      "groupLabel": "卡片",
+      "id": "card-basic",
+      "label": "信息卡片"
+    },
+    {
+      "desc": "数据摘要",
+      "group": "card",
+      "groupLabel": "卡片",
+      "id": "card-metric",
+      "label": "指标卡片"
+    },
+    {
+      "desc": "首页 / 产品 / 方案",
+      "group": "nav",
+      "groupLabel": "导航",
+      "id": "nav-top",
+      "label": "顶部导航"
+    },
+    {
+      "desc": "三栏分段",
+      "group": "tabs",
+      "groupLabel": "页签",
+      "id": "tabs-line",
+      "label": "线型页签"
+    }
+  ]
+}

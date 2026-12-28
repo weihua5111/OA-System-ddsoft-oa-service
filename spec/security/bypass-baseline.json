@@ -595,22 +595,6 @@
       "status": "accepted_legacy_debt"
     },
     {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/community/controller/CollectedWorksController.java",
-      "controller": "CollectedWorksController.java",
-      "writeCount": 12,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/community/controller/MicroblogController.java",
-      "controller": "MicroblogController.java",
-      "writeCount": 8,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/home/controller/CalendarController.java",
       "controller": "CalendarController.java",
       "writeCount": 2,
@@ -638,14 +622,6 @@
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/home/controller/HomeDashboardController.java",
       "controller": "HomeDashboardController.java",
       "writeCount": 8,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/home/controller/HomePanelController.java",
-      "controller": "HomePanelController.java",
-      "writeCount": 2,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07",
       "status": "accepted_legacy_debt"
@@ -702,30 +678,6 @@
       "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/portal/PortalController.java",
       "controller": "PortalController.java",
       "writeCount": 13,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/InterviewController.java",
-      "controller": "InterviewController.java",
-      "writeCount": 4,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/RecruitPostController.java",
-      "controller": "RecruitPostController.java",
-      "writeCount": 5,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/ResumeController.java",
-      "controller": "ResumeController.java",
-      "writeCount": 5,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07",
       "status": "accepted_legacy_debt"
@@ -1187,6 +1139,142 @@
       "status": "accepted_legacy_debt"
     },
     {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java",
+      "controller": "AuthorityController.java",
+      "writeCount": 5,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java",
+      "controller": "ControlController.java",
+      "writeCount": 4,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlDashboardController.java",
+      "controller": "ControlDashboardController.java",
+      "writeCount": 1,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "controller": "ControlTestController.java",
+      "writeCount": 9,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "controller": "CsaController.java",
+      "writeCount": 9,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "controller": "DeficiencyController.java",
+      "writeCount": 11,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "controller": "EvaluationReportController.java",
+      "writeCount": 7,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ExternalAuditController.java",
+      "controller": "ExternalAuditController.java",
+      "writeCount": 13,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java",
+      "controller": "PolicyController.java",
+      "writeCount": 4,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java",
+      "controller": "ProcessController.java",
+      "writeCount": 5,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "controller": "RcmController.java",
+      "writeCount": 6,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java",
+      "controller": "RiskCategoryController.java",
+      "writeCount": 5,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "controller": "RiskController.java",
+      "writeCount": 5,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "controller": "SodController.java",
+      "writeCount": 6,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java",
+      "controller": "StdBizDomainController.java",
+      "writeCount": 6,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdHandbookController.java",
+      "controller": "StdHandbookController.java",
+      "writeCount": 7,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdRiskMapController.java",
+      "controller": "StdRiskMapController.java",
+      "writeCount": 7,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
       "file": "flowengine-avue-api/src/main/java/org/flowengine/avue/api/AvueBindingController.java",
       "controller": "AvueBindingController.java",
       "writeCount": 1,
@@ -1251,14 +1339,6 @@
       "status": "accepted_legacy_debt"
     },
     {
-      "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "controller": "CommunityVoteAdminController.java",
-      "writeCount": 6,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
       "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityActivityController.java",
       "controller": "CommunityActivityController.java",
       "writeCount": 2,
@@ -1270,22 +1350,6 @@
       "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityGroupController.java",
       "controller": "CommunityGroupController.java",
       "writeCount": 16,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityVoteController.java",
-      "controller": "CommunityVoteController.java",
-      "writeCount": 7,
-      "category": "compat_or_ops_wave1",
-      "target_wave": "D0-03..D0-07",
-      "status": "accepted_legacy_debt"
-    },
-    {
-      "file": "flowengine-community-api/src/main/java/org/flowengine/community/web/community/CommunityWeiboController.java",
-      "controller": "CommunityWeiboController.java",
-      "writeCount": 4,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07",
       "status": "accepted_legacy_debt"
@@ -2763,6 +2827,14 @@
       "status": "accepted_legacy_debt"
     },
     {
+      "file": "flowengine-indicator-api/src/main/java/org/flowengine/indicator/api/controller/AnalysisController.java",
+      "controller": "AnalysisController.java",
+      "writeCount": 1,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
       "file": "flowengine-indicator-api/src/main/java/org/flowengine/indicator/api/controller/GovernanceWriteController.java",
       "controller": "GovernanceWriteController.java",
       "writeCount": 5,
@@ -2915,6 +2987,22 @@
       "status": "accepted_legacy_debt"
     },
     {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiGovernanceLedgerController.java",
+      "controller": "AiGovernanceLedgerController.java",
+      "writeCount": 4,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiTeamSpaceController.java",
+      "controller": "AiTeamSpaceController.java",
+      "writeCount": 13,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/DigitalEmployeeController.java",
       "controller": "DigitalEmployeeController.java",
       "writeCount": 5,
@@ -2926,6 +3014,14 @@
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/EvalOpsController.java",
       "controller": "EvalOpsController.java",
       "writeCount": 9,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/FaultInjectionController.java",
+      "controller": "FaultInjectionController.java",
+      "writeCount": 2,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07",
       "status": "accepted_legacy_debt"
@@ -2950,6 +3046,14 @@
       "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/ModelGatewayController.java",
       "controller": "ModelGatewayController.java",
       "writeCount": 3,
+      "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/OaAiNativeGovernanceController.java",
+      "controller": "OaAiNativeGovernanceController.java",
+      "writeCount": 1,
       "category": "compat_or_ops_wave1",
       "target_wave": "D0-03..D0-07",
       "status": "accepted_legacy_debt"
@@ -4531,6 +4635,38 @@
       "status": "accepted_legacy_debt"
     },
     {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java",
+      "controller": "StudioAiGenerationController.java",
+      "writeCount": 2,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiSessionController.java",
+      "controller": "StudioAiSessionController.java",
+      "writeCount": 1,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiUrlController.java",
+      "controller": "StudioAiUrlController.java",
+      "writeCount": 2,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionController.java",
+      "controller": "StudioAiVisionController.java",
+      "writeCount": 3,
+      "category": "compatibility_adapter",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
       "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAssetController.java",
       "controller": "StudioAssetController.java",
       "writeCount": 2,
@@ -4559,6 +4695,14 @@
       "controller": "StudioComponentController.java",
       "writeCount": 6,
       "category": "compat_or_ops_wave1",
+      "target_wave": "D0-03..D0-07",
+      "status": "accepted_legacy_debt"
+    },
+    {
+      "file": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioDataSourceProxyController.java",
+      "controller": "StudioDataSourceProxyController.java",
+      "writeCount": 1,
+      "category": "compatibility_adapter",
       "target_wave": "D0-03..D0-07",
       "status": "accepted_legacy_debt"
     },

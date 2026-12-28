@@ -1,0 +1,19 @@
+{
+  "term": "appadmin_app",
+  "version": "1.0.0",
+  "display_name": "应用目录条目",
+  "definition": "应用管理页维护的全局应用目录条目（fe_app）。appShowStatus 表示是否上架/显示（1-上架，0-下架）；appGroup 关联应用分类；删除为逻辑删除（del_flag='1'）",
+  "synonyms": [
+    "应用",
+    "应用目录",
+    "应用管理"
+  ],
+  "metric_refs": [
+    "appadmin.app_count"
+  ],
+  "related_object_types": [
+    "App",
+    "AppClassify"
+  ],
+  "owner": "app-platform-team"
+}

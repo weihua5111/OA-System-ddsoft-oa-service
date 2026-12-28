@@ -74,10 +74,68 @@ public class D3SecuritySupport {
         }
     }
 
-    /** 确认凭据绑定串摘要：动作 + 资源 + 资源ID + 操作内容。 */
+    /**
+     * 确认凭据绑定串摘要：动作 + 资源 + 资源ID + 操作内容。
+     *
+     * 确认令牌签发时 payload 不含 confirmToken，而执行 act 时 payload 必须带上 confirmToken，
+     * 因此这里统一做规范化：剔除 confirmToken 字段、对象键按字典序排序后再摘要，
+     * 保证「签发摘要 == 执行校验摘要」，同时保持 payload 内容强绑定（任何其他字段改动都会失败）。
+     */
     public String confirmDigest(String action, String aggregateType, String aggregateId, String payloadJson) {
         return sha256Hex(String.join("|", action, aggregateType, aggregateId,
-                payloadJson == null ? "" : payloadJson));
+                canonicalConfirmPayload(payloadJson)));
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper CANONICAL_MAPPER =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+
+    static String canonicalConfirmPayload(String payloadJson) {
+        String raw = payloadJson == null ? "" : payloadJson.trim();
+        if (raw.isEmpty()) {
+            return "";
+        }
+        try {
+            com.fasterxml.jackson.databind.JsonNode node = CANONICAL_MAPPER.readTree(raw);
+            if (node == null || !node.isObject()) {
+                return raw;
+            }
+            com.fasterxml.jackson.databind.node.ObjectNode obj =
+                    (com.fasterxml.jackson.databind.node.ObjectNode) node.deepCopy();
+            obj.remove("confirmToken");
+            return CANONICAL_MAPPER.writeValueAsString(canonicalize(obj));
+        } catch (Exception e) {
+            return raw;
+        }
+    }
+
+    private static Object canonicalize(com.fasterxml.jackson.databind.JsonNode node) {
+        if (node.isObject()) {
+            java.util.TreeMap<String, Object> sorted = new java.util.TreeMap<>();
+            java.util.Iterator<java.util.Map.Entry<String, com.fasterxml.jackson.databind.JsonNode>> it = node.fields();
+            while (it.hasNext()) {
+                java.util.Map.Entry<String, com.fasterxml.jackson.databind.JsonNode> entry = it.next();
+                sorted.put(entry.getKey(), canonicalize(entry.getValue()));
+            }
+            return sorted;
+        }
+        if (node.isArray()) {
+            java.util.List<Object> list = new java.util.ArrayList<>();
+            node.forEach(item -> list.add(canonicalize(item)));
+            return list;
+        }
+        if (node.isNull()) {
+            return null;
+        }
+        if (node.isBoolean()) {
+            return node.booleanValue();
+        }
+        if (node.isIntegralNumber()) {
+            return node.bigIntegerValue();
+        }
+        if (node.isFloatingPointNumber()) {
+            return node.decimalValue();
+        }
+        return node.asText();
     }
 
     /** HMAC-SHA256 签名，恒定时间比较防时序侧信道。 */

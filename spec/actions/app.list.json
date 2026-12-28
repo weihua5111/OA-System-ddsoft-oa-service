@@ -1,0 +1,46 @@
+{
+  "action": "app.list",
+  "version": "1.0.0",
+  "object_type": "App",
+  "display_name": "查询应用目录",
+  "business_definition": "按应用名称/分类/显示状态筛选查询全局应用目录 fe_app（与 /sys/form/app/list 同源，委派 AppService.findList），只读无副作用",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: sys:app:edit"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "app_admin"
+  ],
+  "permissions": [
+    "sys:app:edit"
+  ],
+  "data_scope": "global_catalog",
+  "input_schema": "spec/schema/action/app.list.input.json",
+  "output_schema": "spec/schema/action/app.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -64,6 +64,13 @@ public class OpenAiCompatibleLlmGateway implements AiLlmGateway {
     @Override
     public StreamResult stream(ModelConnection conn, List<ChatMessage> messages, List<ToolSpec> tools,
                                int maxTokens, double temperature, WaStreamListener listener) {
+        return stream(conn, messages, tools, maxTokens, temperature, StreamOptions.DEFAULT, listener);
+    }
+
+    /** 20261227-chenweihua：把端口层的结构化输出/单次超时参数透传到协议请求。 */
+    @Override
+    public StreamResult stream(ModelConnection conn, List<ChatMessage> messages, List<ToolSpec> tools,
+                               int maxTokens, double temperature, StreamOptions options, WaStreamListener listener) {
         ensureConfigured(conn);
         String baseUrl = WaHttpSupport.normalizeBaseUrl(conn.provider().provider().baseUrl());
         if (!WaHttpSupport.isValidHttpUrl(baseUrl)) {
@@ -71,7 +78,7 @@ public class OpenAiCompatibleLlmGateway implements AiLlmGateway {
         }
         int maxOut = maxTokens > 0 ? maxTokens
                 : (conn.model().maxOutput() > 0 ? conn.model().maxOutput() : conn.provider().provider().maxOutputTokens());
-        ProtocolRequest request = request(conn, baseUrl);
+        ProtocolRequest request = request(conn, baseUrl, options);
         return client.stream(request, messages, tools, maxOut, temperature, listener);
     }
 
@@ -113,11 +120,21 @@ public class OpenAiCompatibleLlmGateway implements AiLlmGateway {
     }
 
     private ProtocolRequest request(ModelConnection conn, String baseUrl) {
+        return request(conn, baseUrl, null);
+    }
+
+    private ProtocolRequest request(ModelConnection conn, String baseUrl, StreamOptions options) {
         var provider = conn.provider().provider();
         GatewayTimeoutPolicy.Timeouts timeouts = GatewayTimeoutPolicy.resolve(
                 gatewayProperties, provider.timeoutSeconds(), conn.model().modelKey());
+        long readTimeoutMs = timeouts.readTimeoutMs();
+        if (options != null && options.timeoutMs() != null && options.timeoutMs() > 0) {
+            readTimeoutMs = options.timeoutMs();
+        }
+        String responseFormat = options == null ? null : options.responseFormat();
+        String responseSchema = options == null ? null : options.responseSchemaJson();
         return new ProtocolRequest(provider.type(), baseUrl, conn.provider().apiKey(),
-                conn.model().modelKey(), timeouts.readTimeoutMs());
+                conn.model().modelKey(), readTimeoutMs, responseFormat, responseSchema);
     }
 
     private void ensureConfigured(ModelConnection conn) {

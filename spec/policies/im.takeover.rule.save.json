@@ -1,0 +1,11 @@
+{
+  "policy": "im.takeover.rule.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiTakeoverRule"],
+  "condition": "resource.tenantId == subject.tenantId && resource.userId == subject.userId && subject.permissions contains 'portal:layout:query' && (input.action == null || input.action == 'REMIND')",
+  "require": ["hitl.confirmation", "audit.record", "idempotency.request_key"],
+  "deny_message": "当前用户无权保存该 IM 托管规则或动作类型不允许",
+  "audit": true
+}

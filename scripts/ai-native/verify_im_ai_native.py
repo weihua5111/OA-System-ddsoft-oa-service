@@ -170,7 +170,10 @@ def verify_im_07(root: Path) -> tuple[bool, str]:
     e_eval = _evidence(root, "D2-06-07", "e_eval")
     e_sec = _evidence(root, "D2-06-07", "e_sec")
     e_trace = _evidence(root, "D2-06-07", "e_trace")
+    e_envelope = _evidence(root, "D2-06-07", "e_trace_envelope")
+    g2 = _evidence(root, "D2-06-07", "g2-readiness")
     web_e2e = _load(web / "docs/ai-native/evidence/D2-06-07/e2e-im-agent.json") or {}
+    type_gap = _load(web / "docs/ai-native/evidence/D2-06-07/type-baseline-gap.json") or {}
     web_pass = web_e2e.get("total", 0) >= 8 and web_e2e.get("passed") == web_e2e.get("total")
     pairs: list[tuple[bool, str]] = [
         (bool(agent.get("agent") or agent.get("agentId") or agent.get("code") or agent.get("id")),
@@ -185,6 +188,15 @@ def verify_im_07(root: Path) -> tuple[bool, str]:
         (e_sec.get("status") == "passed" and e_sec.get("bypassViolations") == 0, "E-SEC 智能体安全红队有绕过"),
         (e_trace.get("status") == "passed" and e_trace.get("maxToolCalls", 0) >= 1, "E-TRACE 自主工具调用轨迹证据不足"),
         (e_agent.get("g0", {}).get("status") == "passed", "G0 只读态智能体约束未验证"),
+        (e_envelope.get("status") == "passed" and e_envelope.get("digestOnly") == 0
+         and e_envelope.get("envelopeMatched", 0) > 0, "Outbox 新事件 envelope 修复未验证"),
+        (g2.get("status") == "passed" and g2.get("g2OpenedByDefault") is False
+         and all(c.get("passed") for c in (g2.get("scenario", {}).get("checks") or [])),
+         "G2 准出演练未通过或默认开放了 G2"),
+        (type_gap.get("status") == "known_baseline"
+         and (type_gap.get("incrementalGate") or {}).get("status") == "PASS"
+         and (type_gap.get("incrementalGate") or {}).get("targetErrors") == 0,
+         "前端类型基线边界未如实登记或增量定点检查未通过"),
         (web_pass, "前端真实浏览器智能体 E2E 未全通过"),
     ]
     ok, detail = _checks(errors, pairs)

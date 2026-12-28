@@ -1,0 +1,17 @@
+{
+  "term": "org_role",
+  "version": "1.0.0",
+  "display_name": "组织角色",
+  "definition": "租户内以 sys_role 表示的权限角色，绑定菜单权限与数据范围（1-6），通过用户角色关联决定用户可访问的资源与数据范围",
+  "synonyms": [
+    "角色",
+    "权限角色"
+  ],
+  "metric_refs": [
+    "org.role_count"
+  ],
+  "related_object_types": [
+    "Role"
+  ],
+  "owner": "org-platform-team"
+}

@@ -1,7 +1,7 @@
 {
   "check": "E-PARITY",
   "feature": "OKR-DASHBOARDS",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "sharedPort": "ActionGateway → 领域应用服务",
   "pairs": [
     {

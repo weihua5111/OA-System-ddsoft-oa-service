@@ -1,0 +1,77 @@
+{
+  "rule": "menu.node.delete.soft_delete",
+  "version": "1.0.0",
+  "display_name": "菜单节点删除为逻辑删除并留快照",
+  "scope": {
+    "domain": "D0",
+    "feature": "MENU-ADMIN"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "menuId",
+    "existingMenu",
+    "childCount",
+    "checkReferences",
+    "roleRefs"
+  ],
+  "condition": "menuId != null && subject.permissions contains 'system:menu:remove' && approval == 'HUMAN_APPROVED' && (!checkReferences || (childCount == 0 && roleRefs == 0))",
+  "consequences": [
+    {
+      "require_permission": "system:menu:remove"
+    },
+    {
+      "require_non_empty": "menuId"
+    },
+    {
+      "require_value": [
+        "referenceConflict",
+        false
+      ]
+    },
+    {
+      "require_human_confirmation": true
+    }
+  ],
+  "priority": 20,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "menuId": 3001,
+        "checkReferences": false,
+        "childCount": 2,
+        "referenceConflict": false,
+        "subject": {
+          "permissions": [
+            "system:menu:remove"
+          ]
+        },
+        "approval": "HUMAN_APPROVED"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "menuId": 3002,
+        "checkReferences": true,
+        "childCount": 2,
+        "referenceConflict": true,
+        "subject": {
+          "permissions": [
+            "system:menu:remove"
+          ]
+        },
+        "approval": "HUMAN_APPROVED"
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "按 MenuNodeDeleted 快照将 del_flag 恢复为 '0' 并清缓存"
+  }
+}

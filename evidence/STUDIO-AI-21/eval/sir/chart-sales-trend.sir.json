@@ -1,0 +1,364 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1006",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 1542,
+        "completionTokens" : 2995,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "销售趋势分析",
+    "archetype" : "dashboard"
+  },
+  "tokens" : {
+    "colors" : [ "#1677ff", "#faad14", "#1890ff", "#f5f6f8", "#ffffff", "#1f1f1f", "#8c8c8c", "#e8e8e8" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 20, 24 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 1,
+      "promptTokens" : 1542,
+      "completionTokens" : 2995,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "header",
+    "layout" : {
+      "type" : "row",
+      "justify" : "space-between",
+      "gap" : 12
+    },
+    "bbox" : [ 24.0, 20.0, 1392.0, 60.0 ],
+    "children" : [ {
+      "id" : "s1c1",
+      "catalogType" : "text",
+      "text" : "销售趋势分析",
+      "props" : { },
+      "confidence" : 0.98,
+      "bbox" : [ 28.0, 24.0, 150.0, 26.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s1c2",
+      "catalogType" : "text",
+      "text" : "2026 年度 · 月度销售额与目标额对比",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 28.0, 54.0, 240.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s1c3",
+      "catalogType" : "button",
+      "text" : "导出数据",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 1326.0, 33.0, 82.0, 34.0 ],
+      "interactive" : true,
+      "style" : { },
+      "textSource" : "vlm"
+    } ],
+    "chunkId" : "c0"
+  }, {
+    "id" : "c0-s2",
+    "role" : "summary",
+    "layout" : {
+      "type" : "row",
+      "gap" : 20
+    },
+    "bbox" : [ 24.0, 95.0, 1392.0, 122.0 ],
+    "children" : [ {
+      "id" : "s2c1",
+      "catalogType" : "statistic",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 95.0, 335.0, 122.0 ],
+      "style" : { }
+    }, {
+      "id" : "s2c1t1",
+      "catalogType" : "text",
+      "text" : "年度销售额",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 112.0, 80.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c1t2",
+      "catalogType" : "text",
+      "text" : "¥1,268 万",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 40.0, 144.0, 160.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c1t3",
+      "catalogType" : "text",
+      "text" : "年度销售额",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 40.0, 190.0, 80.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2",
+      "catalogType" : "statistic",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 380.0, 95.0, 335.0, 122.0 ],
+      "style" : { }
+    }, {
+      "id" : "s2c2t1",
+      "catalogType" : "text",
+      "text" : "目标完成率",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 396.0, 112.0, 80.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2t2",
+      "catalogType" : "text",
+      "text" : "92.4%",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 396.0, 144.0, 120.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c2t3",
+      "catalogType" : "text",
+      "text" : "目标完成率",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 396.0, 190.0, 80.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3",
+      "catalogType" : "statistic",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 736.0, 95.0, 335.0, 122.0 ],
+      "style" : { }
+    }, {
+      "id" : "s2c3t1",
+      "catalogType" : "text",
+      "text" : "同比增长",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 752.0, 112.0, 70.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3t2",
+      "catalogType" : "text",
+      "text" : "+12.5%",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 752.0, 144.0, 120.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c3t3",
+      "catalogType" : "text",
+      "text" : "同比增长",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 752.0, 190.0, 70.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c4",
+      "catalogType" : "statistic",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1081.0, 95.0, 335.0, 122.0 ],
+      "style" : { }
+    }, {
+      "id" : "s2c4t1",
+      "catalogType" : "text",
+      "text" : "峰值月份",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1097.0, 112.0, 70.0, 18.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c4t2",
+      "catalogType" : "text",
+      "text" : "12 月",
+      "props" : { },
+      "confidence" : 0.97,
+      "bbox" : [ 1097.0, 144.0, 100.0, 30.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s2c4t3",
+      "catalogType" : "text",
+      "text" : "峰值月份",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1097.0, 190.0, 70.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    } ],
+    "chunkId" : "c0"
+  }, {
+    "id" : "c0-s3",
+    "role" : "content",
+    "layout" : {
+      "type" : "row",
+      "gap" : 18
+    },
+    "bbox" : [ 24.0, 236.0, 1392.0, 404.0 ],
+    "children" : [ {
+      "id" : "s3c1",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 24.0, 236.0, 688.0, 402.0 ],
+      "style" : { }
+    }, {
+      "id" : "s3c1t1",
+      "catalogType" : "text",
+      "text" : "销售额趋势（面积图）",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 40.0, 258.0, 180.0, 20.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c1c1",
+      "catalogType" : "chart",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 290.0, 656.0, 332.0 ],
+      "chart" : {
+        "type" : "area",
+        "title" : "月度销售额（面积图）",
+        "series" : [ "销售额" ],
+        "categories" : [ "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月" ]
+      },
+      "style" : { }
+    }, {
+      "id" : "s3c2",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 730.0, 236.0, 686.0, 402.0 ],
+      "style" : { }
+    }, {
+      "id" : "s3c2t1",
+      "catalogType" : "text",
+      "text" : "销售额与目标额（折线图）",
+      "props" : { },
+      "confidence" : 0.96,
+      "bbox" : [ 746.0, 258.0, 210.0, 20.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2l1",
+      "catalogType" : "text",
+      "text" : "销售额",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1252.0, 292.0, 50.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2l2",
+      "catalogType" : "text",
+      "text" : "目标额",
+      "props" : { },
+      "confidence" : 0.9,
+      "bbox" : [ 1320.0, 292.0, 50.0, 16.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    }, {
+      "id" : "s3c2c1",
+      "catalogType" : "chart",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 746.0, 310.0, 654.0, 312.0 ],
+      "chart" : {
+        "type" : "line",
+        "title" : "销售额与目标额（折线图）",
+        "series" : [ "销售额", "目标额" ],
+        "categories" : [ "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月" ]
+      },
+      "style" : { }
+    } ],
+    "chunkId" : "c0"
+  }, {
+    "id" : "c0-s4",
+    "role" : "note",
+    "layout" : {
+      "type" : "row"
+    },
+    "bbox" : [ 24.0, 660.0, 1392.0, 44.0 ],
+    "children" : [ {
+      "id" : "s4c1",
+      "catalogType" : "alert",
+      "text" : "说明：本页为 STUDIO-AI-24 自有图表参考样本（内联 SVG，无外网资源）；数据为演示用确定性数据。",
+      "props" : { },
+      "confidence" : 0.93,
+      "bbox" : [ 24.0, 660.0, 1392.0, 44.0 ],
+      "style" : { },
+      "textSource" : "vlm"
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

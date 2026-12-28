@@ -1,0 +1,257 @@
+{
+  "taskId": "STUDIO-AI-11",
+  "title": "校验、自动修复与降级（AI-11-WP1 校验规则 + 白名单、AI-11-WP2 修复轮 + 降级 + 指标）",
+  "status": "PASS_WITH_LIMITATIONS",
+  "date": "2026-12-27",
+  "worker": "STUDIO-AI-11 backend worker（chenweihua）",
+  "scope": [
+    "新增包 org.flowengine.studio.application.ai.validation",
+    "WP1：服务端校验规则 + 白名单 + 确定性归一化",
+    "WP2：修复轮（硬上限 2）+ 部分成功降级 + 失败分类 + 轻量指标"
+  ],
+  "deliverables": [
+    {
+      "name": "StudioAiOutputValidator",
+      "role": "主校验器（实现 GenerationValidatorPort）；白名单/props/引用/几何/环/深度/节点数/文案长度/URL/禁脚本/ECharts option/autoLayout 归一/质量阻断"
+    },
+    {
+      "name": "ChartOptionValidator",
+      "role": "ECharts option 声明式安全白名单（Java 独立实现，语义对齐前端 optionValidator.ts）"
+    },
+    {
+      "name": "OutputSafetyRules",
+      "role": "脚本/HTML 注入检测、URL 白名单、外链嵌入检测、WCAG hex 对比度计算"
+    },
+    {
+      "name": "StudioAiValidationIssue / StudioAiValidationResult / StudioAiValidationLimits / StudioAiNormalization / FailureCategory",
+      "role": "结构化问题（SSE validation/repair 事件 data 形状）、输出物全文结构、默认上限、归一化记录、失败分类枚举"
+    },
+    {
+      "name": "StudioAiRepairOrchestrator / RepairFeedback / RepairProposalPort / RepairRoundRecord / RepairOutcome",
+      "role": "修复轮编排：MAX_REPAIR_ROUNDS=2、结构化错误回喂、耗尽失败分类、指标埋点"
+    },
+    {
+      "name": "StudioAiDegradationPolicy / StudioAiDegradationResult",
+      "role": "部分成功降级：保留合法可预览节点 + 文档级条目过滤 + 全量错误保留 + 连带移除说明 + retryable"
+    },
+    {
+      "name": "StudioAiValidationMetrics / InMemoryStudioAiValidationMetrics / GenerationValidatorPort",
+      "role": "轻量指标接口与内存实现；自定义校验端口"
+    }
+  ],
+  "acceptance": [
+    {
+      "item": "白名单（Catalog generatable）校验，类型规范化",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.whitelistRequiresCatalogAndGeneratableAndCanonicalizesType"]
+    },
+    {
+      "item": "props 类型/枚举/必填/未知键剥离记录、通用 radius/opacity",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.propTypeEnumRequiredAndUnknownKeyRules"]
+    },
+    {
+      "item": "引用完整（节点 id 唯一、parentId 悬空/自引用/环、dataSources/variables/events/actions 引用与重复、条件分支）",
+      "status": "DONE",
+      "tests": [
+        "StudioAiOutputValidatorTest.referenceIntegrityCycleDepthAndNodeCount",
+        "StudioAiOutputValidatorTest.documentReferencesAndActionsIntegrity"
+      ]
+    },
+    {
+      "item": "坐标尺寸有限非负、宽高 > 0",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.geometryMustBeFiniteNonNegativeAndPositiveSize"]
+    },
+    {
+      "item": "环/深度/节点数上限",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.referenceIntegrityCycleDepthAndNodeCount"]
+    },
+    {
+      "item": "文案/名称长度上限（含嵌套数组/对象）",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.textAndNameLengthLimits"]
+    },
+    {
+      "item": "URL 白名单（http/https 带 host、/ 站内路径、data:image/ 拒 svg+xml；拒 //、javascript:/vbscript:/data:text 等）",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.urlWhitelistAllowsSafeAndRejectsUnsafe"]
+    },
+    {
+      "item": "禁脚本/HTML/事件属性/表达式/动态构造函数（含未知 key 归一化前扫描拦截）",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.scriptAndHtmlInjectionAlwaysBlocked"]
+    },
+    {
+      "item": "ECharts option 安全白名单（禁字符串函数 formatter/HTML/外链、未知字段、原型污染、非有限数、深度/数组上限、12 类 series.type）",
+      "status": "DONE",
+      "tests": [
+        "ChartOptionValidatorTest",
+        "StudioAiOutputValidatorTest.chartOptionChannelUsesSecurityWhitelist"
+      ]
+    },
+    {
+      "item": "autoLayout 父容器下子节点绝对 left/top 归一为 0 并记录 warning；absolute/mode=none 不处理",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.autoLayoutChildAbsoluteXYIsDeterministicallyStripped"]
+    },
+    {
+      "item": "质量阻断项（对比度 <4.5、非 autoLayout/非 absolute/未隐藏子节点越界、空必填、空文档）",
+      "status": "DONE",
+      "tests": ["StudioAiOutputValidatorTest.qualityBlockersContrastBoundsAndEmptyDocument"]
+    },
+    {
+      "item": "修复轮硬上限 2、结构化 feedback、归一化通过不消耗模型轮、耗尽失败分类",
+      "status": "DONE",
+      "tests": ["StudioAiRepairOrchestratorTest"]
+    },
+    {
+      "item": "部分成功降级：保留合法节点、过滤非法文档项、父移除连带子节点并有 NODE_DROPPED_PARENT_INVALID、错误不静默丢失、retryable 随轮次",
+      "status": "DONE",
+      "tests": ["StudioAiDegradationPolicyTest"]
+    },
+    {
+      "item": "失败分类枚举与指标埋点（校验/修复轮/修复结果/耗尽分类/降级计数）",
+      "status": "DONE",
+      "tests": ["StudioAiValidationMetricsTest"]
+    }
+  ],
+  "filesAdded": {
+    "main": [
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/ChartOptionValidator.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/FailureCategory.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/GenerationValidatorPort.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/InMemoryStudioAiValidationMetrics.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/OutputSafetyRules.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/RepairFeedback.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/RepairOutcome.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/RepairProposalPort.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/RepairRoundRecord.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiDegradationPolicy.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiDegradationResult.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiNormalization.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiOutputValidator.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiRepairOrchestrator.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiValidationIssue.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiValidationLimits.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiValidationMetrics.java",
+      "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiValidationResult.java"
+    ],
+    "tests": [
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/validation/ChartOptionValidatorTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/validation/StudioAiDegradationPolicyTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/validation/StudioAiOutputValidatorTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/validation/StudioAiRepairOrchestratorTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/validation/StudioAiValidationMetricsTest.java",
+      "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/validation/StudioAiValidationTestSupport.java"
+    ],
+    "evidence": [
+      "evidence/STUDIO-AI-11/mvn-compile-5.log",
+      "evidence/STUDIO-AI-11/mvn-install-deps.log",
+      "evidence/STUDIO-AI-11/mvn-targeted-4.log",
+      "evidence/STUDIO-AI-11/mvn-module-full-1.log",
+      "evidence/STUDIO-AI-11/mvn-module-full-2.log",
+      "evidence/STUDIO-AI-11/summary.json"
+    ]
+  },
+  "gates": {
+    "compile": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-workai-domain,flowengine-modules/flowengine-system,flowengine-studio-domain,flowengine-studio-application compile",
+      "exitCode": 0,
+      "log": "evidence/STUDIO-AI-11/mvn-compile-5.log"
+    },
+    "targetedTests": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-application '-Dtest=StudioAiOutputValidatorTest,ChartOptionValidatorTest,StudioAiRepairOrchestratorTest,StudioAiDegradationPolicyTest,StudioAiValidationMetricsTest' '-Dsurefire.failIfNoSpecifiedTests=false' test",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS",
+      "testsRun": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "byClass": {
+        "ChartOptionValidatorTest": 10,
+        "StudioAiDegradationPolicyTest": 7,
+        "StudioAiOutputValidatorTest": 13,
+        "StudioAiRepairOrchestratorTest": 9,
+        "StudioAiValidationMetricsTest": 5
+      },
+      "log": "evidence/STUDIO-AI-11/mvn-targeted-4.log"
+    },
+    "moduleFullTests": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-application test",
+      "exitCode": 1,
+      "result": "flowengine-studio-domain 43/43 通过；flowengine-studio-application 共 315 个用例，4 个失败全部位于并发 AI-08 的 ai.generation 区域；本任务 ai.validation 44/44 全部通过",
+      "logs": [
+        "evidence/STUDIO-AI-11/mvn-module-full-1.log",
+        "evidence/STUDIO-AI-11/mvn-module-full-2.log"
+      ],
+      "unrelatedFailures": [
+        "ai.generation.GenerationOutputParserTest.returnsStructuredIssuesForMalformedOrUnsafeContent",
+        "ai.generation.GenerationProtocolContractTest.emittedHappyPathEventsConformToContractSchemas",
+        "ai.generation.GenerationProtocolContractTest.emittedRepairAndFailureEventsConformToContractSchemas",
+        "ai.generation.StudioAiGenerationApplicationServiceTest.sinkFailureCancelsAndMarksRunCancelled"
+      ],
+      "note": "两次全量运行（间隔约 35 秒）失败集合完全一致；这些文件归属并发 AI-08 worker，本次未修改，也不在 STUDIO-AI-11 文件域内。"
+    }
+  },
+  "notCompleted": [
+    "AI-08 实际编排流程接入本校验器/修复器/降级策略（ai/generation/** 属于并发 AI-08 文件域，按要求未修改）",
+    "未注册 Spring Bean 覆盖 AI-08 默认 GenerationValidatorPort 适配器（避免自动覆盖其默认实现/影响其测试）",
+    "AI-08 区域 4 个既有/并发测试失败未修复（不在本任务文件域）"
+  ],
+  "limitations": [
+    "ECharts option 白名单为 Java 独立实现并复刻前端 optionValidator.ts；series.type 白名单按任务口径含 12 类（前端 CHART_SERIES_TYPES 为 11 类，额外允许 area）",
+    "对比度阻断仅解析 hex 颜色（与前端 designSystem/contrast.ts 对齐），不支持 rgb()/hsl()/CSS 变量",
+    "URL 白名单为自有明确口径：仅 http/https（带 host）、/ 开头站内路径、data:image/（拒绝 data:image/svg+xml）；拒绝协议相对 // 与其它 scheme",
+    "数据中心/样式等业务扩展字段未做数据库级真实联调；本次仅单元测试验证",
+    "未运行 spec_lint（未新增/修改 spec 文件）"
+  ],
+  "blockers": [
+    "并发 worker 在共享 target 目录构建导致一次 surefire 类加载失败（重跑后消失）",
+    "模块全量测试当前被并发 AI-08 的 4 个 ai.generation 用例失败阻断，非本任务引入；已用定向测试与全量日志区分"
+  ],
+  "ai08Integration": {
+    "customPort": "org.flowengine.studio.application.ai.validation.GenerationValidatorPort",
+    "methods": [
+      "StudioAiValidationResult validate(JsonNode candidate)",
+      "StudioAiValidationResult validateNodes(List<AiGeneratedNode> nodes)"
+    ],
+    "validatorEntry": "new StudioAiOutputValidator(StudioCatalogLoader.shared())（或默认指标构造）",
+    "repairEntry": "new StudioAiRepairOrchestrator(validator).repair(candidate, RepairProposalPort)",
+    "degradationEntry": "new StudioAiDegradationPolicy().degrade(candidate, validationResult, repairRoundsUsed)",
+    "ai08CurrentContract": "AI-08 现有 ai.generation.GenerationValidatorPort 方法为 GenerationValidationOutcome compileAndValidate(List<AiGeneratedNode> nodes)",
+    "integrationOptions": [
+      "在 AI-08 侧新增 @Primary Bean 实现 ai.generation.GenerationValidatorPort：先调用 GenerationDocumentBuilder.buildV1Document(nodes) + UiDocumentMapper.compile(v1, UiDocumentValidateOptions.defaults()) 得到 UI Document v2，再调用 StudioAiOutputValidator.validate(compiledDocument)，将 StudioAiValidationIssue 映射为 GenerationValidationIssue(path, code, message, hint)；不修改 ai/generation/** 既有默认适配器",
+      "或将 flowengine.studio.ai.generation.validator-adapter 配置为非 default，并让 AI-08 注入本任务自定义 GenerationValidatorPort"
+    ],
+    "sseMapping": "StudioAiValidationResult.toValidationEventData()/toRepairEventData(round) 已按 §6.4 validation/repair 事件 data 形状输出；FailureCategory 与 RepairOutcome.failureCategory()/failureCode() 供 error 事件使用"
+  },
+  "integratorVerification": {
+    "date": "2026-12-27",
+    "verifier": "root session integrator",
+    "result": "PASS_WITH_LIMITATIONS",
+    "wiringIntoGeneration": {
+      "change": "新增 flowengine-studio-application/.../ai/generation/StrictGenerationValidatorAdapter.java（@Primary）：AI-08 生成编排默认经本适配器调用 StudioAiOutputValidator.validateNodes 做 AI-11 严格校验/归一化，再走 Catalog + UI Document v2 编译校验；DefaultGenerationValidatorAdapter 仅在 validator-adapter=legacy 时启用。AI-11 包内文件未被修改。",
+      "tests": "StrictGenerationValidatorAdapterTest 6/6（application/ai/generation）覆盖 AI-11 规则接入生效（script 注入/负坐标/ECharts option 函数字符串拦截、未知 props 剥离、合法样本 ok）",
+      "log": "evidence/P2-ACCEPTANCE/integrator-strict-adapter-test.log"
+    },
+    "mavenRerun": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS; domain 43 + infrastructure 103 + application 321 + api 48 = 515 tests, 0 failures/errors（含 ai.validation 44/44、ai.generation 32+6、S6 等）",
+      "log": "evidence/P2-ACCEPTANCE/integrator-studio-4modules.log",
+      "note": "worker 实跑时模块全量的 4 个 ai.generation 失败已由 AI-08 worker 修正；集成本轮全量 0 失败"
+    },
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "output": "[spec-lint] PASS",
+      "rerunByIntegrator": true
+    },
+    "notes": [
+      "集成者复跑 515 用例 0 失败 + 严格适配器 6/6 + spec_lint PASS；验收结论：AI-11 验收通过（PASS_WITH_LIMITATIONS）。",
+      "局限：ECharts option 白名单为 Java 独立实现（12 类 series.type 含 area，前端 CHART_* 为 11 类，已在类注释说明）；对比度仅 hex；autoLayout 子节点坐标归一需 UI Document 含 autoLayout 字段，legacy 扁平 AiGeneratedNode 协议下不触发（AI-08 编排桥接处已登记）；降级策略（StudioAiDegradationPolicy）与修复编排（StudioAiRepairOrchestrator）已实现并单测覆盖，生成编排当前用整轮重发修复（GenerationValidatorPort 无降级端口），部分成功降级 UI 路径待后续 FE-04/FE-07 接入。"
+    ]
+  }
+}

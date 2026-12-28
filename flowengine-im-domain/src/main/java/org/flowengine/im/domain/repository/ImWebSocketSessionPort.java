@@ -18,6 +18,15 @@ public interface ImWebSocketSessionPort {
     /** 本机当前 WebSocket 连接总数。 */
     int onlineCount();
 
+    /**
+     * 20261227-chenweihua：握手前原子预占连接槽位，满额返回 false（由握手拦截器拒绝 429/503）。
+     * 预占与 {@code register} 共用计数，避免 101 之后静默丢弃形成黑洞连接。
+     */
+    boolean tryReserveSlot(String userId);
+
+    /** 释放握手预占但未完成登记的槽位（握手失败/连接建立前断开时调用）。 */
+    void releaseReservedSlot(String userId);
+
     /** 本机在线用户 ID 集合（只读视图）。 */
     Set<String> onlineUserIds();
 

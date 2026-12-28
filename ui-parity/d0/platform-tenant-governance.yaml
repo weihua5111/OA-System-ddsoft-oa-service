@@ -1,0 +1,52 @@
+suite: platform-tenant-governance-parity
+version: "1.0.0"
+feature: PLATFORM-TENANT-GOVERNANCE
+task: D0-01-01
+classic:
+  route: /system/system/temp/migrate/tenant
+  component: src/views/_common/system/system_temp_migrate/tenant/index.vue
+cases:
+  - id: parity-tenant-query
+    classic: GET /system/tenant/list
+    action: platform.tenant.query
+    assert: [object_fields_equal, pii_masked, audit_present]
+  - id: parity-tenant-create
+    classic: POST /system/tenant
+    action: platform.tenant.create
+    assert: [object_fields_equal, quota_row_initialized, event_present:TenantCreated, confirm_required]
+  - id: parity-tenant-update
+    classic: PUT /system/tenant
+    action: platform.tenant.update
+    assert: [object_fields_equal, quota_sync_max_users, event_present:TenantUpdated, confirm_required]
+  - id: parity-tenant-status
+    classic: PUT /system/tenant/changeStatus
+    action: platform.tenant.status
+    assert: [object_fields_equal, default_tenant_protected, event_present:TenantStatusChanged, confirm_required]
+  - id: parity-tenant-switch
+    classic: GET /system/tenant/dynamic/{tenantId}
+    action: platform.tenant.switch
+    assert: [disabled_tenant_denied, event_present:TenantContextSwitched, confirm_required]
+  - id: parity-quota-get
+    classic: GET /system/tenant/quota/{tenantId}
+    action: platform.quota.get
+    assert: [object_fields_equal, empty_returns_defaults]
+  - id: parity-quota-update
+    classic: PUT /system/tenant/quota
+    action: platform.quota.update
+    assert: [object_fields_equal, quota_sync_max_users, event_present:TenantQuotaUpdated, confirm_required]
+  - id: parity-package-save
+    classic: POST/PUT /system/tenant/package
+    action: platform.package.save
+    assert: [object_fields_equal, event_present:TenantPackageSaved, confirm_required]
+  - id: parity-package-status
+    classic: PUT /system/tenant/package/changeStatus
+    action: platform.package.status
+    assert: [object_fields_equal, event_present:TenantPackageStatusChanged, confirm_required]
+  - id: parity-package-sync
+    classic: POST /system/tenant/package/sync
+    action: platform.package.sync
+    assert: [object_fields_equal, event_present:TenantPackageSynced, confirm_required]
+  - id: cross-tenant-switch-denied
+    action: platform.tenant.switch
+    subject: { userId: 2, tenantId: "100001", superAdmin: false }
+    expect: { denied: true, errorCode: TENANT_FORBIDDEN, crossTenantRows: 0 }

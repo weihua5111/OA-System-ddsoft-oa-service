@@ -1,0 +1,57 @@
+{
+  "rule": "tenant.default_tenant.protect",
+  "version": "1.0.0",
+  "display_name": "默认管理租户保护",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "tenantId",
+    "action",
+    "subject.isSuperAdmin"
+  ],
+  "condition": "tenantId == '000000' and action in [platform.tenant.update, platform.tenant.status, platform.package.sync]",
+  "consequences": [
+    {
+      "deny": "不允许操作管理租户"
+    }
+  ],
+  "priority": 100,
+  "owner": "platform-team",
+  "tests": [
+    {
+      "given": {
+        "tenantId": "000000",
+        "action": "platform.tenant.status"
+      },
+      "expect": {
+        "deny": "不允许操作管理租户"
+      }
+    },
+    {
+      "given": {
+        "tenantId": "000000",
+        "action": "platform.package.sync"
+      },
+      "expect": {
+        "deny": "不允许操作管理租户"
+      }
+    },
+    {
+      "given": {
+        "tenantId": "100001",
+        "action": "platform.tenant.status"
+      },
+      "expect": {
+        "deny": null
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

@@ -18,6 +18,7 @@
     "emit D3WorkflowInstanceTransferred"
   ],
   "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接变更流程实例当前办理人，采用人工审批与条件更新幂等控制",
   "audience": [
     "tenant_operator"
   ],
@@ -44,5 +45,6 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": false,
+  "compensation": "runbook:spec/adr/ADR-009-流程域补偿Runbook.md#d30102.transfer"
 }

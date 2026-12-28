@@ -69,7 +69,7 @@ import java.io.IOException;
 @Configuration
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 @EnableTransactionManagement(proxyTargetClass = true)
-@MapperScan(value = {"org.flowengine.**.mapper", "org.flowengine.**.mapper", "org.flowengine.**.readmodel"},
+@MapperScan(value = {"org.flowengine.**.mapper", "org.flowengine.**.readmodel"},
         nameGenerator = FullyQualifiedBeanNameGenerator.class)
 @ComponentScan(basePackages = "org.flowengine.common.mybatis")
 @PropertySource(value = "classpath:common-mybatis.yml", factory = YmlPropertySourceFactory.class)
@@ -279,14 +279,9 @@ public class MybatisPlusConfig {
     private Resource[] resolveMapperLocations() {
         try {
             ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-            java.util.List<Resource> resources = new java.util.ArrayList<>();
-
-            // 收集所有 Mapper XML 文件
-            java.util.Collections.addAll(resources, resolver.getResources("classpath*:mapper/**/*.xml"));
-            // flowengine 模块统一扫描
-            java.util.Collections.addAll(resources, resolver.getResources("classpath*:org/flowengine/**/mapper/**/*.xml"));
-
-            return resources.toArray(new Resource[0]);
+            // 全仓 Mapper XML 均在 resources/mapper/ 下（已核实 org/ 路径零命中），
+            // 单模式一次遍历即可；原第二模式 org/flowengine/**/mapper 空跑一遍全类路径
+            return resolver.getResources("classpath*:mapper/**/*.xml");
         } catch (IOException e) {
             log.error("解析 Mapper XML 路径失败", e);
             return new Resource[0];

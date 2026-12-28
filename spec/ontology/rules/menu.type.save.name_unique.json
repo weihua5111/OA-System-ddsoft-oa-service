@@ -1,0 +1,72 @@
+{
+  "rule": "menu.type.save.name_unique",
+  "version": "1.0.0",
+  "display_name": "菜单类型名称必填且唯一",
+  "scope": {
+    "domain": "D0",
+    "feature": "MENU-ADMIN"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "name",
+    "menuTypeId",
+    "existingTypeNames"
+  ],
+  "condition": "name != '' && !exists(t in sys_menu_type where t.name == name && t.id != menuTypeId)",
+  "consequences": [
+    {
+      "require_non_empty": "name"
+    },
+    {
+      "require_value": [
+        "nameUnique",
+        true
+      ]
+    }
+  ],
+  "priority": 10,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "name": "OA菜单",
+        "menuTypeId": null,
+        "existingTypeNames": [
+          "OA菜单"
+        ],
+        "nameUnique": false
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "name": "",
+        "menuTypeId": null,
+        "existingTypeNames": [],
+        "nameUnique": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "name": "新菜单套",
+        "menuTypeId": null,
+        "existingTypeNames": [
+          "OA菜单"
+        ],
+        "nameUnique": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "规则文件版本回退，契约校验失败即阻断发布"
+  }
+}

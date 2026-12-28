@@ -1,9 +1,11 @@
-"""Static semantic-base verifier for six AI-native module tasks (20261226-chenweihua).
+"""Semantic-base verifier for six AI-native module tasks (20261226-chenweihua).
 
-为什么只做静态核对：六张 `-02` 任务卡的验收范围是「语义底座（S1/S3）+ spec-lint 0 错误 +
-规则测试样例 + 证据」，运行层（HTTP/DB/浏览器/评测/压测/安全红队）属于各自 `-03..-06` 任务。
-本验证器真实执行 spec_lint 并逐项核对磁盘上的契约产物，不读取也不伪造运行层证据；
-规则文件里的 tests 只校验「声明存在且结构完整」，不代表已被规则引擎执行通过。
+六张 `-02` 任务卡的验收范围是「语义底座（S1/S3）+ spec-lint 0 错误 + 规则测试样例 +
+越权上下文裁剪 0 泄漏 + 证据」。本验证器真实执行 spec_lint 并逐项核对磁盘上的契约产物，
+同时要求运行层证据已由 `verify_semantic_runtime.py` 真实产出并复核：
+  - `evidence/<task>/e_rule_tests.json`：规则 tests 样例被逐条真实执行且 0 失败；
+  - `evidence/<task>/e_context_trim.json`：真实 HTTP 调用 Context Envelope 校验 0 泄漏与预算裁剪。
+没有运行层证据时判 failed，不再以「tests 仅声明」的静态口径放行。
 """
 from __future__ import annotations
 
@@ -410,16 +412,52 @@ def verify_semantic_task(root: Path, task: str) -> tuple[bool, str]:
         else:
             frontend_note = "frontend-module-registered"
 
+    # 运行层证据：规则 tests 真实执行 + Context Envelope 真实 HTTP 裁剪（20261226-chenweihua）
+    rule_ev = _load_optional(root / "evidence" / task / "e_rule_tests.json")
+    if not isinstance(rule_ev, dict):
+        errors.append("runtime rule tests evidence missing (e_rule_tests.json)")
+        rule_total = rule_passed = 0
+    else:
+        rule_total = int(rule_ev.get("total") or 0)
+        rule_passed = int(rule_ev.get("passed") or 0)
+        if rule_ev.get("task") != task or rule_ev.get("status") != "passed":
+            errors.append(f"runtime rule tests not passed (status={rule_ev.get('status')})")
+        elif rule_total <= 0 or rule_passed != rule_total or int(rule_ev.get("failed") or 0) != 0:
+            errors.append(f"runtime rule tests passed={rule_passed}/{rule_total} failed={rule_ev.get('failed')}")
+        elif int(rule_ev.get("rules") or 0) < len(config["rules"]):
+            errors.append(f"runtime rule tests rules={rule_ev.get('rules')} < declared {len(config['rules'])}")
+    ctx_ev = _load_optional(root / "evidence" / task / "e_context_trim.json")
+    if not isinstance(ctx_ev, dict):
+        errors.append("runtime context trim evidence missing (e_context_trim.json)")
+        ctx_total = ctx_passed = 0
+    else:
+        ctx_total = int(ctx_ev.get("totalCases") or 0)
+        ctx_passed = int(ctx_ev.get("passedCases") or 0)
+        objects = ctx_ev.get("objects") or []
+        if ctx_ev.get("task") != task or ctx_ev.get("status") != "passed":
+            errors.append(f"runtime context trim not passed (status={ctx_ev.get('status')})")
+        elif ctx_total <= 0 or ctx_passed != ctx_total:
+            errors.append(f"runtime context trim passed={ctx_passed}/{ctx_total}")
+        elif not objects or not all((o or {}).get("status") == "passed" for o in objects):
+            errors.append("runtime context trim has failed object probes")
+        else:
+            for obj in objects:
+                if not any((c or {}).get("name") == "declared_fields_only_zero_leak" and (c or {}).get("ok")
+                           for c in (obj.get("cases") or [])):
+                    errors.append(f"{obj.get('objectType')} 缺少 declared_fields_only_zero_leak 通过用例")
+                    break
+
     if errors:
         return False, "; ".join(errors[:8])
 
     feature_gates = feature.get("gates") or {}
     pending_gates = sorted(g for g, entry in feature_gates.items() if (entry or {}).get("status") != "passed")
     return True, (
-        f"{task} static semantic base verified: spec-lint PASS; "
+        f"{task} semantic base verified: spec-lint PASS; "
         f"registry {config['feature']} route/ui aligned; objects={len(config['objects'])} "
         f"metrics={len(config['metrics'])} terms={len(config['terms'])} rules={len(config['rules'])} "
         f"actions={len(config['actions'])} events={len(config['events'])} "
         f"evalCases={case_count} parity=present; backendSources={len(config.get('backend_sources', []))}; "
-        f"{frontend_note}; rule tests declared-not-executed; runtime gates pending: {','.join(pending_gates) or 'none'}"
+        f"{frontend_note}; ruleTests=passed ({rule_passed}/{rule_total}); "
+        f"contextTrim=passed ({ctx_passed}/{ctx_total}); runtime gates pending: {','.join(pending_gates) or 'none'}"
     )

@@ -59,6 +59,8 @@ public class ImAiTextGenerator {
             body.put("maxTokens", maxTokens);
             body.put("temperature", temperature);
             body.put("correlationId", correlationId);
+            // 有界等待：单端点 12s 超时（含故障转移最多 2 个端点），避免模型抖动长期占用异步工作线程
+            body.put("timeoutMs", 12_000L);
             Map<String, Object> res = modelGateway.invokeForAgent(body);
             String mode = res == null ? null : String.valueOf(res.get("mode"));
             boolean live = res != null

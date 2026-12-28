@@ -28,13 +28,15 @@ public class ImAttentionRepositoryImpl implements ImAttentionRepository {
     @Override
     public ImAttention save(ImAttention attention) {
         ImAttentionUserPO po = toPo(attention);
-        if (po.getId() == null || po.getId().isBlank()) {
-            po.setId(String.valueOf(System.currentTimeMillis()));
-            attention.setId(po.getId());
+        Long numericId = parseId(attention.getId());
+        if (numericId != null) {
+            po.setId(numericId);
         }
-        ImAttentionUserPO existing = mapper.selectById(po.getId());
+        ImAttentionUserPO existing = numericId == null ? null : mapper.selectById(numericId);
         if (existing == null) {
+            // 不预置主键：由 MP ASSIGN_ID 生成雪花 Long 并回填 PO，避免毫秒时间戳冒充 bigint 主键
             mapper.insert(po);
+            attention.setId(po.getId() == null ? null : String.valueOf(po.getId()));
         } else {
             mapper.updateById(po);
         }
@@ -44,8 +46,9 @@ public class ImAttentionRepositoryImpl implements ImAttentionRepository {
 
     @Override
     public Optional<ImAttention> findById(String id) {
-        if (id == null || id.isBlank()) return Optional.empty();
-        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
+        Long numericId = parseId(id);
+        if (numericId == null) return Optional.empty();
+        return Optional.ofNullable(mapper.selectById(numericId)).map(this::toDomain);
     }
 
     @Override
@@ -69,9 +72,20 @@ public class ImAttentionRepositoryImpl implements ImAttentionRepository {
 
     @Override
     public void delete(String id) {
-        if (id != null && !id.isBlank()) {
-            mapper.deleteById(id);
+        Long numericId = parseId(id);
+        if (numericId != null) {
+            mapper.deleteById(numericId);
             log.debug("[Attention] 删除关注关系: id={}", id);
+        }
+    }
+
+    /** 领域/接口层的字符串 ID 在仓储边界收敛为 bigint，非法 ID 直接判空，不做 ::text 强转绕过索引。 */
+    private Long parseId(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return Long.valueOf(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
@@ -90,7 +104,7 @@ public class ImAttentionRepositoryImpl implements ImAttentionRepository {
 
     private ImAttention toDomain(ImAttentionUserPO po) {
         ImAttention a = new ImAttention();
-        a.setId(po.getId());
+        a.setId(po.getId() == null ? null : String.valueOf(po.getId()));
         a.setFromId(po.getFromId());
         a.setToUserId(po.getToUserId());
         a.setStatus(AttentionStatus.fromCodeOrDefault(po.getIsAttention()));
@@ -101,7 +115,7 @@ public class ImAttentionRepositoryImpl implements ImAttentionRepository {
 
     private ImAttentionUserPO toPo(ImAttention attention) {
         ImAttentionUserPO po = new ImAttentionUserPO();
-        po.setId(attention.getId());
+        po.setId(parseId(attention.getId()));
         po.setFromId(attention.getFromId());
         po.setToUserId(attention.getToUserId());
         po.setIsAttention(attention.getStatus() != null ? attention.getStatus().code() : "1");

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "configType": {
+      "type": "string",
+      "description": "配置类型（白名单内）",
+      "enum": [
+        "account",
+        "contextmenu",
+        "float",
+        "im",
+        "notification",
+        "site",
+        "workbench",
+        "theme-preference",
+        "tab-session",
+        "split-screen",
+        "shortcut",
+        "security-config",
+        "browser-basic",
+        "browser-tabbar",
+        "browser-contextmenu",
+        "browser-float",
+        "browser-blacklist-whitelist",
+        "browser-access-monitoring",
+        "app-ui-state",
+        "eula"
+      ]
+    },
+    "configContent": {
+      "type": "string",
+      "description": "配置内容整份 JSON 字符串（不超过 1MB）"
+    },
+    "requestKey": {
+      "type": "string",
+      "description": "幂等键；同租户同 requestKey 重复调用不重复执行"
+    }
+  },
+  "required": [
+    "configType",
+    "configContent"
+  ],
+  "additionalProperties": false
+}

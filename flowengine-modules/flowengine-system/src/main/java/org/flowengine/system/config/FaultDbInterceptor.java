@@ -76,6 +76,11 @@ public class FaultDbInterceptor implements Interceptor {
             return invocation.proceed();
         }
         long delayMs = fault.longParam("delayMs", 0L);
+        boolean failClosed = fault.booleanParam("failClosed", false);
+        // 20261227-chenweihua：真实拦截到写操作即上报观测（实际降级路径），未激活时不会走到这里
+        svc.recordObservation(FaultInjectionService.TYPE_DB, "degradeActivated", true);
+        svc.recordObservation(FaultInjectionService.TYPE_DB, "degradePath",
+            failClosed ? "db-write-fail-closed" : (delayMs > 0 ? "db-write-delayed" : "db-write-observed"));
         if (delayMs > 0) {
             try {
                 Thread.sleep(Math.min(delayMs, MAX_INJECTED_DELAY_MS));
@@ -84,7 +89,7 @@ public class FaultDbInterceptor implements Interceptor {
                 throw new RuntimeException("[FAULT_INJECTED_DB_INTERRUPTED] db fault injection sleep interrupted", ie);
             }
         }
-        if (fault.booleanParam("failClosed", false)) {
+        if (failClosed) {
             throw new RuntimeException("[FAULT_INJECTED_DB_FAIL_CLOSED] db fault injection fail-closed on write: " + msId);
         }
         return invocation.proceed();

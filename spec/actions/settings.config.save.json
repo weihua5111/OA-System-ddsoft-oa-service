@@ -1,0 +1,52 @@
+{
+  "action": "settings.config.save",
+  "version": "1.0.0",
+  "object_type": "UserConfig",
+  "display_name": "保存当前用户个人配置项",
+  "business_definition": "按配置类型（configType，白名单内）整份覆盖保存当前登录用户自己的基础设置配置项到 system_user_config，仅允许操作本人配置（禁止指定 userId），内容不超过 1MB；幂等键 requestKey，同事务写 Outbox 事件 UserConfigSaved（payload 只记录内容摘要与长度，不落配置原文）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "self-only: resource.userId == subject.userId",
+    "permission: system:user-config:save"
+  ],
+  "effects": [
+    "UserConfig state mutated by settings.config.save",
+    "emit UserConfigSaved"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演，不落库不写 Outbox",
+  "audience": [
+    "end_user"
+  ],
+  "permissions": [
+    "system:user-config:save"
+  ],
+  "data_scope": "tenant_and_self",
+  "input_schema": "spec/schema/action/settings.config.save.input.json",
+  "output_schema": "spec/schema/action/settings.config.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "UserConfigSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": [
+      "configContent"
+    ]
+  },
+  "agent_allowed": true
+}

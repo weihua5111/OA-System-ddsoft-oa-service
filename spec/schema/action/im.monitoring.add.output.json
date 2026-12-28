@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["success"],
+  "properties": {
+    "success": {"type": "boolean", "description": "是否添加成功"},
+    "message": {"type": "string", "description": "操作结果文案"},
+    "operationType": {"type": "string", "description": "操作类型"},
+    "targetUserId": {"type": "string", "description": "目标用户ID"}
+  },
+  "additionalProperties": false
+}

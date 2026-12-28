@@ -1,0 +1,93 @@
+{
+  "cleanedAt": "2026-12-28T04:11:22+08:00",
+  "projectId": 2136374347903791105,
+  "snapshotCapturedAt": "2026-12-28T03:22:39+08:00",
+  "steps": {
+    "newProjectIds": {
+      "studio_collab_op": 63,
+      "studio_version": 28,
+      "studio_ai_generation": 14,
+      "studio_ai_session": 9,
+      "studio_ai_draft": 9,
+      "studio_vision_asset": 1,
+      "studio_release": 0,
+      "studio_asset": 0,
+      "studio_component": 0,
+      "studio_event": 0,
+      "studio_canvas": 0,
+      "studio_page": 0
+    },
+    "ownedInvocations": 102,
+    "ownedByAction": {
+      "studio.preference.user.save": 44,
+      "studio.ai.generation.list": 26,
+      "studio.version.create": 18,
+      "studio.ai.draft.apply": 5,
+      "studio.ai.draft.rollback": 9
+    },
+    "deletedHitl": 76,
+    "ownedOutbox": 72,
+    "deletedOutbox": 72,
+    "deletedInvocations": 102,
+    "deletedOpsActionEvent": 6,
+    "deletedNew_studio_collab_op": 63,
+    "deletedNew_studio_version": 28,
+    "deletedNew_studio_ai_generation": 14,
+    "deletedNew_studio_ai_session": 9,
+    "deletedNew_studio_ai_draft": 9,
+    "deletedNew_studio_vision_asset": 1,
+    "deletedNew_studio_release": 0,
+    "deletedNew_studio_asset": 0,
+    "deletedNew_studio_component": 0,
+    "deletedNew_studio_event": 0,
+    "deletedNew_studio_canvas": 0,
+    "deletedNew_studio_page": 0,
+    "deleted_collab_snapshot": 1
+  },
+  "restoredRows": {
+    "studio_project": 1,
+    "studio_page": 1,
+    "studio_canvas": 1,
+    "studio_version": 8,
+    "studio_ai_draft": 1,
+    "studio_collab_op": 44,
+    "studio_collab_snapshot": 1
+  },
+  "projectPagesAfter": 1,
+  "pageRevisionAfter": 4,
+  "pageNodeCountAfter": 3,
+  "pageTextAfter": [
+    "文字内容"
+  ],
+  "countsAfter": {
+    "projects": 39,
+    "pages": 246
+  },
+  "countsBefore": {
+    "projects": 39,
+    "pages": 246
+  },
+  "residualNewRowsByGlobalTable": {
+    "sys_action_invocation": 0,
+    "sys_action_hitl": 0,
+    "sys_event_outbox": 6,
+    "sys_ops_action_event": 0,
+    "studio_ai_generation": 0,
+    "studio_ai_session": 0,
+    "studio_ai_draft": 0,
+    "studio_vision_asset": 0,
+    "studio_version": 0,
+    "studio_release": 0,
+    "studio_event": 0,
+    "studio_component": 0,
+    "studio_asset": 0,
+    "studio_collab_op": 0,
+    "studio_ai_project_new": 6,
+    "owned_invocations_left": 0,
+    "owned_OUTBOX_left": 0
+  },
+  "externalPreservedOutboxTypes": {
+    "knowledge.doc.expiry.reminder": 6
+  },
+  "ownedResidualZero": false
+}

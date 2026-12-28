@@ -29,14 +29,15 @@
   },
   "agent_allowed": true,
   "capability_type": "QUERY",
-  "business_definition": "以当前登录员工身份查询查询租户配额与用量，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "只读查询指定租户配额（maxUsers/maxStorageMb/monthlyAiTokens/rateLimitPerMinute，-1 表示不限制）与实时用量（启用用户数、自然月 AI token 消耗）；配额行缺失时返回默认不限制值并标记 persisted=false，不写库、不报错、不产生事件；需 system:tenant:query。",
   "audience": [
     "platform_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:tenant:query"
+    "permission: system:tenant:query",
+    "tenantId 缺省当前上下文租户，目标租户存在"
   ],
   "effects": [
     "read-only, no state mutation"

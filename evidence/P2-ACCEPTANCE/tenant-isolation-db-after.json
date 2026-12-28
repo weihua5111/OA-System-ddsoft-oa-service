@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-12-28T02:03:38.124434+08:00",
+  "readOnly": true,
+  "note": "Read-only recount after P2 12-prototype eval (01:19-01:30), AI-22-R2 official VLM eval (01:36-01:43) and AI-21 regression eval (01:50-01:57); all three runners use in-memory repositories / local stubs and write no DB rows; compared vs tenant-isolation-db-baseline.json",
+  "studioTables": {
+    "studio_ai_draft": 1,
+    "studio_ai_provider": 1,
+    "studio_asset": 0,
+    "studio_canvas": 130,
+    "studio_collab_op": 12411,
+    "studio_collab_snapshot": 12,
+    "studio_comment": 0,
+    "studio_component": 0,
+    "studio_component_set": 0,
+    "studio_event": 2,
+    "studio_folder": 33,
+    "studio_member": 387,
+    "studio_page": 246,
+    "studio_project": 39,
+    "studio_project_bak_20261109_04": 35,
+    "studio_project_preference": 11,
+    "studio_release": 0,
+    "studio_share": 2,
+    "studio_token_collection": 0,
+    "studio_user_preference": 31,
+    "studio_variable": 3,
+    "studio_version": 791,
+    "studio_view_session": 15
+  },
+  "compareToBaseline": {
+    "baselineCapturedAt": "2026-12-28T01:19:37.210901+08:00",
+    "differences": [],
+    "unchanged": true,
+    "baselineTableCount": 23,
+    "afterTableCount": 23
+  },
+  "flywayMaxSuccessVersion": "20270213.02",
+  "flywayBaselineMaxSuccessVersion": "20270213.02",
+  "studioAiGenerationOrSessionTablesPresent": []
+}

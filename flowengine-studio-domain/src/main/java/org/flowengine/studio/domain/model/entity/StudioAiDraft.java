@@ -17,10 +17,12 @@ public class StudioAiDraft {
 
     /** 主键ID */
     private Long id;
-    /** 所属设计项目ID */
+    /** 所属设计项目ID（NEW_PROJECT 草稿应用前为空） */
     private Long projectId;
-    /** 目标页面ID */
+    /** 目标页面ID（NEW_PAGE / NEW_PROJECT 草稿应用前为空） */
     private Long pageId;
+    /** 应用目标类型：PAGE_PATCH（默认）/ NEW_PAGE / NEW_PROJECT */
+    private String targetType;
     /** 任务类型：UI_GENERATION / COPYWRITING */
     private String taskType;
     /** UI 生成模式：PAGE / LAYOUT */

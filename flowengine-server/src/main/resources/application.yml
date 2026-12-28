@@ -1198,7 +1198,7 @@ mybatis-plus:
   # 自定义配置 是否全局开启逻辑删除 关闭后 所有逻辑删除功能将失效
   enableLogicDelete: true
   # 多包名使用 例如 org.flowengine..mapper,org.xxx..mapper
-  mapperPackage: org.flowengine..mapper,org.flowengine..mapper
+  mapperPackage: org.flowengine..mapper
   # 对应的 XML 文件位置（支持通配符扫描所有模块的mapper目录）
   # 使用 Spring Boot 推荐写法（kebab-case），避免属性绑定兼容问题
   mapper-locations: classpath*:mapper/**/*.xml

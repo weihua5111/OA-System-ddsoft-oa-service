@@ -1,24 +1,346 @@
 {
-  "task": "D3-01-02",
-  "check": "E-PERF",
   "status": "passed",
-  "endpoint": "/d3/workflow-instance/list",
-  "timestamp": "2026-12-25T01:19:47+08:00",
-  "concurrency": 2,
-  "iterations": 16,
-  "duration_ms": 1938.672,
-  "throughput_rps": 8.25,
-  "capacity_guard_429": 0,
-  "defect_5xx_or_timeout": 0,
-  "success_rate": 1.0,
-  "latency_ms": {
-    "p50": 25.822,
-    "p95": 78.791,
-    "p99": 78.791,
-    "min": 21.769,
-    "max": 78.791
+  "errors": [],
+  "slo": {
+    "p95_ms": 300.0,
+    "p99_ms": 1000.0,
+    "source": "规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30102.* 另声明 p95_ms=200/p99_ms=600"
   },
-  "budget_p95_ms": 300.0,
-  "budget_p99_ms": 800.0,
-  "measurement": "真实多线程并发 HTTP 压测（8083 在线 Spring Boot 服务，Bearer 鉴权；429 按容量保护预期准入统计）"
+  "writeSloRef": {
+    "p95_ms": 1500.0
+  },
+  "httpPerf": {
+    "rawFile": "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
+    "generatedAt": "2026-12-28T15:03:38+08:00",
+    "rawStatus": "passed",
+    "target": {
+      "baseUrl": "http://127.0.0.1:8083",
+      "host": "127.0.0.1",
+      "port": 8083,
+      "pid": 3624,
+      "serviceRestartedOrStopped": false,
+      "note": "仅对运行中的 8083 发起 HTTP 请求与只读进程采样；未重启/停止/杀进程"
+    },
+    "dataScale": {
+      "readEndpoints": 1,
+      "readRequests": 180,
+      "readPerPathCounts": {
+        "/d3/workflow-instance/list": 0
+      },
+      "readPerPathTotals": {
+        "/d3/workflow-instance/list": null
+      },
+      "writeRequests": 60,
+      "dbTableRows": {
+        "sys_d3_workflow_instance": 0,
+        "fe_wf_inst_info": 31,
+        "fe_wf_task": 52
+      },
+      "dbRowCountError": null,
+      "dataset": {
+        "dbTables": {
+          "sys_d3_workflow_instance": 0,
+          "fe_wf_inst_info": 31,
+          "fe_wf_task": 52
+        },
+        "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；未向业务库注入压测数据"
+      },
+      "note": "dataScale 为压测时数据库与接口真实数据规模快照，未向业务库注入压测数据"
+    },
+    "concurrency": 4,
+    "latencyMs": {
+      "p50": 77.196,
+      "p95": 235.626,
+      "p99": 323.72,
+      "max": 433.754,
+      "min": 18.911,
+      "mean": 97.333,
+      "p90": 185.697,
+      "count": 180
+    },
+    "errorRate": 0.0,
+    "errorCount": 0,
+    "successRate": 1.0,
+    "requests": 180,
+    "successCount": 180,
+    "resource": {
+      "pid": 3624,
+      "samplingMethod": "ctypes GetProcessTimes + GetProcessMemoryInfo",
+      "sampleCount": 111,
+      "sampleIntervalMs": 250,
+      "processCpuSecondsDelta": 5.1406,
+      "processCpuPercentAvg": 18.914,
+      "processCpuPercentMaxSample": 47.36,
+      "logicalCpuCount": 8,
+      "cpuPercentNote": "processCpuPercentAvg = 进程 CPU 时间增量 / 墙钟时间 * 100（100 表示占满 1 个逻辑核，可超过 100）",
+      "workingSetMB": {
+        "start": 1425.258,
+        "end": 1425.312,
+        "min": 1425.258,
+        "max": 1425.355,
+        "avg": 1425.306
+      },
+      "peakWorkingSetMB": 1515.809,
+      "privateMB": {
+        "start": 1600.512,
+        "end": 1600.512,
+        "max": 1600.594
+      },
+      "wallSeconds": 27.179,
+      "source": "ctypes win32 GetProcessTimes/GetProcessMemoryInfo + 后台周期采样；无 psutil 依赖",
+      "jvm": {
+        "jcmdAvailable": true,
+        "heapInfoBefore": {
+          "command": "jcmd 3624 GC.heap_info",
+          "exitCode": 0,
+          "output": [
+            "3624:",
+            "garbage-first heap   total reserved 1572864K, committed 1069056K, used 708500K [0x00000000a0000000, 0x0000000100000000)",
+            " region size 1024K, 121 young (123904K), 15 survivors (15360K)"
+          ]
+        },
+        "heapInfoAfter": {
+          "command": "jcmd 3624 GC.heap_info",
+          "exitCode": 0,
+          "output": [
+            "3624:",
+            "garbage-first heap   total reserved 1572864K, committed 1069056K, used 933304K [0x00000000a0000000, 0x0000000100000000)",
+            " region size 1024K, 341 young (349184K), 15 survivors (15360K)"
+          ]
+        }
+      },
+      "actuator": {
+        "endpoint": "/actuator/metrics",
+        "httpStatus": 401,
+        "available": false,
+        "note": "actuator 受 basic auth 保护（401），未尝试绕过；资源指标使用本机进程采样 + jcmd"
+      }
+    },
+    "rawSlo": {
+      "targets": {
+        "read": {
+          "p95_ms": 300.0,
+          "p99_ms": 1000.0,
+          "source": "规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30102.* 另声明 p95_ms=200/p99_ms=600",
+          "sampleRequests": 180
+        },
+        "writeDryRun": {
+          "p95_ms": 1500.0,
+          "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；本测量为 dryRun 写闸门响应，不等价真实写事务",
+          "sampleRequests": 60
+        }
+      },
+      "observed": {
+        "readP95ms": 235.626,
+        "readP99ms": 323.72,
+        "readErrorRate": 0.0,
+        "writeDryRunP95ms": 215.263,
+        "writeDryRunP99ms": 257.723,
+        "writeDryRunErrorRate": 0.0
+      },
+      "checks": {
+        "readP95": true,
+        "readP99": true,
+        "readErrorRateZero": true,
+        "writeDryRunP95_1500ms": true,
+        "writeDryRunErrorRateZero": true
+      },
+      "sloMet": true,
+      "note": "真实 HTTP 局部并发压测；未做 5000 并发/长稳；写路径为 dryRun 写闸门（零副作用），不等价真实写事务"
+    },
+    "writeSloRef": {
+      "p95_ms": 1500.0
+    },
+    "scenarios": {
+      "read": {
+        "concurrency": 4,
+        "requests": 180,
+        "errorCount": 0,
+        "errorRate": 0.0,
+        "latencyMs": {
+          "p50": 77.196,
+          "p95": 235.626,
+          "p99": 323.72,
+          "max": 433.754,
+          "min": 18.911,
+          "mean": 97.333,
+          "p90": 185.697,
+          "count": 180
+        }
+      },
+      "writeDryRun": {
+        "concurrency": 4,
+        "requests": 60,
+        "errorCount": 0,
+        "errorRate": 0.0,
+        "latencyMs": {
+          "p50": 92.861,
+          "p95": 215.263,
+          "p99": 257.723,
+          "max": 268.693,
+          "min": 36.794,
+          "mean": 105.882,
+          "p90": 181.863,
+          "count": 60
+        }
+      },
+      "aiNativeDryRun": {
+        "concurrency": 4,
+        "requests": 60,
+        "errorCount": 0,
+        "errorRate": 0.0,
+        "latencyMs": {
+          "p50": 53.61,
+          "p95": 154.472,
+          "p99": 163.606,
+          "max": 171.467,
+          "min": 31.954,
+          "mean": 72.835,
+          "p90": 134.899,
+          "count": 60
+        }
+      }
+    },
+    "unverifiedScopes": [
+      "未做 §13.1 要求的 5000 并发/长稳容量压测；本测量为局部并发（读 4 线程 @ 12 req/s / 写 4 线程 @ 10 req/s）真实 HTTP 压测；平台 L1/L2 容量保护按在线阶梯限制单用户 20 req/s 与 16 在途（tier0），超过会返回 429（已在 run 中如实计入 errorCount）",
+      "写路径仅覆盖 dryRun=true 写闸门（鉴权/策略/参数校验/风险判定/DRY_RUN 或 UNSUPPORTED 拒绝响应），未执行真实业务写入、HITL 确认与写后落库，不等价真实写事务 SLO",
+      "未采集数据库连接池/慢 SQL/缓存命中率；/actuator/metrics 鉴权不可用，JVM 仅采集 jcmd GC.heap_info 摘要",
+      "数据规模快照见 dataScale.dbTableRows；未向业务库注入压测数据，若目标表为空则延迟反映空结果路径"
+    ],
+    "notes": [
+      "凭据仅在内存中读取使用，未写入脚本/日志/证据；证据仅记录 tokenLength 与登录状态",
+      "写路径 dryRun 使用唯一 requestKey 前缀 d3-d3-01-02-abf125，未创建业务/幂等记录；写前后读接口条数已比对"
+    ]
+  },
+  "dataScale": {
+    "readEndpoints": 1,
+    "readRequests": 180,
+    "readPerPathCounts": {
+      "/d3/workflow-instance/list": 0
+    },
+    "readPerPathTotals": {
+      "/d3/workflow-instance/list": null
+    },
+    "writeRequests": 60,
+    "dbTableRows": {
+      "sys_d3_workflow_instance": 0,
+      "fe_wf_inst_info": 31,
+      "fe_wf_task": 52
+    },
+    "dbRowCountError": null,
+    "dataset": {
+      "dbTables": {
+        "sys_d3_workflow_instance": 0,
+        "fe_wf_inst_info": 31,
+        "fe_wf_task": 52
+      },
+      "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；未向业务库注入压测数据"
+    },
+    "note": "dataScale 为压测时数据库与接口真实数据规模快照，未向业务库注入压测数据"
+  },
+  "concurrency": 4,
+  "latencyMs": {
+    "p50": 77.196,
+    "p95": 235.626,
+    "p99": 323.72,
+    "max": 433.754,
+    "min": 18.911,
+    "mean": 97.333,
+    "p90": 185.697,
+    "count": 180
+  },
+  "errorRate": 0.0,
+  "errorCount": 0,
+  "successRate": 1.0,
+  "resource": {
+    "pid": 3624,
+    "samplingMethod": "ctypes GetProcessTimes + GetProcessMemoryInfo",
+    "sampleCount": 111,
+    "sampleIntervalMs": 250,
+    "processCpuSecondsDelta": 5.1406,
+    "processCpuPercentAvg": 18.914,
+    "processCpuPercentMaxSample": 47.36,
+    "logicalCpuCount": 8,
+    "cpuPercentNote": "processCpuPercentAvg = 进程 CPU 时间增量 / 墙钟时间 * 100（100 表示占满 1 个逻辑核，可超过 100）",
+    "workingSetMB": {
+      "start": 1425.258,
+      "end": 1425.312,
+      "min": 1425.258,
+      "max": 1425.355,
+      "avg": 1425.306
+    },
+    "peakWorkingSetMB": 1515.809,
+    "privateMB": {
+      "start": 1600.512,
+      "end": 1600.512,
+      "max": 1600.594
+    },
+    "wallSeconds": 27.179,
+    "source": "ctypes win32 GetProcessTimes/GetProcessMemoryInfo + 后台周期采样；无 psutil 依赖",
+    "jvm": {
+      "jcmdAvailable": true,
+      "heapInfoBefore": {
+        "command": "jcmd 3624 GC.heap_info",
+        "exitCode": 0,
+        "output": [
+          "3624:",
+          "garbage-first heap   total reserved 1572864K, committed 1069056K, used 708500K [0x00000000a0000000, 0x0000000100000000)",
+          " region size 1024K, 121 young (123904K), 15 survivors (15360K)"
+        ]
+      },
+      "heapInfoAfter": {
+        "command": "jcmd 3624 GC.heap_info",
+        "exitCode": 0,
+        "output": [
+          "3624:",
+          "garbage-first heap   total reserved 1572864K, committed 1069056K, used 933304K [0x00000000a0000000, 0x0000000100000000)",
+          " region size 1024K, 341 young (349184K), 15 survivors (15360K)"
+        ]
+      }
+    },
+    "actuator": {
+      "endpoint": "/actuator/metrics",
+      "httpStatus": 401,
+      "available": false,
+      "note": "actuator 受 basic auth 保护（401），未尝试绕过；资源指标使用本机进程采样 + jcmd"
+    }
+  },
+  "legacyStaleMeasurement": {
+    "task": "D3-01-02",
+    "check": "E-PERF",
+    "status": "passed",
+    "endpoint": "/d3/workflow-instance/list",
+    "timestamp": "2026-12-25T01:19:47+08:00",
+    "concurrency": 2,
+    "iterations": 16,
+    "duration_ms": 1938.672,
+    "throughput_rps": 8.25,
+    "capacity_guard_429": 0,
+    "defect_5xx_or_timeout": 0,
+    "success_rate": 1.0,
+    "latency_ms": {
+      "p50": 25.822,
+      "p95": 78.791,
+      "p99": 78.791,
+      "min": 21.769,
+      "max": 78.791
+    },
+    "budget_p95_ms": 300.0,
+    "budget_p99_ms": 800.0,
+    "measurement": "真实多线程并发 HTTP 压测（8083 在线 Spring Boot 服务，Bearer 鉴权；429 按容量保护预期准入统计）",
+    "stale": true,
+    "reason": "旧版压测产物缺少 dataScale/latencyMs 分布/资源采样等必需字段，仅作历史参考"
+  },
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json"
+  ],
+  "executed": true,
+  "executionKind": "real-runtime-evidence",
+  "runtimeVerified": true,
+  "method": "真实 HTTP 并发压测 raw（evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json）真实字段映射；无 raw 时不生成任何测量值",
+  "unverifiedScopes": [],
+  "task": "D3-01-02",
+  "check": "E_PERF",
+  "rawDerived": true,
+  "generatedAt": "2026-12-28T15:03:53+08:00"
 }

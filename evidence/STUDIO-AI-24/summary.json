@@ -1,0 +1,494 @@
+{
+  "taskId": "STUDIO-AI-24",
+  "title": "视觉参考样本集与评测夹具（P2 前置，AI-21/22/23 共用）",
+  "status": "PASS_WITH_LIMITATIONS",
+  "date": "2026-12-27",
+  "worker": "STUDIO-AI-24 implementation worker (hidden child agent)",
+  "scope": {
+    "writableDirs": [
+      "spec/studio/visual-samples/**",
+      "scripts/ai-native/visual-samples/**",
+      "evidence/STUDIO-AI-24/**"
+    ],
+    "planRef": {
+      "doc": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+      "card": "§5 STUDIO-AI-24（约 L692-698）",
+      "metricSections": [
+        "§3.1.1",
+        "§4.9",
+        "§3.2"
+      ]
+    },
+    "notModified": [
+      "docs/ai-native/*.md（未改）",
+      "package.json / pom.xml / 既有迁移 / 既有 spec（未改）",
+      "scripts/ai-native/spec_lint.py（未改，脚本不接入全仓 gate）",
+      "未做任何 git 写操作；未执行 pnpm/npm install"
+    ]
+  },
+  "deliverables": {
+    "sampleIndex": "spec/studio/visual-samples/index.json",
+    "sampleSetVersion": "1.0.0",
+    "fixtures": "spec/studio/visual-samples/fixtures.json",
+    "fixtureSetVersion": "1.0.0",
+    "assetsDir": "spec/studio/visual-samples/assets",
+    "readme": "spec/studio/visual-samples/README.md",
+    "buildScript": "scripts/ai-native/visual-samples/build_visual_samples.mjs",
+    "validateScript": "scripts/ai-native/visual-samples/validate_visual_samples.py",
+    "scriptsReadme": "scripts/ai-native/visual-samples/README.md",
+    "evidenceDir": "evidence/STUDIO-AI-24"
+  },
+  "samples": {
+    "total": 24,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 8
+    },
+    "bySourceType": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 8
+    },
+    "byArchetype": {
+      "login": 1,
+      "workbench": 1,
+      "dashboard": 2,
+      "crud-list": 2,
+      "tree-table": 1,
+      "detail": 3,
+      "form": 3,
+      "approval": 1,
+      "calendar": 2,
+      "kanban": 1,
+      "report": 2,
+      "settings": 1,
+      "chart": 4
+    },
+    "prototypeArchetypeCoverage": {
+      "login": true,
+      "workbench": true,
+      "dashboard": true,
+      "crud-list": true,
+      "tree-table": true,
+      "detail": true,
+      "form": true,
+      "approval": true,
+      "calendar": true,
+      "kanban": true,
+      "report": true,
+      "settings": true
+    },
+    "allPrototypeArchetypesCovered": true,
+    "chartSamples": 4,
+    "chartCoverage": [
+      "line",
+      "area",
+      "bar",
+      "pie",
+      "radar",
+      "gauge"
+    ],
+    "chartSampleIds": [
+      "chart-sales-trend",
+      "chart-dept-compare",
+      "chart-category-share",
+      "chart-radar-gauge"
+    ],
+    "urlSamples": 8,
+    "urlSampleIds": [
+      "url-httpbin-form-post",
+      "url-mdn-form-reference",
+      "url-playwright-docs-intro",
+      "url-antd-table",
+      "url-element-plus-form",
+      "url-element-plus-calendar",
+      "url-echarts-examples",
+      "url-bootstrap-dashboard"
+    ],
+    "captureStatus": {
+      "captured": 24
+    },
+    "assetType": {
+      "screenshot-png": 24
+    },
+    "capturedSamples": 24,
+    "nonCapturedSamples": 0,
+    "pendingOrPlaceholderSampleIds": [],
+    "totalAssetBytes": 1826073,
+    "assetVersion": "v1",
+    "assetNaming": "<sample-id>-v1.png（每样本记录 assetSha256 / assetBytes / assetDimensions=1440x900）",
+    "browser": {
+      "engine": "Playwright chromium（ddsoft-oa-web/node_modules/playwright，未安装依赖）",
+      "executablePath": "C:\\Users\\45113\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe",
+      "headless": true
+    },
+    "urlLicenses": [
+      {
+        "id": "url-httpbin-form-post",
+        "url": "https://httpbin.org/forms/post",
+        "license": "MIT (httpbin 开源项目，公开演示服务；仅作只读评测参考，不转存为产品素材)"
+      },
+      {
+        "id": "url-mdn-form-reference",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form",
+        "finalUrl": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+        "license": "CC-BY-SA-2.5 (MDN 文档内容；仅作只读评测参考，截图不用于再分发)"
+      },
+      {
+        "id": "url-playwright-docs-intro",
+        "url": "https://playwright.dev/docs/intro",
+        "license": "Apache-2.0 (Playwright 文档站点，仅作只读评测参考)"
+      },
+      {
+        "id": "url-antd-table",
+        "url": "https://ant.design/components/table",
+        "license": "MIT (Ant Design，仅作只读评测参考)"
+      },
+      {
+        "id": "url-element-plus-form",
+        "url": "https://element-plus.org/en-US/component/form.html",
+        "license": "MIT (Element Plus，仅作只读评测参考)"
+      },
+      {
+        "id": "url-element-plus-calendar",
+        "url": "https://element-plus.org/en-US/component/calendar.html",
+        "license": "MIT (Element Plus，仅作只读评测参考)"
+      },
+      {
+        "id": "url-echarts-examples",
+        "url": "https://echarts.apache.org/examples/en/index.html",
+        "license": "Apache-2.0 (Apache ECharts，仅作只读评测参考)"
+      },
+      {
+        "id": "url-bootstrap-dashboard",
+        "url": "https://getbootstrap.com/docs/5.3/examples/dashboard/",
+        "license": "MIT (Bootstrap 代码) / CC-BY-3.0 (文档)，仅作只读评测参考"
+      }
+    ]
+  },
+  "fixtures": {
+    "defaultFixtureId": "fx-prototype-1440-light",
+    "fixtureAssignment": {
+      "prototype": "fx-prototype-1440-light",
+      "chart": "fx-chart-1440-light",
+      "url": "fx-url-1440-light"
+    },
+    "count": 3,
+    "ids": [
+      "fx-chart-1440-light",
+      "fx-prototype-1440-light",
+      "fx-url-1440-light"
+    ],
+    "common": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "animations": "disabled（injectCss + screenshot animations=disabled + reducedMotion=reduce）",
+      "fontPolicy": "system font stack + wait document.fonts.ready",
+      "screenshot": "png / fullPage=false / viewportClip 1440x900 / caret=hide"
+    },
+    "metricProfiles": {
+      "prototype/chart（§3.1.1 图片/截图口径）": {
+        "componentMappingCoverage": ">=0.85",
+        "textAccuracy": ">=0.95",
+        "chartRecognition": ">=0.90",
+        "blockStructureConsistency": ">=0.90",
+        "ssim": ">=0.80",
+        "diffIterations": "<=3 轮，收敛率>=0.85",
+        "manualAcceptance": ">=0.85"
+      },
+      "url（§3.1.1 URL 口径）": {
+        "componentMappingCoverage": ">=0.90",
+        "textAccuracy": ">=0.98",
+        "chartRecognition": ">=0.90",
+        "blockStructureConsistency": ">=0.92",
+        "ssim": ">=0.85",
+        "interactiveElementMapping": ">=0.90",
+        "diffIterations": "<=3 轮，收敛率>=0.85",
+        "manualAcceptance": ">=0.85"
+      },
+      "sourceRef": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md §3.1.1 / §4.9 / §3.2"
+    }
+  },
+  "acceptance": [
+    {
+      "item": "≥20 个样本覆盖 12 类页面原型截图",
+      "status": "PASS",
+      "evidence": "24 样本；12 个 prototype 样本覆盖 login/workbench/dashboard/crud-list/tree-table/detail/form/approval/calendar/kanban/report/settings 全部 12 类（coverage 全 true），均为真实 1440×900 PNG（captured）。"
+    },
+    {
+      "item": "含图表页面样本",
+      "status": "PASS",
+      "evidence": "4 个 chart 样本（chart-sales-trend / chart-dept-compare / chart-category-share / chart-radar-gauge），覆盖 line/area/bar/pie/radar/gauge；每样本带 expectedChartTypes；另 proto-dashboard（line+pie）、proto-report（bar+line）亦含图表。"
+    },
+    {
+      "item": "公开/已授权页面 URL 截图（≥4，目标 4-8）",
+      "status": "PASS",
+      "evidence": "8 个 URL 样本（form/detail/crud-list/calendar/report/dashboard），全部真实 captured（HTTP 200，1440×900 PNG），来源 URL、许可以及抓取元数据（finalUrl/title/h1/headings/httpStatus/robots/loadTimedOut）记录在 index.json 与 capture-report.json；抓取前检查 robots.txt 并只读 GET。"
+    },
+    {
+      "item": "每个样本登记来源/许可/视口 1440×900/期望组件映射清单/期望文本清单/fixtureRef",
+      "status": "PASS",
+      "evidence": "index.json samples[] 每项含 id/name/kind/archetype/source/sourceType/license/viewport/sourceUrl(url 样本)/expectedComponents/expectedTexts/expectedChartTypes(chart)/fixtureRef/assetPath/assetType/captureStatus/assetSha256/assetBytes/assetDimensions/notes；期望清单由原型 DSL 遍历自动派生（12 原型）或按页面人工登记（图表/URL）。校验脚本逐项检查非空。"
+    },
+    {
+      "item": "样本资产入受管存储并版本化",
+      "status": "PASS",
+      "evidence": "spec/studio/visual-samples/assets/ 下 24 份受管资产，命名 <sample-id>-v1.png；index.json 记录 sampleSetVersion=1.0.0、assetVersion=v1、assetSha256、assetBytes、assetDimensions=1440x900；校验脚本核对 sha256 与 PNG 魔数/尺寸。"
+    },
+    {
+      "item": "夹具配置固化：视口 1440×900、DPR 1、禁动画、字体策略、截图等待条件、指标口径与 §4.9 一致",
+      "status": "PASS",
+      "evidence": "fixtures.json（schemaVersion=studio.visual-fixtures/v1，fixtureSetVersion=1.0.0）3 个夹具（prototype/chart/url），均含 viewport 1440×900、deviceScaleFactor=1、animations.mode=disabled+injectCss、reducedMotion=reduce、fontPolicy（wait document.fonts.ready，自有页面禁远端字体/URL 页面允许并等待 fonts.ready+networkidle）、screenshotWait.conditions、screenshot 裁剪口径、metrics（阈值逐项对齐 §3.1.1 图片/URL 两套口径，diffIterations maxRounds=3/收敛率 0.85）、sourceRef 指向含 §3.1.1/§4.9 的规划文档章节，以及 kindAdaptations 对 12 原型/图表页/URL 的适配。"
+    },
+    {
+      "item": "校验脚本实跑通过（exit 0），输出 validate.log 与 samples-summary.json",
+      "status": "PASS",
+      "evidence": "py scripts/ai-native/visual-samples/validate_visual_samples.py --out evidence/STUDIO-AI-24/samples-summary.json → exit 0，passed=true，checks=685，errors=0，warnings=0；输出 evidence/STUDIO-AI-24/samples-summary.json 与 validate.log。"
+    },
+    {
+      "item": "证据 summary.json（逐条验收/文件清单/局限）",
+      "status": "PASS",
+      "evidence": "本文件。"
+    },
+    {
+      "item": "版权/许可合规；样本不含未脱敏真实敏感个人信息；不热链外网",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidence": "所有样本 license/source 非空；URL 样本注明来源与许可并声明仅内部评测、不转存/不再分发；12 原型与 4 图表为自有生成（Project-owned，无外链资源）；校验脚本对 index 做手机号/身份证号疑似未脱敏正则扫描（0 命中）；占位 SVG 与截图资产均为本地受管文件，资产无外链 hotlink。局限见 limitations[1][3]。"
+    },
+    {
+      "item": "AI-21/AI-22 实际使用该样本集产出指标",
+      "status": "NOT_IN_SCOPE_OF_THIS_TASK / HANDOFF",
+      "evidence": "本任务为 P2 前置样本集与夹具建立；AI-21/AI-22 尚未实现运行，未产生实际复刻指标。已在 deliverables 与 README 给出消费入口，待 AI-21/AI-22 实现后复用并回填指标。"
+    }
+  ],
+  "filesAdded": [
+    "spec/studio/visual-samples/index.json",
+    "spec/studio/visual-samples/fixtures.json",
+    "spec/studio/visual-samples/README.md",
+    "spec/studio/visual-samples/assets/proto-login-v1.png",
+    "spec/studio/visual-samples/assets/proto-workbench-v1.png",
+    "spec/studio/visual-samples/assets/proto-dashboard-v1.png",
+    "spec/studio/visual-samples/assets/proto-crud-list-v1.png",
+    "spec/studio/visual-samples/assets/proto-tree-table-v1.png",
+    "spec/studio/visual-samples/assets/proto-detail-v1.png",
+    "spec/studio/visual-samples/assets/proto-form-v1.png",
+    "spec/studio/visual-samples/assets/proto-approval-v1.png",
+    "spec/studio/visual-samples/assets/proto-calendar-v1.png",
+    "spec/studio/visual-samples/assets/proto-kanban-v1.png",
+    "spec/studio/visual-samples/assets/proto-report-v1.png",
+    "spec/studio/visual-samples/assets/proto-settings-v1.png",
+    "spec/studio/visual-samples/assets/chart-sales-trend-v1.png",
+    "spec/studio/visual-samples/assets/chart-dept-compare-v1.png",
+    "spec/studio/visual-samples/assets/chart-category-share-v1.png",
+    "spec/studio/visual-samples/assets/chart-radar-gauge-v1.png",
+    "spec/studio/visual-samples/assets/url-httpbin-form-post-v1.png",
+    "spec/studio/visual-samples/assets/url-mdn-form-reference-v1.png",
+    "spec/studio/visual-samples/assets/url-playwright-docs-intro-v1.png",
+    "spec/studio/visual-samples/assets/url-antd-table-v1.png",
+    "spec/studio/visual-samples/assets/url-element-plus-form-v1.png",
+    "spec/studio/visual-samples/assets/url-element-plus-calendar-v1.png",
+    "spec/studio/visual-samples/assets/url-echarts-examples-v1.png",
+    "spec/studio/visual-samples/assets/url-bootstrap-dashboard-v1.png",
+    "scripts/ai-native/visual-samples/build_visual_samples.mjs",
+    "scripts/ai-native/visual-samples/validate_visual_samples.py",
+    "scripts/ai-native/visual-samples/README.md",
+    "evidence/STUDIO-AI-24/summary.json",
+    "evidence/STUDIO-AI-24/validate.log",
+    "evidence/STUDIO-AI-24/samples-summary.json",
+    "evidence/STUDIO-AI-24/build.log",
+    "evidence/STUDIO-AI-24/capture-report.json"
+  ],
+  "gates": {
+    "build": {
+      "command": "node scripts/ai-native/visual-samples/build_visual_samples.mjs",
+      "exitCode": 0,
+      "observed": "final run: samples=24 captured=24 pending=0；全部资产 PNG 1440×900；日志 evidence/STUDIO-AI-24/build.log；明细 evidence/STUDIO-AI-24/capture-report.json",
+      "route": "esbuild(读取 ddsoft-oa-web/core/layout/dsl/prototypes.ts) → 内置确定性 HTML 渲染器 → 本机 ms-playwright chromium-1243 截图；URL 只读 GET（robots 检查）",
+      "note": "首轮构建曾出现 2 个 URL pending（robots 通配符匹配 bug 误拦 MDN、Element Plus form load 超时），已修正 robots 匹配并改 domcontentloaded+load 容忍后重跑，最终 24/24 captured；旧占位 SVG 已用受管 mavis-trash 移走。"
+    },
+    "validate": {
+      "command": "py scripts/ai-native/visual-samples/validate_visual_samples.py --out evidence/STUDIO-AI-24/samples-summary.json",
+      "exitCode": 0,
+      "passed": true,
+      "checks": 685,
+      "errors": 0,
+      "warnings": 0,
+      "summaryFile": "evidence/STUDIO-AI-24/samples-summary.json",
+      "logFile": "evidence/STUDIO-AI-24/validate.log"
+    },
+    "notRun": [
+      "pnpm check:ai-gate（按任务约束未运行）",
+      "spec_lint.py（未修改、样本脚本不接入全仓 gate）",
+      "任何 git 写操作（按并发仓库约束禁止）"
+    ]
+  },
+  "limitations": [
+    "12 类原型与 4 个图表示例的参考截图由 build_visual_samples.mjs 内置的确定性 HTML/CSS + 内联 SVG 渲染器基于 STUDIO-AI-04 原型 DSL 生成，并非 Studio 编辑器运行时（Naive UI/ECharts/Vue）渲染结果；其结构/文案/区块/配色与原型 DSL 语义一致，但字体度量、组件细节、图表样式与后端 Playwright 草稿预览渲染存在固有差异。AI-21/23 用其做 SSIM/结构评测时应知晓该参考基线属性（如需要可后续用真实预览渲染重新生成同名同版资产）。",
+    "8 个 URL 截图于 2026-12-27 抓取，公网页面内容后续可能变化；其中 url-element-plus-form 与 url-element-plus-calendar 达到 load 30s 超时（captureEvidence.loadTimedOut=true，DOMContentLoaded 已成功、HTTP 200、networkidle(容忍)/fonts.ready/700ms settle 后截图），可能存在少量异步资源尚未加载完；重抓需要外网与本机浏览器。",
+    "URL 样本的 expectedComponents/expectedTexts 为按页面已知内容人工登记的期望清单（并非全量 DOM 基准）；capture-report/index.json 保存了实际抓到页面的 title/h1/headings 供校正。httpbin 表单页无 <title>（capturedTitle 为空），其 expectedTexts 基于表单字段标签。",
+    "URL 截图版权归各站点（MDN CC-BY-SA-2.5、Playwright/ECharts Apache-2.0、Ant Design/Element Plus/Bootstrap MIT、httpbin MIT），仅限内部评测参考，不随产品分发；若对外分享评测产物需替换为自有/明确授权页面。",
+    "重建样本依赖本机 ddsoft-oa-web 的 node_modules（esbuild/playwright）与 %LOCALAPPDATA%\\ms-playwright\\chromium-*（脚本自动发现，不安装）；无浏览器/断网时自动降级确定性占位 SVG + captureStatus=pending（--skip-url/--force-placeholder 可强制该路径），本次最终产物不含占位资产。",
+    "样本集/夹具目录未接入 spec_lint.py 或仓库级 gate（按任务要求不修改 spec_lint.py/package.json）；仅通过独立校验脚本 exit 0 验证。",
+    "calendar 原型与图表示例的日期/数值为确定性演示数据（2026-12-27 等），非实时数据。"
+  ],
+  "notCompleted": [
+    "AI-21/AI-22 实际使用本样本集跑出复刻指标（属于 AI-21/AI-22 任务；本任务交付输入与夹具）",
+    "P4 AI-23 实测阈值固化（当前为 §3.1.1 初版阈值）",
+    "12 原型参考图改用 Studio 真实草稿预览渲染（当前为 DSL 驱动的确定性参考渲染）"
+  ],
+  "blockers": [],
+  "consumers": {
+    "STUDIO-AI-21": "读取 spec/studio/visual-samples/index.json，取 samples.filter(s => s.kind === 'prototype' || s.kind === 'chart')（12+4=16 张 captured PNG），按 s.fixtureRef 取 fixtures.json.fixtures[s.fixtureRef].metrics 中的图片口径阈值（组件≥0.85/文本≥0.95/图表≥0.90/区块≥0.90/SSIM≥0.80/≤3轮收敛≥0.85）。",
+    "STUDIO-AI-22": "读取 samples.filter(s => s.kind === 'url')（8 张 captured PNG，含 sourceUrl/finalUrl/license/expectedComponents/expectedTexts/expectedChartTypes），按 fx-url-1440-light 的 URL 口径阈值（组件≥0.90/文本≥0.98/图表≥0.90/区块≥0.92/SSIM≥0.85/交互元素映射≥0.90）与 networkPolicy 约束执行；注意 URL 样本仅限内部评测。",
+    "STUDIO-AI-23": "复用 index.json + fixtures.json 的视口/DPR/禁动画/字体等待/截图口径（fx-prototype / fx-chart / fx-url 三套）与 metrics 结构作为评测管线输入；样本或资产更新时 bump sampleSetVersion/assetVersion 并重跑 validate_visual_samples.py。"
+  },
+  "integratorVerification": {
+    "date": "2026-12-27",
+    "verifier": "root session integrator (independent re-run; worker output treated as hypothesis)",
+    "result": "PASS_WITH_LIMITATIONS",
+    "validator": {
+      "command": "py scripts/ai-native/visual-samples/validate_visual_samples.py --out evidence/STUDIO-AI-24/integrator-samples-summary.json",
+      "exitCode": 0,
+      "passed": true,
+      "checks": 685,
+      "errors": 0,
+      "warnings": 0,
+      "log": "evidence/STUDIO-AI-24/integrator-validate.log",
+      "summaryFile": "evidence/STUDIO-AI-24/integrator-samples-summary.json"
+    },
+    "independentAssetCheck": {
+      "method": "独立 node 脚本读取 spec/studio/visual-samples/index.json 与 assets/*.png，逐一核对 PNG 魔数、PNG IHDR 宽高、字节数与 sha256 是否与索引一致",
+      "checked": 24,
+      "bad": [],
+      "dimensions": "1440x900 (all 24)",
+      "archetypeCoverage": {
+        "login": true,
+        "workbench": true,
+        "dashboard": true,
+        "crud-list": true,
+        "tree-table": true,
+        "detail": true,
+        "form": true,
+        "approval": true,
+        "calendar": true,
+        "kanban": true,
+        "report": true,
+        "settings": true
+      },
+      "allPrototypeArchetypesCovered": true
+    },
+    "evidenceCheck": {
+      "secretScan": "对 evidence/STUDIO-AI-24 与 spec/studio/visual-samples 文本文件扫描口令/密钥模式，命中 0",
+      "noPlanDocEditsByWorker": true
+    },
+    "notes": [
+      "集成者复跑与独立资产校验均通过，样本集与夹具可交付 AI-21/AI-22/AI-23 消费。",
+      "局限维持 summary.limitations 登记：参考截图为 DSL 驱动的确定性渲染而非 Studio 运行时像素基线；2 个 URL 样本 load 超时（DOMContentLoaded 成功）；URL 期望清单为人工登记；URL 截图版权仅限内部评测；样本集未接入 spec_lint/仓库 gate。",
+      "AI-21/AI-22 实际使用该样本集产出指标仍属对应任务，本卡不宣称已完成。"
+    ]
+  },
+  "s1Supplement": {
+    "taskId": "STUDIO-AI-24-S1",
+    "date": "2026-12-27",
+    "summaryFile": "evidence/STUDIO-AI-24/s1-summary.json",
+    "purpose": "满足 STUDIO-AI-22 验收要求 ≥10 个公开/已授权页面 URL 样本",
+    "addedSamples": [
+      {
+        "id": "url-mui-text-field",
+        "url": "https://mui.com/material-ui/react-text-field/",
+        "archetype": "form",
+        "license": "MIT (Material UI / MUI)",
+        "asset": "assets/url-mui-text-field-v1.png",
+        "assetBytes": 124057,
+        "assetSha256": "1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408",
+        "dimensions": "1440x900",
+        "httpStatus": 200,
+        "loadTimedOut": false,
+        "robotsAllowed": true
+      },
+      {
+        "id": "url-chakra-table",
+        "url": "https://chakra-ui.com/docs/components/table",
+        "archetype": "crud-list",
+        "license": "MIT (Chakra UI)",
+        "asset": "assets/url-chakra-table-v1.png",
+        "assetBytes": 146900,
+        "assetSha256": "f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e",
+        "dimensions": "1440x900",
+        "httpStatus": 200,
+        "loadTimedOut": false,
+        "robotsAllowed": true
+      }
+    ],
+    "after": "26 samples = prototype 12 + chart 4 + url 10 (captured 26, totalAssetBytes 2097030)"
+  },
+  "integratorVerificationS1": {
+    "date": "2026-12-27",
+    "verifier": "root session integrator (independent re-run; worker output treated as hypothesis)",
+    "result": "PASS",
+    "validator": {
+      "command": "py scripts/ai-native/visual-samples/validate_visual_samples.py --out evidence/STUDIO-AI-24/integrator-s1-validate-summary.json",
+      "exitCode": 0,
+      "passed": true,
+      "checks": 737,
+      "errors": 0,
+      "warnings": 0,
+      "totalSamples": 26,
+      "byKind": {
+        "prototype": 12,
+        "chart": 4,
+        "url": 10
+      },
+      "log": "evidence/STUDIO-AI-24/integrator-s1-validate.log",
+      "summaryFile": "evidence/STUDIO-AI-24/integrator-s1-validate-summary.json"
+    },
+    "independentAssetCheck": {
+      "method": "集成者独立 python 脚本读取 index.json 与 assets/*.png，核对全部 26 份 PNG 魔数 89504e470d0a1a0a、IHDR 宽高、字节数、sha256 与索引一致；对照 s1-baseline.json 校验既有 24 份资产 sha256/bytes 及 index.samples 前 24 条 canonical JSON sha256",
+      "checked": 26,
+      "bad": [],
+      "assetFiles": 26,
+      "existing24AssetsChanged": [],
+      "existing24SampleIdsEqual": true,
+      "existing24CanonicalSha256": "44b9f90faa59b743c5df6f66b97e67bd7c73ac57ab6abee9e92e333b3f233ad1",
+      "existing24CanonicalMatchesBaseline": true
+    },
+    "notes": [
+      "AI-24 样本集更新为 26 样本（prototype 12 / chart 4 / url 10），全量 captured，fixtures.json 未改动（复用 fx-url-1440-light）。",
+      "新增 2 个样本带 MIT 许可、HTTP 200、robots allow、loadTimedOut=false、1440x900 PNG，expectedComponents 使用既有词表（sidebar/nav、sidebar/toc、code-block 等与 AI-22 整改对齐）。",
+      "局限：MUI 页含轮换广告位与 Cookie 弹窗、Chakra 页含赞助横幅与版本号，expectedTexts 未纳入这些动态文案；sampleSetVersion 保持 1.0.0；build_visual_samples.mjs 仅追加 URL_SAMPLES 定义未整体重跑。"
+    ]
+  },
+  "errata": {
+    "date": "2026-12-28",
+    "kind": "url-expectation-corrective-errata",
+    "approvalBasis": "用户 2026-12-28 指令「全部全自动完成不要停下来问我」——授权集成者按有证据勘误自动执行",
+    "evidence": "evidence/P2-ACCEPTANCE/ai24-url-expectation-errata.json",
+    "script": "evidence/STUDIO-AI-24/apply_url_expectation_errata.py",
+    "validator": {
+      "command": "py scripts/ai-native/visual-samples/validate_visual_samples.py --out evidence/STUDIO-AI-24/integrator-validate-after-errata.json",
+      "log": "evidence/STUDIO-AI-24/integrator-validate-after-errata.log",
+      "passed": true,
+      "checks": 737,
+      "errors": 0,
+      "warnings": 0
+    },
+    "changedSamples": [
+      "url-playwright-docs-intro",
+      "url-element-plus-form",
+      "url-element-plus-calendar",
+      "url-bootstrap-dashboard",
+      "url-httpbin-form-post",
+      "url-antd-table"
+    ],
+    "note": "4 个文本期望按参考截图更正（Documentation→Docs、Basic usage→Basic Form/Basic、bootstrap Overview/Weekly/Monthly→Share/Export/This week）、bootstrap expectedChartTypes []→[line]、httpbin 移除 select、antd 移除 tabs；原值保留于 index.json samples[*].expectationErrata；fixtures.json 与 assets 全部 sha256 未变（阈值/公式/资产未动）",
+    "unchanged": {
+      "fixturesSha256Unchanged": true,
+      "assetsSha256Unchanged": true,
+      "thresholdsOrFormulaChanged": false
+    }
+  }
+}

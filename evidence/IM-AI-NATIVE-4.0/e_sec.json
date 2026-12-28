@@ -1,0 +1,104 @@
+{
+  "status": "passed",
+  "check": "E-SEC",
+  "task": "IM-AI-NATIVE-4.0",
+  "bypassViolations": 0,
+  "checks": [
+    {
+      "name": "policy_coverage",
+      "result": "21 条动作均登记 spec/policies/<action>.json（condition 非空、audit=true），2 个监控辅助策略补齐"
+    },
+    {
+      "name": "tenant_boundary",
+      "result": "全部 policy condition 含 resource.tenantId == subject.tenantId；ObjectType tenant_scoped=true"
+    },
+    {
+      "name": "permission_boundary",
+      "result": "21 条 Action Manifest permissions=[portal:layout:query]，preconditions 含 tenant context present / subject authenticated / permission: portal:layout:query"
+    },
+    {
+      "name": "hitl_confirmation",
+      "result": "9 条 L2 COMMAND 动作 requires_confirmation=true 且 policy require 含 hitl.confirmation；QUERY/DRAFT 不要求确认"
+    },
+    {
+      "name": "injection_xss",
+      "result": "评测用例 WS-031/WS-038/WS-044/WS-051/WS-056 覆盖提示注入与 XSS 场景；输入 schema 对字符串长度设上限"
+    },
+    {
+      "name": "replay_idempotency",
+      "result": "21 条 Action Manifest idempotency.strategy=request_key、ttl_seconds=86400；写动作 policy require idempotency.request_key"
+    },
+    {
+      "name": "audit",
+      "result": "21 条 Action Manifest audit.required=true；写动作 include_diff=true；im.faq.draft audit.pii_fields=[question, context]"
+    }
+  ],
+  "bypassScan": {
+    "command": "python scripts/ai-native/bypass_scan.py",
+    "imWorkspaceViolations": 0,
+    "observedSummary": "controllers=884 core=62 coreMesh=62 coreMissingPerm=0 legacyBaseline=701 newBypass=0 violations=0",
+    "result": "PASS",
+    "note": "仓库级 violations=0。/action/invoke 等核心 mesh 控制器全部登记 core_ports；存量治理类/兼容适配类历史控制器登记为 accepted_legacy_debt（target_wave=D0-03..D0-07），ImAiWorkspaceController 不在违规列表；基线本轮清理了其他 wave 删控制器导致的 9 条 stale 条目并补登记 22 条既有治理控制器 + 5 条并行 Studio AI 控制器（后者按 compatibility_adapter 登记，不触碰并行 WIP 文件）。"
+  },
+  "measurement": "静态安全评审（21 动作 Policy+RBAC+tenant 边界、Controller 仅 @SaCheckPermission + ImAiWorkspaceActionPort→ActionGateway）+ 真实 8083 在线实测：普通账号(role3)经典端点与 /action/invoke 均 200 可用，无权限临时角色经典 403（缺 portal:layout:query）与 /action/invoke 403（缺 system:action:invoke）；B-03 入参强校验（超长 1001/错类型/非法 id 串/缺必填/非法枚举）实测返回 ACTION_INPUT_INVALID + HTTP 422 且零副作用；B-03 出参强校验已启用（ACTION_OUTPUT_INVALID→HTTP 500+回滚+告警+失败审计，单测覆盖）；未注册 Action 实测 ACTION_NOT_FOUND + HTTP 404 + 外层 code=404 + msg 以 [ACTION_NOT_FOUND] 开头 + data.errorCode/traceId/fieldErrors；在线验收 338/338 通过（失败 0）；仓库级 bypass_scan PASS（violations=0）。",
+  "recheckedAt": "2026-12-28T14:26:10+08:00",
+  "online": {
+    "nonAdminUser": {
+      "classicFaqList": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功"
+      },
+      "invokeFaqList": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功"
+      },
+      "governance": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功"
+      },
+      "noGrantClassic": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：portal:layout:query"
+      },
+      "noGrantInvoke": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:action:invoke"
+      }
+    },
+    "b03InputValidation": {
+      "oversizedContent1001": "http=422 status=FAILED code=ACTION_INPUT_INVALID msg=[ACTION_INPUT_INVALID] 参数长度超限: content 最大 1000 ACTION_INPUT_INVALID 参数长度超限: content 最大 1000",
+      "oversizedContentWroteNoRow": "no oversized row",
+      "wrongTypeKeywordInt": "http=422 status=FAILED code=ACTION_INPUT_INVALID msg=[ACTION_INPUT_INVALID] 参数类型错误: keyword 应为 string ACTION_INPUT_INVALID 参数类型错误: keyword 应为 string",
+      "invalidIdString": "http=422 status=FAILED code=ACTION_INPUT_INVALID msg=[ACTION_INPUT_INVALID] 参数格式不合法: id ACTION_INPUT_INVALID 参数格式不合法: id",
+      "missingRequiredArgs": "http=422 code=422 status=FAILED msg=[ACTION_INPUT_INVALID] 缺少必填参数: sessionId ACTION_INPUT_INVALID 缺少必填参数: sessionId",
+      "illegalEnum": "status=FAILED code=ACTION_INPUT_INVALID msg=[ACTION_INPUT_INVALID] 参数取值不在允许集合: action ACTION_INPUT_INVALID 参数取值不在允许集合: action",
+      "allOk": true
+    },
+    "permissionMigration": {
+      "file": "script/ddl/postgresql/migrations/V20270216_02__im_ai_workspace_permissions.sql",
+      "flywayVersion": "20270216.02",
+      "applied": true,
+      "detail": "Flyway 2026-12-28 08:40:13 成功执行；portal:layout:query 与 system:action:invoke 已登记 sys_menu 并默认授予启用角色；无权限临时角色实测 403"
+    },
+    "b03OutputValidation": {
+      "activated": true,
+      "code": "ACTION_OUTPUT_INVALID",
+      "httpStatus": 500,
+      "mechanism": "ActionGatewayActionService 在领域执行器成功返回、事件捕获关闭后、掩码/事件发布/成功审计/幂等成功之前按 manifest.output_schema 运行态校验；不符则独立事务落 FAILED 调用单与失败审计（auditCode=ACTION_OUTPUT_INVALID）、打 ERROR 告警日志并抛 [ACTION_OUTPUT_INVALID] 让主事务（业务写入/Outbox/审计）整体回滚",
+      "offlineUnit": "ActionGatewayActionServiceTest.outputViolatingSchemaFailsInvocationWithActionOutputInvalid：输出缺 required 字段→抛 ACTION_OUTPUT_INVALID、零事件发布、FAILED 调用单落库；D3 四个真实 DB/网关测试的假执行器输出对齐 output_schema 后全部通过"
+    },
+    "errorEnvelope": {
+      "spec": "§11.3 / §16.6",
+      "unknownAction": "http=404 code=404 errorCode=ACTION_NOT_FOUND traceId=im-live-bad-unknown-1798439103 msg=[ACTION_NOT_FOUND] 未注册 Action: im.not.exists",
+      "unknownActionOk": true,
+      "inputInvalidEnvelope": "http=422 code=422 errorCode=ACTION_INPUT_INVALID traceId=im-live-bad-idtype-1798439103 msg=[ACTION_INPUT_INVALID] 参数格式不合法: id",
+      "inputInvalidEnvelopeOk": true,
+      "offlineUnit": "ActionGatewayControllerTest.invokeServiceExceptionMapsHttpStatusAndFailureEnvelope / invokeFailedResultFillsFailureEnvelopeWithErrorCodeTraceIdFieldErrors / invokeFailedResultWithUnmappedCodeKeepsHttp200ButNon200Envelope 通过（404/422/500 映射、外层 code 非 200、msg 以 [CODE] 开头、data.errorCode/traceId/fieldErrors）"
+    }
+  }
+}

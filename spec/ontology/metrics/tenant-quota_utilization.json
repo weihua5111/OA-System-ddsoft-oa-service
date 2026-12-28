@@ -1,0 +1,46 @@
+{
+  "metric": "tenant.quota_utilization",
+  "version": "1.0.0",
+  "display_name": "租户用户配额使用率",
+  "business_definition": "租户启用用户数占用户名额 maxUsers 的比例；maxUsers=-1（不限制）时无使用率口径返回 null",
+  "formula": "case when max_users < 0 then null else tenant.active_user_count / max_users end",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "tenantId",
+    "packageId"
+  ],
+  "source": {
+    "object_types": [
+      "TenantQuota"
+    ],
+    "service": "platform.quota.get"
+  },
+  "exclusions": [
+    "maxUsers=-1 的不限制租户"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "maxUsers": 10,
+        "activeUsers": 7
+      },
+      "expect": {
+        "ratio": 0.7
+      }
+    },
+    {
+      "given": {
+        "maxUsers": -1,
+        "activeUsers": 7
+      },
+      "expect": {
+        "ratio": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "metric": "org.role_count",
+  "version": "1.0.0",
+  "display_name": "组织角色总数",
+  "business_definition": "当前租户下未停用的角色总数，按 tenant_id 隔离，不含已停用(status=1)角色",
+  "formula": "count(sys_role where tenant_id = :tenantId and status = '0' and del_flag = '0')",
+  "grain": [
+    "tenant"
+  ],
+  "dimensions": [
+    "status",
+    "dataScope"
+  ],
+  "source": {
+    "object_types": [
+      "Role"
+    ],
+    "service": "org.role.query"
+  },
+  "exclusions": [
+    "已停用角色(status=1)",
+    "其他租户角色"
+  ],
+  "sensitivity": "CONFIDENTIAL",
+  "owner": "org-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "rows": [
+          {
+            "roleId": 1,
+            "status": "0"
+          },
+          {
+            "roleId": 2,
+            "status": "1"
+          }
+        ]
+      },
+      "expect": {
+        "count": 1
+      }
+    },
+    {
+      "given": {
+        "rows": []
+      },
+      "expect": {
+        "count": 0
+      }
+    }
+  ]
+}

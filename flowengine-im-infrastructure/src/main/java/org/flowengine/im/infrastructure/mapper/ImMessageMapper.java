@@ -1,6 +1,7 @@
 package org.flowengine.im.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
@@ -39,7 +40,14 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
         """)
     List<ImMessagePO> selectByMsgIds(@Param("msgIds") List<String> msgIds);
 
-    /** 按客户端消息 ID 查重（幂等）；只取未删除的一条 */
+    /**
+     * 按客户端消息 ID 查重（幂等）；只取未删除的一条
+     *
+     * <p>flushCache=TRUE 必须保留：sendMessage 在同一个 @Transactional/SqlSession 内会并发重发
+     * 自旋重查本语句（ImMessageApplicationServiceImpl.spinFindByClientMsgId），若走 MyBatis
+     * 一级缓存（默认 SESSION 级），第一次未命中后的空结果会被缓存，后续重查根本不发 SQL，
+     * 永远看不到对手事务刚提交的消息，导致并发重复请求全部误判为「重复的消息请求」。</p>
+     */
     @Select("""
         SELECT * FROM im_message
         WHERE client_msg_id = #{clientMsgId}
@@ -47,6 +55,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
         ORDER BY create_time DESC NULLS LAST, send_time DESC NULLS LAST
         LIMIT 1
         """)
+    @Options(flushCache = Options.FlushCachePolicy.TRUE)
     ImMessagePO selectByClientMsgId(@Param("clientMsgId") String clientMsgId);
 
     /**
@@ -156,6 +165,17 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
 
 
 
+    /**
+     * 20261227-chenweihua：DB 事务内原子取会话级序列号，替代事务内 Redis INCR。
+     * 单条 INSERT ... ON CONFLICT DO UPDATE ... RETURNING 保证同事务回滚即序列回滚、无空洞。
+     */
+    @Select("""
+        INSERT INTO im_session_seq (session_id, seq) VALUES (#{sessionId}, 1)
+        ON CONFLICT (session_id) DO UPDATE SET seq = im_session_seq.seq + 1
+        RETURNING seq
+        """)
+    long nextSessionSeq(@Param("sessionId") String sessionId);
+
     /** P2-17新增：查询会话的最大序列号 */
     @Select("""
         SELECT MAX(conversation_seq) FROM im_message
@@ -221,35 +241,15 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
      * 分页查询群附件消息（未绑定群文件夹的群直接以聊天记录充当群文件）。
      * <p>keyword 匹配 ext_data（其中包含 fileName/fileUrl），为空表示不过滤；
      * 排序用 send_time 倒序，最新文件排在最前，与文件管理列表口径一致。
+     * <p>20261227-chenweihua：SQL 走 XML 动态 &lt;if&gt;，避免 PostgreSQL 对
+     * {@code (? IS NULL OR ext_data ILIKE ('%' || ? || '%'))} 无法推导第二个占位符类型。
      */
-    @Select("""
-        SELECT * FROM im_message
-        WHERE session_id = #{sessionId}
-          AND del_flag = '0'
-          AND chat_type = 'group'
-          AND content_type IN ('1', '2', '4')
-          AND ext_data LIKE '%"fileUrl"%'
-          AND (#{keyword} IS NULL OR ext_data ILIKE ('%' || #{keyword} || '%'))
-        ORDER BY send_time DESC, create_time DESC
-        LIMIT #{limit} OFFSET #{offset}
-        """)
     List<ImMessagePO> selectFileMessagesBySessionIdPage(@Param("sessionId") String sessionId,
                                                         @Param("keyword") String keyword,
                                                         @Param("offset") int offset,
                                                         @Param("limit") int limit);
 
-    /**
-     * 群附件消息总数（与分页查询同条件）。
-     */
-    @Select("""
-        SELECT COUNT(*) FROM im_message
-        WHERE session_id = #{sessionId}
-          AND del_flag = '0'
-          AND chat_type = 'group'
-          AND content_type IN ('1', '2', '4')
-          AND ext_data LIKE '%"fileUrl"%'
-          AND (#{keyword} IS NULL OR ext_data ILIKE ('%' || #{keyword} || '%'))
-        """)
+    /** 群附件消息总数（与分页查询同条件，XML 动态 &lt;if&gt;）。 */
     long countFileMessagesBySessionId(@Param("sessionId") String sessionId,
                                       @Param("keyword") String keyword);
 

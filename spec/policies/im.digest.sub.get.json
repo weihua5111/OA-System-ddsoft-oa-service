@@ -1,0 +1,11 @@
+{
+  "policy": "im.digest.sub.get",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiDigestSub"],
+  "condition": "resource.tenantId == subject.tenantId && resource.userId == subject.userId && subject.permissions contains 'portal:layout:query'",
+  "require": [],
+  "deny_message": "当前用户无权查询该定时摘要订阅配置",
+  "audit": true
+}

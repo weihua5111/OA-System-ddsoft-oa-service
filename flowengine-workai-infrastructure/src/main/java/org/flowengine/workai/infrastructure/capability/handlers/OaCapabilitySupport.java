@@ -145,6 +145,45 @@ final class OaCapabilitySupport {
         return out;
     }
 
+    /** QUERY 来源引用（§6.4）：{type,id,title?,route?,metricKey?}，id 必须指向可解析对象/动作。 */
+    static Map<String, Object> sourceRef(String type, String id, String title, String route, String metricKey) {
+        Map<String, Object> ref = new LinkedHashMap<>();
+        ref.put("type", type);
+        ref.put("id", id);
+        if (title != null && !title.isBlank()) {
+            ref.put("title", title);
+        }
+        if (route != null && !route.isBlank()) {
+            ref.put("route", route);
+        }
+        if (metricKey != null && !metricKey.isBlank()) {
+            ref.put("metricKey", metricKey);
+        }
+        return ref;
+    }
+
+    /** 列表 QUERY 统一补齐 dataReady / notice（空数据不编造）/ sourceRefs（B-11）。 */
+    static Map<String, Object> queryResult(String listKey, List<Map<String, Object>> items,
+                                           String emptyNotice, Map<String, Object> sourceRef) {
+        Map<String, Object> out = result(listKey, items);
+        boolean ready = !items.isEmpty();
+        out.put("dataReady", ready);
+        if (!ready) {
+            out.put("notice", emptyNotice);
+        }
+        out.put("sourceRefs", List.of(sourceRef));
+        return out;
+    }
+
+    /** 能力上下文必须携带租户：写路径下游按该租户做租户/参与人校验，缺失即拒绝。 */
+    static String requireTenant(CapabilityContext ctx) {
+        String tenant = ctx == null ? null : ctx.tenantId();
+        if (tenant == null || tenant.isBlank()) {
+            throw new IllegalArgumentException("缺少租户上下文");
+        }
+        return tenant;
+    }
+
     static Map<String, Object> mapOf(Object... kv) {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) {
@@ -203,6 +242,24 @@ final class OaCapabilitySupport {
             throw new IllegalArgumentException("缺少当前员工身份");
         }
         return String.valueOf(ctx.userId());
+    }
+
+    /**
+     * 租户编号的数值形态（流程遗留表 fe_wf_* 的 tenant_id 为 bigint，如上下文 "000000" 对应 0）。
+     *
+     * <p>上下文缺失或非数字时返回 -1：SQL 以 {@code tenant_id = :tenantNum} 过滤，-1 不命中任何正常租户，
+     * 保证异常上下文不会跨租户泄露数据。
+     */
+    static long tenantIdNumeric(CapabilityContext ctx) {
+        String tenant = ctx == null ? null : ctx.tenantId();
+        if (tenant == null || !tenant.matches("\\d{1,18}")) {
+            return -1L;
+        }
+        try {
+            return Long.parseLong(tenant);
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
     }
 
     static String userName(org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate jdbc,

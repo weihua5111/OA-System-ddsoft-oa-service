@@ -109,7 +109,9 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
             attributes.put(INSTANCE_ID_KEY, resolvedInstanceId);
             return true;
         } catch (NotLoginException e) {
-            log.error("WebSocket 认证失败'{}',无法访问系统资源", e.getMessage());
+            // 握手认证拒绝（缺票据/票据过期/登录态失效）是客户端凭据问题而非服务端故障，
+            // 与 SSE/Redis-WS 握手同口径记 WARN，避免未带票据的探测或断线重连刷 ERROR。
+            log.warn("WebSocket 认证失败'{}',无法访问系统资源", e.getMessage());
             return false;
         }
     }

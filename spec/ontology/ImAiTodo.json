@@ -1,0 +1,42 @@
+{
+  "object_type": "ImAiTodo",
+  "version": "1.0.0",
+  "display_name": "IM AI 待办（落库）",
+  "module": "flowengine-system",
+  "table": "im_ai_todo",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "userId", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "sessionId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "sessionType", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "sessionName", "type": "string", "required": false, "pii": false, "sensitive": true},
+    {"name": "content", "type": "string", "required": true, "pii": true, "sensitive": true},
+    {"name": "status", "type": "string", "required": true, "pii": false, "sensitive": false, "values": ["PENDING", "SCHEDULED", "DONE"]},
+    {"name": "calendarEventId", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "scheduleStartTime", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "scheduleEndTime", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "createdAt", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "updatedAt", "type": "string", "required": true, "pii": false, "sensitive": false}
+  ],
+  "states": ["PENDING", "SCHEDULED", "DONE"],
+  "transitions": [
+    {"from": "PENDING", "to": "DONE", "action": "im.todo.complete"},
+    {"from": "PENDING", "to": "SCHEDULED", "action": "im.todo.schedule"},
+    {"from": "SCHEDULED", "to": "DONE", "action": "im.todo.complete"}
+  ],
+  "actions": [
+    "im.todo.list",
+    "im.todo.persist",
+    "im.todo.complete",
+    "im.todo.remove",
+    "im.todo.schedule"
+  ],
+  "events": ["ImAiTodoChanged"],
+  "context_providers": ["im.todo.list"],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

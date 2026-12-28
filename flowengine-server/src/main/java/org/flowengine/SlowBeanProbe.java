@@ -15,10 +15,9 @@ import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
  *       (如 SnailJob 客户端、Flowable 引擎等)。</li>
  * </ol>
  *
- * <p>总 Bean 数在构造时拿到的 {@link ConfigurableListableBeanFactory} 上<strong>惰性读取</strong>
- * (首個 Bean 后处理回调时再读，此时 Bean 定义已加载完毕，避免 ApplicationContextInitializer 阶段
- * 定义尚未注册导致拿到 0)。分母为自适应值：若实际初始化数超过定义数(例如 FactoryBean 产物、内部 Bean)，
- * 以较大者为准，保证进度条最终能走到 100%。
+ * <p>总 Bean 数每次打印时从 {@link ConfigurableListableBeanFactory} 实时读取
+ * (Bean 定义随扫描推进不断注册，不能缓存早期值)。分母为自适应值：若实际初始化数超过定义数
+ * (例如 FactoryBean 产物、内部 Bean)，以较大者为准，保证进度条最终能走到 100%。
  *
  */
 public class SlowBeanProbe implements BeanPostProcessor {
@@ -40,26 +39,23 @@ public class SlowBeanProbe implements BeanPostProcessor {
     private final java.util.Map<String, Long> startTimes = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicInteger initialized = new java.util.concurrent.atomic.AtomicInteger(0);
 
-    private volatile int totalBeans = -1;
     private volatile long refreshStartMs = -1;
     private volatile long lastPrintMs = 0;
     private volatile String lastBean = "";
-    private volatile boolean finalized = false;
 
     public SlowBeanProbe(ConfigurableListableBeanFactory beanFactory) {
         this.beanFactory = beanFactory;
     }
 
-    /** 惰性读取总 Bean 数(首個回调时 Bean 定义已加载) */
+    /** 每次实时读取总 Bean 数：首个回调发生在 BeanDefinitionRegistryPostProcessor 实例化时，
+     *  此刻业务 Bean 定义尚未注册（只有个位数基础设施定义），缓存会导致分母永远停在个位数、
+     *  进度条刚开始就误报 100%。getBeanDefinitionCount 只是读 map size，实时读无成本。 */
     private int totalBeans() {
-        if (totalBeans < 0) {
-            try {
-                totalBeans = beanFactory.getBeanDefinitionCount();
-            } catch (Exception ignore) {
-                totalBeans = 0;
-            }
+        try {
+            return beanFactory.getBeanDefinitionCount();
+        } catch (Exception ignore) {
+            return 0;
         }
-        return totalBeans;
     }
 
     @Override
@@ -100,15 +96,9 @@ public class SlowBeanProbe implements BeanPostProcessor {
         boolean reachedEnd = (done >= total0);
         boolean intervalElapsed = (now - lastPrintMs) >= PRINT_INTERVAL_MS;
 
-        // 收尾行：首次、触达定义总数、或达到刷新间隔时打印；收尾只打一次
+        // 收尾行：首次、触达当前定义总数、或达到刷新间隔时打印。
+        // 定义总数会随扫描推进增长，"触达总数"可能出现多次，不做一次性收尾锁定。
         boolean shouldPrint = first || reachedEnd || intervalElapsed;
-        if (reachedEnd) {
-            if (finalized) {
-                shouldPrint = false;
-            } else {
-                finalized = true;
-            }
-        }
         if (!shouldPrint) {
             return;
         }

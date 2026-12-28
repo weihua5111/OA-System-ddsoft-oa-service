@@ -1,7 +1,7 @@
 {
   "action": "studio.release.create",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioRelease",
   "display_name": "创建设计发布/导出",
   "business_definition": "把项目页面快照固化为发布或导出记录并写入内容摘要与审计（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -15,7 +15,8 @@
     "project member or admin"
   ],
   "effects": [
-    "studio workspace mutated by studio.release.create"
+    "studio workspace mutated by studio.release.create",
+    "emit StudioReleaseCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -37,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioAiApplied"
+    "StudioReleaseCreated"
   ],
   "audit": {
     "required": true,

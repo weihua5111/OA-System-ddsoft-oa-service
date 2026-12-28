@@ -46,6 +46,14 @@ public abstract class AbstractD3SliceService<T extends D3SliceEntity> {
     protected abstract Map<String, Object> guardAct(T row, String action, String payloadJson);
 
     /** 高风险动作需服务端 HITL 确认令牌；默认关闭，由子类覆写。 */
+    /**
+     * 受控动作落 Outbox 的事件名：默认沿用 action 名；子类可按契约映射为已登记的领域事件名，
+     * 避免 Outbox 里出现未注册的 "simulate"/"publish" 等裸动作名。
+     */
+    protected String actEventName(String action) {
+        return action;
+    }
+
     protected boolean requiresConfirmation(String action) {
         return false;
     }
@@ -107,7 +115,7 @@ public abstract class AbstractD3SliceService<T extends D3SliceEntity> {
         if (updated != 1) {
             throw new ServiceException("[D3_VERSION_CONFLICT] 记录已被并发修改，请刷新后重试");
         }
-        support.appendEvent(action, aggregateType(), String.valueOf(row.getId()), tenantId, detail);
+        support.appendEvent(actEventName(action), aggregateType(), String.valueOf(row.getId()), tenantId, detail);
         Map<String, Object> out = result(row, false);
         out.putAll(detail);
         return out;

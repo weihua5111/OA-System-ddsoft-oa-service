@@ -1,0 +1,17 @@
+{
+  "policy": "menu.node.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "MenuNode"
+  ],
+  "condition": "subject.isAuthenticated == true && subject.tenantId != '' && (subject.permissions contains 'system:menu:add' || subject.permissions contains 'system:menu:edit')",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "当前用户缺少权限：system:menu:add / system:menu:edit，无法执行 menu.node.save",
+  "audit": true
+}

@@ -36,6 +36,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -280,6 +281,20 @@ public class GlobalExceptionHandler {
         log.warn("请求地址'{}',缺少必需请求参数'{}'", request.getRequestURI(), e.getParameterName());
         return R.fail(HttpStatus.HTTP_BAD_REQUEST,
                 String.format("缺少必需的请求参数[%s]", e.getParameterName()));
+    }
+
+    /**
+     * multipart 请求缺少必需的文件 part（如 /fe/im/message/upload 未传 file）。
+     *
+     * <p>20261227-chenweihua：该异常继承 ServletException，原先落到兜底分支被记成
+     * 「未知异常」并返回 500；缺 part 属客户端请求格式错误，规范映射为 code=400，不改接口契约。</p>
+     */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public R<Void> handleMissingServletRequestPartException(MissingServletRequestPartException e,
+                                                            HttpServletRequest request) {
+        log.warn("请求地址'{}',缺少必需文件 part'{}'", request.getRequestURI(), e.getRequestPartName());
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST,
+                String.format("缺少必需的文件 part[%s]", e.getRequestPartName()));
     }
 
     /**

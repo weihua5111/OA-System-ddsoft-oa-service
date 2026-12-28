@@ -1,0 +1,512 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 900.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "#f5f7fa",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-1-n2",
+    "type" : "split",
+    "left" : 285.0,
+    "top" : 250.0,
+    "width" : 869.0,
+    "height" : 400.0,
+    "rotate" : 0.0,
+    "name" : "two-column(split)",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-7-n8",
+    "type" : "card",
+    "left" : 754.0,
+    "top" : 250.0,
+    "width" : 400.0,
+    "height" : 400.0,
+    "rotate" : 0.0,
+    "name" : "欢迎登录",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "欢迎登录"
+    }
+  }, {
+    "id" : "v-8-n9",
+    "type" : "text",
+    "left" : 776.0,
+    "top" : 274.0,
+    "width" : 64.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "欢迎登录",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "欢迎登录"
+    }
+  }, {
+    "id" : "v-9-n10",
+    "type" : "text",
+    "left" : 776.0,
+    "top" : 300.0,
+    "width" : 100.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "请输入账号信息",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "请输入账号信息"
+    }
+  }, {
+    "id" : "v-10-n11",
+    "type" : "text",
+    "left" : 776.0,
+    "top" : 326.0,
+    "width" : 32.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "账号",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "账号"
+    }
+  }, {
+    "id" : "v-11-n12",
+    "type" : "input",
+    "left" : 776.0,
+    "top" : 350.0,
+    "width" : 358.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "请输入账号",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入账号",
+      "placeholder" : "请输入账号"
+    }
+  }, {
+    "id" : "v-12-n13",
+    "type" : "text",
+    "left" : 776.0,
+    "top" : 400.0,
+    "width" : 32.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "密码",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "密码"
+    }
+  }, {
+    "id" : "v-13-n14",
+    "type" : "input",
+    "left" : 776.0,
+    "top" : 424.0,
+    "width" : 358.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "请输入密码",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入密码",
+      "placeholder" : "请输入密码"
+    }
+  }, {
+    "id" : "v-14-n15",
+    "type" : "text",
+    "left" : 776.0,
+    "top" : 474.0,
+    "width" : 48.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "验证码",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "验证码"
+    }
+  }, {
+    "id" : "v-15-n16",
+    "type" : "flex",
+    "left" : 776.0,
+    "top" : 484.0,
+    "width" : 354.0,
+    "height" : 52.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-17-n18",
+    "type" : "image",
+    "left" : 1032.0,
+    "top" : 484.0,
+    "width" : 98.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "验证码",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-15-n16",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "alt" : "验证码",
+      "fit" : "cover"
+    }
+  }, {
+    "id" : "v-18-n19",
+    "type" : "text",
+    "left" : 1052.0,
+    "top" : 494.0,
+    "width" : 58.0,
+    "height" : 18.0,
+    "rotate" : 0.0,
+    "name" : "验证码",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-15-n16",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "验证码"
+    }
+  }, {
+    "id" : "v-16-n17",
+    "type" : "input",
+    "left" : 776.0,
+    "top" : 498.0,
+    "width" : 245.0,
+    "height" : 36.0,
+    "rotate" : 0.0,
+    "name" : "请输入验证码",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-15-n16",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "label" : "请输入验证码",
+      "placeholder" : "请输入验证码"
+    }
+  }, {
+    "id" : "v-19-n20",
+    "type" : "checkbox",
+    "left" : 776.0,
+    "top" : 544.0,
+    "width" : 90.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "记住密码",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-20-n21",
+    "type" : "button",
+    "left" : 776.0,
+    "top" : 576.0,
+    "width" : 358.0,
+    "height" : 28.0,
+    "rotate" : 0.0,
+    "name" : "登录",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "tone" : "primary",
+      "text" : "登录",
+      "size" : "md"
+    }
+  }, {
+    "id" : "v-21-n22",
+    "type" : "flex",
+    "left" : 866.0,
+    "top" : 614.0,
+    "width" : 180.0,
+    "height" : 22.0,
+    "rotate" : 0.0,
+    "name" : "row",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-7-n8",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : false
+    }
+  }, {
+    "id" : "v-22-n23",
+    "type" : "text",
+    "left" : 866.0,
+    "top" : 616.0,
+    "width" : 62.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "忘记密码?",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-21-n22",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "忘记密码?"
+    }
+  }, {
+    "id" : "v-23-n24",
+    "type" : "text",
+    "left" : 964.0,
+    "top" : 616.0,
+    "width" : 62.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "注册账号",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-21-n22",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "注册账号"
+    }
+  }, {
+    "id" : "v-2-n3",
+    "type" : "flex",
+    "left" : 285.0,
+    "top" : 282.0,
+    "width" : 422.0,
+    "height" : 346.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-n2",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-3-n4",
+    "type" : "text",
+    "left" : 285.0,
+    "top" : 282.0,
+    "width" : 232.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "企业 OA 协同平台",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-2-n3",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "企业 OA 协同平台"
+    }
+  }, {
+    "id" : "v-4-n5",
+    "type" : "text",
+    "left" : 285.0,
+    "top" : 334.0,
+    "width" : 205.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "高效协同 · 安全可信 · 移动办公",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-2-n3",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "高效协同 · 安全可信 · 移动办公"
+    }
+  }, {
+    "id" : "v-5-n6",
+    "type" : "image",
+    "left" : 285.0,
+    "top" : 370.0,
+    "width" : 422.0,
+    "height" : 258.0,
+    "rotate" : 0.0,
+    "name" : "品牌插画",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-2-n3",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "alt" : "品牌插画",
+      "fit" : "cover"
+    }
+  }, {
+    "id" : "v-6-n7",
+    "type" : "text",
+    "left" : 470.0,
+    "top" : 490.0,
+    "width" : 50.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "品牌插画",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-2-n3",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "品牌插画"
+    }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

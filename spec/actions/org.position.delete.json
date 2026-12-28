@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-position-delete.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,18 +31,21 @@
   },
   "agent_allowed": false,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行删除岗位，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "批量删除当前租户岗位（L4 高风险）：校验 system:post:remove 与岗位归属后删除 sys_post 并逐岗位写 PostDeleted；禁止 Agent 自动执行，必须人工双人审批",
   "audience": [
     "post_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:post:remove"
+    "permission: system:post:remove",
+    "dual approval required: two distinct approvers (双人复核)",
+    "agent_allowed=false: Agent 不得自动执行 L4 删除动作"
   ],
   "effects": [
     "Position state mutated by org.position.delete",
     "emit PostDeleted"
   ],
-  "dry_run": true
+  "dry_run": true,
+  "compensation": "runbook:spec/adr/ADR-008-组织域删除补偿Runbook.md#org.position.delete"
 }

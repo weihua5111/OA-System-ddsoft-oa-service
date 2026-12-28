@@ -1,0 +1,54 @@
+{
+  "action": "menu.type.save",
+  "version": "1.0.0",
+  "object_type": "MenuType",
+  "display_name": "保存菜单类型",
+  "business_definition": "新增（menuTypeId/id 为空）或修改既有菜单类型：name 必填且唯一（重复返回 MENU_TYPE_NAME_DUPLICATE），写 sys_menu_type 全部展示/配置字段并在同事务按 configs 同步 sys_menu_type_config；同一事务向 ai_outbox_event 追加 MenuTypeSaved 事件；领域层写权限校验 system:menu:add 或 system:menu:edit。",
+  "capability_type": "COMMAND",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:add or system:menu:edit",
+    "name 非空",
+    "name 在未删除菜单类型中唯一（排除自身 menuTypeId）"
+  ],
+  "effects": [
+    "MenuType state mutated by menu.type.save",
+    "sys_menu_type_config synced when configs present",
+    "emit MenuTypeSaved"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:menu:add",
+    "system:menu:edit"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.type.save.input.json",
+  "output_schema": "spec/schema/action/menu.type.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "MenuTypeSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

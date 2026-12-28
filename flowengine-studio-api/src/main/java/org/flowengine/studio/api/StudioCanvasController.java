@@ -2,11 +2,13 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioCanvasApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
@@ -27,6 +29,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioCanvasController {
 
     private final StudioCanvasApplicationService studioCanvasService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /** 项目下画布列表（不含回收站） */
     @GetMapping("/list/{projectId}")
@@ -66,9 +69,20 @@ public class StudioCanvasController {
      */
     @PostMapping
     public R<String> add(@RequestBody StudioCanvas entity) {
-        Long id = studioCanvasService.insert(entity);
-        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        // 20261227-chenweihua：新增画布统一委派 Action Gateway（studio.canvas.create）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        StudioRestActionSupport.putIfNotNull(args, "canvasName", entity.getCanvasName());
+        StudioRestActionSupport.putIfNotNull(args, "width", entity.getWidth());
+        StudioRestActionSupport.putIfNotNull(args, "height", entity.getHeight());
+        StudioRestActionSupport.putIfNotNull(args, "background", entity.getBackground());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.canvas.create", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        String canvasId = StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "canvasId");
+        return R.ok("操作成功", canvasId);
     }
 
     /**
@@ -83,7 +97,20 @@ public class StudioCanvasController {
         // 保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
         log.debug("[StudioSave] PUT /studio/canvas 到达: canvasId={}, revision={}, backgroundPresent={}",
                 entity.getId(), entity.getRevision(), entity.getBackground() != null);
-        return R.ok(studioCanvasService.update(entity));
+        // 20261227-chenweihua：画布保存统一委派 Action Gateway（studio.canvas.update）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "canvasId", StudioRestActionSupport.text(entity.getId()));
+        StudioRestActionSupport.putIfNotNull(args, "revision", entity.getRevision());
+        StudioRestActionSupport.putIfNotNull(args, "canvasName", entity.getCanvasName());
+        StudioRestActionSupport.putIfNotNull(args, "width", entity.getWidth());
+        StudioRestActionSupport.putIfNotNull(args, "height", entity.getHeight());
+        StudioRestActionSupport.putIfNotNull(args, "background", entity.getBackground());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.canvas.update", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        return R.ok(StudioRestActionSupport.integerValue(StudioRestActionSupport.result(outcome).get("revision")));
     }
 
     /**
@@ -91,7 +118,13 @@ public class StudioCanvasController {
      */
     @PutMapping("/order")
     public R<Void> updateOrder(@RequestBody List<Map<String, Object>> orders) {
-        studioCanvasService.updateSortOrders(orders);
+        // 20261227-chenweihua：画布排序统一委派 Action Gateway（studio.canvas.sort）。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.canvas.sort",
+                Map.of("orders", orders == null ? List.of() : orders),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 
@@ -120,7 +153,13 @@ public class StudioCanvasController {
             log.warn("[StudioCanvas] 批量删除时ID列表为空: {}", ids);
             return R.fail("请选择要删除的画布");
         }
-        studioCanvasService.softDeleteByIds(idList);
+        // 20261227-chenweihua：软删画布统一委派 Action Gateway（studio.canvas.delete）。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.canvas.delete",
+                Map.of("ids", StudioRestActionSupport.stringList(idList)),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 

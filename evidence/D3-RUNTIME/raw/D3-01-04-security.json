@@ -1,0 +1,14 @@
+{
+  "test" : "D3-01-04-security",
+  "tenant" : "D3WFRM",
+  "recordedAt" : "2026-12-28T11:33:52.691616700",
+  "anonymousRejected" : "[ACTION_FORBIDDEN] 未登录",
+  "missingPermissionStatus" : "FAILED",
+  "missingPermissionCode" : "ACTION_FORBIDDEN",
+  "missingPermissionMessage" : "无权调用 Action: workflow.instance.start（Policy: no permission）",
+  "executorCalls" : 0,
+  "businessRowsBefore" : 0,
+  "businessRowsAfter" : 0,
+  "invocationRowsBefore" : 0,
+  "invocationRowsAfter" : 0
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "dataSourceId",
+    "status"
+  ],
+  "properties": {
+    "dataSourceId": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["static", "mock", "action"]
+    },
+    "status": {
+      "type": "string"
+    },
+    "data": {},
+    "actionCode": {
+      "type": "string"
+    },
+    "invocationId": {
+      "type": ["string", "null"]
+    },
+    "hitlId": {
+      "type": ["string", "integer", "null"]
+    },
+    "confirmCode": {
+      "type": ["string", "null"]
+    },
+    "message": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": true
+}

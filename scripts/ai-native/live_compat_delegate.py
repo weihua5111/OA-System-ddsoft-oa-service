@@ -243,7 +243,7 @@ def main() -> int:
             "rejectCodes": sorted({str(r["delegateRejectCode"]) for r in rejected}),
         },
         "assertions": {
-            "no_action_unknown": all(r["delegateRejectCode"] != "ACTION_UNKNOWN" for r in rows),
+            "no_action_unknown": all(r["delegateRejectCode"] != "ACTION_NOT_FOUND" for r in rows),
             "at_least_one_executed": len(executed) > 0,
             "no_silent_success": all(
                 (r["delegateStatus"] == "EXECUTED") == (r["gatewayStatus"] == "SUCCESS") for r in rows),

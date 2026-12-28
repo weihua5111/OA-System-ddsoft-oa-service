@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "typeId": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "菜单类型ID；缺省返回全部菜单类型"
+    },
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "typeId 别名"
+    },
+    "enabledOnly": {
+      "type": "boolean",
+      "description": "仅返回启用（status=1）的类型，默认 true"
+    }
+  },
+  "additionalProperties": false
+}

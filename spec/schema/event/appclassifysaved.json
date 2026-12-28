@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AppClassifySaved",
+  "type": "object",
+  "required": ["eventId", "event", "tenantId", "aggregateId", "body"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "event": { "type": "string" },
+    "occurredAt": { "type": "string" },
+    "tenantId": { "type": "string" },
+    "aggregateId": { "type": "string" },
+    "correlationId": { "type": "string" },
+    "body": {
+      "type": "object",
+      "required": ["id", "groupName"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "groupName": { "type": "string" },
+        "parentId": { "type": ["integer", "string", "null"] },
+        "classifyCode": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

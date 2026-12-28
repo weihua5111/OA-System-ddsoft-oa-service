@@ -1,0 +1,46 @@
+{
+  "action": "settings.config.get",
+  "version": "1.0.0",
+  "object_type": "UserConfig",
+  "display_name": "查询当前用户指定类型配置",
+  "business_definition": "按配置类型（configType，白名单内）读取当前登录用户自己的基础设置配置项；未保存时返回空项并提示使用默认配置，口径与 GET /system/user-config/{configType} 一致",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:user-config:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "end_user"
+  ],
+  "permissions": [
+    "system:user-config:query"
+  ],
+  "data_scope": "tenant_and_self",
+  "input_schema": "spec/schema/action/settings.config.get.input.json",
+  "output_schema": "spec/schema/action/settings.config.get.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

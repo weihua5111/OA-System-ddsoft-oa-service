@@ -1,0 +1,19 @@
+{
+  "found": true,
+  "draftId": 12,
+  "status": "REVERTED",
+  "note": "模型原始输出 result_json 中 style.fill 为字符串；服务端 createDraft 归一后 preview_json 的 style.fill 为 Paint 结构",
+  "resultJsonRawNodeStyle": {
+    "fill": "#bbf7d0"
+  },
+  "previewJsonUpsertStyle": {
+    "fill": {
+      "type": "solid",
+      "color": "#bbf7d0",
+      "opacity": 1.0
+    }
+  },
+  "previewJsonUpsertType": "rect",
+  "previewJsonMode": "replace",
+  "previewJsonNodeCount": 1
+}

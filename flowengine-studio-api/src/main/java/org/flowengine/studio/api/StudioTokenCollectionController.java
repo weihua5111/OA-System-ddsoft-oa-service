@@ -2,12 +2,15 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioTokenCollectionApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.domain.model.entity.StudioTokenCollection;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
@@ -25,6 +28,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class StudioTokenCollectionController {
 
     private final StudioTokenCollectionApplicationService studioTokenCollectionService;
+    private final StudioWriteActionPort studioWriteActionPort;
 
     /** 查询某项目的变量集合列表 */
     @GetMapping("/list/{projectId}")
@@ -40,15 +44,36 @@ public class StudioTokenCollectionController {
     /** 创建变量集合（返回字符串 ID，避免前端 JSON Number 精度丢失） */
     @PostMapping
     public R<String> add(@RequestBody StudioTokenCollection entity) {
-        Long id = studioTokenCollectionService.insert(entity);
-        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
-        return R.ok("操作成功", String.valueOf(id));
+        // 20261227-chenweihua：创建变量集合统一委派 Action Gateway（studio.token.collection.create），
+        // 与 AI 原生路径共用同一 Policy / 幂等 / HITL / Outbox / 审计链。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "projectId", StudioRestActionSupport.text(entity.getProjectId()));
+        StudioRestActionSupport.putIfNotNull(args, "collectionName", entity.getCollectionName());
+        StudioRestActionSupport.putIfNotNull(args, "modes", entity.getModes());
+        StudioRestActionSupport.putIfNotNull(args, "tokens", entity.getTokens());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.token.collection.create", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
+        return R.ok("操作成功",
+                StudioRestActionSupport.text(StudioRestActionSupport.result(outcome), "collectionId"));
     }
 
     /** 更新变量集合（含 tokens） */
     @PutMapping
     public R<Void> edit(@RequestBody StudioTokenCollection entity) {
-        studioTokenCollectionService.update(entity);
+        // 20261227-chenweihua：更新变量集合统一委派 Action Gateway（studio.token.collection.update）。
+        Map<String, Object> args = new LinkedHashMap<>();
+        StudioRestActionSupport.putIfNotNull(args, "collectionId", StudioRestActionSupport.text(entity.getId()));
+        StudioRestActionSupport.putIfNotNull(args, "collectionName", entity.getCollectionName());
+        StudioRestActionSupport.putIfNotNull(args, "modes", entity.getModes());
+        StudioRestActionSupport.putIfNotNull(args, "tokens", entity.getTokens());
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.token.collection.update", args,
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 
@@ -63,7 +88,13 @@ public class StudioTokenCollectionController {
             log.warn("[StudioTokenCollection] 批量删除时ID列表为空: {}", ids);
             return R.fail("请选择要删除的变量集合");
         }
-        studioTokenCollectionService.deleteByIds(idList);
+        // 20261227-chenweihua：删除变量集合统一委派 Action Gateway（studio.token.collection.delete）。
+        Map<String, Object> outcome = studioWriteActionPort.invoke("studio.token.collection.delete",
+                Map.of("ids", StudioRestActionSupport.stringList(idList)),
+                StudioRestActionSupport.requestKey(), StudioRestActionSupport.confirmCode());
+        if (!StudioRestActionSupport.isSuccess(outcome)) {
+            return StudioRestActionSupport.fail(outcome);
+        }
         return R.ok();
     }
 }

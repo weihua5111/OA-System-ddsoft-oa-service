@@ -1,0 +1,131 @@
+{
+  "task": "D3-01-04",
+  "featureId": "WORKFLOW-RUNTIME",
+  "check": "E-BINDING",
+  "status": "passed",
+  "executionKind": "static binding check: spec manifest vs WaCapabilityHandler declarations",
+  "generatedAt": "2026-12-28T11:37:56+08:00",
+  "actions": [
+    {
+      "action": "workflow.todo.list",
+      "manifest": "spec/actions/workflow.todo.list.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowTodoCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.done.list",
+      "manifest": "spec/actions/workflow.done.list.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowDoneCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.initiated.list",
+      "manifest": "spec/actions/workflow.initiated.list.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.inst.detail",
+      "manifest": "spec/actions/workflow.inst.detail.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.instance.start",
+      "manifest": "spec/actions/workflow.instance.start.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.task.approve",
+      "manifest": "spec/actions/workflow.task.approve.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.task.reject",
+      "manifest": "spec/actions/workflow.task.reject.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.task.transfer",
+      "manifest": "spec/actions/workflow.task.transfer.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.instance.withdraw",
+      "manifest": "spec/actions/workflow.instance.withdraw.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.ai.step",
+      "manifest": "spec/actions/workflow.ai.step.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+      "bindingKind": "SimpleCapability",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    }
+  ],
+  "orphans": [],
+  "orphanManifests": [],
+  "duplicateHandlers": [],
+  "errors": [],
+  "method": "scripts/ai-native/action_binding_check.py 静态扫描 manifest 与 main 源码中的 WaCapabilityHandler 声明（未执行运行时调用）",
+  "counts": {
+    "actions": 10,
+    "bound": 10,
+    "orphans": 0,
+    "duplicates": 0
+  }
+}

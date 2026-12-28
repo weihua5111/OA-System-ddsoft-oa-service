@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "studio.ai24-url-expectation-errata/v1",
+  "taskId": "STUDIO-AI-24",
+  "date": "2026-12-28",
+  "generatedAt": "2026-12-28T02:08:53+08:00",
+  "approvalBasis": "用户 2026-12-28 指令「全部全自动完成不要停下来问我」——授权集成者按有证据勘误自动执行；原值保留在 samples[*].expectationErrata.changes",
+  "evidenceRef": "evidence/P2-ACCEPTANCE/ai24-url-expectation-evidence.md",
+  "method": "集成者直接读取 6 张受管参考截图（url-playwright-docs-intro / url-element-plus-form / url-element-plus-calendar / url-bootstrap-dashboard / url-httpbin-form-post / url-antd-table）逐项核对；新期望值只取自参考截图可见文字/控件，不取自生成结果；bootstrap 折线图由截图主区直接确认。",
+  "unchanged": {
+    "fixturesSha256Before": "fc10cdd5af314e450a2feedafd758d729b4f2cad06aadd486bc1a6da2466865f",
+    "fixturesSha256After": "fc10cdd5af314e450a2feedafd758d729b4f2cad06aadd486bc1a6da2466865f",
+    "fixturesUnchanged": true,
+    "assetsCount": 26,
+    "assetsUnchanged": true,
+    "indexSha256Before": "7d72d5ee88eb043b25853a58999ff50e5b6c638d7a8ec58e11c3674a7d232b95",
+    "indexSha256After": "dde3ac6d3083ac73ba3657c0005fc7c6d3a83e9953a1ace30a5adf7e0026a744",
+    "thresholdsOrFormulaChanged": false
+  },
+  "errata": [
+    {
+      "sampleId": "url-playwright-docs-intro",
+      "referenceAsset": "assets/url-playwright-docs-intro-v1.png",
+      "changes": [
+        {
+          "field": "expectedTexts",
+          "original": [
+            "Playwright",
+            "Installation",
+            "Documentation",
+            "Getting started"
+          ],
+          "corrected": [
+            "Playwright",
+            "Installation",
+            "Docs",
+            "Getting started"
+          ],
+          "reason": "参考截图顶部导航为 Docs（无 Documentation；R2 SIR 检索 Documentation=0 次）",
+          "referenceScreenshotBasis": "url-playwright-docs-intro-v1.png：顶部导航 Playwright / Docs / MCP / CLI / API"
+        }
+      ]
+    },
+    {
+      "sampleId": "url-element-plus-form",
+      "referenceAsset": "assets/url-element-plus-form-v1.png",
+      "changes": [
+        {
+          "field": "expectedTexts",
+          "original": [
+            "Form",
+            "Basic usage",
+            "API"
+          ],
+          "corrected": [
+            "Form",
+            "Basic Form",
+            "API"
+          ],
+          "reason": "参考页正文一级小节标题为 Basic Form，右侧 CONTENTS 亦为 Basic Form（无 Basic usage）",
+          "referenceScreenshotBasis": "url-element-plus-form-v1.png：标题 Form，小节 Basic Form，TOC Basic Form"
+        }
+      ]
+    },
+    {
+      "sampleId": "url-element-plus-calendar",
+      "referenceAsset": "assets/url-element-plus-calendar-v1.png",
+      "changes": [
+        {
+          "field": "expectedTexts",
+          "original": [
+            "Calendar",
+            "Basic usage",
+            "API"
+          ],
+          "corrected": [
+            "Calendar",
+            "Basic",
+            "API"
+          ],
+          "reason": "参考页正文一级小节标题为 Basic，右侧 CONTENTS 亦为 Basic（无 Basic usage）",
+          "referenceScreenshotBasis": "url-element-plus-calendar-v1.png：标题 Calendar，小节 Basic，TOC Basic"
+        }
+      ]
+    },
+    {
+      "sampleId": "url-bootstrap-dashboard",
+      "referenceAsset": "assets/url-bootstrap-dashboard-v1.png",
+      "changes": [
+        {
+          "field": "expectedTexts",
+          "original": [
+            "Dashboard",
+            "Overview",
+            "Weekly",
+            "Monthly"
+          ],
+          "corrected": [
+            "Dashboard",
+            "Share",
+            "Export",
+            "This week"
+          ],
+          "reason": "参考页无 Overview/Weekly/Monthly；可见文字为 Dashboard、Share、Export、This week（顶部操作区）",
+          "referenceScreenshotBasis": "url-bootstrap-dashboard-v1.png：标题 Dashboard，右上按钮 Share / Export / This week，侧栏 Orders/Products/..."
+        },
+        {
+          "field": "expectedChartTypes",
+          "original": [],
+          "corrected": [
+            "line"
+          ],
+          "reason": "参考截图主区明确为折线图（7 点折线，x 轴 Sunday…Saturday，y 轴 12,000–26,000）；原 expectedChartTypes 为空数组",
+          "referenceScreenshotBasis": "url-bootstrap-dashboard-v1.png：主区蓝色折线图"
+        }
+      ]
+    },
+    {
+      "sampleId": "url-httpbin-form-post",
+      "referenceAsset": "assets/url-httpbin-form-post-v1.png",
+      "changes": [
+        {
+          "field": "expectedComponents",
+          "original": [
+            "page-shell",
+            "form",
+            "input",
+            "textarea",
+            "radio",
+            "checkbox",
+            "select",
+            "button"
+          ],
+          "corrected": [
+            "page-shell",
+            "form",
+            "input",
+            "textarea",
+            "radio",
+            "checkbox",
+            "button"
+          ],
+          "reason": "参考页无原生 select 下拉框：3 个文本输入框 + 单选组 Pizza Size + 复选组 Pizza Toppings + 时间输入 + textarea + 按钮",
+          "referenceScreenshotBasis": "url-httpbin-form-post-v1.png：Customer name / Telephone / E-mail address / Pizza Size(Small·Medium·Large) / Pizza Toppings(Bacon·Extra Cheese·Onion·Mushroom) / Preferred delivery time / Delivery instructions / Submit order"
+        }
+      ]
+    },
+    {
+      "sampleId": "url-antd-table",
+      "referenceAsset": "assets/url-antd-table-v1.png",
+      "changes": [
+        {
+          "field": "expectedComponents",
+          "original": [
+            "page-shell",
+            "header",
+            "sidebar/nav",
+            "heading",
+            "table",
+            "tabs",
+            "button",
+            "pagination",
+            "link"
+          ],
+          "corrected": [
+            "page-shell",
+            "header",
+            "sidebar/nav",
+            "heading",
+            "table",
+            "button",
+            "pagination",
+            "link"
+          ],
+          "reason": "参考页无 tabs 页签控件：顶部为导航菜单 Design / Development / Components / Blog / Resources + 左侧菜单栏",
+          "referenceScreenshotBasis": "url-antd-table-v1.png：顶部导航 Design / Development / Components / Blog / Resources；左侧菜单 Components Overview / General / Layout / Navigation"
+        }
+      ]
+    }
+  ],
+  "script": "evidence/STUDIO-AI-24/apply_url_expectation_errata.py"
+}

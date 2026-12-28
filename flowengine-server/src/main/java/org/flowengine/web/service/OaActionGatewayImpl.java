@@ -18,6 +18,7 @@ import org.flowengine.asset.application.service.AssetCommandAppService;
 import org.flowengine.asset.application.service.PurchaseAppService;
 import org.flowengine.asset.domain.model.entity.AssetInfo;
 import org.flowengine.asset.domain.model.entity.AssetPurchaseOrder;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.common.tenant.helper.TenantIsolationGuard;
@@ -108,7 +109,11 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -117,6 +122,12 @@ import org.springframework.transaction.annotation.Transactional;
  *  并通过 invokeAction 提供统一入口（原有方法保持兼容）。 */
 @Component
 public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OaActionGatewayImpl.class);
+
+    /** 流程写路径租户/参与人守卫（B-04）：直查租户归属与办理人，未装配时 fail-closed 拒绝写入。 */
+    @Autowired(required = false)
+    private NamedParameterJdbcTemplate workflowGuardJdbc;
 
     @Autowired(required = false)
     private ActionGatewayActionPort actionGatewayPort;
@@ -291,6 +302,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                                              String businessType, Map<String, Object> variables) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
+        guardWorkflowStart(uid);
         ProcessInstanceCreateDTO dto = new ProcessInstanceCreateDTO();
         dto.setProcId(blankToNull(procId));
         dto.setProcKey(blankToNull(procKey));
@@ -310,6 +322,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     public Map<String, Object> approveTask(Long userId, String taskId, String opinion, Map<String, Object> variables) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
+        guardWorkflowTask("workflow.task.approve", taskId, uid);
         TaskActionDTO dto = actionDto(taskId, uid, opinion);
         dto.setActionType("next");
         dto.setVariables(variables);
@@ -321,6 +334,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     public Map<String, Object> rejectTask(Long userId, String taskId, String opinion) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
+        guardWorkflowTask("workflow.task.reject", taskId, uid);
         TaskActionDTO dto = actionDto(taskId, uid, opinion);
         dto.setActionType("reject");
         dto.setRejectMode("source");
@@ -332,6 +346,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     public Map<String, Object> withdrawProcess(Long userId, String instId, String opinion) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
+        guardWorkflowInstance("workflow.instance.withdraw", instId, uid);
         taskService.withdrawProcess(instId, uid, opinion == null ? "" : opinion);
         return result("流程已撤回");
     }
@@ -340,8 +355,102 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     public Map<String, Object> transferTask(Long userId, String taskId, String targetUserId) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
+        String tenant = guardWorkflowTask("workflow.task.transfer", taskId, uid);
+        guardWorkflowTransferTarget(tenant, targetUserId);
         taskService.transferTask(taskId, targetUserId, uid);
         return result("任务已转办");
+    }
+
+    /** 流程发起：当前上下文必须存在租户，缺失直接拒绝（不回落默认租户）。 */
+    private static void guardWorkflowStart(String uid) {
+        String tenant = TenantIsolationGuard.requireTenantId();
+        if (workflowTenantNum(tenant) < 0) {
+            log.warn("[WORKFLOW_WRITE_DENIED] action=workflow.instance.start tenant={} user={} reason=non-numeric-tenant",
+                    tenant, uid);
+            throw new ServiceException("[TENANT_CROSS_DENIED] 非法的租户上下文: " + tenant);
+        }
+    }
+
+    /**
+     * 流程任务写操作守卫（B-04）：任务必须属于当前租户，且当前员工是任务办理人（assignee 或步骤签署人）。
+     *
+     * @return 当前租户（供后续目标员工校验复用）
+     */
+    private String guardWorkflowTask(String action, String taskId, String uid) {
+        String tenant = TenantIsolationGuard.requireTenantId();
+        if (workflowGuardJdbc == null) {
+            throw new IllegalStateException("[WORKFLOW_WRITE_GUARD_UNAVAILABLE] 流程写守卫未装配，已拒绝执行: " + action);
+        }
+        Long rows = workflowGuardJdbc.queryForObject(
+                "SELECT count(*) FROM fe_wf_task t WHERE t.task_id = :taskId AND t.tenant_id = :tenantNum "
+                        + "AND (t.del_flag = 0 OR t.del_flag IS NULL) AND (t.assignee = :uid "
+                        + "OR EXISTS (SELECT 1 FROM fe_wf_step_sign_user s WHERE s.task_id = :taskId "
+                        + "AND s.user_id = :uid AND s.tenant_id = :tenantText "
+                        + "AND (s.del_flag = 0 OR s.del_flag IS NULL)))",
+                new MapSqlParameterSource("taskId", taskId).addValue("tenantNum", workflowTenantNum(tenant))
+                        .addValue("tenantText", tenant).addValue("uid", uid), Long.class);
+        if (rows == null || rows == 0) {
+            log.warn("[WORKFLOW_WRITE_DENIED] action={} tenant={} user={} taskId={}", action, tenant, uid, taskId);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: " + taskId);
+        }
+        return tenant;
+    }
+
+    /** 流程实例写操作守卫（B-04）：实例必须属于当前租户，且当前员工是发起人或参与办理人。 */
+    private void guardWorkflowInstance(String action, String instId, String uid) {
+        String tenant = TenantIsolationGuard.requireTenantId();
+        if (workflowGuardJdbc == null) {
+            throw new IllegalStateException("[WORKFLOW_WRITE_GUARD_UNAVAILABLE] 流程写守卫未装配，已拒绝执行: " + action);
+        }
+        Long rows = workflowGuardJdbc.queryForObject(
+                "SELECT count(*) FROM fe_wf_inst_info i WHERE i.inst_id = :instId AND i.tenant_id = :tenantNum "
+                        + "AND COALESCE(i.del_flag, 0) = 0 AND COALESCE(i.delete_status, 0) = 0 AND (i.starter = :uid "
+                        + "OR EXISTS (SELECT 1 FROM fe_wf_step_sign_user s WHERE s.inst_id = :instId "
+                        + "AND s.user_id = :uid AND s.tenant_id = :tenantText "
+                        + "AND (s.del_flag = 0 OR s.del_flag IS NULL)) "
+                        + "OR EXISTS (SELECT 1 FROM fe_wf_task t WHERE t.proc_inst_id = :instId "
+                        + "AND t.assignee = :uid AND t.tenant_id = :tenantNum "
+                        + "AND (t.del_flag = 0 OR t.del_flag IS NULL)))",
+                new MapSqlParameterSource("instId", instId).addValue("tenantNum", workflowTenantNum(tenant))
+                        .addValue("tenantText", tenant).addValue("uid", uid), Long.class);
+        if (rows == null || rows == 0) {
+            log.warn("[WORKFLOW_WRITE_DENIED] action={} tenant={} user={} instId={}", action, tenant, uid, instId);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: " + instId);
+        }
+    }
+
+    /** 转办目标员工必须属于当前租户且处于启用状态，避免把任务转出本租户。 */
+    private void guardWorkflowTransferTarget(String tenant, String targetUserId) {
+        if (workflowGuardJdbc == null) {
+            throw new IllegalStateException("[WORKFLOW_WRITE_GUARD_UNAVAILABLE] 流程写守卫未装配，已拒绝执行: workflow.task.transfer");
+        }
+        long targetId;
+        try {
+            targetId = Long.parseLong(targetUserId == null ? "" : targetUserId.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("[workflow.task.transfer] targetUserId 必须是数字员工ID");
+        }
+        Long rows = workflowGuardJdbc.queryForObject(
+                "SELECT count(*) FROM sys_user WHERE user_id = :targetId AND tenant_id = :tenantText "
+                        + "AND COALESCE(del_flag, '0') = '0' AND COALESCE(status, '0') = '0'",
+                new MapSqlParameterSource("targetId", targetId).addValue("tenantText", tenant), Long.class);
+        if (rows == null || rows == 0) {
+            log.warn("[WORKFLOW_WRITE_DENIED] action=workflow.task.transfer tenant={} targetUserId={} reason=target-not-in-tenant",
+                    tenant, targetUserId);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 转办目标员工不存在或不属于当前租户: " + targetUserId);
+        }
+    }
+
+    /** 遗留流程表 fe_wf_* 的 tenant_id 为 bigint：非数字租户返回 -1，保证不命中任何行（fail-closed）。 */
+    private static long workflowTenantNum(String tenantId) {
+        if (tenantId == null || !tenantId.matches("\\d{1,18}")) {
+            return -1L;
+        }
+        try {
+            return Long.parseLong(tenantId);
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
     }
 
     @Override
@@ -966,13 +1075,26 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> createStudioPage(String tenantId, Long userId, Long projectId, String pageName,
                                                 Integer width, Integer height) {
+        return createStudioPage(tenantId, userId, projectId, pageName, width, height, null, null, null, null);
+    }
+
+    /**
+     * 20261227-chenweihua：studio.page.create 契约扩展执行入口（canvasId/sortOrder/content/background）。
+     * 输出补齐前端依赖的 canvasId（字符串），既有 pageId/pageName/created 保持兼容。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioPage(String tenantId, Long userId, Long projectId, String pageName,
+                                                Integer width, Integer height, Long canvasId, Integer sortOrder,
+                                                String content, String background) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
         return inTenant(tenantId, () -> {
-            StudioPage saved = studioPageService.createOwned(tenantId, userId, projectId, pageName, width, height);
+            StudioPage saved = studioPageService.createOwned(tenantId, userId, projectId, pageName, width, height,
+                    canvasId, sortOrder, content, background);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("pageId", String.valueOf(saved.getId()));
             out.put("pageName", saved.getPageName());
+            out.put("canvasId", saved.getCanvasId() == null ? "" : String.valueOf(saved.getCanvasId()));
             out.put("created", true);
             return out;
         });
@@ -982,11 +1104,24 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> createStudioProject(String tenantId, Long userId, String projectName,
                                                    String projectType, String description) {
+        return createStudioProject(tenantId, userId, projectName, projectType, description,
+                null, null, null, null, null, null);
+    }
+
+    /**
+     * 20261227-chenweihua：studio.project.create 契约扩展执行入口，对齐 legacy 项目创建字段
+     * （libraryJson/canvasWidth/canvasHeight/status/coverUrl/starred 与默认画布/首屏页创建）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioProject(String tenantId, Long userId, String projectName,
+                                                   String projectType, String description, String libraryJson,
+                                                   Integer canvasWidth, Integer canvasHeight, String status,
+                                                   String coverUrl, String starred) {
         String uid = uid(userId);
         ensureLoginMatches(uid);
         return inTenant(tenantId, () -> {
             StudioProject saved = studioProjectService.createOwned(tenantId, userId, projectName,
-                    projectType, description);
+                    projectType, description, libraryJson, canvasWidth, canvasHeight, status, coverUrl, starred);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("projectId", String.valueOf(saved.getId()));
             out.put("projectName", saved.getProjectName());
@@ -1005,6 +1140,28 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
         return inTenant(tenantId, () -> {
             int newRevision = studioProjectService.updateOwned(tenantId, userId, admin, projectId, revision,
                     projectName, projectType, description, coverUrl);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("projectId", String.valueOf(projectId));
+            out.put("revision", newRevision);
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    /**
+     * 20261227-chenweihua：studio.project.update 契约扩展执行入口，补齐 legacy 项目更新会写的
+     * libraryJson / canvasWidth / canvasHeight / status 字段；乐观锁语义与冲突文案由领域服务保持。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioProject(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Integer revision, String projectName, String projectType,
+                                                   String description, String coverUrl, String libraryJson,
+                                                   Integer canvasWidth, Integer canvasHeight, String status) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int newRevision = studioProjectService.updateOwned(tenantId, userId, admin, projectId, revision,
+                    projectName, projectType, description, coverUrl, libraryJson, canvasWidth, canvasHeight, status);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("projectId", String.valueOf(projectId));
             out.put("revision", newRevision);
@@ -1062,6 +1219,28 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             out.put("versionId", String.valueOf(versionId));
             out.put("projectId", String.valueOf(projectId));
             out.put("pageId", String.valueOf(pageId));
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    /**
+     * 20261227-chenweihua：studio.version.create 契约扩展执行入口，支持客户端上传 snapshot 与
+     * nodeCount、pageId 可空（缺省回空串保持既有输出字段形状），页面归属/租户/事件仍由网关与领域服务承担。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioVersion(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Long pageId, String versionLabel, String snapshot,
+                                                   Integer nodeCount) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            Long versionId = studioVersionService.createSnapshotOwned(tenantId, userId, admin,
+                    projectId, pageId, versionLabel, snapshot, nodeCount);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("versionId", String.valueOf(versionId));
+            out.put("projectId", String.valueOf(projectId));
+            out.put("pageId", pageId == null ? "" : String.valueOf(pageId));
             out.put("created", true);
             return out;
         });
@@ -2406,25 +2585,26 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                 optInt(actionCode, a, "progress"), optText(a, "dueDate"));
 
             // ==================== 流程 ====================
-            case "workflow.instance.start" -> {
+            // B-04：显式绑定请求租户并校验与当前登录租户一致（跨租户调用由 TenantIsolationGuard 拒绝）
+            case "workflow.instance.start" -> inTenant(tenantId, () -> {
                 String title = requireText(actionCode, a, "title");
                 String procId = optText(a, "procId");
                 String procKey = optText(a, "procKey");
                 if (procId == null && procKey == null) {
                     throw new IllegalArgumentException("[" + actionCode + "] procId 与 procKey 至少填写一个");
                 }
-                yield startWorkflow(userId, procId, procKey, title, optText(a, "businessType"),
+                return startWorkflow(userId, procId, procKey, title, optText(a, "businessType"),
                     mapOrEmpty(actionCode, a, "variables"));
-            }
-            case "workflow.instance.withdraw" -> withdrawProcess(userId,
-                requireText(actionCode, a, "instId"), str(a.get("opinion")));
-            case "workflow.task.approve" -> approveTask(userId,
+            });
+            case "workflow.instance.withdraw" -> inTenant(tenantId, () -> withdrawProcess(userId,
+                requireText(actionCode, a, "instId"), str(a.get("opinion"))));
+            case "workflow.task.approve" -> inTenant(tenantId, () -> approveTask(userId,
                 requireText(actionCode, a, "taskId"), str(a.get("opinion")),
-                mapOrEmpty(actionCode, a, "variables"));
-            case "workflow.task.reject" -> rejectTask(userId,
-                requireText(actionCode, a, "taskId"), str(a.get("opinion")));
-            case "workflow.task.transfer" -> transferTask(userId,
-                requireText(actionCode, a, "taskId"), requireText(actionCode, a, "targetUserId"));
+                mapOrEmpty(actionCode, a, "variables")));
+            case "workflow.task.reject" -> inTenant(tenantId, () -> rejectTask(userId,
+                requireText(actionCode, a, "taskId"), str(a.get("opinion"))));
+            case "workflow.task.transfer" -> inTenant(tenantId, () -> transferTask(userId,
+                requireText(actionCode, a, "taskId"), requireText(actionCode, a, "targetUserId")));
 
             // ==================== 表单 ====================
             case "form.data.save" -> {
@@ -2494,16 +2674,32 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                 requireText(actionCode, a, "title"), requireText(actionCode, a, "content"));
             case "info.article.update" -> updateInfoArticle(tenantId, userId,
                 requireLong(actionCode, a, "id"), optText(a, "title"), optText(a, "content"));
-            case "studio.page.create" -> createStudioPage(tenantId, userId,
-                requireLong(actionCode, a, "projectId"), requireText(actionCode, a, "pageName"),
-                optInt(actionCode, a, "width"), optInt(actionCode, a, "height"));
-            case "studio.project.create" -> createStudioProject(tenantId, userId,
-                requireText(actionCode, a, "projectName"), optText(a, "projectType"),
-                optText(a, "description"));
-            case "studio.project.update" -> updateStudioProject(tenantId, userId, isAdminQuietly(),
-                requireLong(actionCode, a, "projectId"), requireInt(actionCode, a, "revision"),
-                fieldText(a, "projectName"), fieldText(a, "projectType"),
-                fieldText(a, "description"), fieldText(a, "coverUrl"));
+            case "studio.page.create" -> hasAnyNonNull(a, "canvasId", "sortOrder", "content", "background")
+                ? createStudioPage(tenantId, userId, optLong(actionCode, a, "projectId"),
+                    optText(a, "pageName"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"),
+                    optLong(actionCode, a, "canvasId"), optInt(actionCode, a, "sortOrder"),
+                    str(a.get("content")), str(a.get("background")))
+                : createStudioPage(tenantId, userId, optLong(actionCode, a, "projectId"),
+                    optText(a, "pageName"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"));
+            case "studio.project.create" -> hasAnyNonNull(a,
+                "libraryJson", "canvasWidth", "canvasHeight", "status", "coverUrl", "starred")
+                ? createStudioProject(tenantId, userId, str(a.get("projectName")), optText(a, "projectType"),
+                    optText(a, "description"), str(a.get("libraryJson")),
+                    optInt(actionCode, a, "canvasWidth"), optInt(actionCode, a, "canvasHeight"),
+                    optText(a, "status"), optText(a, "coverUrl"), optText(a, "starred"))
+                : createStudioProject(tenantId, userId, str(a.get("projectName")), optText(a, "projectType"),
+                    optText(a, "description"));
+            case "studio.project.update" -> hasAnyNonNull(a, "libraryJson", "canvasWidth", "canvasHeight", "status")
+                ? updateStudioProject(tenantId, userId, isAdminQuietly(),
+                    optLong(actionCode, a, "projectId"), optInt(actionCode, a, "revision"),
+                    fieldText(a, "projectName"), fieldText(a, "projectType"),
+                    fieldText(a, "description"), fieldText(a, "coverUrl"), str(a.get("libraryJson")),
+                    optInt(actionCode, a, "canvasWidth"), optInt(actionCode, a, "canvasHeight"),
+                    optText(a, "status"))
+                : updateStudioProject(tenantId, userId, isAdminQuietly(),
+                    optLong(actionCode, a, "projectId"), optInt(actionCode, a, "revision"),
+                    fieldText(a, "projectName"), fieldText(a, "projectType"),
+                    fieldText(a, "description"), fieldText(a, "coverUrl"));
             case "studio.page.update" -> updateStudioPage(tenantId, userId, isAdminQuietly(),
                 requireLong(actionCode, a, "pageId"), requireInt(actionCode, a, "revision"),
                 fieldText(a, "pageName"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"),
@@ -2512,9 +2708,14 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                 requireLong(actionCode, a, "pageId"), requireInt(actionCode, a, "revision"),
                 mapListArg(actionCode, a, "upserts"), stringListArg(actionCode, a, "deletes"),
                 mapArg(actionCode, a, "view"));
-            case "studio.version.create" -> createStudioVersion(tenantId, userId, isAdminQuietly(),
-                requireLong(actionCode, a, "projectId"), requireLong(actionCode, a, "pageId"),
-                optText(a, "versionLabel"));
+            case "studio.version.create" -> hasAnyNonNull(a, "snapshot", "nodeCount")
+                ? createStudioVersion(tenantId, userId, isAdminQuietly(),
+                    optLong(actionCode, a, "projectId"), optLong(actionCode, a, "pageId"),
+                    optText(a, "versionLabel"), str(a.get("snapshot")),
+                    optInt(actionCode, a, "nodeCount"))
+                : createStudioVersion(tenantId, userId, isAdminQuietly(),
+                    optLong(actionCode, a, "projectId"), optLong(actionCode, a, "pageId"),
+                    optText(a, "versionLabel"));
             case "studio.version.restore" -> restoreStudioVersion(tenantId, userId, isAdminQuietly(),
                 requireLong(actionCode, a, "versionId"));
             case "studio.canvas.create" -> createStudioCanvas(tenantId, userId, isAdminQuietly(),
@@ -2523,7 +2724,8 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             case "studio.canvas.update" -> updateStudioCanvas(tenantId, userId, isAdminQuietly(),
                 requireLong(actionCode, a, "canvasId"), requireInt(actionCode, a, "revision"),
                 optText(a, "canvasName"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"),
-                optText(a, "background"));
+                // 20261227-chenweihua：背景空串表示清除背景，不能用 optText 折成 null（null 会被持久化层当作未改动）
+                fieldText(a, "background"));
             case "studio.canvas.sort" -> sortStudioCanvas(tenantId, userId, isAdminQuietly(),
                 mapListArg(actionCode, a, "orders"));
             case "studio.canvas.delete" -> deleteStudioCanvas(tenantId, userId, isAdminQuietly(),
@@ -2649,21 +2851,22 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             // 20261226-chenweihua：calendar.event.list / file.detail / file.list 已由
             // FileCalendarReadActionExtension 经领域查询服务接入网关（供六个业务模块 AI 原生入口调用），
             // 其余只读动作维持直供并显式拒绝。
-            case "org.dept.query", "org.user.query", "org.role.query", "org.position.query",
-                 "org.tree.query", "platform.tenant.query", "platform.quota.get",
-                 "form.design.detail", "form.design.list", "form.design.version.list",
+            // 20261228：组织域 / 平台域只读（org.dept.query / org.dept.list / org.tree.query /
+            // org.position.query / org.post.list / org.role.query / org.user.query / org.user.detail /
+            // org.user.search / org.user.role.query / platform.tenant.query / platform.quota.get）
+            // 已由 OrgPlatformActionExtension 委派 OrgPlatformReadActionService 接入网关，不再在此拒绝。
+            // 20261230：流程域只读（workflow.todo.list / done.list / initiated.list / inst.detail）
+            // 已由 WorkflowReadActionExtension 复用 CapabilityRegistry 既有 handler 接入网关，不再在此拒绝。
+            case "form.design.detail", "form.design.list", "form.design.version.list",
                  "form.field.version.list", "form.instance.list",
                  "info.article.detail", "info.article.list",
                  "meeting.detail", "meeting.list", "meeting.participant.list",
-                 "org.dept.list", "org.form.template.list", "org.post.list",
-                 "org.user.detail", "org.user.search",
+                 "org.form.template.list",
                  "studio.asset.list", "studio.component.list", "studio.page.detail",
                  "studio.page.list", "studio.project.detail", "studio.project.list",
                  "studio.version.list",
                  "collab.task.checklist.list", "collab.task.comment.list",
-                 "collab.task.detail", "collab.task.list", "collab.task.member.list",
-                 "workflow.done.list", "workflow.initiated.list",
-                 "workflow.inst.detail", "workflow.todo.list" ->
+                 "collab.task.detail", "collab.task.list", "collab.task.member.list" ->
                 throw new IllegalStateException("[ACTION_READ_DIRECT] 只读 Action 由领域查询服务直供: " + actionCode);
             default -> dispatchExtension(actionCode, a, tenantId, userId);
         };
@@ -2733,6 +2936,16 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             return null;
         }
         return String.valueOf(a.get(key)).trim();
+    }
+
+    /** 20261227-chenweihua：判断扩展契约可选字段是否有任一显式传入（用于分流旧/新执行入口）。 */
+    private static boolean hasAnyNonNull(Map<String, Object> a, String... keys) {
+        for (String key : keys) {
+            if (a.get(key) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static List<Map<String, Object>> mapListArg(String actionCode, Map<String, Object> a, String key) {

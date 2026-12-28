@@ -1,7 +1,7 @@
 {
   "action": "studio.token.collection.list",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "变量集合列表",
   "business_definition": "查询指定设计项目的变量集合（校验项目成员权限）",
   "capability_type": "QUERY",

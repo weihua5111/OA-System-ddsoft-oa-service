@@ -1,0 +1,50 @@
+{
+  "action": "app.classify.save",
+  "version": "1.0.0",
+  "object_type": "AppClassify",
+  "display_name": "保存应用分类",
+  "business_definition": "新增或更新当前租户 sys_app_admin_classify 分类（与 /sys/appAdminClassify/save 同源，委派 AppAdminClassifyService.save；id 为空新增，编码为空自动生成），幂等键 requestKey，产生 Outbox 事件 AppClassifySaved",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: sys:appClassify:add",
+    "groupName non-blank"
+  ],
+  "effects": [
+    "AppClassify state mutated by app.classify.save",
+    "emit AppClassifySaved"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演",
+  "audience": [
+    "app_admin"
+  ],
+  "permissions": [
+    "sys:appClassify:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/app.classify.save.input.json",
+  "output_schema": "spec/schema/action/app.classify.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "AppClassifySaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

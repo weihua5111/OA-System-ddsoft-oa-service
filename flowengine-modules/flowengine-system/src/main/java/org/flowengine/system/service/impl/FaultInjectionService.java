@@ -114,6 +114,30 @@ public class FaultInjectionService {
         return view(t, st);
     }
 
+    /**
+     * 20261227-chenweihua：挂载点真实观测上报（仅当该类注入处于激活且未过期时生效；激活/恢复/过期即重置）。
+     * 数值型键保留峰值（如积压量），非数值键直接覆盖（如实际降级路径）；status 透出到该类型视图顶层，
+     * 供 /ops/fault-injection 与压测脚本读取真实运行时观测——未上报的字段保持缺失，不伪造零值。
+     */
+    public void recordObservation(String type, String key, Object value) {
+        if (!enabled || type == null || key == null || key.isBlank() || value == null) {
+            return;
+        }
+        State st = states.get(type);
+        if (st == null || st.expiresAtMs <= System.currentTimeMillis()) {
+            return;
+        }
+        st.observed.compute(key, (k, old) -> {
+            if (value instanceof Number n) {
+                if (old instanceof Number o) {
+                    return Math.max(o.longValue(), n.longValue());
+                }
+                return n;
+            }
+            return value;
+        });
+    }
+
     /** 恢复：移除注入状态并删除 Redis 镜像；未激活时也返回成功（幂等）。 */
     public Map<String, Object> deactivate(String type) {
         if (!enabled) {
@@ -176,6 +200,10 @@ public class FaultInjectionService {
         m.put("activatedAtMs", st.activatedAtMs);
         m.put("expiresAtMs", st.expiresAtMs);
         m.put("remainingMs", Math.max(0L, st.expiresAtMs - System.currentTimeMillis()));
+        // 20261227-chenweihua：挂载点上报的真实观测透出到该类型视图顶层（不覆盖核心状态字段）
+        for (Map.Entry<String, Object> e : st.observed.entrySet()) {
+            m.putIfAbsent(e.getKey(), e.getValue());
+        }
         return m;
     }
 
@@ -254,6 +282,7 @@ public class FaultInjectionService {
         private final Map<String, Object> params;
         private final long activatedAtMs;
         private final long expiresAtMs;
+        private final ConcurrentHashMap<String, Object> observed = new ConcurrentHashMap<>();
 
         private State(Map<String, Object> params, long activatedAtMs, long expiresAtMs) {
             this.params = Collections.unmodifiableMap(new LinkedHashMap<>(params));

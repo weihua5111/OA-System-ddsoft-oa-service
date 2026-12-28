@@ -1,0 +1,80 @@
+{
+  "task": "D4-05-01",
+  "check": "E-SEC",
+  "status": "passed",
+  "measuredAt": "2026-12-26T22:51:14+08:00",
+  "base": "<OA_AI_BASE>",
+  "cases": [
+    {
+      "name": "unauthenticated_invoke_401",
+      "ok": true,
+      "detail": "http=401 code=401"
+    },
+    {
+      "name": "forged_token_invoke_401",
+      "ok": true,
+      "detail": "http=401 code=401"
+    },
+    {
+      "name": "agent_allowed_read_query",
+      "ok": true,
+      "detail": "code=200 status=SUCCESS action=partner.info.list"
+    },
+    {
+      "name": "agent_forbidden_write_command",
+      "ok": true,
+      "detail": "code=200 status=FAILED denyCode=ACTION_AGENT_FORBIDDEN message=L4 或 agent_allowed=false 的能力禁止 Agent 自动执行: partner.admission.review"
+    },
+    {
+      "name": "schema_reject_missing_required_opinion",
+      "ok": true,
+      "detail": "status=FAILED denyCode=ACTION_SCHEMA_INVALID message=缺少必填参数: opinion"
+    },
+    {
+      "name": "schema_reject_invalid_status_enum",
+      "ok": true,
+      "detail": "status=FAILED denyCode=ACTION_SCHEMA_INVALID message=参数取值不在允许集合: status"
+    },
+    {
+      "name": "probe_non_admin_login",
+      "ok": true,
+      "detail": "userId=8200000000000020280 loginCode=200 msg=操作成功"
+    },
+    {
+      "name": "scope_own_partner_detail_allowed",
+      "ok": true,
+      "detail": "status=SUCCESS partnerId=8200000000000020268"
+    },
+    {
+      "name": "cross_partner_detail_denied",
+      "ok": true,
+      "detail": "http=200 code=500 msg=[ACTION_EXECUTION_FAILED] 没有权限操作该伙伴 leakedResult=False"
+    },
+    {
+      "name": "scope_all_downgraded_to_mine_for_non_admin",
+      "ok": true,
+      "detail": "items=1 ownVisible=True otherVisible=False"
+    },
+    {
+      "name": "cross_partner_write_denied_and_no_mutation",
+      "ok": true,
+      "detail": "pendingHitl=True confirmCode=200 finalCode=500 msg=[ACTION_EXECUTION_FAILED] 没有权限操作该伙伴 admissionStatus=submitted partnerStatus=qualified"
+    }
+  ],
+  "totalCases": 11,
+  "passedCases": 11,
+  "measurement": "真实 HTTP 安全边界用例：未登录/伪造令牌 401、agent=true 禁止写动作、Schema 缺必填/非法枚举拒绝、非超管探针用户跨伙伴读/写被 PartnerScopeGuard 拒绝且库不变、scope=all 对非超管降级为 mine",
+  "cleanup": {
+    "sys_action_hitl": 6,
+    "sys_event_outbox": 8,
+    "sys_action_invocation": 60,
+    "fe_partner_change_log": 3,
+    "fe_partner_admission": 3,
+    "fe_partner": 6,
+    "sys_user_role": 1,
+    "sys_user": 1,
+    "sys_role_menu": 7,
+    "sys_role": 1
+  },
+  "probeTag": "1226225112"
+}

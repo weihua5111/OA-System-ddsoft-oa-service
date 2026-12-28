@@ -4,8 +4,8 @@
   "featureId": "D3-WF-AI-ORCH",
   "mode": "hybrid",
   "fallback": {
-    "classicRoute": "/d3/wf-ai-orch",
-    "component": "src/views/d3/index.vue"
+    "classicRoute": "/ai/workflow",
+    "component": "src/views/_business/ai/workflow/index.vue"
   },
   "components": [
     {
@@ -19,6 +19,6 @@
   "bindings": {
     "save": "d30103.save",
     "act": "d30103.act",
-    "fallback": "/d3/wf-ai-orch"
+    "fallback": "/ai/workflow"
   }
 }

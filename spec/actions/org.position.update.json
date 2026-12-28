@@ -4,7 +4,7 @@
   "object_type": "Position",
   "display_name": "修改岗位",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:post:edit"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/org-position-update.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -31,14 +31,15 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行修改岗位，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "修改当前租户岗位属性或启停状态：校验 system:post:edit、编码/名称唯一，停用前校验岗位下无已分配用户，同一事务写 PostUpdated",
   "audience": [
     "post_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:post:edit"
+    "permission: system:post:edit",
+    "confirmation required before execution (requires_confirmation=true)"
   ],
   "effects": [
     "Position state mutated by org.position.update",

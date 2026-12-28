@@ -1,0 +1,27 @@
+{
+  "object_type": "StudioDataSource",
+  "version": "1.0.0",
+  "display_name": "Studio 页面数据源（后端代理取数视图）",
+  "module": "flowengine-studio",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false },
+    { "name": "pageId", "type": "long", "required": true, "pii": false },
+    { "name": "dataSourceId", "type": "string", "required": true, "pii": false },
+    { "name": "type", "type": "enum", "values": ["static", "mock", "action"], "required": true, "pii": false },
+    { "name": "actionCode", "type": "string", "required": false, "pii": false },
+    { "name": "status", "type": "enum", "values": ["OK", "SUCCESS", "PENDING_CONFIRMATION", "FAILED", "DENIED"], "required": true, "pii": false },
+    { "name": "requestedBy", "type": "string", "required": true, "pii": false },
+    { "name": "requestedAt", "type": "datetime", "required": true, "pii": false }
+  ],
+  "states": ["ACTIVE"],
+  "transitions": [],
+  "actions": ["studio.data.source.resolve"],
+  "events": [],
+  "context_providers": ["studio.data.source.context"],
+  "relations": [],
+  "owner": "studio-team"
+}

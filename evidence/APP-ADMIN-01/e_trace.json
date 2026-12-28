@@ -1,0 +1,72 @@
+{
+  "check": "E-TRACE",
+  "feature": "APP-ADMIN",
+  "outboxTable": "ai_outbox_event",
+  "events": [
+    "AppClassifyDeleted",
+    "AppClassifySaved",
+    "AppCreated",
+    "AppDeleted",
+    "AppStatusChanged",
+    "AppUpdated"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId",
+    "body"
+  ],
+  "codeEvidence": {
+    "outboxPort": "org.flowengine.domain.event.AiEventOutbox.append(OutboxMessage) -> JdbcAiEventOutbox INSERT INTO ai_outbox_event (status='PENDING')",
+    "service": "flowengine-server/src/main/java/org/flowengine/web/service/AppAdminActionService.java",
+    "extension": "flowengine-server/src/main/java/org/flowengine/web/service/AppAdminActionExtension.java",
+    "transactionalWriteMethods": 6,
+    "appendOutboxEventNamesPresent": [
+      "AppCreated",
+      "AppUpdated",
+      "AppDeleted",
+      "AppStatusChanged",
+      "AppClassifySaved",
+      "AppClassifyDeleted"
+    ],
+    "eventManifestAndPayloadSchemaPresent": true,
+    "idempotentProjection": "SysD2AiProjection via D2ActionSupport.findReplay/record when requestKey provided"
+  },
+  "tableInspection": {
+    "method": "psql readonly table inspection in this session (\\d ai_outbox_event)",
+    "exists": true,
+    "columns": [
+      "id",
+      "event_id",
+      "event_type",
+      "aggregate_type",
+      "aggregate_id",
+      "tenant_id",
+      "partition_key",
+      "payload",
+      "status",
+      "retry_count",
+      "last_error",
+      "created_at",
+      "published_at"
+    ],
+    "rowsAtAudit": 844
+  },
+  "skipped": [
+    {
+      "item": "在线 HTTP 写入后按 correlationId 查询 ai_outbox_event 真实行",
+      "reason": "本任务为离线 compile 级验证，未启动后端服务；为避免向现有数据库写入真实/测试数据，未执行在线写入"
+    },
+    {
+      "item": "Outbox 中继投递观测与事件重复消费核对",
+      "reason": "需要运行中的中继器与消费者进程，离线环境未执行"
+    }
+  ],
+  "status": "passed",
+  "measurement": "静态核对：spec/events/*.json 与 payload schema 存在；AppAdminActionService 6 个写方法均带 @Transactional(rollbackFor=Exception.class) 且调用 appendOutbox -> AiEventOutbox.append；ai_outbox_event 表结构经只读 psql 核验；在线写入/中继观测 SKIPPED（原因见 skipped）",
+  "timestamp": "2026-12-28T00:41:48+0800",
+  "task": "APP-ADMIN-01"
+}

@@ -1,7 +1,7 @@
 {
   "action": "studio.event.save",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioPage",
   "display_name": "批量保存设计事件",
   "business_definition": "批量新增、更新或删除页面/组件事件（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_event changed by studio.event.save",
-    "emit D3StudioSaved"
+    "emit StudioPageEventChanged"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioPageEventChanged"
   ],
   "audit": {
     "required": true,

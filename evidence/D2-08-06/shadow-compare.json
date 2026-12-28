@@ -3,7 +3,7 @@
   "task": "D2-08-06",
   "module": "filemanager",
   "feature": "FILEMANAGER",
-  "base": "http://127.0.0.1:8084",
+  "base": "<OA_AI_BASE>",
   "action": "file.folder.create",
   "classic": "POST /fe/file-manager/folder/create",
   "fieldsCompared": [

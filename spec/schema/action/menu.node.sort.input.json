@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "menuId": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "菜单节点ID（必填）"
+    },
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "menuId 别名"
+    },
+    "sort": {
+      "type": "integer",
+      "description": "新排序号（必填）"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "sort 别名"
+    }
+  },
+  "required": [
+    "menuId",
+    "sort"
+  ],
+  "additionalProperties": false
+}

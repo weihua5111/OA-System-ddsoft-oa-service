@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.delete input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "id": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "轮播图ID"
+    },
+    "requestKey": {
+      "type": "string",
+      "description": "幂等键"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": true
+}

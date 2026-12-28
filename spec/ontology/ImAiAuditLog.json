@@ -1,0 +1,29 @@
+{
+  "object_type": "ImAiAuditLog",
+  "version": "1.0.0",
+  "display_name": "IM AI 工作台操作审计日志",
+  "module": "flowengine-system",
+  "table": "im_ai_audit_log",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "userId", "type": "long", "required": true, "pii": false, "sensitive": false},
+    {"name": "action", "type": "string", "required": true, "pii": false, "sensitive": false},
+    {"name": "sessionId", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "sessionType", "type": "string", "required": false, "pii": false, "sensitive": false},
+    {"name": "blocked", "type": "boolean", "required": true, "pii": false, "sensitive": false},
+    {"name": "durationMs", "type": "integer", "required": true, "pii": false, "sensitive": false},
+    {"name": "detail", "type": "string", "required": false, "pii": false, "sensitive": true},
+    {"name": "createdAt", "type": "string", "required": true, "pii": false, "sensitive": false}
+  ],
+  "states": ["RECORDED"],
+  "transitions": [],
+  "actions": ["im.ai.audit.list"],
+  "events": [],
+  "context_providers": ["im.ai.audit.list"],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

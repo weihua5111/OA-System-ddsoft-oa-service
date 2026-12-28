@@ -531,7 +531,9 @@ public class DromaraApplication {
         }
 
         SpringApplication application = new SpringApplication(DromaraApplication.class);
-        application.setApplicationStartup(new BufferingApplicationStartup(2048));
+        // 容量须覆盖全程：每个 Bean 实例化各占一个 step，本应用数千 Bean，
+        // 2048 会在启动早期写满，导致 /actuator/startup 缺失刷新中后段数据
+        application.setApplicationStartup(new BufferingApplicationStartup(65536));
         // 各生命周期阶段输出耗时，避免长时间静默空白
         application.addListeners(new StartupProgressListener());
         // 慢 Bean 探针 + Bean 初始化进度条：传入 BeanFactory 用于惰性读取总 Bean 数作进度分母

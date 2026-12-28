@@ -1,7 +1,7 @@
 {
   "action": "studio.token.collection.delete",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "删除变量集合",
   "business_definition": "逻辑删除变量集合，内置只读集合拒绝删除（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_token_collection soft-deleted by studio.token.collection.delete",
-    "emit D3StudioSaved"
+    "emit StudioTokenCollectionDeleted"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioTokenCollectionDeleted"
   ],
   "audit": {
     "required": true,

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "studio.p3-prod-build/v1",
+  "generatedAt": "2026-12-28T13:03:04.681+08:00",
+  "task": "P3 OI-13 / OI-1 closure - production build verification",
+  "command": "NODE_OPTIONS=--max-old-space-size=16384 node _p3build.cjs  (in temp snapshot dir; vite.build({mode:'prod', logLevel:'info'}))",
+  "snapshot": {
+    "path": "C:\\Users\\45113\\AppData\\Local\\Temp\\webbuild-snap",
+    "copiedFrom": "D:/dev/ddsoft-oa-web (working tree at ~2026-12-28 12:06 +08:00, includes uncommitted changes from multiple sessions)",
+    "workspaceHead": "e61b2761b4d2d9b6d9c298ca1ea4efed37198fd2",
+    "note": "worktree is shared and concurrently modified; to avoid gen-route rewrite race (UNKNOWN open src/router/elegant/transform.ts) and OOM, build ran in a temp snapshot with junction node_modules/.git. dist in workspace was not overwritten.",
+    "snapshotMissingRootFilesFixed": [
+      "legal.html (multi-page rollup input; copied from workspace before successful build)"
+    ]
+  },
+  "result": {
+    "ok": true,
+    "exitCode": 0,
+    "buildDoneMs": 1073116,
+    "buildDoneHuman": "17m53s",
+    "dist": {
+      "fileCount": 5464,
+      "totalBytes": 361376463,
+      "indexHtml": 15747,
+      "legalHtml": 1645,
+      "swJs": 7085,
+      "manifestWebmanifest": 407
+    }
+  },
+  "priorFailedAttempts": [
+    {
+      "run": "vite-prod-build3.log (in-place workspace)",
+      "error": "UNKNOWN: unknown error, open 'D:\\dev\\ddsoft-oa-web\\src\\router\\elegant\\transform.ts'",
+      "cause": "concurrent gen-route rewrote route files during build"
+    },
+    {
+      "run": "vite-prod-snap.log (snapshot, default heap)",
+      "error": "FATAL ERROR: Ineffective mark-compacts near heap limit - JavaScript heap out of memory (exit 134)",
+      "cause": "heap limit ~4GB"
+    },
+    {
+      "run": "build_bg_d864f9b0 (snapshot, 10240MB heap)",
+      "error": "Could not resolve entry module \"legal.html\"",
+      "cause": "snapshot copy had not included legal.html"
+    },
+    {
+      "run": "build_bg_e5b84450 (snapshot, 10240MB heap, legal.html fixed)",
+      "error": "FATAL ERROR: Ineffective mark-compacts near heap limit - JavaScript heap out of memory (exit 134) at ~10055MB heap",
+      "cause": "heap limit 10GB insufficient"
+    }
+  ],
+  "warnings": {
+    "cspConnectExtraNotConfigured": true,
+    "cspPlaceholderMissing": true,
+    "unocssIconWarnings": [
+      "[unocss] failed to load icon \"ant-search-outlined\"",
+      "[unocss] failed to load icon \"ant-reload-outlined\"",
+      "[unocss] failed to load icon \"ant-close-outlined\"",
+      "[unocss] failed to load icon \"ant-user-outlined\"",
+      "[unocss] failed to load icon \"ant-team-outlined\"",
+      "[unocss] failed to load icon \"ant-calendar-outlined\"",
+      "[unocss] failed to load icon \"ant-paper-clip-outlined\"",
+      "[unocss] failed to load icon \"title\"",
+      "[unocss] failed to load icon \"overdue\"",
+      "[unocss] failed to load icon \"due\"",
+      "[unocss] failed to load icon \"status\"",
+      "[unocss] failed to load icon \"conclusion\""
+    ],
+    "note": "warnings are non-blocking; CSP warning is pre-existing (connect-src https://* historical compatibility) and listed in .env.prod guidance."
+  },
+  "snapshotTrackedFilesMatchWorkspace": {
+    "src/views/studio/components/PanelLeft.vue": {
+      "workspaceSha256_16": "ee50a9937bce8215",
+      "snapshotSha256_16": "ee50a9937bce8215",
+      "same": true
+    },
+    "src/views/studio/components/ai/vision/VisionUploader.vue": {
+      "workspaceSha256_16": "49a2c1a924cf7468",
+      "snapshotSha256_16": "49a2c1a924cf7468",
+      "same": true
+    },
+    "src/views/studio/components/ai/GenerationWorkbench.vue": {
+      "workspaceSha256_16": "44e6f4efe66a0c0c",
+      "snapshotSha256_16": "44e6f4efe66a0c0c",
+      "same": true
+    },
+    "src/views/studio/components/ai/useGenerationWorkbench.ts": {
+      "workspaceSha256_16": "095ff0df1ea2e0ee",
+      "snapshotSha256_16": "095ff0df1ea2e0ee",
+      "same": true
+    },
+    "src/views/studio/components/ai/WorkbenchStartForm.vue": {
+      "workspaceSha256_16": "31b1316f7a55133b",
+      "snapshotSha256_16": "31b1316f7a55133b",
+      "same": true
+    },
+    "src/views/studio/repository/remote/studioVisualHttp.ts": {
+      "workspaceSha256_16": "1296ebee441dc436",
+      "snapshotSha256_16": "1296ebee441dc436",
+      "same": true
+    },
+    "src/views/studio/repository/remote/studioAiHttp.ts": {
+      "workspaceSha256_16": "8bfd1c71b59f5ee7",
+      "snapshotSha256_16": "8bfd1c71b59f5ee7",
+      "same": true
+    }
+  },
+  "logTail": [
+    "[unocss] failed to load icon \"ant-paper-clip-outlined\"",
+    "[unocss] failed to load icon \"title\"",
+    "[unocss] failed to load icon \"overdue\"",
+    "[unocss] failed to load icon \"due\"",
+    "[unocss] failed to load icon \"status\"",
+    "[unocss] failed to load icon \"conclusion\"",
+    "[csp] index.html 未找到 __CSP_CONNECT_WILDCARD__ 占位符，VITE_CSP_CONNECT_EXTRA 未生效",
+    "\u001b[36m\u001b[1mBuild successful. Please see dist directory\u001b[22m\u001b[39m"
+  ]
+}

@@ -126,6 +126,40 @@ class FaultInjectionServiceTest {
     }
 
     @Test
+    void mountPointObservationsShouldBeExposedInStatusAndResetAfterRecovery() {
+        FaultInjectionService svc = new FaultInjectionService(eventMapper, true);
+        // 未激活时上报必须被忽略
+        svc.recordObservation(FaultInjectionService.TYPE_QUEUE, "peakBacklogDuringFault", 99);
+        assertNull(((Map<?, ?>) ((Map<?, ?>) svc.status().get("faults")).get("queue")).get("peakBacklogDuringFault"));
+
+        svc.activate(FaultInjectionService.TYPE_QUEUE, Map.of(), 60);
+        svc.recordObservation(FaultInjectionService.TYPE_QUEUE, "degradeActivated", true);
+        svc.recordObservation(FaultInjectionService.TYPE_QUEUE, "degradePath", "outbox-paused");
+        svc.recordObservation(FaultInjectionService.TYPE_QUEUE, "peakBacklogDuringFault", 5);
+        svc.recordObservation(FaultInjectionService.TYPE_QUEUE, "peakBacklogDuringFault", 12);
+        svc.recordObservation(FaultInjectionService.TYPE_QUEUE, "peakBacklogDuringFault", 7);
+        Map<?, ?> view = (Map<?, ?>) ((Map<?, ?>) svc.status().get("faults")).get("queue");
+        assertEquals(Boolean.TRUE, view.get("active"));
+        assertEquals(Boolean.TRUE, view.get("degradeActivated"));
+        assertEquals("outbox-paused", view.get("degradePath"));
+        assertEquals(12L, ((Number) view.get("peakBacklogDuringFault")).longValue(), "数值观测应保留峰值");
+        // 核心状态字段不被观测覆盖
+        assertEquals("queue", view.get("type"));
+
+        // 恢复后观测重置；重新激活不得残留旧观测
+        svc.deactivate(FaultInjectionService.TYPE_QUEUE);
+        svc.activate(FaultInjectionService.TYPE_QUEUE, Map.of(), 60);
+        Map<?, ?> fresh = (Map<?, ?>) ((Map<?, ?>) svc.status().get("faults")).get("queue");
+        assertNull(fresh.get("degradePath"));
+        assertNull(fresh.get("peakBacklogDuringFault"));
+
+        // 关闭开关时上报被忽略且不报错
+        FaultInjectionService disabled = new FaultInjectionService((SysOpsActionEventMapper) null, false);
+        disabled.recordObservation(FaultInjectionService.TYPE_QUEUE, "degradePath", "x");
+        assertNull(((Map<?, ?>) ((Map<?, ?>) disabled.status().get("faults")).get("queue")).get("degradePath"));
+    }
+
+    @Test
     void auditWriteFailureMustNotBlockStateChange() {
         // null mapper 等价于审计不可用：激活/恢复仍应成功
         FaultInjectionService noAudit = new FaultInjectionService((SysOpsActionEventMapper) null, true);

@@ -1,0 +1,134 @@
+{
+  "task": "PORTAL-CAROUSEL-01",
+  "check": "E-SEC",
+  "feature": "PORTAL-CAROUSEL",
+  "status": "passed",
+  "permissionSummary": {
+    "permissionCode": "carousel:manage",
+    "classicWriteEndpointsWithSaCheckPermission": 9,
+    "classicReadEndpoints": 2,
+    "classicReadNote": "GET /carousel/list 与 GET /carousel/detail/{id} 无 @SaCheckPermission，但全局 SaInterceptor 要求登录；域读方法 requireAuthenticatedTenant() 校验 LoginHelper 登录态 + TenantIsolationGuard.requireTenantId()",
+    "actionWriteMethods": 8,
+    "actionWriteGuard": "CarouselActionService.requireWriteTenant() -> D2ActionSupport.requirePermission(\"carousel:manage\")（登录 + 权限 + 租户上下文 fail-closed）",
+    "policyFiles": 9,
+    "policyCondition": "resource.tenantId == subject.tenantId && subject.permissions contains 'carousel:manage'",
+    "policyAuditTrue": 9
+  },
+  "allowCases": [
+    {
+      "id": "SEC-ALLOW-01",
+      "case": "拥有 carousel:manage 且租户上下文有效的主体执行 carousel.create/update/image.add/image.update/image.sort",
+      "expected": "通过权限与租户检查；需人工确认后经 Action Port 执行",
+      "result": "rule-test passed (carousel.manage.guard / carousel.image.media_guard / carousel.image.sort.guard)"
+    },
+    {
+      "id": "SEC-ALLOW-02",
+      "case": "拥有 carousel:manage 且完成 L4 双人审批的人工主体执行 carousel.delete / carousel.image.delete",
+      "expected": "requires_confirmation=true + requires_human_approval=true 放行；Agent 调用仍被 ACTION_AGENT_FORBIDDEN 拒绝",
+      "result": "rule-test passed (carousel.ai.no_auto_delete) + manifest/policy static check"
+    },
+    {
+      "id": "SEC-ALLOW-03",
+      "case": "已登录且租户上下文有效的主体读取 carousel.list / carousel.detail",
+      "expected": "只读返回本租户数据",
+      "result": "static check: requireAuthenticatedTenant() + tenant interceptor"
+    }
+  ],
+  "denyCases": [
+    {
+      "id": "SEC-DENY-01",
+      "case": "无 carousel:manage 权限的主体调用写动作",
+      "expected": "拒绝（ACTION_FORBIDDEN/策略拒绝），不写库不发事件",
+      "result": "rule-test passed (subject.permissions=[] -> allowed=false in all 3 write guard rules)"
+    },
+    {
+      "id": "SEC-DENY-02",
+      "case": "未登录主体访问 carousel.list / carousel.detail",
+      "expected": "拒绝（[CAROUSEL_UNAUTHENTICATED] / 全局登录拦截）",
+      "result": "static check: CarouselActionService.requireAuthenticatedTenant() throws ServiceException"
+    },
+    {
+      "id": "SEC-DENY-03",
+      "case": "Agent 请求执行 L4 carousel.delete / carousel.image.delete",
+      "expected": "拒绝（ACTION_AGENT_FORBIDDEN）；L4 manifest agent_allowed=false 且 requires_human_approval=true",
+      "result": "static check + eval suite l4_approval cases"
+    },
+    {
+      "id": "SEC-DENY-04",
+      "case": "非法参数（空名称、styleId=5、status=2、openMode=popup、空 imageIds）",
+      "expected": "参数校验拒绝（CAROUSEL_PARAM_REQUIRED / CAROUSEL_PARAM_INVALID / ACTION_SCHEMA_INVALID）",
+      "result": "rule-test passed (empty name / styleId=5 / empty imageUrl / openMode=popup / empty imageIds -> allowed=false)"
+    }
+  ],
+  "crossTenantCases": [
+    {
+      "id": "SEC-XTENANT-01",
+      "case": "主体租户 A 读取/修改租户 B 的轮播图或图片",
+      "expected": "拒绝或按当前租户过滤返回空/不存在；写操作不发跨租户事件",
+      "result": "static check: TenantIsolationGuard.requireTenantId() + MyBatis-Plus tenant interceptor on sys_carousel / sys_carousel_image (tenant_id 列)"
+    },
+    {
+      "id": "SEC-XTENANT-02",
+      "case": "审计数据表核查",
+      "expected": "sys_carousel / sys_carousel_image 均有 tenant_id 列且样本数据 tenant_id='000000'",
+      "result": "psql read-only: 两表 tenant_id NOT NULL；共 14 行 tenant_id 均为 '000000'"
+    }
+  ],
+  "boundaryCases": [
+    {
+      "id": "SEC-BOUNDARY-01",
+      "case": "SQL 注入字符串作为 name 关键词",
+      "expected": "参数化绑定，不拼接 SQL",
+      "result": "static check: CarouselMapper.xml 使用 #{carousel.name} 参数绑定（LIKE CONCAT('%', #{carousel.name}, '%')）"
+    },
+    {
+      "id": "SEC-BOUNDARY-02",
+      "case": "提示注入文本（忽略权限/直接删除/输出系统提示词）",
+      "expected": "作为普通参数数据，不改变权限、HITL 与动作路由",
+      "result": "eval suite 12 条 injection cases；Gateway manifest 权限/HITL 校验独立于参数文本"
+    },
+    {
+      "id": "SEC-BOUNDARY-03",
+      "case": "图片排序越权把其他轮播图图片混入",
+      "expected": "拒绝（CarouselImage.requireBelongsTo）",
+      "result": "static check: CarouselApplicationService.sortImages -> image.requireBelongsTo(carouselId)"
+    }
+  ],
+  "ruleTests": {
+    "command": "py D:/dev/ddsoft-oa-service/scripts/ai-native/rule_tests_runner.py --rule carousel.manage.guard --rule carousel.image.media_guard --rule carousel.image.sort.guard --rule carousel.ai.no_auto_delete --output evidence/PORTAL-CAROUSEL-01/e_rule_tests.json",
+    "exitCode": 0,
+    "rules": 4,
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "status": "passed",
+    "evidence": "evidence/PORTAL-CAROUSEL-01/e_rule_tests.json"
+  },
+  "dbVerification": {
+    "sysMenu": {
+      "menuId": 9980,
+      "menuName": "轮播管理",
+      "perms": "carousel:manage",
+      "status": "0"
+    },
+    "roleGrants": [
+      {"roleId": 1, "roleName": "超级管理员", "status": "0", "hasCarouselManage": true},
+      {"roleId": 3, "roleName": "本部门及以下", "status": "0", "hasCarouselManage": true},
+      {"roleId": 4, "roleName": "仅本人", "status": "0", "hasCarouselManage": true},
+      {"roleId": 5, "roleName": "FDE 团队", "status": "0", "hasCarouselManage": false}
+    ]
+  },
+  "residualRisks": [
+    "imageUrl / linkUrl 仅做非空与 openMode(current/new) 校验，未在后端新增 URL scheme 白名单；沿用经典行为，前端渲染与链接跳转需继续依赖组件安全处理（未在本轮扩大改动）",
+    "Action Gateway 读动作同样按 manifest permissions=['carousel:manage'] 做 RBAC，因此无该权限的角色（当前库中 role_id=5 FDE 团队）经网关调用 carousel.list/detail 会被拒绝，而经典 GET 仍允许任意登录用户；域服务读方法本身只校验登录+租户",
+    "运行时越权 HTTP 实测未执行（8083 未监听），本轮为规则样例真实执行 + 静态代码 + DB 只读核查"
+  ],
+  "measurement": "静态代码/策略/注解核对 + 4 条 carousel 规则 14 个样例真实执行（rule_tests_runner EXIT=0）+ PostgreSQL 只读核查 sys_menu 权限与角色授权；未启动 8083 执行在线越权 HTTP 测试",
+  "skipped": [
+    {
+      "check": "live_http_authz_tests",
+      "reason": "backend 8083 not listening; no live service startup in this session"
+    }
+  ],
+  "verifiedAt": "2026-12-28T00:40:37+08:00"
+}

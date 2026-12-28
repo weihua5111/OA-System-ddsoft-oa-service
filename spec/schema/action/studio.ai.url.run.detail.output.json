@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "runId",
+    "status"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string"
+    },
+    "intent": {
+      "type": "string",
+      "enum": ["CLONE_URL"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"]
+    },
+    "modelKey": {
+      "type": ["string", "null"]
+    },
+    "referenceType": {
+      "type": "string"
+    },
+    "referenceRef": {
+      "type": "string"
+    },
+    "errorCode": {
+      "type": ["string", "null"]
+    },
+    "cancellable": {
+      "type": "boolean"
+    },
+    "requestSummary": {
+      "type": ["object", "null"]
+    },
+    "resultSummary": {
+      "type": ["object", "null"]
+    },
+    "fidelity": {
+      "type": ["object", "null"]
+    }
+  },
+  "additionalProperties": true
+}

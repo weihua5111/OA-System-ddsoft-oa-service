@@ -231,54 +231,81 @@ public class StudioProjectApplicationService {
     /**
      * 以指定员工身份新建设计项目（AI 能力 studio.project.create 的领域写入口）。
      * <p>
-     * 与页面/编辑器入口的 {@link #insert(StudioProject)} 区别：能力语义是「只建项目行」，
-     * 不额外建默认画布与首屏页面（由编辑器打开时按需补建），创建人取自显式传入的
-     * userId 而非 LoginHelper。
+     * 20261227-chenweihua：与编辑器入口 {@link #insert(StudioProject)} 语义对齐——同样执行
+     * {@link StudioProject#validateForCreate()} 校验、默认画布/首屏页面创建与默认值填充；
+     * 区别仅在于创建人取自显式传入的 userId 而非 LoginHelper。旧 5 参签名保留并委托完整重载，
+     * 既有 Action 调用方不回归。
      *
      * @return 新项目实体（ID 已由仓储回填）
      */
     @Transactional(rollbackFor = Exception.class)
     public StudioProject createOwned(String tenantId, Long userId, String projectName, String projectType,
                                      String description) {
+        return createOwned(tenantId, userId, projectName, projectType, description,
+                null, null, null, null, null, null);
+    }
+
+    /**
+     * 20261227-chenweihua：项目创建完整入口（与 legacy StudioProjectService.insert 同构语义）。
+     * 补齐 libraryJson / canvasWidth / canvasHeight / status / coverUrl / starred 可选字段：
+     * 名称与类型走实体校验、画布尺寸缺省 1440×900、status/starred 缺省 "0"、revision=0，
+     * 并创建默认画布（"画布"）与首屏页面（"页面 1"）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioProject createOwned(String tenantId, Long userId, String projectName, String projectType,
+                                     String description, String libraryJson, Integer canvasWidth,
+                                     Integer canvasHeight, String status, String coverUrl, String starred) {
         TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioProjectApplicationService.createOwned");
         if (userId == null) {
             throw new ServiceException("缺少当前员工身份");
         }
-        String name = projectName == null ? "" : projectName.trim();
-        if (name.isEmpty()) {
-            throw new ServiceException("项目名称不能为空");
-        }
-        if (name.length() > 200) {
-            throw new ServiceException("项目名称不能超过 200 个字符");
-        }
-        // 能力参数上限 64，但 studio_project.project_type 列宽 32，按列宽校验避免落库报错
-        String type = projectType == null ? "" : projectType.trim();
-        if (type.length() > 32) {
-            throw new ServiceException("项目类型不能超过 32 个字符");
-        }
-        // 能力参数上限 2000，但 studio_project.description 列宽 1000
-        String desc = description == null ? "" : description.trim();
-        if (desc.length() > 1000) {
+        StudioProject entity = new StudioProject()
+                .setProjectName(projectName)
+                .setProjectType(projectType)
+                .setDescription(description)
+                .setLibraryJson(libraryJson)
+                .setCanvasWidth(canvasWidth)
+                .setCanvasHeight(canvasHeight)
+                .setCoverUrl(coverUrl)
+                .setStatus(StringUtils.isBlank(status) ? "0" : status)
+                .setStarred(StringUtils.isBlank(starred) ? "0" : starred);
+        entity.validateForCreate();
+        // 能力参数上限 2000，但 studio_project.description 列宽 1000，保持可读报错避免落库失败
+        if (entity.getDescription() != null && entity.getDescription().length() > 1000) {
             throw new ServiceException("项目描述不能超过 1000 个字符");
+        }
+        if (entity.getCanvasWidth() == null) {
+            entity.setCanvasWidth(DEFAULT_CANVAS_WIDTH);
+        }
+        if (entity.getCanvasHeight() == null) {
+            entity.setCanvasHeight(DEFAULT_CANVAS_HEIGHT);
         }
         String uid = String.valueOf(userId);
         LocalDateTime now = LocalDateTime.now();
-        StudioProject entity = new StudioProject()
-                .setProjectName(name)
-                .setProjectType(type.isEmpty() ? "default" : type)
-                .setDescription(desc)
-                .setCanvasWidth(1280)
-                .setCanvasHeight(800)
-                .setStarred("0")
-                // 能力侧写 'active'，但 studio_project.status 为 CHAR(1)，领域编码 0=正常
-                .setStatus("0")
-                .setRevision(1)
+        entity.setRevision(0)
                 .setCreateBy(uid)
                 .setCreateTime(now)
                 .setUpdateBy(uid)
                 .setUpdateTime(now)
                 .setDelFlag("0");
         studioProjectRepository.insert(entity);
+
+        StudioCanvas firstCanvas = new StudioCanvas()
+                .setProjectId(entity.getId())
+                .setCanvasName(DEFAULT_CANVAS_NAME)
+                .setSortOrder(0)
+                .setWidth(entity.getCanvasWidth())
+                .setHeight(entity.getCanvasHeight());
+        Long canvasId = studioCanvasApplicationService.insert(firstCanvas);
+
+        StudioPage firstPage = new StudioPage()
+                .setProjectId(entity.getId())
+                .setCanvasId(canvasId)
+                .setPageName(DEFAULT_PAGE_NAME)
+                .setSortOrder(1)
+                .setWidth(entity.getCanvasWidth())
+                .setHeight(entity.getCanvasHeight());
+        studioPageApplicationService.insert(firstPage);
         return entity;
     }
 
@@ -347,6 +374,19 @@ public class StudioProjectApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public int updateOwned(String tenantId, Long userId, boolean admin, Long projectId, Integer revision,
                            String projectName, String projectType, String description, String coverUrl) {
+        return updateOwned(tenantId, userId, admin, projectId, revision, projectName, projectType,
+                description, coverUrl, null, null, null, null);
+    }
+
+    /**
+     * 20261227-chenweihua：项目更新完整入口，按 legacy StudioProjectService.update 补齐
+     * libraryJson / canvasWidth / canvasHeight / status 等 legacy 会写的可选字段，
+     * 乐观锁 revision 语义与冲突文案保持不变。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int updateOwned(String tenantId, Long userId, boolean admin, Long projectId, Integer revision,
+                           String projectName, String projectType, String description, String coverUrl,
+                           String libraryJson, Integer canvasWidth, Integer canvasHeight, String status) {
         TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioProjectApplicationService.updateOwned");
         if (userId == null) {
             throw new ServiceException("缺少当前员工身份");
@@ -358,7 +398,8 @@ public class StudioProjectApplicationService {
         if (revision == null) {
             throw new ServiceException("缺少版本号，无法保存");
         }
-        if (projectName == null && projectType == null && description == null && coverUrl == null) {
+        if (projectName == null && projectType == null && description == null && coverUrl == null
+                && libraryJson == null && canvasWidth == null && canvasHeight == null && status == null) {
             throw new ServiceException("至少提供一个可修改字段");
         }
         if (projectName != null) {
@@ -394,6 +435,10 @@ public class StudioProjectApplicationService {
                 .setProjectType(projectType)
                 .setDescription(description)
                 .setCoverUrl(coverUrl)
+                .setLibraryJson(libraryJson)
+                .setCanvasWidth(canvasWidth)
+                .setCanvasHeight(canvasHeight)
+                .setStatus(status)
                 .setUpdateBy(String.valueOf(userId));
         int rows = studioProjectRepository.updateWithRevision(entity);
         if (rows == 0) {

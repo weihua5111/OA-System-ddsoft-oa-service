@@ -19,6 +19,7 @@ public class StudioAiDraftPO {
     private Long id;
     private Long projectId;
     private Long pageId;
+    private String targetType;
     private String taskType;
     private String uiMode;
     private String providerId;

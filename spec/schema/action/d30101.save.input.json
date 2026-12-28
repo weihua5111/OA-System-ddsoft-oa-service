@@ -7,5 +7,5 @@
     "requestKey": {"type": "string"},
     "aiOriginated": {"type": "boolean"}
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

@@ -1,0 +1,80 @@
+{
+  "rule": "org.delete.requires_human_approval",
+  "version": "1.0.0",
+  "display_name": "组织删除双人审批规则",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "action",
+    "actorType",
+    "approverIds",
+    "approvalRef"
+  ],
+  "condition": "action in ['org.dept.delete','org.position.delete','org.user.delete','org.role.delete']",
+  "consequences": [
+    {
+      "require_value": [
+        "actorType",
+        "human"
+      ]
+    },
+    {
+      "require_value": [
+        "twoDistinctApprovers",
+        true
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "org-platform-team",
+  "tests": [
+    {
+      "given": {
+        "action": "org.dept.delete",
+        "actorType": "agent",
+        "twoDistinctApprovers": true
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "action": "org.dept.delete",
+        "actorType": "human",
+        "twoDistinctApprovers": false
+      },
+      "expect": {
+        "allowed": false
+      }
+    },
+    {
+      "given": {
+        "action": "org.dept.delete",
+        "actorType": "human",
+        "twoDistinctApprovers": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "action": "org.role.delete",
+        "actorType": "human",
+        "twoDistinctApprovers": true
+      },
+      "expect": {
+        "allowed": true
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "0.0.0",
+    "strategy": "恢复上一版本审批策略并重新执行双人审批测试"
+  }
+}

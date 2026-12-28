@@ -1,0 +1,206 @@
+﻿{
+  "counts": {
+    "iframe": {
+      "total": 0,
+      "visible": 0
+    },
+    "code": {
+      "total": 344,
+      "visible": 344
+    },
+    "pre": {
+      "total": 0,
+      "visible": 0
+    },
+    ".code-example": {
+      "total": 0,
+      "visible": 0
+    },
+    ".interactive-example": {
+      "total": 3,
+      "visible": 0
+    },
+    ".example": {
+      "total": 0,
+      "visible": 0
+    },
+    "div[class*=code]": {
+      "total": 0,
+      "visible": 0
+    }
+  },
+  "samples": {
+    "iframe": [],
+    "code": [
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "<form>",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          329,
+          203,
+          141,
+          54
+        ],
+        "text": "<form>"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "<form>",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          362,
+          359,
+          63,
+          25
+        ],
+        "text": "<form>"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": ":valid",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          508,
+          432,
+          63,
+          25
+        ],
+        "text": ":valid"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": ":invalid",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          607,
+          432,
+          81,
+          25
+        ],
+        "text": ":invalid"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "<form>",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          927,
+          432,
+          63,
+          25
+        ],
+        "text": "<form>"
+      },
+      {
+        "tag": "CODE",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "elements",
+        "display": "inline",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          496,
+          461,
+          81,
+          25
+        ],
+        "text": "elements"
+      }
+    ],
+    "pre": [],
+    ".code-example": [],
+    ".interactive-example": [
+      {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: html interactive-example notranslate",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "",
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: js interactive-example notranslate",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "",
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      },
+      {
+        "tag": "MDN-CODE-EXAMPLE",
+        "cls": "brush: css interactive-example notranslate",
+        "role": null,
+        "ariaLabel": null,
+        "title": null,
+        "textContent": "",
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "text": ""
+      }
+    ],
+    ".example": [],
+    "div[class*=code]": []
+  },
+  "regexHits": []
+}

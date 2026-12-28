@@ -1,6 +1,8 @@
 package org.flowengine.studio.api;
 
+import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioProjectApplicationService;
+import org.flowengine.studio.application.action.StudioWriteActionPort;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.application.support.StudioPreviewBundleCache;
 import org.flowengine.studio.config.StudioCacheConfig;
@@ -17,15 +19,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.lang.reflect.Method;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -59,7 +67,8 @@ class StudioProjectControllerTest {
         StudioPreviewBundleCache bundleCache =
                 new StudioPreviewBundleCache(svc, mock(CacheManager.class));
 
-        StudioProjectController controller = new StudioProjectController(svc, bundleCache);
+        StudioProjectController controller = new StudioProjectController(svc, bundleCache,
+                mock(StudioWriteActionPort.class));
         ResponseEntity<?> resp = controller.previewBundle("2100402580249108482");
 
         assertEquals(HttpStatus.OK, resp.getStatusCode());
@@ -137,24 +146,72 @@ class StudioProjectControllerTest {
      * {@link StudioPreviewBundleCache#evictProject(Long)}，只清被保存的那一个项目。
      */
     @Test
+    @SuppressWarnings("unchecked")
     void projectEdit_evictsOnlyItsOwnProject() throws Exception {
         StudioProjectApplicationService svc = mock(StudioProjectApplicationService.class);
         Cache cache = mock(Cache.class);
         CacheManager cacheManager = mock(CacheManager.class);
         when(cacheManager.getCache(StudioCacheConfig.PREVIEW_BUNDLE_CACHE)).thenReturn(cache);
-        when(svc.update(org.mockito.ArgumentMatchers.any(StudioProject.class))).thenReturn(1);
+        StudioWriteActionPort port = mock(StudioWriteActionPort.class);
+        when(port.invoke(eq("studio.project.update"), anyMap(), isNull(), isNull()))
+                .thenReturn(Map.of("status", "SUCCESS", "result", Map.of(
+                        "projectId", "2100402580249108482", "revision", 4, "updated", true)));
         StudioPreviewBundleCache bundleCache = new StudioPreviewBundleCache(svc, cacheManager);
-        StudioProjectController controller = new StudioProjectController(svc, bundleCache);
+        StudioProjectController controller = new StudioProjectController(svc, bundleCache, port);
 
         StudioProject entity = new StudioProject();
         entity.setId(2100402580249108482L);
         entity.setRevision(3);
-        controller.edit(entity);
+        entity.setProjectName("保存后的项目");
+        entity.setLibraryJson("{\"pages\":[]}");
+        entity.setCanvasWidth(1920);
+        entity.setCanvasHeight(1080);
+        entity.setStatus("0");
+        R<Integer> response = controller.edit(entity);
 
+        assertEquals(R.SUCCESS, response.getCode());
+        assertEquals(4, response.getData());
         verify(cache).evict(2100402580249108482L);
+        org.mockito.ArgumentCaptor<Map<String, Object>> args =
+                org.mockito.ArgumentCaptor.forClass(Map.class);
+        verify(port).invoke(eq("studio.project.update"), args.capture(), isNull(), isNull());
+        Map<String, Object> captured = args.getValue();
+        assertEquals("2100402580249108482", captured.get("projectId"));
+        assertEquals(3, captured.get("revision"));
+        assertEquals("保存后的项目", captured.get("projectName"));
+        assertEquals("{\"pages\":[]}", captured.get("libraryJson"));
+        assertEquals(1920, captured.get("canvasWidth"));
+        assertEquals(1080, captured.get("canvasHeight"));
+        assertEquals("0", captured.get("status"));
+        verifyNoInteractions(svc);
         // 精准失效的前提：不再用 allEntries 注解
         Method method = StudioProjectController.class.getMethod("edit", StudioProject.class);
         assertNull(method.getAnnotation(CacheEvict.class), "项目保存已改为精准失效，不得再挂 allEntries 全清");
+    }
+
+    /** 网关失败（冲突/未确认/拒绝）时不得清理缓存，也不得伪造成功 */
+    @Test
+    void projectEdit_failedOutcomeDoesNotEvictCache() {
+        StudioProjectApplicationService svc = mock(StudioProjectApplicationService.class);
+        Cache cache = mock(Cache.class);
+        CacheManager cacheManager = mock(CacheManager.class);
+        when(cacheManager.getCache(StudioCacheConfig.PREVIEW_BUNDLE_CACHE)).thenReturn(cache);
+        StudioWriteActionPort port = mock(StudioWriteActionPort.class);
+        when(port.invoke(eq("studio.project.update"), anyMap(), isNull(), isNull()))
+                .thenReturn(Map.of("status", "FAILED", "code", "ACTION_EXECUTION_FAILED",
+                        "message", "该项目已被其他会话修改，请刷新后重试"));
+        StudioPreviewBundleCache bundleCache = new StudioPreviewBundleCache(svc, cacheManager);
+        StudioProjectController controller = new StudioProjectController(svc, bundleCache, port);
+
+        StudioProject entity = new StudioProject();
+        entity.setId(2100402580249108482L);
+        entity.setRevision(3);
+        R<Integer> response = controller.edit(entity);
+
+        assertEquals(R.FAIL, response.getCode());
+        assertTrue(response.getMsg().contains("该项目已被其他会话修改"));
+        verify(cache, never()).evict(anyLong());
+        verifyNoInteractions(svc);
     }
 
     /** 画布保存改为应用层精准失效（20261214）；入参虽无 projectId，应用层归属校验时已读出该值 */

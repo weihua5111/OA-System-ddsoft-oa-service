@@ -23,9 +23,13 @@
     "comment": {
       "type": "string"
     },
+    "decision": {
+      "type": "string",
+      "description": "审批决定：REJECT/拒绝 表示驳回，其它或省略表示通过"
+    },
     "requestKey": {
       "type": "string"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

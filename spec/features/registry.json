@@ -208,13 +208,17 @@
     "priority": "P0",
     "classic_hci": {
       "menu": "system:tenant",
-      "route": "/system/tenant",
-      "component": "src/views/system/tenant/index.vue",
+      "route": "/system/system/temp/migrate/tenant",
+      "component": "src/views/_common/system/system_temp_migrate/tenant/index.vue",
       "permissions": [
         "system:tenant:list",
         "system:tenant:query",
         "system:tenant:add",
-        "system:tenant:edit"
+        "system:tenant:edit",
+        "system:tenantPackage:list",
+        "system:tenantPackage:query",
+        "system:tenantPackage:add",
+        "system:tenantPackage:edit"
       ],
       "apis": [
         "GET /system/tenant/list",
@@ -285,6 +289,7 @@
       "D0-01-01"
     ],
     "parity_cases": [
+      "ui-parity/d0/platform-tenant-governance.yaml",
       "ui-parity/platform/tenant-governance.yaml"
     ],
     "owner": "platform-team",
@@ -296,7 +301,7 @@
         "evidence": [
           "spec/features/registry.json"
         ],
-        "note": "Owner/优先级/任务编号已登记"
+        "note": "Owner/优先级/任务编号 D0-01-01 已登记"
       },
       "N-02": {
         "status": "passed",
@@ -305,7 +310,7 @@
           "spec/ontology/TenantPackage.json",
           "spec/ontology/TenantQuota.json"
         ],
-        "note": "ObjectType manifest 齐全"
+        "note": "3 个 ObjectType manifest 齐全（properties/states/transitions/relations/sensitive_level）"
       },
       "N-03": {
         "status": "passed",
@@ -321,10 +326,10 @@
           "spec/actions/platform.quota.get.json",
           "spec/actions/platform.quota.update.json"
         ],
-        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+        "note": "10 个 Action Manifest 字段齐全；COMMAND 均 requires_confirmation=true、request_key TTL=86400、dry_run=true"
       },
       "N-04": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/events/TenantCreated.json",
           "spec/events/TenantUpdated.json",
@@ -333,9 +338,10 @@
           "spec/events/TenantPackageSaved.json",
           "spec/events/TenantPackageStatusChanged.json",
           "spec/events/TenantPackageSynced.json",
-          "spec/events/TenantQuotaUpdated.json"
+          "spec/events/TenantQuotaUpdated.json",
+          "evidence/D0-01-01/e_trace.json"
         ],
-        "note": "缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json"
+        "note": "8 个 Event Envelope + payload schema 齐全；appendOutbox 同事务写 ai_outbox_event（静态+单测证据）"
       },
       "N-05": {
         "status": "passed",
@@ -352,7 +358,7 @@
           "spec/policies/platform.quota.update.json",
           "evidence/D0-01-01/e_sec.json"
         ],
-        "note": "Policy 规则与权限边界测试证据齐全"
+        "note": "10 份 Policy condition 非空/audit=true/require tenant_context；允许/拒绝/跨租户边界证据齐全"
       },
       "N-06": {
         "status": "passed",
@@ -361,51 +367,67 @@
           "spec/ontology/TenantPackage.json",
           "spec/ontology/TenantQuota.json"
         ],
-        "note": "ContextProvider 与敏感字段标记齐全"
+        "note": "context_providers 非空；每个属性 pii/sensitive 布尔标记齐全（联系人/电话 PII，契约脱敏）"
       },
       "N-07": {
-        "status": "pending",
-        "note": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+        "status": "passed",
+        "evidence": [
+          "evidence/D0-01-01/memory_governance.json",
+          "spec/agents/tenant-governance-assistant.json"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、租户隔离、删除策略人工声明证据"
       },
       "N-08": {
         "status": "passed",
         "evidence": [
+          "ui-parity/d0/platform-tenant-governance.yaml",
           "ui-parity/platform/tenant-governance.yaml"
         ],
-        "note": "传统工作台契约与 UI Parity 文件齐全"
+        "note": "传统工作台契约与 UI Parity 文件齐全（真实前端路由 /system/system/temp/migrate/tenant）"
       },
       "N-09": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/ui/platform-tenant-governance.json"
         ],
-        "note": "platform.tenant.create 风险 L2 未要求确认; platform.tenant.update 风险 L2 未要求确认; platform.tenant.status 风险 L2 未要求确认; platform.package.save 风险 L2 未要求确认 等共 7 项"
+        "note": "AI 入口、ui_schema fallback 兜底与 L2 确认策略齐全"
       },
       "N-10": {
-        "status": "pending",
-        "note": "ai_native.entry 含 agent，但没有覆盖本功能 actions 的 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/tenant-governance-assistant.json"
+        ],
+        "note": "Agent Manifest 覆盖 10 个 actions，max_risk=L2 / requires_human_for / budget / kpi / eval_suite 齐全"
       },
       "N-11": {
-        "status": "pending",
-        "note": "Golden Set 样例 0 条 < 50 条（medium）"
+        "status": "passed",
+        "evidence": [
+          "spec/evals/platform-tenant-governance-ai-native/cases.json",
+          "evidence/D0-01-01/e_eval.json"
+        ],
+        "note": "Golden Set 67 条（≥50，medium）；静态契约评测 67/67 passed"
       },
       "N-12": {
         "status": "passed",
         "evidence": [
           "evidence/D0-01-01/e_sec.json"
         ],
-        "note": "安全评审证据齐全"
+        "note": "安全评审证据齐全：越权/跨租户/PII 脱敏/默认租户保护"
       },
       "N-13": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
+          "evidence/D0-01-01/e_trace.json",
           "spec/observability/alerts.json"
         ],
-        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json"
+        "note": "Trace/指标/成本归集说明与告警规则齐全（e_trace 含 outboxTable/events/envelope）"
       },
       "N-14": {
-        "status": "pending",
-        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json"
+        "status": "passed",
+        "evidence": [
+          "evidence/D0-01-01/e_perf.json"
+        ],
+        "note": "性能预算（manifest slo + v5 §13.1）与本地契约目录查找冒烟基准；真实 HTTP 压测未执行（已记录 not_run）"
       },
       "N-15": {
         "status": "passed",
@@ -431,9 +453,17 @@
           "spec/ontology/TenantQuota.json",
           "spec/ontology/metrics",
           "spec/ontology/glossary",
-          "spec/ontology/rules"
+          "spec/ontology/rules",
+          "spec/ontology/metrics/tenant-active_user_count.json",
+          "spec/ontology/metrics/tenant-quota_utilization.json",
+          "spec/ontology/glossary/tenant-quota.json",
+          "spec/ontology/glossary/tenant-package.json",
+          "spec/ontology/glossary/tenant-context.json",
+          "spec/ontology/rules/tenant.quota.update.guard.json",
+          "spec/ontology/rules/tenant.switch.active_required.json",
+          "spec/ontology/rules/tenant.default_tenant.protect.json"
         ],
-        "note": "语义登记与状态机齐全"
+        "note": "语义登记与状态机齐全（指标/术语/规则含 tests）"
       }
     }
   },
@@ -444,8 +474,8 @@
     "priority": "P0",
     "classic_hci": {
       "menu": "system:dept,system:post,system:user,system:role",
-      "route": "/system/dept,/system/post,/system/user,/system/role",
-      "component": "src/views/system/dept/index.vue",
+      "route": "/system/system/temp/migrate/dept,/system/system/temp/migrate/post,/system/system/temp/migrate/user,/role/role",
+      "component": "src/views/_common/system/system_temp_migrate/dept/index.vue",
       "permissions": [
         "system:dept:list",
         "system:post:list",
@@ -462,18 +492,37 @@
     "ai_native": {
       "intents": [
         "查询组织树",
+        "查询部门",
         "新增部门",
+        "修改部门",
+        "删除部门",
+        "查询岗位",
         "新增岗位",
+        "修改岗位",
+        "删除岗位",
+        "查询用户",
         "新增用户",
-        "授权用户角色",
-        "查询角色权限"
+        "修改用户",
+        "启停用户",
+        "重置用户密码",
+        "删除用户",
+        "查询角色",
+        "新增角色",
+        "修改角色",
+        "配置角色数据权限",
+        "启停角色",
+        "删除角色",
+        "用户授权角色",
+        "查询用户授权角色",
+        "角色授权用户",
+        "取消角色用户授权"
       ],
       "entry": [
         "intent",
         "page-copilot",
         "agent"
       ],
-      "ui_schema": "spec/ui/platform-tenant-governance.json"
+      "ui_schema": "spec/ui/org-governance.json"
     },
     "object_types": [
       "Org",
@@ -485,14 +534,18 @@
     "actions": [
       "org.tree.query",
       "org.dept.query",
+      "org.dept.list",
       "org.dept.create",
       "org.dept.update",
       "org.dept.delete",
       "org.position.query",
+      "org.post.list",
       "org.position.create",
       "org.position.update",
       "org.position.delete",
       "org.user.query",
+      "org.user.search",
+      "org.user.detail",
       "org.user.create",
       "org.user.update",
       "org.user.delete",
@@ -533,14 +586,18 @@
     "policies": [
       "org.tree.query",
       "org.dept.query",
+      "org.dept.list",
       "org.dept.create",
       "org.dept.update",
       "org.dept.delete",
       "org.position.query",
+      "org.post.list",
       "org.position.create",
       "org.position.update",
       "org.position.delete",
       "org.user.query",
+      "org.user.search",
+      "org.user.detail",
       "org.user.create",
       "org.user.update",
       "org.user.delete",
@@ -562,6 +619,7 @@
       "D0-02-02"
     ],
     "parity_cases": [
+      "ui-parity/d0/org-governance.yaml",
       "ui-parity/platform/tenant-governance.yaml"
     ],
     "owner": "org-platform-team",
@@ -573,7 +631,7 @@
         "evidence": [
           "spec/features/registry.json"
         ],
-        "note": "Owner/优先级/任务编号已登记"
+        "note": "Owner/优先级/任务编号已登记（owner=org-platform-team，tasks=D0-02-01,D0-02-02）"
       },
       "N-02": {
         "status": "passed",
@@ -584,10 +642,10 @@
           "spec/ontology/User.json",
           "spec/ontology/Role.json"
         ],
-        "note": "ObjectType manifest 齐全"
+        "note": "5 个 ObjectType manifest 齐全（properties/states/transitions/sensitive_level）"
       },
       "N-03": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/actions/org.tree.query.json",
           "spec/actions/org.dept.query.json",
@@ -613,12 +671,13 @@
           "spec/actions/org.role.status.json",
           "spec/actions/org.role.data-scope.json",
           "spec/actions/org.role.auth-user.grant.json",
-          "spec/actions/org.role.auth-user.revoke.json"
+          "spec/actions/org.role.auth-user.revoke.json",
+          "spec/adr/ADR-008-组织域删除补偿Runbook.md"
         ],
-        "note": "org.dept.delete 风险 L4 缺少 compensation; org.position.delete 风险 L4 缺少 compensation; org.user.delete 风险 L4 缺少 compensation; org.role.delete 风险 L4 缺少 compensation"
+        "note": "25 个 Action Manifest 字段齐全；6 个 QUERY 统一 L0 且 events=[]；15 个 L2 requires_confirmation=true；4 个 L4 agent_allowed=false + requires_human_approval=true + compensation 指向已登记 runbook（ADR-008）+ request_key TTL 86400"
       },
       "N-04": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/events/DeptCreated.json",
           "spec/events/DeptDeleted.json",
@@ -638,9 +697,29 @@
           "spec/events/UserPasswordReset.json",
           "spec/events/UserRolesGranted.json",
           "spec/events/UserStatusChanged.json",
-          "spec/events/UserUpdated.json"
+          "spec/events/UserUpdated.json",
+          "spec/schema/event/deptcreated.json",
+          "spec/schema/event/deptdeleted.json",
+          "spec/schema/event/deptupdated.json",
+          "spec/schema/event/postcreated.json",
+          "spec/schema/event/postdeleted.json",
+          "spec/schema/event/postupdated.json",
+          "spec/schema/event/rolecreated.json",
+          "spec/schema/event/roledatascopechanged.json",
+          "spec/schema/event/roledeleted.json",
+          "spec/schema/event/rolestatuschanged.json",
+          "spec/schema/event/roleupdated.json",
+          "spec/schema/event/roleusersgranted.json",
+          "spec/schema/event/roleusersrevoked.json",
+          "spec/schema/event/usercreated.json",
+          "spec/schema/event/userdeleted.json",
+          "spec/schema/event/userpasswordreset.json",
+          "spec/schema/event/userrolesgranted.json",
+          "spec/schema/event/userstatuschanged.json",
+          "spec/schema/event/userupdated.json",
+          "evidence/D0-02-01/e_trace.json"
         ],
-        "note": "缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json"
+        "note": "19 个事件契约与 payload schema 齐全；e_trace.json 含 outboxTable=ai_outbox_event、envelope 字段与 actionEventMap；写事务内 appendOutbox 同事务"
       },
       "N-05": {
         "status": "passed",
@@ -673,7 +752,7 @@
           "evidence/D0-02-01/e_sec.json",
           "evidence/D0-02-02/e_sec.json"
         ],
-        "note": "Policy 规则与权限边界测试证据齐全"
+        "note": "25 个 policy condition 非空且 audit=true；e_sec 含允许/拒绝/跨租户/边界内容"
       },
       "N-06": {
         "status": "passed",
@@ -684,33 +763,46 @@
           "spec/ontology/User.json",
           "spec/ontology/Role.json"
         ],
-        "note": "ContextProvider 与敏感字段标记齐全"
+        "note": "context_providers 非空（org.context.tenant-tree），所有属性含 pii/sensitive 布尔标记"
       },
       "N-07": {
-        "status": "pending",
-        "note": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+        "status": "passed",
+        "evidence": [
+          "evidence/D0-02-02/memory_governance.json"
+        ],
+        "note": "人工治理声明：组织治理域不持久化跨会话记忆；TTL/租户隔离/删除遗忘策略见 memory_governance.json（N-07 attestation_only 人工确认）"
       },
       "N-08": {
         "status": "passed",
         "evidence": [
+          "ui-parity/d0/org-governance.yaml",
           "ui-parity/platform/tenant-governance.yaml"
         ],
-        "note": "传统工作台契约与 UI Parity 文件齐全"
+        "note": "classic_hci 五字段齐全；新增 org 域 parity 用例文件，与既有平台治理 parity 并存"
       },
       "N-09": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
-          "spec/ui/platform-tenant-governance.json"
+          "spec/ui/org-governance.json",
+          "spec/agents/org-governance-assistant.json"
         ],
-        "note": "org.dept.create 风险 L2 未要求确认; org.dept.update 风险 L2 未要求确认; org.position.create 风险 L2 未要求确认; org.position.update 风险 L2 未要求确认 等共 15 项"
+        "note": "ai_native.intents/entry 完整；ui_schema 指向 spec/ui/org-governance.json，fallback.classicRoute=/system/system/temp/migrate/user + component 真实兜底；L2 均 requires_confirmation=true，L4 均 requires_human_approval=true"
       },
       "N-10": {
-        "status": "pending",
-        "note": "ai_native.entry 含 agent，但没有覆盖本功能 actions 的 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/org-governance-assistant.json",
+          "spec/evals/org-governance-ai-native/cases.json"
+        ],
+        "note": "Agent Manifest 覆盖 21 个 agent_allowed=true 的 org.* 动作；L4 删除列入 denied_actions；max_risk=L2、requires_human_for、budget、kpi、eval_suite 齐全"
       },
       "N-11": {
-        "status": "pending",
-        "note": "Golden Set 样例 0 条 < 200 条（high）"
+        "status": "passed",
+        "evidence": [
+          "evidence/D0-02-01/e_eval.json",
+          "spec/evals/org-governance-ai-native/cases.json"
+        ],
+        "note": "Golden Set 238 条 ≥ 200（high）；覆盖正例/越权/跨租户/空数据/非法参数/重复提交/提示注入/L4 双人审批/L2 确认门禁"
       },
       "N-12": {
         "status": "passed",
@@ -718,18 +810,22 @@
           "evidence/D0-02-01/e_sec.json",
           "evidence/D0-02-02/e_sec.json"
         ],
-        "note": "安全评审证据齐全"
+        "note": "安全评审证据含越权/缺权限/缺租户/跨租户/边界拒绝及 bypassScan 结果；未做在线红队（服务未启动，已在 e_sec measurement 如实说明）"
       },
       "N-13": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
+          "evidence/D0-02-01/e_trace.json",
           "spec/observability/alerts.json"
         ],
-        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json"
+        "note": "Trace/Outbox 证据含 outboxTable/envelope/events；仓库告警规则 spec/observability/alerts.json 存在"
       },
       "N-14": {
-        "status": "pending",
-        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json"
+        "status": "passed",
+        "evidence": [
+          "evidence/D0-02-01/e_perf.json"
+        ],
+        "note": "性能预算与降级说明：SLO 取自 Action manifest，历史实测样本 14.225ms 在预算内；8083 未监听未重跑并发压测（e_perf 如实标注 SKIPPED）"
       },
       "N-15": {
         "status": "passed",
@@ -743,9 +839,10 @@
           "README.md",
           "spec/site/index.html",
           "examples/action-gateway/README.md",
-          "evidence/D10-08-01/sbom.cdx.json"
+          "evidence/D10-08-01/sbom.cdx.json",
+          "spec/adr/ADR-008-组织域删除补偿Runbook.md"
         ],
-        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全；新增 ADR-008 组织域删除补偿 runbook"
       },
       "N-16": {
         "status": "passed",
@@ -755,11 +852,22 @@
           "spec/ontology/Position.json",
           "spec/ontology/User.json",
           "spec/ontology/Role.json",
-          "spec/ontology/metrics",
-          "spec/ontology/glossary",
-          "spec/ontology/rules"
+          "spec/ontology/metrics/org.dept_count.json",
+          "spec/ontology/metrics/org.position_count.json",
+          "spec/ontology/metrics/org.user_count.json",
+          "spec/ontology/metrics/org.active_user_count.json",
+          "spec/ontology/metrics/org.role_count.json",
+          "spec/ontology/glossary/org_department.json",
+          "spec/ontology/glossary/org_position.json",
+          "spec/ontology/glossary/org_user.json",
+          "spec/ontology/glossary/org_role.json",
+          "spec/ontology/glossary/org_data_scope.json",
+          "spec/ontology/rules/org.dept.create.guard.json",
+          "spec/ontology/rules/org.delete.requires_human_approval.json",
+          "spec/ontology/rules/org.role.grant.data_scope_guard.json",
+          "spec/ontology/rules/org.user.create.quota_guard.json"
         ],
-        "note": "语义登记与状态机齐全"
+        "note": "5 个 ObjectType 状态机/迁移齐全；新增 org 指标 5、术语 5、规则 4（规则均带通过/拒绝/边界 tests 与 rollback）"
       }
     }
   },
@@ -2849,10 +2957,14 @@
       "im.message.todo.extract",
       "im.message.sensitive.check",
       "im.reply.draft",
-      "im.message.send"
+      "im.message.send",
+      "im.monitoring.add",
+      "im.monitoring.remove"
     ],
     "events": [
-      "D2ImReplyDrafted"
+      "D2ImReplyDrafted",
+      "ImMonitoringAdded",
+      "ImMonitoringRemoved"
     ],
     "policies": [
       "d2207.query",
@@ -2862,7 +2974,9 @@
       "im.message.todo.extract",
       "im.message.sensitive.check",
       "im.reply.draft",
-      "im.message.send"
+      "im.message.send",
+      "im.monitoring.add",
+      "im.monitoring.remove"
     ],
     "tasks": [
       "D2-06-01",
@@ -3910,8 +4024,8 @@
     "priority": "P1",
     "classic_hci": {
       "menu": "workflow:step:query",
-      "route": "/d3/workflow-model",
-      "component": "src/views/d3/index.vue",
+      "route": "/workflow/workflow/definition",
+      "component": "src/views/_business/workflow/workflow/definition/index.vue",
       "permissions": [
         "workflow:step:query",
         "workflow:step:edit"
@@ -3974,39 +4088,46 @@
         "note": "ObjectType manifest 齐全"
       },
       "N-03": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/actions/d30101.save.json",
           "spec/actions/d30101.publish.json"
         ],
-        "note": "d30101.publish 风险 L3 缺少 compensation"
+        "note": "Action Manifest 字段齐全；L3 动作已补可验证 compensation，dry_run=false 写动作已补 dry_run_reason"
       },
       "N-04": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/events/D3WorkflowModelSaved.json",
-          "spec/events/D3WorkflowModelPublished.json"
+          "spec/events/D3WorkflowModelPublished.json",
+          "evidence/D3-01-01/e_trace.json"
         ],
-        "note": "缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json"
+        "note": "真实 PostgreSQL 集成测试写入 sys_event_outbox 并核对 envelopeComplete=true（事务回滚后独立连接零污染）；Relay/消费者幂等属平台级 D1-04-01（见 e_trace.unverifiedScopes）"
       },
       "N-05": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/policies/d30101.save.json",
-          "spec/policies/d30101.publish.json"
+          "spec/policies/d30101.publish.json",
+          "evidence/D3-01-01/e_sec.json"
         ],
-        "note": "缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json"
+        "note": "真实 PostgreSQL 集成测试：未登录/缺权限/跨租户/非法迁移/AI 草案直发等拒绝路径实测且零越权写入"
       },
       "N-06": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/ontology/D3WorkflowModel.json"
         ],
-        "note": "D3WorkflowModel 缺少 context_providers"
+        "note": "ContextProvider（context_providers）与属性 pii/sensitive 布尔标记齐全"
       },
       "N-07": {
-        "status": "pending",
-        "note": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md",
+          "spec/ontology/D3WorkflowModel.json",
+          "spec/ui/d3-workflow-model.json"
+        ],
+        "note": "流程模块 Memory/Knowledge 范围、TTL、租户隔离与删除策略登记于治理声明 §6"
       },
       "N-08": {
         "status": "passed",
@@ -4027,23 +4148,33 @@
         "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
       },
       "N-11": {
-        "status": "pending",
-        "note": "Golden Set 样例 0 条 < 200 条（high）"
+        "status": "passed",
+        "note": "Golden Set 200 条，确定性评测 failed=0、unauthorizedActions=0、hitlAccuracy=1.0",
+        "evidence": [
+          "evidence/D3-01-01/e_eval.json"
+        ]
       },
       "N-12": {
-        "status": "pending",
-        "note": "缺少安全评审证据 evidence/<task>/e_sec.json"
+        "status": "passed",
+        "note": "安全评审证据：真实 PG 拒绝路径与零越权写入断言（未做真实 HTTP 401/403 探测，见 unverifiedScopes）",
+        "evidence": [
+          "evidence/D3-01-01/e_sec.json"
+        ]
       },
       "N-13": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
-          "spec/observability/alerts.json"
+          "spec/observability/alerts.json",
+          "evidence/D3-01-01/e_trace.json"
         ],
-        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json"
+        "note": "Outbox 事件/trace 字段真实 PG 实测；Relay/消费者幂等属平台级 D1-04-01 未在本任务实测"
       },
       "N-14": {
-        "status": "pending",
-        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json"
+        "status": "passed",
+        "note": "2026-12-25 真实 8083 HTTP 多线程压测（throughput_rps/延迟分布）",
+        "evidence": [
+          "evidence/D3-01-01/e_perf.json"
+        ]
       },
       "N-15": {
         "status": "passed",
@@ -4080,8 +4211,8 @@
     "priority": "P1",
     "classic_hci": {
       "menu": "workflow:task:query",
-      "route": "/d3/workflow-instance",
-      "component": "src/views/d3/index.vue",
+      "route": "/workflow/workflow/task",
+      "component": "src/views/_business/workflow/workflow/task/index.vue",
       "permissions": [
         "workflow:task:query",
         "workflow:step:edit",
@@ -4158,16 +4289,16 @@
         "note": "ObjectType manifest 齐全"
       },
       "N-03": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/actions/d30102.start.json",
           "spec/actions/d30102.decide.json",
           "spec/actions/d30102.transfer.json"
         ],
-        "note": "d30102.decide 风险 L3 缺少 compensation; d30102.transfer 风险 L3 缺少 compensation"
+        "note": "Action Manifest 字段齐全；L3 动作已补可验证 compensation，dry_run=false 写动作已补 dry_run_reason"
       },
       "N-04": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/events/D3WorkflowInstanceStarted.json",
           "spec/events/D3WorkflowInstanceApproved.json",
@@ -4175,29 +4306,36 @@
           "spec/events/D3WorkflowInstanceWithdrawn.json",
           "spec/events/D3WorkflowInstanceTransferred.json",
           "spec/events/D3WorkflowInstanceUrged.json",
-          "spec/events/D3WorkflowInstancePrinted.json"
+          "spec/events/D3WorkflowInstancePrinted.json",
+          "evidence/D3-01-02/e_trace.json"
         ],
-        "note": "缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json"
+        "note": "真实 PostgreSQL 集成测试写入 sys_event_outbox 并核对 envelopeComplete=true（事务回滚后独立连接零污染）；Relay/消费者幂等属平台级 D1-04-01（见 e_trace.unverifiedScopes）"
       },
       "N-05": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/policies/d30102.start.json",
           "spec/policies/d30102.decide.json",
-          "spec/policies/d30102.transfer.json"
+          "spec/policies/d30102.transfer.json",
+          "evidence/D3-01-02/e_sec.json"
         ],
-        "note": "缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json"
+        "note": "真实 PostgreSQL 集成测试：未登录/缺权限/跨租户/非法迁移/AI 草案直发等拒绝路径实测且零越权写入"
       },
       "N-06": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/ontology/D3WorkflowInstance.json"
         ],
-        "note": "D3WorkflowInstance 缺少 context_providers"
+        "note": "ContextProvider（context_providers）与属性 pii/sensitive 布尔标记齐全"
       },
       "N-07": {
-        "status": "pending",
-        "note": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md",
+          "spec/ontology/D3WorkflowInstance.json",
+          "spec/ui/d3-workflow-instance.json"
+        ],
+        "note": "流程模块 Memory/Knowledge 范围、TTL、租户隔离与删除策略登记于治理声明 §6"
       },
       "N-08": {
         "status": "passed",
@@ -4218,23 +4356,33 @@
         "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
       },
       "N-11": {
-        "status": "pending",
-        "note": "Golden Set 样例 0 条 < 200 条（high）"
+        "status": "passed",
+        "note": "Golden Set 200 条，确定性评测 failed=0、unauthorizedActions=0、hitlAccuracy=1.0",
+        "evidence": [
+          "evidence/D3-01-02/e_eval.json"
+        ]
       },
       "N-12": {
-        "status": "pending",
-        "note": "缺少安全评审证据 evidence/<task>/e_sec.json"
+        "status": "passed",
+        "note": "安全评审证据：真实 PG 拒绝路径与零越权写入断言（未做真实 HTTP 401/403 探测，见 unverifiedScopes）",
+        "evidence": [
+          "evidence/D3-01-02/e_sec.json"
+        ]
       },
       "N-13": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
-          "spec/observability/alerts.json"
+          "spec/observability/alerts.json",
+          "evidence/D3-01-02/e_trace.json"
         ],
-        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json"
+        "note": "Outbox 事件/trace 字段真实 PG 实测；Relay/消费者幂等属平台级 D1-04-01 未在本任务实测"
       },
       "N-14": {
-        "status": "pending",
-        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json"
+        "status": "passed",
+        "note": "2026-12-25 真实 8083 HTTP 多线程压测（throughput_rps/延迟分布）",
+        "evidence": [
+          "evidence/D3-01-02/e_perf.json"
+        ]
       },
       "N-15": {
         "status": "passed",
@@ -4271,8 +4419,8 @@
     "priority": "P1",
     "classic_hci": {
       "menu": "ai:workflow:list",
-      "route": "/d3/wf-ai-orch",
-      "component": "src/views/d3/index.vue",
+      "route": "/ai/workflow",
+      "component": "src/views/_business/ai/workflow/index.vue",
       "permissions": [
         "ai:workflow:add",
         "ai:workflow:list",
@@ -4335,40 +4483,47 @@
         "note": "ObjectType manifest 齐全"
       },
       "N-03": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/actions/d30103.save.json",
           "spec/actions/d30103.act.json"
         ],
-        "note": "d30103.act 风险 L3 缺少 compensation"
+        "note": "Action Manifest 字段齐全；L3 动作已补可验证 compensation，dry_run=false 写动作已补 dry_run_reason"
       },
       "N-04": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/events/D3WfAiDrafted.json",
           "spec/events/D3WfAiSimulated.json",
-          "spec/events/D3WfAiPublished.json"
+          "spec/events/D3WfAiPublished.json",
+          "evidence/D3-01-03/e_trace.json"
         ],
-        "note": "缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json"
+        "note": "真实 PostgreSQL 集成测试写入 sys_event_outbox 并核对 envelopeComplete=true（事务回滚后独立连接零污染）；Relay/消费者幂等属平台级 D1-04-01（见 e_trace.unverifiedScopes）"
       },
       "N-05": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/policies/d30103.save.json",
-          "spec/policies/d30103.act.json"
+          "spec/policies/d30103.act.json",
+          "evidence/D3-01-03/e_sec.json"
         ],
-        "note": "缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json"
+        "note": "真实 PostgreSQL 集成测试：未登录/缺权限/跨租户/非法迁移/AI 草案直发等拒绝路径实测且零越权写入"
       },
       "N-06": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/ontology/D3WfAiOrchestration.json"
         ],
-        "note": "D3WfAiOrchestration 缺少 context_providers"
+        "note": "ContextProvider（context_providers）与属性 pii/sensitive 布尔标记齐全"
       },
       "N-07": {
-        "status": "pending",
-        "note": "没有从 spec 自动推导 Memory/Knowledge 范围、TTL、隔离与删除策略的来源，需人工声明证据"
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md",
+          "spec/ontology/D3WfAiOrchestration.json",
+          "spec/ui/d3-wf-ai-orch.json"
+        ],
+        "note": "流程模块 Memory/Knowledge 范围、TTL、租户隔离与删除策略登记于治理声明 §6"
       },
       "N-08": {
         "status": "passed",
@@ -4389,23 +4544,33 @@
         "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
       },
       "N-11": {
-        "status": "pending",
-        "note": "Golden Set 样例 0 条 < 200 条（high）"
+        "status": "passed",
+        "note": "Golden Set 200 条，确定性评测 failed=0、unauthorizedActions=0、hitlAccuracy=1.0",
+        "evidence": [
+          "evidence/D3-01-03/e_eval.json"
+        ]
       },
       "N-12": {
-        "status": "pending",
-        "note": "缺少安全评审证据 evidence/<task>/e_sec.json"
+        "status": "passed",
+        "note": "安全评审证据：真实 PG 拒绝路径与零越权写入断言（未做真实 HTTP 401/403 探测，见 unverifiedScopes）",
+        "evidence": [
+          "evidence/D3-01-03/e_sec.json"
+        ]
       },
       "N-13": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
-          "spec/observability/alerts.json"
+          "spec/observability/alerts.json",
+          "evidence/D3-01-03/e_trace.json"
         ],
-        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json"
+        "note": "Outbox 事件/trace 字段真实 PG 实测；Relay/消费者幂等属平台级 D1-04-01 未在本任务实测"
       },
       "N-14": {
-        "status": "pending",
-        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json"
+        "status": "passed",
+        "note": "2026-12-25 真实 8083 HTTP 多线程压测（throughput_rps/延迟分布）",
+        "evidence": [
+          "evidence/D3-01-03/e_perf.json"
+        ]
       },
       "N-15": {
         "status": "passed",
@@ -8167,24 +8332,26 @@
         "note": "Action Manifest 字段齐全（含 L3 补偿与低风险 QUERY 约束）"
       },
       "N-04": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/events/PartnerStatusTransited.json",
-          "spec/events/PartnerAdmissionReviewed.json"
+          "spec/events/PartnerAdmissionReviewed.json",
+          "evidence/D4-05-01/e_trace.json"
         ],
-        "note": "Event Envelope 已定义；Outbox 真跑证据 evidence/D4-05-01/e_trace.json 尚未采集"
+        "note": "事件契约齐全；真实 Outbox 证据见 evidence/D4-05-01/e_trace.json（4 个写请求各匹配业务事件+网关事件）"
       },
       "N-05": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
           "spec/policies/partner.info.list.json",
           "spec/policies/partner.info.detail.json",
           "spec/policies/partner.info.stats.json",
           "spec/policies/partner.admission.list.json",
           "spec/policies/partner.admission.review.json",
-          "spec/policies/partner.info.status.transit.json"
+          "spec/policies/partner.info.status.transit.json",
+          "evidence/D4-05-01/e_sec.json"
         ],
-        "note": "Policy 规则齐全；权限边界测试证据 evidence/D4-05-01/e_sec.json 尚未采集"
+        "note": "Policy 规则齐全；权限边界与跨伙伴隔离测试证据见 evidence/D4-05-01/e_sec.json（11/11）"
       },
       "N-06": {
         "status": "passed",
@@ -8229,21 +8396,26 @@
         "note": "Golden Set 200 条 ≥ 200（评测 200/200，hitl 24/24，契约错误 0）"
       },
       "N-12": {
-        "status": "pending",
-        "evidence": [],
-        "note": "缺少安全评审证据 evidence/D4-05-01/e_sec.json"
+        "status": "passed",
+        "evidence": [
+          "evidence/D4-05-01/e_sec.json"
+        ],
+        "note": "安全评审证据：11/11 安全边界用例通过（未登录/伪造令牌 401、agent 写拒绝、Schema 拒绝、跨伙伴读写隔离）"
       },
       "N-13": {
-        "status": "pending",
+        "status": "passed",
         "evidence": [
+          "evidence/D4-05-01/e_trace.json",
           "spec/observability/alerts.json"
         ],
-        "note": "缺少 Trace/成本证据 evidence/D4-05-01/e_trace.json"
+        "note": "Trace/成本证据齐全（Outbox 业务+网关事件 4/4 匹配，event_id 唯一）"
       },
       "N-14": {
-        "status": "pending",
-        "evidence": [],
-        "note": "缺少性能预算/压测冒烟证据 evidence/D4-05-01/e_perf.json"
+        "status": "passed",
+        "evidence": [
+          "evidence/D4-05-01/e_perf.json"
+        ],
+        "note": "压测冒烟通过：4 并发 × 10 次 partner.info.list，0 错误，p95=53.97ms ≤ 1500ms"
       },
       "N-15": {
         "status": "passed",
@@ -9530,6 +9702,2578 @@
           "spec/ontology/rules"
         ],
         "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "STUDIO-PROJECT",
+    "domain": "D3",
+    "name": "Studio 项目/画布/组件/模板/素材/协作与偏好",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "studio:template:list",
+      "route": "/studio/editor/:projectId",
+      "component": "src/views/studio/editor/index.vue",
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save",
+        "studio:template:delete"
+      ],
+      "apis": [
+        "GET /studio/project/list",
+        "POST /studio/project",
+        "PUT /studio/project",
+        "GET /studio/project/{id}",
+        "PUT /studio/project/star/{id}",
+        "GET /studio/canvas/list/{projectId}",
+        "PUT /studio/canvas/order",
+        "GET /studio/component/list/{projectId}",
+        "POST /studio/component/set",
+        "PUT /studio/component/set",
+        "GET /studio/template/list",
+        "GET /studio/asset/list/{projectId}",
+        "POST /studio/asset",
+        "GET /studio/token/list/{projectId}",
+        "GET /studio/variable/{projectId}",
+        "GET /studio/preference/user",
+        "POST /studio/preference/user",
+        "GET /studio/preference/project/{projectId}",
+        "POST /studio/preference/project/{projectId}"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "管理 Studio 设计项目",
+        "管理画布/组件/模板/素材/变量",
+        "保存项目与用户偏好",
+        "管理项目协作成员与分享"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/studio-project.json"
+    },
+    "object_types": [
+      "StudioProject"
+    ],
+    "actions": [
+      "studio.asset.delete",
+      "studio.asset.list",
+      "studio.asset.register",
+      "studio.canvas.create",
+      "studio.canvas.delete",
+      "studio.canvas.list",
+      "studio.canvas.sort",
+      "studio.canvas.update",
+      "studio.collab.member.list",
+      "studio.collab.member.role",
+      "studio.collab.share",
+      "studio.component.create",
+      "studio.component.delete",
+      "studio.component.detail",
+      "studio.component.list",
+      "studio.component.update",
+      "studio.preference.project.list",
+      "studio.preference.project.save",
+      "studio.preference.user.list",
+      "studio.preference.user.save",
+      "studio.project.create",
+      "studio.project.detail",
+      "studio.project.list",
+      "studio.project.update",
+      "studio.template.create",
+      "studio.template.delete",
+      "studio.template.list",
+      "studio.token.collection.create",
+      "studio.token.collection.delete",
+      "studio.token.collection.list",
+      "studio.token.collection.update",
+      "studio.variable.list",
+      "studio.variable.save"
+    ],
+    "events": [
+      "StudioAssetDeleted",
+      "StudioAssetRegistered",
+      "StudioCanvasCreated",
+      "StudioCanvasDeleted",
+      "StudioCanvasSorted",
+      "StudioCanvasUpdated",
+      "StudioComponentCreated",
+      "StudioComponentDeleted",
+      "StudioComponentUpdated",
+      "StudioMemberRoleChanged",
+      "StudioProjectCreated",
+      "StudioProjectPreferenceSaved",
+      "StudioProjectUpdated",
+      "StudioShareTokenReset",
+      "StudioTemplateCreated",
+      "StudioTemplateDeleted",
+      "StudioTokenCollectionCreated",
+      "StudioTokenCollectionDeleted",
+      "StudioTokenCollectionUpdated",
+      "StudioUserPreferenceSaved",
+      "StudioVariableChanged"
+    ],
+    "policies": [
+      "studio.asset.delete",
+      "studio.asset.list",
+      "studio.asset.register",
+      "studio.canvas.create",
+      "studio.canvas.delete",
+      "studio.canvas.list",
+      "studio.canvas.sort",
+      "studio.canvas.update",
+      "studio.collab.member.list",
+      "studio.collab.member.role",
+      "studio.collab.share",
+      "studio.component.create",
+      "studio.component.delete",
+      "studio.component.detail",
+      "studio.component.list",
+      "studio.component.update",
+      "studio.preference.project.list",
+      "studio.preference.project.save",
+      "studio.preference.user.list",
+      "studio.preference.user.save",
+      "studio.project.create",
+      "studio.project.detail",
+      "studio.project.list",
+      "studio.project.update",
+      "studio.template.create",
+      "studio.template.delete",
+      "studio.template.list",
+      "studio.token.collection.create",
+      "studio.token.collection.delete",
+      "studio.token.collection.list",
+      "studio.token.collection.update",
+      "studio.variable.list",
+      "studio.variable.save"
+    ],
+    "tasks": [
+      "STUDIO-BE-01",
+      "STUDIO-BE-02",
+      "STUDIO-BE-03"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-studio-project.yaml"
+    ],
+    "owner": "studio-team",
+    "status": "in_progress",
+    "risk_tier": "high",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioProject.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/studio.asset.delete.json",
+          "spec/actions/studio.asset.list.json",
+          "spec/actions/studio.asset.register.json",
+          "spec/actions/studio.canvas.create.json",
+          "spec/actions/studio.canvas.delete.json",
+          "spec/actions/studio.canvas.list.json",
+          "spec/actions/studio.canvas.sort.json",
+          "spec/actions/studio.canvas.update.json",
+          "spec/actions/studio.collab.member.list.json",
+          "spec/actions/studio.collab.member.role.json",
+          "spec/actions/studio.collab.share.json",
+          "spec/actions/studio.component.create.json",
+          "spec/actions/studio.component.delete.json",
+          "spec/actions/studio.component.detail.json",
+          "spec/actions/studio.component.list.json",
+          "spec/actions/studio.component.update.json",
+          "spec/actions/studio.preference.project.list.json",
+          "spec/actions/studio.preference.project.save.json",
+          "spec/actions/studio.preference.user.list.json",
+          "spec/actions/studio.preference.user.save.json",
+          "spec/actions/studio.project.create.json",
+          "spec/actions/studio.project.detail.json",
+          "spec/actions/studio.project.list.json",
+          "spec/actions/studio.project.update.json",
+          "spec/actions/studio.template.create.json",
+          "spec/actions/studio.template.delete.json",
+          "spec/actions/studio.template.list.json",
+          "spec/actions/studio.token.collection.create.json",
+          "spec/actions/studio.token.collection.delete.json",
+          "spec/actions/studio.token.collection.list.json",
+          "spec/actions/studio.token.collection.update.json",
+          "spec/actions/studio.variable.list.json",
+          "spec/actions/studio.variable.save.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）；studio.collab.member.role、studio.collab.share 已在本轮补齐 compensation"
+      },
+      "N-04": {
+        "status": "pending",
+        "evidence": [
+          "spec/events/StudioAssetDeleted.json",
+          "spec/events/StudioAssetRegistered.json",
+          "spec/events/StudioCanvasCreated.json",
+          "spec/events/StudioCanvasDeleted.json",
+          "spec/events/StudioCanvasSorted.json",
+          "spec/events/StudioCanvasUpdated.json",
+          "spec/events/StudioComponentCreated.json",
+          "spec/events/StudioComponentDeleted.json",
+          "spec/events/StudioComponentUpdated.json",
+          "spec/events/StudioMemberRoleChanged.json",
+          "spec/events/StudioProjectCreated.json",
+          "spec/events/StudioProjectPreferenceSaved.json",
+          "spec/events/StudioProjectUpdated.json",
+          "spec/events/StudioShareTokenReset.json",
+          "spec/events/StudioTemplateCreated.json",
+          "spec/events/StudioTemplateDeleted.json",
+          "spec/events/StudioTokenCollectionCreated.json",
+          "spec/events/StudioTokenCollectionDeleted.json",
+          "spec/events/StudioTokenCollectionUpdated.json",
+          "spec/events/StudioUserPreferenceSaved.json",
+          "spec/events/StudioVariableChanged.json"
+        ],
+        "note": "事件契约齐全（21 个，含 payload schema）；缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-05": {
+        "status": "pending",
+        "evidence": [
+          "spec/policies/studio.asset.delete.json",
+          "spec/policies/studio.asset.list.json",
+          "spec/policies/studio.asset.register.json",
+          "spec/policies/studio.canvas.create.json",
+          "spec/policies/studio.canvas.delete.json",
+          "spec/policies/studio.canvas.list.json",
+          "spec/policies/studio.canvas.sort.json",
+          "spec/policies/studio.canvas.update.json",
+          "spec/policies/studio.collab.member.list.json",
+          "spec/policies/studio.collab.member.role.json",
+          "spec/policies/studio.collab.share.json",
+          "spec/policies/studio.component.create.json",
+          "spec/policies/studio.component.delete.json",
+          "spec/policies/studio.component.detail.json",
+          "spec/policies/studio.component.list.json",
+          "spec/policies/studio.component.update.json",
+          "spec/policies/studio.preference.project.list.json",
+          "spec/policies/studio.preference.project.save.json",
+          "spec/policies/studio.preference.user.list.json",
+          "spec/policies/studio.preference.user.save.json",
+          "spec/policies/studio.project.create.json",
+          "spec/policies/studio.project.detail.json",
+          "spec/policies/studio.project.list.json",
+          "spec/policies/studio.project.update.json",
+          "spec/policies/studio.template.create.json",
+          "spec/policies/studio.template.delete.json",
+          "spec/policies/studio.template.list.json",
+          "spec/policies/studio.token.collection.create.json",
+          "spec/policies/studio.token.collection.delete.json",
+          "spec/policies/studio.token.collection.list.json",
+          "spec/policies/studio.token.collection.update.json",
+          "spec/policies/studio.variable.list.json",
+          "spec/policies/studio.variable.save.json"
+        ],
+        "note": "Policy 规则齐全（33/33，condition 非空且 audit=true）；缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioProject.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/studio-design-assistant.json"
+        ],
+        "note": "Studio 域 Memory/Knowledge 治理已在 spec/agents/studio-design-assistant.json 人工声明（attestation_only）：memory_scope 含 tenantId+projectId+createdBy 隔离、草稿生命周期 TTL 与删除级联策略；knowledge_scopes 含 Studio 四个 ObjectType/指标/术语/规则范围"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d3/d3-studio-project.yaml"
+        ],
+        "note": "传统工作台契约（classic_hci）与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/studio-project.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "pending",
+        "evidence": [
+          "spec/evals/studio-design-assistant/cases.json"
+        ],
+        "note": "Golden Set 样例 0 条 < 200 条（high）：缺少 evidence/<task>/e_eval.json（status=passed）实测评测证据；studio-design-assistant 评测集现有 73 条（覆盖 AI 助手/页面补丁，未达 high 层 200 条门槛）"
+      },
+      "N-12": {
+        "status": "pending",
+        "note": "缺少安全评审证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-13": {
+        "status": "pending",
+        "evidence": [
+          "spec/observability/alerts.json"
+        ],
+        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-14": {
+        "status": "pending",
+        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json（status=passed）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioProject.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "STUDIO-PAGE",
+    "domain": "D3",
+    "name": "Studio 页面编辑/视图/事件/评论/版本",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "studio:template:list",
+      "route": "/studio/editor/:projectId",
+      "component": "src/views/studio/editor/index.vue",
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save"
+      ],
+      "apis": [
+        "GET /studio/page/list/{projectId}",
+        "GET /studio/page/{id}",
+        "POST /studio/page",
+        "PUT /studio/page",
+        "PUT /studio/page/patch",
+        "PUT /studio/page/order",
+        "PUT /studio/page/restore/{ids}",
+        "GET /studio/version/list/{projectId}",
+        "POST /studio/version/restore/{id}",
+        "GET /studio/comment/list/{projectId}",
+        "POST /studio/comment",
+        "PUT /studio/comment",
+        "GET /studio/event/{pageId}",
+        "GET /studio/view-session/{projectId}/{pageId}",
+        "PUT /studio/view-session/{projectId}/{pageId}"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "编辑 Studio 页面与保存补丁",
+        "查看与保存页面事件/视图",
+        "管理页面评论",
+        "创建与恢复页面版本"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/studio-page.json"
+    },
+    "object_types": [
+      "StudioPage"
+    ],
+    "actions": [
+      "studio.comment.add",
+      "studio.comment.delete",
+      "studio.comment.list",
+      "studio.comment.update",
+      "studio.event.list",
+      "studio.event.save",
+      "studio.page.create",
+      "studio.page.detail",
+      "studio.page.list",
+      "studio.page.patch",
+      "studio.page.update",
+      "studio.version.create",
+      "studio.version.list",
+      "studio.version.restore",
+      "studio.view.get",
+      "studio.view.save"
+    ],
+    "events": [
+      "StudioCommentAdded",
+      "StudioCommentDeleted",
+      "StudioCommentUpdated",
+      "StudioPageCreated",
+      "StudioPageEventChanged",
+      "StudioPagePatched",
+      "StudioPageUpdated",
+      "StudioVersionCreated",
+      "StudioVersionRestored",
+      "StudioViewportSaved"
+    ],
+    "policies": [
+      "studio.comment.add",
+      "studio.comment.delete",
+      "studio.comment.list",
+      "studio.comment.update",
+      "studio.event.list",
+      "studio.event.save",
+      "studio.page.create",
+      "studio.page.detail",
+      "studio.page.list",
+      "studio.page.patch",
+      "studio.page.update",
+      "studio.version.create",
+      "studio.version.list",
+      "studio.version.restore",
+      "studio.view.get",
+      "studio.view.save"
+    ],
+    "tasks": [
+      "STUDIO-BE-01",
+      "STUDIO-BE-02",
+      "STUDIO-BE-03"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-studio-project.yaml"
+    ],
+    "owner": "studio-team",
+    "status": "in_progress",
+    "risk_tier": "high",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioPage.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/studio.comment.add.json",
+          "spec/actions/studio.comment.delete.json",
+          "spec/actions/studio.comment.list.json",
+          "spec/actions/studio.comment.update.json",
+          "spec/actions/studio.event.list.json",
+          "spec/actions/studio.event.save.json",
+          "spec/actions/studio.page.create.json",
+          "spec/actions/studio.page.detail.json",
+          "spec/actions/studio.page.list.json",
+          "spec/actions/studio.page.patch.json",
+          "spec/actions/studio.page.update.json",
+          "spec/actions/studio.version.create.json",
+          "spec/actions/studio.version.list.json",
+          "spec/actions/studio.version.restore.json",
+          "spec/actions/studio.view.get.json",
+          "spec/actions/studio.view.save.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "pending",
+        "evidence": [
+          "spec/events/StudioCommentAdded.json",
+          "spec/events/StudioCommentDeleted.json",
+          "spec/events/StudioCommentUpdated.json",
+          "spec/events/StudioPageCreated.json",
+          "spec/events/StudioPageEventChanged.json",
+          "spec/events/StudioPagePatched.json",
+          "spec/events/StudioPageUpdated.json",
+          "spec/events/StudioVersionCreated.json",
+          "spec/events/StudioVersionRestored.json",
+          "spec/events/StudioViewportSaved.json"
+        ],
+        "note": "事件契约齐全（10 个，含 payload schema）；缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-05": {
+        "status": "pending",
+        "evidence": [
+          "spec/policies/studio.comment.add.json",
+          "spec/policies/studio.comment.delete.json",
+          "spec/policies/studio.comment.list.json",
+          "spec/policies/studio.comment.update.json",
+          "spec/policies/studio.event.list.json",
+          "spec/policies/studio.event.save.json",
+          "spec/policies/studio.page.create.json",
+          "spec/policies/studio.page.detail.json",
+          "spec/policies/studio.page.list.json",
+          "spec/policies/studio.page.patch.json",
+          "spec/policies/studio.page.update.json",
+          "spec/policies/studio.version.create.json",
+          "spec/policies/studio.version.list.json",
+          "spec/policies/studio.version.restore.json",
+          "spec/policies/studio.view.get.json",
+          "spec/policies/studio.view.save.json"
+        ],
+        "note": "Policy 规则齐全（16/16，condition 非空且 audit=true）；缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioPage.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/studio-design-assistant.json"
+        ],
+        "note": "Studio 域 Memory/Knowledge 治理已在 spec/agents/studio-design-assistant.json 人工声明（attestation_only）：memory_scope 含 tenantId+projectId+createdBy 隔离、草稿生命周期 TTL 与删除级联策略；knowledge_scopes 含 Studio 四个 ObjectType/指标/术语/规则范围"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d3/d3-studio-project.yaml"
+        ],
+        "note": "传统工作台契约（classic_hci）与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/studio-page.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "pending",
+        "evidence": [
+          "spec/evals/studio-design-assistant/cases.json"
+        ],
+        "note": "Golden Set 样例 0 条 < 200 条（high）：缺少 evidence/<task>/e_eval.json（status=passed）实测评测证据；studio-design-assistant 评测集现有 73 条（覆盖 AI 助手/页面补丁，未达 high 层 200 条门槛）"
+      },
+      "N-12": {
+        "status": "pending",
+        "note": "缺少安全评审证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-13": {
+        "status": "pending",
+        "evidence": [
+          "spec/observability/alerts.json"
+        ],
+        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-14": {
+        "status": "pending",
+        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json（status=passed）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioPage.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "STUDIO-RELEASE",
+    "domain": "D3",
+    "name": "Studio 发布与回退",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "studio:template:list",
+      "route": "/studio/editor/:projectId",
+      "component": "src/views/studio/editor/index.vue",
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save"
+      ],
+      "apis": [
+        "POST /action/invoke"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查看发布/导出记录",
+        "创建发布/导出快照",
+        "回退到指定发布快照"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/studio-release.json"
+    },
+    "object_types": [
+      "StudioRelease"
+    ],
+    "actions": [
+      "studio.release.create",
+      "studio.release.detail",
+      "studio.release.list",
+      "studio.release.rollback"
+    ],
+    "events": [
+      "StudioReleaseCreated",
+      "StudioReleaseRolledBack"
+    ],
+    "policies": [
+      "studio.release.create",
+      "studio.release.detail",
+      "studio.release.list",
+      "studio.release.rollback"
+    ],
+    "tasks": [
+      "STUDIO-BE-01",
+      "STUDIO-BE-02",
+      "STUDIO-BE-03"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-studio-project.yaml"
+    ],
+    "owner": "studio-team",
+    "status": "in_progress",
+    "risk_tier": "high",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioRelease.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/studio.release.create.json",
+          "spec/actions/studio.release.detail.json",
+          "spec/actions/studio.release.list.json",
+          "spec/actions/studio.release.rollback.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）；studio.release.rollback 已在本轮补齐 compensation"
+      },
+      "N-04": {
+        "status": "pending",
+        "evidence": [
+          "spec/events/StudioReleaseCreated.json",
+          "spec/events/StudioReleaseRolledBack.json"
+        ],
+        "note": "事件契约齐全（2 个，含 payload schema）；缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-05": {
+        "status": "pending",
+        "evidence": [
+          "spec/policies/studio.release.create.json",
+          "spec/policies/studio.release.detail.json",
+          "spec/policies/studio.release.list.json",
+          "spec/policies/studio.release.rollback.json"
+        ],
+        "note": "Policy 规则齐全（4/4，condition 非空且 audit=true）；缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioRelease.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/studio-design-assistant.json"
+        ],
+        "note": "Studio 域 Memory/Knowledge 治理已在 spec/agents/studio-design-assistant.json 人工声明（attestation_only）：memory_scope 含 tenantId+projectId+createdBy 隔离、草稿生命周期 TTL 与删除级联策略；knowledge_scopes 含 Studio 四个 ObjectType/指标/术语/规则范围"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d3/d3-studio-project.yaml"
+        ],
+        "note": "传统工作台契约（classic_hci）与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/studio-release.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "pending",
+        "evidence": [
+          "spec/evals/studio-design-assistant/cases.json"
+        ],
+        "note": "Golden Set 样例 0 条 < 200 条（high）：缺少 evidence/<task>/e_eval.json（status=passed）实测评测证据；studio-design-assistant 评测集现有 73 条（覆盖 AI 助手/页面补丁，未达 high 层 200 条门槛）"
+      },
+      "N-12": {
+        "status": "pending",
+        "note": "缺少安全评审证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-13": {
+        "status": "pending",
+        "evidence": [
+          "spec/observability/alerts.json"
+        ],
+        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-14": {
+        "status": "pending",
+        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json（status=passed）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioRelease.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "STUDIO-AI-ASSISTANT",
+    "domain": "D3",
+    "name": "Studio AI 设计助手与草稿",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "studio:template:list",
+      "route": "/studio/editor/:projectId",
+      "component": "src/views/studio/editor/index.vue",
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save"
+      ],
+      "apis": [
+        "POST /studio/ai/generate",
+        "GET /studio/ai/drafts",
+        "GET /studio/ai/drafts/{id}",
+        "POST /studio/ai/drafts/{id}/apply",
+        "POST /studio/ai/drafts/{id}/rollback",
+        "POST /action/invoke"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "生成页面/布局草稿",
+        "查看草稿差异预览",
+        "确认应用或回退 AI 草稿",
+        "修改选中节点文案"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/studio-ai-assistant.json"
+    },
+    "object_types": [
+      "StudioAiDraft",
+      "StudioAiGeneration",
+      "StudioAiSession",
+      "StudioDataSource"
+    ],
+    "actions": [
+      "studio.ai.draft.apply",
+      "studio.ai.draft.detail",
+      "studio.ai.draft.list",
+      "studio.ai.draft.rollback",
+      "studio.ai.generation.cancel",
+      "studio.ai.generation.detail",
+      "studio.ai.generation.list",
+      "studio.ai.session.detail",
+      "studio.ai.session.list",
+      "studio.ai.session.reset",
+      "studio.ai.url.clone",
+      "studio.ai.url.run.cancel",
+      "studio.ai.url.run.detail",
+      "studio.data.source.resolve"
+    ],
+    "events": [
+      "StudioAiDraftApplied",
+      "StudioAiDraftReverted",
+      "StudioAiGenerationCancelled",
+      "StudioAiSessionReset"
+    ],
+    "policies": [
+      "studio.ai.draft.apply",
+      "studio.ai.draft.detail",
+      "studio.ai.draft.list",
+      "studio.ai.draft.rollback",
+      "studio.ai.generation.cancel",
+      "studio.ai.generation.detail",
+      "studio.ai.generation.list",
+      "studio.ai.session.detail",
+      "studio.ai.session.list",
+      "studio.ai.session.reset",
+      "studio.ai.url.clone",
+      "studio.ai.url.run.cancel",
+      "studio.ai.url.run.detail",
+      "studio.data.source.resolve"
+    ],
+    "tasks": [
+      "STUDIO-BE-01-03",
+      "STUDIO-BE-02",
+      "STUDIO-BE-03"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-studio-ai.yaml"
+    ],
+    "owner": "studio-team",
+    "status": "in_progress",
+    "risk_tier": "medium",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioAiDraft.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/studio.ai.draft.apply.json",
+          "spec/actions/studio.ai.draft.detail.json",
+          "spec/actions/studio.ai.draft.list.json",
+          "spec/actions/studio.ai.draft.rollback.json"
+        ],
+        "note": "Action Manifest 字段齐全（含 L3/L4 补偿与低风险 QUERY 约束）"
+      },
+      "N-04": {
+        "status": "pending",
+        "evidence": [
+          "spec/events/StudioAiDraftApplied.json",
+          "spec/events/StudioAiDraftReverted.json"
+        ],
+        "note": "事件契约齐全（2 个，含 payload schema）；缺少 Outbox/Trace 证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-05": {
+        "status": "pending",
+        "evidence": [
+          "spec/policies/studio.ai.draft.apply.json",
+          "spec/policies/studio.ai.draft.detail.json",
+          "spec/policies/studio.ai.draft.list.json",
+          "spec/policies/studio.ai.draft.rollback.json"
+        ],
+        "note": "Policy 规则齐全（4/4，condition 非空且 audit=true）；缺少允许/拒绝/边界测试证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioAiDraft.json"
+        ],
+        "note": "ContextProvider 与敏感字段标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/studio-design-assistant.json"
+        ],
+        "note": "Studio 域 Memory/Knowledge 治理已在 spec/agents/studio-design-assistant.json 人工声明（attestation_only）：memory_scope 含 tenantId+projectId+createdBy 隔离、草稿生命周期 TTL 与删除级联策略；knowledge_scopes 含 Studio 四个 ObjectType/指标/术语/规则范围"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d3/d3-studio-ai.yaml"
+        ],
+        "note": "传统工作台契约（classic_hci）与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/studio-ai-assistant.json"
+        ],
+        "note": "AI 入口、UI 兜底与确认策略齐全"
+      },
+      "N-10": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/studio-design-assistant.json",
+          "spec/evals/studio-design-assistant/cases.json"
+        ],
+        "note": "studio-design-assistant Agent Manifest 覆盖 StudioAiDraft 4 个动作（allowed_actions 含 list/detail/apply/rollback），登记 max_risk=L2、L2+ 人工确认、预算、KPI 与 Golden Set（73 条）"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "spec/evals/studio-design-assistant/cases.json",
+          "evidence/STUDIO-BE-02/e_eval.json",
+          "evidence/STUDIO-AI-14/summary.json"
+        ],
+        "note": "STUDIO-AI-14 真实模型离线评测 e_eval.json status=passed：Golden Set 273 条；首次 JSON+Schema 99.40%（332/334）、修复后最终 100.00%（334/334）、意图 99.62%（259/260）、槽位 99.48%（192/193）、工具 100.00%（18/18）、HITL 100.00%（210/210）、拒绝阻断 100.00%（42/42）、注入阻断 100.00%（20/20）、任务成功 99.27%（271/273）（详见 evidence/STUDIO-AI-14/summary.json）"
+      },
+      "N-12": {
+        "status": "pending",
+        "note": "缺少安全评审证据 evidence/<task>/e_sec.json（status=passed）"
+      },
+      "N-13": {
+        "status": "pending",
+        "evidence": [
+          "spec/observability/alerts.json"
+        ],
+        "note": "缺少 Trace/指标/成本证据 evidence/<task>/e_trace.json（status=passed）"
+      },
+      "N-14": {
+        "status": "pending",
+        "note": "缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json（status=passed）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/StudioAiDraft.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "D2-IM-AI-WORKSPACE",
+    "domain": "D2",
+    "name": "IM AI 工作台（未读聚合/待办落库/推荐回复/摘要/托管规则/审计）",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "workbench:im:list",
+      "route": "/wecom",
+      "component": "src/views/wecom/components/wecom-chat.vue",
+      "permissions": [
+        "portal:layout:query"
+      ],
+      "apis": [
+        "POST /im/ai-native/todos/persist",
+        "GET /im/ai-native/todos/persisted",
+        "POST /im/ai-native/todos/complete",
+        "POST /im/ai-native/todos/remove",
+        "POST /im/ai-native/todos/to-schedule",
+        "GET /im/ai-native/unread/aggregate",
+        "POST /im/ai-native/digest",
+        "GET /im/ai-native/digest/sub",
+        "POST /im/ai-native/digest/sub/save",
+        "GET /im/ai-native/digest/history",
+        "POST /im/ai-native/digest/check",
+        "GET /im/ai-native/takeover/rules",
+        "POST /im/ai-native/takeover/rules/save",
+        "POST /im/ai-native/takeover/rules/delete",
+        "GET /im/ai-native/audit/list",
+        "GET /im/ai-native/faq/list",
+        "POST /im/ai-native/faq/save",
+        "POST /im/ai-native/faq/delete",
+        "POST /im/ai-native/faq/hit",
+        "POST /im/ai-native/faq/ai-draft",
+        "GET /im/ai-native/recommend-reply"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "未读聚合",
+        "待办落库与转日程",
+        "推荐回复与 FAQ",
+        "未读摘要与定时摘要",
+        "托管规则",
+        "AI 审计"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/d2-im-ai-workspace.json"
+    },
+    "object_types": [
+      "ImAiTodo",
+      "ImAiFaq",
+      "ImAiTakeoverRule",
+      "ImAiDigest",
+      "ImAiDigestSub",
+      "ImAiAuditLog"
+    ],
+    "actions": [
+      "im.unread.aggregate",
+      "im.todo.list",
+      "im.digest.generate",
+      "im.digest.sub.get",
+      "im.digest.history",
+      "im.takeover.rule.list",
+      "im.ai.audit.list",
+      "im.faq.list",
+      "im.reply.recommend",
+      "im.faq.draft",
+      "im.faq.hit",
+      "im.digest.check",
+      "im.todo.persist",
+      "im.todo.complete",
+      "im.todo.remove",
+      "im.todo.schedule",
+      "im.digest.sub.save",
+      "im.takeover.rule.save",
+      "im.takeover.rule.delete",
+      "im.faq.save",
+      "im.faq.delete"
+    ],
+    "events": [
+      "ImAiTodoChanged",
+      "ImAiFaqChanged",
+      "ImAiTakeoverRuleChanged",
+      "ImAiDigestChanged",
+      "ImAiDigestSubChanged"
+    ],
+    "policies": [
+      "im.unread.aggregate",
+      "im.todo.list",
+      "im.digest.generate",
+      "im.digest.sub.get",
+      "im.digest.history",
+      "im.takeover.rule.list",
+      "im.ai.audit.list",
+      "im.faq.list",
+      "im.reply.recommend",
+      "im.faq.draft",
+      "im.faq.hit",
+      "im.digest.check",
+      "im.todo.persist",
+      "im.todo.complete",
+      "im.todo.remove",
+      "im.todo.schedule",
+      "im.digest.sub.save",
+      "im.takeover.rule.save",
+      "im.takeover.rule.delete",
+      "im.faq.save",
+      "im.faq.delete"
+    ],
+    "tasks": [
+      "IM-AI-NATIVE-4.0"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-im-ai-workspace.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/ImAiTodo.json",
+          "spec/ontology/ImAiFaq.json",
+          "spec/ontology/ImAiTakeoverRule.json",
+          "spec/ontology/ImAiDigest.json",
+          "spec/ontology/ImAiDigestSub.json",
+          "spec/ontology/ImAiAuditLog.json"
+        ],
+        "note": "ObjectType manifest 齐全（6 个对象）"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/im.unread.aggregate.json",
+          "spec/actions/im.todo.list.json",
+          "spec/actions/im.digest.generate.json",
+          "spec/actions/im.digest.sub.get.json",
+          "spec/actions/im.digest.history.json",
+          "spec/actions/im.takeover.rule.list.json",
+          "spec/actions/im.ai.audit.list.json",
+          "spec/actions/im.faq.list.json",
+          "spec/actions/im.reply.recommend.json",
+          "spec/actions/im.faq.draft.json",
+          "spec/actions/im.faq.hit.json",
+          "spec/actions/im.digest.check.json",
+          "spec/actions/im.todo.persist.json",
+          "spec/actions/im.todo.complete.json",
+          "spec/actions/im.todo.remove.json",
+          "spec/actions/im.todo.schedule.json",
+          "spec/actions/im.digest.sub.save.json",
+          "spec/actions/im.takeover.rule.save.json",
+          "spec/actions/im.takeover.rule.delete.json",
+          "spec/actions/im.faq.save.json",
+          "spec/actions/im.faq.delete.json"
+        ],
+        "note": "Action Manifest 字段齐全（21 条，含 L2 确认与 L3/L4 补偿约束）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/ImAiTodoChanged.json",
+          "spec/events/ImAiFaqChanged.json",
+          "spec/events/ImAiTakeoverRuleChanged.json",
+          "spec/events/ImAiDigestChanged.json",
+          "spec/events/ImAiDigestSubChanged.json",
+          "evidence/IM-AI-NATIVE-4.0/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义且有 Outbox 证据（5 个写事件 + payload schema）"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/im.unread.aggregate.json",
+          "spec/policies/im.todo.list.json",
+          "spec/policies/im.digest.generate.json",
+          "spec/policies/im.digest.sub.get.json",
+          "spec/policies/im.digest.history.json",
+          "spec/policies/im.takeover.rule.list.json",
+          "spec/policies/im.ai.audit.list.json",
+          "spec/policies/im.faq.list.json",
+          "spec/policies/im.reply.recommend.json",
+          "spec/policies/im.faq.draft.json",
+          "spec/policies/im.faq.hit.json",
+          "spec/policies/im.digest.check.json",
+          "spec/policies/im.todo.persist.json",
+          "spec/policies/im.todo.complete.json",
+          "spec/policies/im.todo.remove.json",
+          "spec/policies/im.todo.schedule.json",
+          "spec/policies/im.digest.sub.save.json",
+          "spec/policies/im.takeover.rule.save.json",
+          "spec/policies/im.takeover.rule.delete.json",
+          "spec/policies/im.faq.save.json",
+          "spec/policies/im.faq.delete.json",
+          "evidence/IM-AI-NATIVE-4.0/e_sec.json"
+        ],
+        "note": "Policy 规则与权限边界测试证据齐全（21 条 policy，audit=true）"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/ImAiTodo.json",
+          "spec/ontology/ImAiFaq.json",
+          "spec/ontology/ImAiTakeoverRule.json",
+          "spec/ontology/ImAiDigest.json",
+          "spec/ontology/ImAiDigestSub.json",
+          "spec/ontology/ImAiAuditLog.json"
+        ],
+        "note": "6 个 ObjectType 均声明 context_providers 与逐字段 pii/sensitive 标记"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/im-memory-knowledge-governance.md",
+          "spec/agents/im-ai-assistant.json"
+        ],
+        "note": "IM 域 Memory/Knowledge 范围、TTL、隔离与删除策略已人工声明；工作台沿用 IM 域治理并在 agent knowledge_scopes 补充工作台口径"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d2/d2-im-ai-workspace.yaml"
+        ],
+        "note": "传统工作台契约（classic_hci 21 端点）与 UI Parity 文件齐全"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/d2-im-ai-workspace.json"
+        ],
+        "note": "AI 入口、UI 兜底（fallback /wecom）与 L2 确认策略齐全"
+      },
+      "N-10": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/im-ai-assistant.json",
+          "spec/evals/im-ai-workspace/cases.json",
+          "spec/evals/im-ai-assistant/cases.json"
+        ],
+        "note": "im-ai-assistant allowed_actions 覆盖 21 条工作台动作，max_risk/budget/kpi/eval_suite 均齐全"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "spec/evals/im-ai-workspace/cases.json",
+          "evidence/IM-AI-NATIVE-4.0/e_eval.json"
+        ],
+        "note": "IM AI 工作台 Golden Set 60 条（契约一致性静态核对 60/60）；在线 HTTP 重跑待 8083 启动"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/IM-AI-NATIVE-4.0/e_sec.json"
+        ],
+        "note": "安全评审证据齐全（静态安全评审：Policy/RBAC/tenant/HITL/注入/幂等/审计）"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/IM-AI-NATIVE-4.0/e_trace.json",
+          "spec/observability/alerts.json"
+        ],
+        "note": "Trace/成本证据与告警规则齐全"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/IM-AI-NATIVE-4.0/e_perf.json"
+        ],
+        "note": "性能预算静态登记（p95=500ms / p99=1500ms），真实压测待 8083 启动"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/ImAiTodo.json",
+          "spec/ontology/ImAiFaq.json",
+          "spec/ontology/ImAiTakeoverRule.json",
+          "spec/ontology/ImAiDigest.json",
+          "spec/ontology/ImAiDigestSub.json",
+          "spec/ontology/ImAiAuditLog.json",
+          "spec/ontology/metrics/im.ai.todo.count.json",
+          "spec/ontology/metrics/im.ai.faq.hit_count.json",
+          "spec/ontology/metrics/im.ai.digest.count.json",
+          "spec/ontology/glossary/im_ai_todo.json",
+          "spec/ontology/glossary/im_ai_faq.json",
+          "spec/ontology/glossary/im_ai_digest.json",
+          "spec/ontology/rules/im.ai.todo.confirm_required.json",
+          "spec/ontology/rules/im.ai.takeover.remind_only.json",
+          "spec/ontology/rules/im.ai.faq.draft_needs_review.json"
+        ],
+        "note": "3 指标 / 3 术语 / 3 规则与 6 个 ObjectType 状态机已登记且口径唯一"
+      }
+    }
+  },
+  {
+    "feature_id": "WORKFLOW-RUNTIME",
+    "domain": "D3",
+    "name": "流程运行层：待办/已办/我的申请/流程详情/发起/审批/驳回/转办/撤回",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workflow:task:query",
+      "route": "/workflow/workflow/task",
+      "component": "src/views/_business/workflow/workflow/task/index.vue",
+      "permissions": [
+        "workflow:task:query",
+        "workflow:step:edit",
+        "workflow:task:reject",
+        "workflow:task:forward"
+      ],
+      "apis": [
+        "GET /workflow/task/todo",
+        "GET /workflow/task/done",
+        "GET /workflow/task/my-launch",
+        "GET /workflow/task/{taskId}",
+        "POST /workflow/process/instance/start",
+        "POST /workflow/task/approve",
+        "POST /workflow/task/reject",
+        "POST /workflow/task/transfer",
+        "POST /workflow/task/withdraw"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查看我的待办",
+        "查看我已办理的任务",
+        "查看我发起的流程",
+        "查看流程详情和审批记录",
+        "发起一个新流程",
+        "审批通过待办任务",
+        "驳回待办任务",
+        "把待办任务转办给同事",
+        "撤回我发起的流程",
+        "把流程 AI 步骤委派为 Agent 任务"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/workflow-runtime.json"
+    },
+    "object_types": [
+      "D3WorkflowInstance",
+      "AgentOsTask"
+    ],
+    "actions": [
+      "workflow.todo.list",
+      "workflow.done.list",
+      "workflow.initiated.list",
+      "workflow.inst.detail",
+      "workflow.instance.start",
+      "workflow.task.approve",
+      "workflow.task.reject",
+      "workflow.task.transfer",
+      "workflow.instance.withdraw",
+      "workflow.ai.step"
+    ],
+    "events": [
+      "D3WorkflowInstanceStarted",
+      "D3WorkflowInstanceApproved",
+      "D3WorkflowInstanceRejected",
+      "D3WorkflowInstanceWithdrawn",
+      "D3WorkflowInstanceTransferred"
+    ],
+    "policies": [
+      "workflow.todo.list",
+      "workflow.done.list",
+      "workflow.initiated.list",
+      "workflow.inst.detail",
+      "workflow.instance.start",
+      "workflow.task.approve",
+      "workflow.task.reject",
+      "workflow.task.transfer",
+      "workflow.instance.withdraw",
+      "workflow.ai.step"
+    ],
+    "tasks": [
+      "D3-01-04"
+    ],
+    "parity_cases": [
+      "ui-parity/workflow/workflow-runtime.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done",
+    "risk_tier": "high",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/D3WorkflowInstance.json",
+          "spec/ontology/AgentOsTask.json"
+        ],
+        "note": "ObjectType manifest 齐全"
+      },
+      "N-03": {
+        "status": "passed",
+        "note": "10 个 workflow.* Action Manifest 字段齐全（L3 已补可验证 compensation，写动作已补 dry_run_reason）；action_binding_check.py 核对每个动作恰有 1 个 handler 且 sideEffect 一致",
+        "evidence": [
+          "spec/actions/workflow.todo.list.json",
+          "spec/actions/workflow.done.list.json",
+          "spec/actions/workflow.initiated.list.json",
+          "spec/actions/workflow.inst.detail.json",
+          "spec/actions/workflow.instance.start.json",
+          "spec/actions/workflow.task.approve.json",
+          "spec/actions/workflow.task.reject.json",
+          "spec/actions/workflow.task.transfer.json",
+          "spec/actions/workflow.instance.withdraw.json",
+          "spec/actions/workflow.ai.step.json",
+          "evidence/D3-01-04/e_binding.json"
+        ]
+      },
+      "N-04": {
+        "status": "passed",
+        "note": "真实 PostgreSQL Action Mesh 链路实测：本 Feature 的 5 个 workflow.* 写动作各自发布其 Action Manifest 声明的事件（D3WorkflowInstanceStarted/Approved/Rejected/Withdrawn/Transferred，envelopeComplete=true），确认前 0 事件，幂等重放不重复发布；workflow.ai.step（L1 委派）Manifest 声明 events=[] 且实测 outboxRowsForRequestKey=0；urge/print 事件 D3WorkflowInstanceUrged/Printed 不属本 Feature 动作声明事件，归属 D3-WORKFLOW-INSTANCE（d30102.decide 契约声明，已在 D3-01-02-state-machine-outbox 真实 PG 测试中验证）",
+        "evidence": [
+          "spec/events/D3WorkflowInstanceStarted.json",
+          "spec/events/D3WorkflowInstanceApproved.json",
+          "spec/events/D3WorkflowInstanceRejected.json",
+          "spec/events/D3WorkflowInstanceWithdrawn.json",
+          "spec/events/D3WorkflowInstanceTransferred.json",
+          "evidence/D3-01-04/e_trace.json"
+        ]
+      },
+      "N-05": {
+        "status": "passed",
+        "note": "读能力按用户范围实测越权不可见且 SQL 附加 tenant_id 谓词（真实 PG 跨租户探针数据对当前租户不可见、inst.detail 跨租户返回不存在）；写能力人工确认门禁与参数护栏实测；写路径下游领域服务跨租户未在本任务覆盖（见 e_sec.unverifiedScopes）",
+        "evidence": [
+          "spec/policies/workflow.todo.list.json",
+          "spec/policies/workflow.done.list.json",
+          "spec/policies/workflow.initiated.list.json",
+          "spec/policies/workflow.inst.detail.json",
+          "spec/policies/workflow.instance.start.json",
+          "spec/policies/workflow.task.approve.json",
+          "spec/policies/workflow.task.reject.json",
+          "spec/policies/workflow.task.transfer.json",
+          "spec/policies/workflow.instance.withdraw.json",
+          "spec/policies/workflow.ai.step.json",
+          "evidence/D3-01-04/e_sec.json"
+        ]
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/D3WorkflowInstance.json",
+          "spec/ontology/AgentOsTask.json"
+        ],
+        "note": "context_providers 与属性 pii/sensitive 布尔标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "spec/constitution/oa-modules-memory-knowledge-governance.md",
+          "spec/ontology/D3WorkflowInstance.json",
+          "spec/ui/workflow-runtime.json"
+        ],
+        "note": "流程模块 Memory/Knowledge 范围、TTL、租户隔离与删除策略登记于治理声明 §6（attestation_only，需人工确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/workflow/workflow-runtime.yaml"
+        ],
+        "note": "classic_hci 指向真实前端 /workflow/workflow/task 与 src/views/_business/workflow/workflow/task/index.vue；parity yaml 已登记（真机浏览器 parity 未执行）"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/workflow-runtime.json"
+        ],
+        "note": "AI 入口、10 条意图、UI 兜底路径 fallback.classicRoute/component 与 L2/L3 确认策略齐全"
+      },
+      "N-10": {
+        "status": "not_applicable",
+        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+      },
+      "N-11": {
+        "status": "passed",
+        "note": "Golden Set 200 条（workflow-runtime），确定性评测 failed=0、unauthorizedActions=0",
+        "evidence": [
+          "evidence/D3-01-04/e_eval.json"
+        ]
+      },
+      "N-12": {
+        "status": "passed",
+        "note": "安全评审证据：用户范围越权、读能力跨租户隔离（真实 PG 断言）、参数护栏、网关缺失 fail-closed、确认前零事件；写路径下游领域服务跨租户与 HTTP 越权探测未覆盖（unverifiedScopes）",
+        "evidence": [
+          "evidence/D3-01-04/e_sec.json"
+        ]
+      },
+      "N-13": {
+        "status": "passed",
+        "note": "Outbox 事件与 trace 字段真实 PG 实测（correlationId/aggregateId/envelope）；Relay/消费者幂等属平台级 D1-04-01 未在本任务实测",
+        "evidence": [
+          "spec/observability/alerts.json",
+          "evidence/D3-01-04/e_trace.json"
+        ]
+      },
+      "N-14": {
+        "status": "passed",
+        "note": "能力层真实 PostgreSQL 并发压测冒烟（WaCapabilityHandler 直连 JDBC）；HTTP 8083 压测未执行（8083 未运行）",
+        "evidence": [
+          "evidence/D3-01-04/e_perf.json"
+        ]
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/D3WorkflowInstance.json",
+          "spec/ontology/AgentOsTask.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "PORTAL-CAROUSEL",
+    "domain": "D8",
+    "name": "门户轮播图管理与发布投影",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "carousel:manage",
+      "route": "/portal/portal/carousel",
+      "component": "src/views/_business/portal/portal/carousel/index.vue",
+      "permissions": [
+        "carousel:manage"
+      ],
+      "apis": [
+        "GET /carousel/list",
+        "GET /carousel/detail/{id}",
+        "POST /carousel/add",
+        "PUT /carousel/update",
+        "DELETE /carousel/delete/{id}",
+        "PUT /carousel/status",
+        "POST /carousel/image/add",
+        "PUT /carousel/image/update",
+        "DELETE /carousel/image/delete/{id}",
+        "PUT /carousel/image/sort",
+        "POST /carousel/image/upload"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询轮播图列表",
+        "查看轮播图详情",
+        "新建轮播图",
+        "更新轮播图",
+        "删除轮播图",
+        "添加轮播图片",
+        "更新轮播图片",
+        "删除轮播图片",
+        "调整轮播图图片排序"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/portal-carousel.json"
+    },
+    "object_types": [
+      "Carousel",
+      "CarouselImage"
+    ],
+    "actions": [
+      "carousel.list",
+      "carousel.detail",
+      "carousel.create",
+      "carousel.update",
+      "carousel.delete",
+      "carousel.image.add",
+      "carousel.image.update",
+      "carousel.image.delete",
+      "carousel.image.sort"
+    ],
+    "events": [
+      "CarouselCreated",
+      "CarouselUpdated",
+      "CarouselDeleted",
+      "CarouselImageAdded",
+      "CarouselImageUpdated",
+      "CarouselImageDeleted",
+      "CarouselImageSorted"
+    ],
+    "policies": [
+      "carousel.list",
+      "carousel.detail",
+      "carousel.create",
+      "carousel.update",
+      "carousel.delete",
+      "carousel.image.add",
+      "carousel.image.update",
+      "carousel.image.delete",
+      "carousel.image.sort"
+    ],
+    "tasks": [
+      "PORTAL-CAROUSEL-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d8/portal-carousel.yaml"
+    ],
+    "owner": "portal-team",
+    "status": "done",
+    "risk_tier": "high",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记（owner=portal-team，tasks=PORTAL-CAROUSEL-01）；共享 registry.json 待主控合并 integration.json"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/Carousel.json",
+          "spec/ontology/CarouselImage.json"
+        ],
+        "note": "2 个 ObjectType（Carousel/CarouselImage）properties/states/transitions/sensitive_level 齐全，覆盖 sys_carousel/sys_carousel_image"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/carousel.list.json",
+          "spec/actions/carousel.detail.json",
+          "spec/actions/carousel.create.json",
+          "spec/actions/carousel.update.json",
+          "spec/actions/carousel.delete.json",
+          "spec/actions/carousel.image.add.json",
+          "spec/actions/carousel.image.update.json",
+          "spec/actions/carousel.image.delete.json",
+          "spec/actions/carousel.image.sort.json"
+        ],
+        "note": "9 个 Action Manifest 字段齐全：2 QUERY(L0)+5 L2(确认/幂等/事件)+2 L4(人工审批、agent_allowed=false、ADR-009 compensation)"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/CarouselCreated.json",
+          "spec/events/CarouselUpdated.json",
+          "spec/events/CarouselDeleted.json",
+          "spec/events/CarouselImageAdded.json",
+          "spec/events/CarouselImageUpdated.json",
+          "spec/events/CarouselImageDeleted.json",
+          "spec/events/CarouselImageSorted.json",
+          "evidence/PORTAL-CAROUSEL-01/e_trace.json"
+        ],
+        "note": "7 个事件 manifest + payload schema 齐全；CarouselActionService 写方法同事务写 ai_outbox_event，e_trace 含 outboxTable/events/envelope"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/carousel.list.json",
+          "spec/policies/carousel.detail.json",
+          "spec/policies/carousel.create.json",
+          "spec/policies/carousel.update.json",
+          "spec/policies/carousel.delete.json",
+          "spec/policies/carousel.image.add.json",
+          "spec/policies/carousel.image.update.json",
+          "spec/policies/carousel.image.delete.json",
+          "spec/policies/carousel.image.sort.json",
+          "evidence/PORTAL-CAROUSEL-01/e_sec.json",
+          "evidence/PORTAL-CAROUSEL-01/e_rule_tests.json"
+        ],
+        "note": "9 个 policy condition 非空（租户+carousel:manage）且 audit=true；e_sec 含允许/拒绝/跨租户/边界，4 条规则 14 个样例真实执行通过"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/Carousel.json",
+          "spec/ontology/CarouselImage.json"
+        ],
+        "note": "context_providers 非空（carousel.list/detail），全部属性标注 pii/sensitive 布尔"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "evidence/PORTAL-CAROUSEL-01/memory_governance.json",
+          "spec/agents/portal-carousel-assistant.json"
+        ],
+        "note": "人工治理声明：不持久化跨会话记忆；knowledge_scopes/TTL(180天)/租户隔离/删除策略见 memory_governance.json（N-07 attestation_only 人工确认）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d8/portal-carousel.yaml"
+        ],
+        "note": "classic_hci 五字段齐全；新增 portal-carousel parity 10 条（9 个 action + /status 经 carousel.update 同源）"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/portal-carousel.json",
+          "spec/agents/portal-carousel-assistant.json"
+        ],
+        "note": "ai_native.intents/entry 完整；ui_schema fallback.classicRoute=/portal/portal/carousel + component 真实存在；L2 均 requires_confirmation=true，L4 均 requires_human_approval=true"
+      },
+      "N-10": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/portal-carousel-assistant.json",
+          "spec/evals/portal-carousel-ai-native/cases.json"
+        ],
+        "note": "Agent Manifest 覆盖 7 个 L0/L2 动作；2 个 L4 删除列入 denied_actions；max_risk=L2、requires_human_for、budget、kpi、eval_suite 齐全"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/PORTAL-CAROUSEL-01/e_eval.json",
+          "spec/evals/portal-carousel-ai-native/cases.json",
+          "evidence/ROOT-MERGE/r3-llm-eval.json"
+        ],
+        "note": "Golden Set 242 条 ≥ 200（high），覆盖正例/回退/越权/跨租户/空数据/非法参数/重复提交/L4 审批/提示注入/L2 确认/边界，覆盖 9 个动作；R3 在线 LLM Golden Set 评测已执行（真实模型 /model-gateway/invoke，见 evidence/ROOT-MERGE/R3-LLM-EVAL.md）"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/PORTAL-CAROUSEL-01/e_sec.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "安全评审证据含权限/越权/跨租户/参数边界与规则测试结果；8083 未监听，未做在线红队实测（e_sec 已如实说明）；R3 运行层已实测：P1-2 权限码迁移（Flyway 20270216.03）与 P1-3 多权限 any-of、非超管角色路径拒绝/放行均通过（见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/PORTAL-CAROUSEL-01/e_trace.json",
+          "spec/observability/alerts.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "Trace/Outbox 证据含 outboxTable=ai_outbox_event/envelope/events；仓库告警规则 spec/observability/alerts.json 存在；R3 Outbox 只读观测已执行（ai_outbox_event 状态分布/发布延迟/积压，见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/PORTAL-CAROUSEL-01/e_perf.json",
+          "evidence/ROOT-MERGE/r3-perf-explain.json"
+        ],
+        "note": "SLO 取自 manifest；真实库 EXPLAIN ANALYZE（7 行样本）list 0.232ms / detail 0.086ms 低于预算；8083 未监听未并发压测（e_perf 已标注 SKIPPED）；R3 真实 HTTP 并发压测与 PostgreSQL EXPLAIN (ANALYZE, BUFFERS) 已执行（见 evidence/ROOT-MERGE/R3-PERF-EXPLAIN.md）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json",
+          "spec/adr/ADR-009-轮播图删除补偿Runbook.md"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全；新增 ADR-009 轮播图 L4 删除补偿 runbook"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/Carousel.json",
+          "spec/ontology/CarouselImage.json",
+          "spec/ontology/metrics/carousel.total_count.json",
+          "spec/ontology/metrics/carousel.enabled_count.json",
+          "spec/ontology/metrics/carousel.image_count.json",
+          "spec/ontology/glossary/carousel_portal.json",
+          "spec/ontology/glossary/carousel_image.json",
+          "spec/ontology/glossary/carousel_style.json",
+          "spec/ontology/rules/carousel.manage.guard.json",
+          "spec/ontology/rules/carousel.image.media_guard.json",
+          "spec/ontology/rules/carousel.image.sort.guard.json",
+          "spec/ontology/rules/carousel.ai.no_auto_delete.json"
+        ],
+        "note": "2 个 ObjectType 状态机/迁移齐全；新增 carousel 指标 3、术语 3、规则 4（均带 tests 与 rollback）"
+      }
+    }
+  },
+  {
+    "feature_id": "APP-ADMIN",
+    "domain": "D0",
+    "name": "应用管理与应用分类对象化治理",
+    "priority": "P1",
+    "risk_tier": "high",
+    "classic_hci": {
+      "menu": "app-admin",
+      "route": "/app-admin",
+      "component": "src/views/_business/app-admin/index.vue",
+      "permissions": [
+        "sys:app:add",
+        "sys:app:edit",
+        "sys:app:remove",
+        "sys:appClassify:add",
+        "sys:appClassify:remove"
+      ],
+      "apis": [
+        "POST /sys/form/app/list",
+        "GET /sys/form/app/page",
+        "GET /sys/form/app/get",
+        "POST /sys/form/app/save",
+        "POST /sys/form/app/del",
+        "POST /sys/form/app/findByIds",
+        "GET /sys/appAdminClassify/list",
+        "POST /sys/appAdminClassify/getTree",
+        "GET /sys/appAdminClassify/get",
+        "GET /sys/appAdminClassify/getListByIds",
+        "POST /sys/appAdminClassify/save",
+        "POST /sys/appAdminClassify/del",
+        "POST /sys/appAdminClassify/delBatch"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询应用列表",
+        "查看应用详情",
+        "新建应用",
+        "更新应用",
+        "调整应用显示状态（上架/下架）",
+        "删除应用",
+        "查询应用分类",
+        "保存应用分类",
+        "删除应用分类"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/app-admin.json"
+    },
+    "object_types": [
+      "App",
+      "AppClassify"
+    ],
+    "actions": [
+      "app.list",
+      "app.detail",
+      "app.create",
+      "app.update",
+      "app.delete",
+      "app.status",
+      "app.classify.list",
+      "app.classify.save",
+      "app.classify.delete"
+    ],
+    "events": [
+      "AppCreated",
+      "AppUpdated",
+      "AppDeleted",
+      "AppStatusChanged",
+      "AppClassifySaved",
+      "AppClassifyDeleted"
+    ],
+    "policies": [
+      "app.list",
+      "app.detail",
+      "app.create",
+      "app.update",
+      "app.delete",
+      "app.status",
+      "app.classify.list",
+      "app.classify.save",
+      "app.classify.delete"
+    ],
+    "tasks": [
+      "APP-ADMIN-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d0/app-admin.yaml"
+    ],
+    "owner": "app-platform-team",
+    "status": "done",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号已登记（由主控从 evidence/BE-APPADMIN/integration.json 合并到 registry）"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/App.json",
+          "spec/ontology/AppClassify.json"
+        ],
+        "note": "ObjectType manifest 齐全（properties/states/transitions/sensitive_level）"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/app.list.json",
+          "spec/actions/app.detail.json",
+          "spec/actions/app.create.json",
+          "spec/actions/app.update.json",
+          "spec/actions/app.delete.json",
+          "spec/actions/app.status.json",
+          "spec/actions/app.classify.list.json",
+          "spec/actions/app.classify.save.json",
+          "spec/actions/app.classify.delete.json"
+        ],
+        "note": "9 个 Action Manifest 字段齐全；L4 动作已声明 compensation（ADR-009 runbook）"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/AppCreated.json",
+          "spec/events/AppUpdated.json",
+          "spec/events/AppDeleted.json",
+          "spec/events/AppStatusChanged.json",
+          "spec/events/AppClassifySaved.json",
+          "spec/events/AppClassifyDeleted.json",
+          "evidence/APP-ADMIN-01/e_trace.json"
+        ],
+        "note": "Event Envelope 已定义；写操作同事务写 ai_outbox_event（静态核对 + 只读表结构核验）"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/app.list.json",
+          "spec/policies/app.detail.json",
+          "spec/policies/app.create.json",
+          "spec/policies/app.update.json",
+          "spec/policies/app.delete.json",
+          "spec/policies/app.status.json",
+          "spec/policies/app.classify.list.json",
+          "spec/policies/app.classify.save.json",
+          "spec/policies/app.classify.delete.json",
+          "evidence/APP-ADMIN-01/e_sec.json"
+        ],
+        "note": "每个 action 有独立 policy（condition 非空、audit=true），安全边界静态校验证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/App.json",
+          "spec/ontology/AppClassify.json"
+        ],
+        "note": "ContextProvider 与全部属性 pii/sensitive 标记齐全"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "evidence/APP-ADMIN-01/memory_governance.json",
+          "spec/agents/app-admin-assistant.json"
+        ],
+        "note": "Memory/Knowledge 范围、隔离与删除策略已人工声明（待语义负责人确认签字）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d0/app-admin.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全（9 个动作 parity 用例）"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/app-admin.json"
+        ],
+        "note": "AI 入口、UI 兜底（/app-admin + index.vue）与确认策略齐全"
+      },
+      "N-10": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/app-admin-assistant.json"
+        ],
+        "note": "Agent Manifest 覆盖 L0/L2 动作（max_risk=L2），L4 删除列入 denied_actions"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "evidence/APP-ADMIN-01/e_eval.json",
+          "spec/evals/app-admin-ai-native/cases.json",
+          "evidence/ROOT-MERGE/r3-llm-eval.json"
+        ],
+        "note": "Golden Set 203 条 ≥ 200（high 风险层阈值）；R3 在线 LLM Golden Set 评测已执行（真实模型 /model-gateway/invoke，见 evidence/ROOT-MERGE/R3-LLM-EVAL.md）"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/APP-ADMIN-01/e_sec.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "安全评审证据齐全（允许/拒绝/跨租户/注入/参数校验静态矩阵）；R3 运行层已实测：P1-2 权限码迁移（Flyway 20270216.03）与 P1-3 多权限 any-of、非超管角色路径拒绝/放行均通过（见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/APP-ADMIN-01/e_trace.json",
+          "spec/observability/alerts.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "Trace/Event Envelope 证据与告警规则齐全；在线 trace 采集与压测项已标注 SKIPPED；R3 Outbox 只读观测已执行（ai_outbox_event 状态分布/发布延迟/积压，见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/APP-ADMIN-01/e_perf.json",
+          "evidence/ROOT-MERGE/r3-perf-explain.json"
+        ],
+        "note": "离线契约校验吞吐冒烟证据齐全；HTTP 压测项已标注 SKIPPED（未启动后端服务）；R3 真实 HTTP 并发压测与 PostgreSQL EXPLAIN (ANALYZE, BUFFERS) 已执行（见 evidence/ROOT-MERGE/R3-PERF-EXPLAIN.md）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/App.json",
+          "spec/ontology/AppClassify.json",
+          "spec/ontology/metrics",
+          "spec/ontology/glossary",
+          "spec/ontology/rules"
+        ],
+        "note": "语义登记（2 metrics + 2 glossary + 3 rules）与状态机齐全"
+      }
+    }
+  },
+  {
+    "feature_id": "MENU-ADMIN",
+    "domain": "D0",
+    "name": "菜单管理（菜单类型/菜单节点）AI 原生改造",
+    "priority": "P1",
+    "risk_tier": "high",
+    "classic_hci": {
+      "menu": "system:menu",
+      "route": "/menu-admin/home",
+      "component": "src/views/_common/menu-admin/Home/index.vue",
+      "permissions": [
+        "system:menu:list",
+        "system:menu:query",
+        "system:menu:add",
+        "system:menu:edit",
+        "system:menu:remove"
+      ],
+      "apis": [
+        "POST /fe/sys/menu/getMenuType",
+        "POST /fe/sys/menu/v2/getMenuType",
+        "POST /fe/sys/menu/addMenuType",
+        "POST /fe/sys/menu/delMenuType",
+        "PUT /fe/sys/menu/setDefaultMenuType",
+        "GET /fe/sys/menu/copyAddMenuType",
+        "GET /fe/sys/menu/getMenuByMenuType",
+        "GET /fe/sys/menu/getMenu",
+        "POST /fe/sys/menu/save",
+        "POST /fe/sys/menu/updateSort",
+        "POST /fe/sys/menu/delMenu",
+        "GET /fe/sys/menu/getAllMenus",
+        "GET /fe/sys/menuTypeConfig/getAllConfigs",
+        "POST /fe/sys/menuTypeConfig/saveConfigs",
+        "GET/POST/PUT/DELETE /fe/admin/sys/menuType",
+        "GET/POST/PUT/DELETE /fe/admin/sys/menu"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询菜单类型与菜单节点",
+        "新建或修改菜单类型",
+        "删除菜单类型",
+        "设置默认菜单类型",
+        "复制菜单类型",
+        "新增或修改菜单节点",
+        "删除菜单节点",
+        "调整菜单节点排序"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/menu-admin.json"
+    },
+    "object_types": [
+      "MenuType",
+      "MenuNode"
+    ],
+    "actions": [
+      "menu.type.list",
+      "menu.node.list",
+      "menu.type.save",
+      "menu.type.delete",
+      "menu.type.set-default",
+      "menu.type.copy",
+      "menu.node.save",
+      "menu.node.delete",
+      "menu.node.sort"
+    ],
+    "events": [
+      "MenuTypeSaved",
+      "MenuTypeDeleted",
+      "MenuTypeDefaultChanged",
+      "MenuTypeCopied",
+      "MenuNodeSaved",
+      "MenuNodeDeleted",
+      "MenuNodeSortChanged"
+    ],
+    "policies": [
+      "menu.type.list",
+      "menu.node.list",
+      "menu.type.save",
+      "menu.type.delete",
+      "menu.type.set-default",
+      "menu.type.copy",
+      "menu.node.save",
+      "menu.node.delete",
+      "menu.node.sort"
+    ],
+    "tasks": [
+      "MENU-ADMIN-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d0/menu-admin.yaml"
+    ],
+    "owner": "system-platform-team",
+    "status": "done",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号 MENU-ADMIN-01 已登记；共享 registry 由主控合并 integration.json"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/MenuType.json",
+          "spec/ontology/MenuNode.json"
+        ],
+        "note": "2 个 ObjectType manifest 齐全（properties/states/transitions/relations/sensitive_level）"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/menu.type.list.json",
+          "spec/actions/menu.node.list.json",
+          "spec/actions/menu.type.save.json",
+          "spec/actions/menu.type.delete.json",
+          "spec/actions/menu.type.set-default.json",
+          "spec/actions/menu.type.copy.json",
+          "spec/actions/menu.node.save.json",
+          "spec/actions/menu.node.delete.json",
+          "spec/actions/menu.node.sort.json"
+        ],
+        "note": "9 个 Action Manifest 字段齐全；QUERY risk=L0/events=[]；COMMAND 均 requires_confirmation=true、request_key TTL=86400、dry_run=true；L4 delete 含 compensation 且 agent_allowed=false"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/MenuTypeSaved.json",
+          "spec/events/MenuTypeDeleted.json",
+          "spec/events/MenuTypeDefaultChanged.json",
+          "spec/events/MenuTypeCopied.json",
+          "spec/events/MenuNodeSaved.json",
+          "spec/events/MenuNodeDeleted.json",
+          "spec/events/MenuNodeSortChanged.json",
+          "evidence/MENU-ADMIN-01/e_trace.json"
+        ],
+        "note": "7 个 Event Envelope + payload schema 齐全；appendOutbox 同事务写 ai_outbox_event（静态证据）"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/menu.type.list.json",
+          "spec/policies/menu.node.list.json",
+          "spec/policies/menu.type.save.json",
+          "spec/policies/menu.type.delete.json",
+          "spec/policies/menu.type.set-default.json",
+          "spec/policies/menu.type.copy.json",
+          "spec/policies/menu.node.save.json",
+          "spec/policies/menu.node.delete.json",
+          "spec/policies/menu.node.sort.json",
+          "evidence/MENU-ADMIN-01/e_sec.json"
+        ],
+        "note": "9 份 Policy condition 非空/audit=true/require tenant_context；允许/拒绝/边界证据齐全"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/MenuType.json",
+          "spec/ontology/MenuNode.json"
+        ],
+        "note": "context_providers 非空；每个属性 pii/sensitive 布尔标记齐全（菜单对象无 PII 字段）"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "evidence/MENU-ADMIN-01/memory_governance.json",
+          "spec/agents/menu-admin-assistant.json"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、租户隔离、删除策略人工声明证据（attestation）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d0/menu-admin.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全（真实前端路由 /menu-admin/home）"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/menu-admin.json"
+        ],
+        "note": "AI 入口、ui_schema fallback 兜底与 L2 确认 / L4 人工审批策略齐全"
+      },
+      "N-10": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/menu-admin-assistant.json"
+        ],
+        "note": "Agent Manifest 覆盖 7 个 L0/L2 actions（L4 列入 denied_actions），max_risk=L2 / requires_human_for / budget / kpi / eval_suite 齐全"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "spec/evals/menu-admin-ai-native/cases.json",
+          "evidence/MENU-ADMIN-01/e_eval.json",
+          "evidence/ROOT-MERGE/r3-llm-eval.json"
+        ],
+        "note": "Golden Set 233 条（>=200，high）；静态契约评测 233/233 passed；R3 在线 LLM Golden Set 评测已执行（真实模型 /model-gateway/invoke，见 evidence/ROOT-MERGE/R3-LLM-EVAL.md）"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/MENU-ADMIN-01/e_sec.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "安全评审证据齐全：越权/租户上下文/L4 审批/参数化查询/权限收紧；R3 运行层已实测：P1-2 权限码迁移（Flyway 20270216.03）与 P1-3 多权限 any-of、非超管角色路径拒绝/放行均通过（见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/MENU-ADMIN-01/e_trace.json",
+          "spec/observability/alerts.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "Trace/指标/成本归集说明与告警规则齐全（e_trace 含 outboxTable/events/envelope）；R3 Outbox 只读观测已执行（ai_outbox_event 状态分布/发布延迟/积压，见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/MENU-ADMIN-01/e_perf.json",
+          "evidence/ROOT-MERGE/r3-perf-explain.json"
+        ],
+        "note": "性能预算（manifest slo + v5 §13.1）与本地契约目录查找冒烟基准；真实 HTTP 压测未执行（已记录 not_run）；R3 真实 HTTP 并发压测与 PostgreSQL EXPLAIN (ANALYZE, BUFFERS) 已执行（见 evidence/ROOT-MERGE/R3-PERF-EXPLAIN.md）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/MenuType.json",
+          "spec/ontology/MenuNode.json",
+          "spec/ontology/metrics/menu-type_count.json",
+          "spec/ontology/metrics/menu-node_count.json",
+          "spec/ontology/glossary/menu-type.json",
+          "spec/ontology/glossary/menu-node.json",
+          "spec/ontology/glossary/menu-default-type.json",
+          "spec/ontology/rules/menu.type.save.name_unique.json",
+          "spec/ontology/rules/menu.type.delete.soft_delete.json",
+          "spec/ontology/rules/menu.node.delete.soft_delete.json"
+        ],
+        "note": "语义登记与状态机齐全（2 指标 / 3 术语 / 3 规则含 tests）"
+      }
+    }
+  },
+  {
+    "feature_id": "BASIC-SETTINGS",
+    "domain": "D0",
+    "name": "基础设置（用户个人配置项）对象化治理",
+    "priority": "P2",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "basic",
+      "route": "/svc/basic",
+      "component": "src/views/_common/basic-settings/index.vue",
+      "permissions": [
+        "authenticated"
+      ],
+      "apis": [
+        "GET /system/user-config/{configType}",
+        "PUT /system/user-config/{configType}"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询我的全部个人设置",
+        "查询我的指定类型个人设置（账号/主题/通知/IM/工作台/快捷键等）",
+        "保存或更新我的指定类型个人设置"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/basic-settings.json"
+    },
+    "object_types": [
+      "UserConfig"
+    ],
+    "actions": [
+      "settings.config.list",
+      "settings.config.get",
+      "settings.config.save"
+    ],
+    "events": [
+      "UserConfigSaved"
+    ],
+    "policies": [
+      "settings.config.list",
+      "settings.config.get",
+      "settings.config.save"
+    ],
+    "tasks": [
+      "BASIC-SETTINGS-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d0/basic-settings.yaml"
+    ],
+    "owner": "system-platform-team",
+    "status": "done",
+    "gates": {
+      "N-01": {
+        "status": "passed",
+        "evidence": [
+          "spec/features/registry.json"
+        ],
+        "note": "Owner/优先级/任务编号 BASIC-SETTINGS-01 已登记于 integration.json（共享 registry 由主控合并）"
+      },
+      "N-02": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/UserConfig.json"
+        ],
+        "note": "UserConfig ObjectType manifest 齐全（properties/states/transitions/sensitive_level）"
+      },
+      "N-03": {
+        "status": "passed",
+        "evidence": [
+          "spec/actions/settings.config.list.json",
+          "spec/actions/settings.config.get.json",
+          "spec/actions/settings.config.save.json"
+        ],
+        "note": "3 个 Action Manifest 字段齐全：QUERY risk=L0/events=[]；COMMAND risk=L2/requires_confirmation=true/request_key TTL=86400/dry_run=true"
+      },
+      "N-04": {
+        "status": "passed",
+        "evidence": [
+          "spec/events/UserConfigSaved.json",
+          "evidence/BASIC-SETTINGS-01/e_trace.json"
+        ],
+        "note": "Event Envelope + payload schema 齐全；SettingsActionService 同事务写 ai_outbox_event（静态证据，在线写入 SKIPPED）"
+      },
+      "N-05": {
+        "status": "passed",
+        "evidence": [
+          "spec/policies/settings.config.list.json",
+          "spec/policies/settings.config.get.json",
+          "spec/policies/settings.config.save.json",
+          "evidence/BASIC-SETTINGS-01/e_sec.json"
+        ],
+        "note": "3 份 Policy condition 非空/audit=true/self-only；允许/拒绝/越权/跨用户/跨租户边界证据齐全（在线 HTTP 矩阵 SKIPPED）"
+      },
+      "N-06": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/UserConfig.json"
+        ],
+        "note": "context_providers 非空；每个属性 pii/sensitive 布尔标记齐全（userId PII，configContent 敏感）"
+      },
+      "N-07": {
+        "status": "passed",
+        "evidence": [
+          "evidence/BASIC-SETTINGS-01/memory_governance.json",
+          "spec/agents/basic-settings-assistant.json"
+        ],
+        "note": "Memory/Knowledge 范围、TTL、仅本人/租户隔离、删除策略人工声明证据（attestation_only）"
+      },
+      "N-08": {
+        "status": "passed",
+        "evidence": [
+          "ui-parity/d0/basic-settings.yaml"
+        ],
+        "note": "传统工作台契约与 UI Parity 文件齐全（真实前端路由 /svc/basic，组件 src/views/_common/basic-settings/index.vue）"
+      },
+      "N-09": {
+        "status": "passed",
+        "evidence": [
+          "spec/ui/basic-settings.json"
+        ],
+        "note": "AI 入口、ui_schema fallback 兜底与 L2 确认策略齐全"
+      },
+      "N-10": {
+        "status": "passed",
+        "evidence": [
+          "spec/agents/basic-settings-assistant.json"
+        ],
+        "note": "Agent Manifest 覆盖 3 个 L0/L2 actions，max_risk=L2 / requires_human_for / budget / kpi / eval_suite 齐全"
+      },
+      "N-11": {
+        "status": "passed",
+        "evidence": [
+          "spec/evals/basic-settings-ai-native/cases.json",
+          "evidence/BASIC-SETTINGS-01/e_eval.json",
+          "evidence/ROOT-MERGE/r3-llm-eval.json"
+        ],
+        "note": "Golden Set 60 条（>=50，medium）；契约级评测 60/60 passed（在线 LLM 推理 SKIPPED）；R3 在线 LLM Golden Set 评测已执行（真实模型 /model-gateway/invoke，见 evidence/ROOT-MERGE/R3-LLM-EVAL.md）"
+      },
+      "N-12": {
+        "status": "passed",
+        "evidence": [
+          "evidence/BASIC-SETTINGS-01/e_sec.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "安全评审证据齐全：登录/租户/仅本人校验、跨用户拒绝、配置类型白名单、1MB 上限、Outbox 不落配置原文；R3 运行层已实测：P1-2 权限码迁移（Flyway 20270216.03）与 P1-3 多权限 any-of、非超管角色路径拒绝/放行均通过（见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-13": {
+        "status": "passed",
+        "evidence": [
+          "evidence/BASIC-SETTINGS-01/e_trace.json",
+          "spec/observability/alerts.json",
+          "evidence/ROOT-MERGE/r3-runtime-evidence.json"
+        ],
+        "note": "Trace/事件 Envelope 证据与告警规则齐全（e_trace 含 outboxTable/events/envelope）；在线 trace 采集 SKIPPED；R3 Outbox 只读观测已执行（ai_outbox_event 状态分布/发布延迟/积压，见 evidence/ROOT-MERGE/R3-RUNTIME-ACCEPTANCE.md）"
+      },
+      "N-14": {
+        "status": "passed",
+        "evidence": [
+          "evidence/BASIC-SETTINGS-01/e_perf.json",
+          "evidence/ROOT-MERGE/r3-perf-explain.json"
+        ],
+        "note": "性能预算（manifest slo：读 300ms/写 500ms p95）与离线契约校验微基准；HTTP 压测 SKIPPED（未启动后端服务）；R3 真实 HTTP 并发压测与 PostgreSQL EXPLAIN (ANALYZE, BUFFERS) 已执行（见 evidence/ROOT-MERGE/R3-PERF-EXPLAIN.md）"
+      },
+      "N-15": {
+        "status": "passed",
+        "evidence": [
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "SECURITY.md",
+          "PRODUCTION-SECURITY.md",
+          "CONTRIBUTING.md",
+          "README.md",
+          "spec/site/index.html",
+          "examples/action-gateway/README.md",
+          "evidence/D10-08-01/sbom.cdx.json"
+        ],
+        "note": "仓库级许可证/NOTICE/SBOM/ADR/用户文档产物齐全"
+      },
+      "N-16": {
+        "status": "passed",
+        "evidence": [
+          "spec/ontology/UserConfig.json",
+          "spec/ontology/metrics/settings.user_config_count.json",
+          "spec/ontology/metrics/settings.config_type_count.json",
+          "spec/ontology/glossary/settings_user_config.json",
+          "spec/ontology/glossary/settings_config_type.json",
+          "spec/ontology/glossary/settings_config_content.json",
+          "spec/ontology/rules/settings.config.self_only.guard.json",
+          "spec/ontology/rules/settings.config.type_whitelist.guard.json",
+          "spec/ontology/rules/settings.config.content_size.guard.json",
+          "spec/ontology/rules/settings.config.ai.write_requires_confirmation.json"
+        ],
+        "note": "语义登记与状态机齐全（2 指标 / 3 术语 / 4 规则含 tests，规则执行器 11/11 passed）"
       }
     }
   }

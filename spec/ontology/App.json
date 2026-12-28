@@ -1,0 +1,81 @@
+{
+  "object_type": "App",
+  "version": "1.0.0",
+  "display_name": "应用目录条目",
+  "module": "flowengine-form",
+  "table": "fe_app",
+  "primary_key": "id",
+  "tenant_scoped": false,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    { "name": "id", "type": "long", "required": true, "pii": false, "sensitive": false },
+    { "name": "uuid", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "appName", "type": "string", "required": true, "pii": false, "sensitive": false },
+    { "name": "appNoun", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "source", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "linkType", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "linkUrl", "type": "string", "required": false, "pii": false, "sensitive": true },
+    { "name": "openMode", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "tableFormId", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "dataSelectorId", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "busFlowId", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "busFlowStepId", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "webIcon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "appIcon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "appGroup", "type": "string", "required": false, "pii": false, "sensitive": false, "values": ["应用分类ID"] },
+    { "name": "subscriptUrl", "type": "string", "required": false, "pii": false, "sensitive": true },
+    { "name": "appShowStatus", "type": "integer", "required": false, "pii": false, "sensitive": false, "values": ["0", "1"] },
+    { "name": "sortNo", "type": "integer", "required": false, "pii": false, "sensitive": false },
+    { "name": "menuId", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "modelId", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "oaOpenType", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "appDescription", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "price", "type": "number", "required": false, "pii": false, "sensitive": false },
+    { "name": "isTrial", "type": "integer", "required": false, "pii": false, "sensitive": false },
+    { "name": "trialDay", "type": "integer", "required": false, "pii": false, "sensitive": false },
+    { "name": "trialVesion", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "computerIcon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "phoneIcon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "tableIcon", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "popUpHeight", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "popUpWidth", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "createBy", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "createTime", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "updateBy", "type": "string", "required": false, "pii": true, "sensitive": false },
+    { "name": "updateTime", "type": "string", "required": false, "pii": false, "sensitive": false },
+    { "name": "delFlag", "type": "string", "required": false, "pii": false, "sensitive": false, "values": ["0", "1"] },
+    { "name": "remark", "type": "string", "required": false, "pii": false, "sensitive": false }
+  ],
+  "states": [
+    "ENABLED",
+    "DISABLED",
+    "DELETED"
+  ],
+  "transitions": [
+    { "from": "ENABLED", "to": "DISABLED", "action": "app.status" },
+    { "from": "DISABLED", "to": "ENABLED", "action": "app.status" },
+    { "from": "ENABLED", "to": "DELETED", "action": "app.delete" },
+    { "from": "DISABLED", "to": "DELETED", "action": "app.delete" }
+  ],
+  "actions": [
+    "app.list",
+    "app.detail",
+    "app.create",
+    "app.update",
+    "app.delete",
+    "app.status"
+  ],
+  "events": [
+    "AppCreated",
+    "AppUpdated",
+    "AppDeleted",
+    "AppStatusChanged"
+  ],
+  "context_providers": [
+    "context.app.catalog"
+  ],
+  "relations": [
+    { "name": "classify", "target": "AppClassify", "cardinality": "many-to-one" }
+  ],
+  "owner": "app-platform-team"
+}

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "object_type": "User",
   "display_name": "查询用户授权角色",
-  "risk": "L1",
+  "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "permissions": [
@@ -25,11 +25,14 @@
   "audit": {
     "required": true,
     "include_diff": false,
-    "pii_fields": []
+    "pii_fields": [
+      "phonenumber",
+      "email"
+    ]
   },
   "agent_allowed": true,
   "capability_type": "QUERY",
-  "business_definition": "以当前登录员工身份查询查询用户授权角色，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "只读查询指定用户（缺省当前员工）已授权角色：校验 system:user:query 与用户数据范围，返回角色列表，不修改授权关系",
   "audience": [
     "user_admin"
   ],

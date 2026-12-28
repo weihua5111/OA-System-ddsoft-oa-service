@@ -45,5 +45,6 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": false,
+  "compensation": "runbook:spec/adr/ADR-009-流程域补偿Runbook.md#workflow.task.transfer"
 }

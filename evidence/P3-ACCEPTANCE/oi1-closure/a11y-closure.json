@@ -1,0 +1,48 @@
+{
+  "startedAt": "2026-12-28T05:35:24.538Z",
+  "base": "http://127.0.0.1:9527",
+  "projectId": "2136374347903791105",
+  "ok": true,
+  "steps": {
+    "imagePanel": {
+      "root": true,
+      "controls": 8,
+      "unnamed": 0,
+      "unnamedDetail": [],
+      "explicitAriaLabelCount": 8,
+      "targets": [
+        {
+          "role": "input",
+          "dataRole": "image-file-input",
+          "type": "file",
+          "ariaLabel": "选择参考图片文件",
+          "name": "选择参考图片文件"
+        },
+        {
+          "role": "input",
+          "dataRole": "image-notice-ack",
+          "type": "checkbox",
+          "ariaLabel": "确认图片将发送给外部视觉模型分析",
+          "name": "确认图片将发送给外部视觉模型分析"
+        },
+        {
+          "role": "button",
+          "dataRole": "image-upload-submit",
+          "type": "button",
+          "ariaLabel": "确认外发告知并上传图片",
+          "name": "确认外发告知并上传图片"
+        }
+      ]
+    },
+    "urlPanel": {
+      "root": true,
+      "controls": 4,
+      "unnamed": 0,
+      "unnamedDetail": [],
+      "explicitAriaLabelCount": 4,
+      "targets": []
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-28T05:35:29.319Z"
+}

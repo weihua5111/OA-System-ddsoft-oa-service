@@ -30,12 +30,12 @@ public class ImGroupAnnouncementController {
     @SaCheckLogin
     @PostMapping("/publish")
     @Operation(summary = "发布群公告", description = "群主或管理员发布群公告")
-    public R<Void> publish(
+    public R<String> publish(
             @Parameter(description = "群ID") @RequestParam String groupId,
             @Parameter(description = "公告内容") @RequestParam String content) {
         try {
-            announcementService.publish(groupId, content);
-            return R.ok("success");
+            // 20261227-chenweihua：返回已落库公告 ID，调用方据此继续查详情/已读/删除
+            return R.ok(announcementService.publish(groupId, content));
         } catch (Exception e) {
             log.error("[Announcement] 发布失败: {}", e.getMessage());
             return R.fail(e.getMessage());

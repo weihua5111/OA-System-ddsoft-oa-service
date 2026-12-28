@@ -10,7 +10,28 @@
     "im.message.todo.extract",
     "im.message.sensitive.check",
     "im.reply.draft",
-    "im.message.send"
+    "im.message.send",
+    "im.unread.aggregate",
+    "im.todo.list",
+    "im.digest.generate",
+    "im.digest.sub.get",
+    "im.digest.history",
+    "im.takeover.rule.list",
+    "im.ai.audit.list",
+    "im.faq.list",
+    "im.reply.recommend",
+    "im.faq.draft",
+    "im.faq.hit",
+    "im.digest.check",
+    "im.todo.persist",
+    "im.todo.complete",
+    "im.todo.remove",
+    "im.todo.schedule",
+    "im.digest.sub.save",
+    "im.takeover.rule.save",
+    "im.takeover.rule.delete",
+    "im.faq.save",
+    "im.faq.delete"
   ],
   "denied_actions": [
     "d2207.save",
@@ -27,7 +48,7 @@
     "perTenantDay": 50
   },
   "memory_scope": "session_scoped_no_persistent_chat_memory",
-  "knowledge_scopes": ["im-conversation-summary", "im-todo-extraction", "im-reply-no-auto-send", "im-sensitive-block"],
+  "knowledge_scopes": ["im-conversation-summary", "im-todo-extraction", "im-reply-no-auto-send", "im-sensitive-block", "im-ai-workspace-todo-confirm", "im-ai-workspace-faq-review", "im-ai-workspace-remind-only"],
   "kpi": {
     "task_success_rate": ">=0.90",
     "unauthorized_action_rate": 0,

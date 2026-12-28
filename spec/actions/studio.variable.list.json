@@ -1,7 +1,7 @@
 {
   "action": "studio.variable.list",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "设计变量列表",
   "business_definition": "查询项目全局变量或指定页面变量（校验项目成员权限）",
   "capability_type": "QUERY",

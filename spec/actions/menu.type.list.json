@@ -1,0 +1,47 @@
+{
+  "action": "menu.type.list",
+  "version": "1.0.0",
+  "object_type": "MenuType",
+  "display_name": "查询菜单类型列表",
+  "business_definition": "菜单管理只读查询：按 typeId/id 与 enabledOnly（默认 true，仅启用 status=1）列出 sys_menu_type 菜单套档案，返回 types 数组与 count；不写业务表、不产生 Outbox 事件；需登录用户与租户上下文，领域层校验 system:menu:list（超管放行，控制器侧保留原 @SaCheckLogin/@SaCheckPermission）。",
+  "capability_type": "QUERY",
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:menu:list"
+  ],
+  "effects": [
+    "Read-only query of sys_menu_type menu types"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "system_admin"
+  ],
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:menu:list"
+  ],
+  "data_scope": "tenant_and_visible_scope",
+  "input_schema": "spec/schema/action/menu.type.list.input.json",
+  "output_schema": "spec/schema/action/menu.type.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 60
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 800,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

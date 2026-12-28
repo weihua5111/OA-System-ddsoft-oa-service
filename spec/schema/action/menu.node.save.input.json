@@ -1,0 +1,174 @@
+{
+  "type": "object",
+  "properties": {
+    "menuId": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "菜单节点ID；为空表示新增"
+    },
+    "id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "menuId 别名"
+    },
+    "name": {
+      "type": "string",
+      "description": "菜单名称"
+    },
+    "menuName": {
+      "type": "string",
+      "description": "name 别名"
+    },
+    "parentId": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "父节点ID；新增缺省 0"
+    },
+    "type": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "所属菜单类型ID；更新缺省继承原值"
+    },
+    "sort": {
+      "type": "integer",
+      "description": "排序号"
+    },
+    "path": {
+      "type": "string"
+    },
+    "component": {
+      "type": "string"
+    },
+    "queryParam": {
+      "type": "string"
+    },
+    "isFrame": {
+      "type": "string"
+    },
+    "isCache": {
+      "type": "string"
+    },
+    "menuType": {
+      "type": "string",
+      "enum": [
+        "M",
+        "C",
+        "F"
+      ]
+    },
+    "visible": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "perms": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "href": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "openWay": {
+      "type": "string"
+    },
+    "isShow": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "remark": {
+      "type": "string"
+    },
+    "routeName": {
+      "type": "string"
+    },
+    "topMenuId": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "appIcon": {
+      "type": "string"
+    },
+    "isFolding": {
+      "type": "string"
+    },
+    "foldingType": {
+      "type": "integer"
+    },
+    "menuAddress": {
+      "type": "string"
+    },
+    "menuCategory": {
+      "type": "string"
+    },
+    "selectedColor": {
+      "type": "string"
+    },
+    "selectedFontSize": {
+      "type": "string"
+    },
+    "fontSize": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string"
+    },
+    "microscale": {
+      "type": "string"
+    },
+    "microscaleUrl": {
+      "type": "string"
+    },
+    "forma": {
+      "type": "string"
+    },
+    "site": {
+      "type": "string"
+    },
+    "moreCss": {
+      "type": "string"
+    },
+    "more": {
+      "type": "string"
+    },
+    "pointUrl": {
+      "type": "string"
+    },
+    "pwd": {
+      "type": "string"
+    },
+    "reqType": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "contextMenuId": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

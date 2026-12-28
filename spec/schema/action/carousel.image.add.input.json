@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "carousel.image.add input schema（PORTAL-CAROUSEL）",
+  "properties": {
+    "carouselId": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "轮播图ID"
+    },
+    "imageUrl": {
+      "type": "string",
+      "minLength": 1,
+      "description": "图片地址（统一附件 fileHref 或 URL）"
+    },
+    "description": {
+      "type": "string"
+    },
+    "showDescription": {
+      "type": [
+        "boolean",
+        "string"
+      ]
+    },
+    "linkUrl": {
+      "type": "string"
+    },
+    "openMode": {
+      "type": "string",
+      "enum": [
+        "current",
+        "new"
+      ],
+      "description": "打开方式"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "carouselId",
+    "imageUrl"
+  ],
+  "additionalProperties": true
+}

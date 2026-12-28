@@ -80,4 +80,11 @@
         DELETE FROM im_sync_record
         WHERE create_time &lt; CURRENT_TIMESTAMP - INTERVAL '1 day' * #{retentionDays}
     </delete>
+
+    <!-- 20261227-chenweihua：补齐按用户与设备删除同步记录的语句，列与 im_sync_record 表结构一致。 -->
+    <delete id="deleteByUserIdAndDeviceId">
+        DELETE FROM im_sync_record
+        WHERE user_id = #{userId}
+          AND device_id = #{deviceId}
+    </delete>
 </mapper>

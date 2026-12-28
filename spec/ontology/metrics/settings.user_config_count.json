@@ -1,0 +1,59 @@
+{
+  "metric": "settings.user_config_count",
+  "version": "1.0.0",
+  "display_name": "当前用户已保存个人配置数",
+  "business_definition": "当前登录用户在本人租户下已保存的基础设置配置项数量（system_user_config），仅统计配置类型白名单内的记录",
+  "formula": "count(system_user_config where tenant_id = :tenantId and user_id = :currentUserId and config_type in :allowedConfigTypes)",
+  "grain": [
+    "user"
+  ],
+  "dimensions": [
+    "configType"
+  ],
+  "source": {
+    "object_types": [
+      "UserConfig"
+    ],
+    "service": "settings.config.list"
+  },
+  "exclusions": [
+    "配置类型白名单外的历史记录",
+    "其他用户或其他租户的配置记录"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "system-platform-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "userId": 1,
+        "tenantId": "000000",
+        "rows": [
+          {
+            "userId": 1,
+            "tenantId": "000000",
+            "configType": "account"
+          },
+          {
+            "userId": 1,
+            "tenantId": "000000",
+            "configType": "theme-preference"
+          },
+          {
+            "userId": 2,
+            "tenantId": "000000",
+            "configType": "account"
+          },
+          {
+            "userId": 1,
+            "tenantId": "000000",
+            "configType": "legacy-unknown"
+          }
+        ]
+      },
+      "expect": {
+        "count": 2
+      }
+    }
+  ]
+}

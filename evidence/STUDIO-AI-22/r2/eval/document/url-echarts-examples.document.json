@@ -1,0 +1,1797 @@
+{
+  "version" : "2.0",
+  "meta" : {
+    "source" : "v1-upgrade"
+  },
+  "nodes" : [ {
+    "id" : "v-0-page-shell",
+    "type" : "frame",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 901.0,
+    "rotate" : 0.0,
+    "name" : "page-shell",
+    "zIndex" : 1,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : null,
+    "style" : {
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(243, 244, 250)",
+        "opacity" : 1.0
+      }
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-1-sec-1-nav",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 900.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 2,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-2-dom-1",
+    "type" : "pageHeader",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1440.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "pageHeader 1",
+    "zIndex" : 3,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(51, 51, 51)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-3-dom-2",
+    "type" : "pageHeader",
+    "left" : 0.0,
+    "top" : 0.0,
+    "width" : 1430.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Home",
+    "zIndex" : 4,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(51, 51, 51)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "Home"
+    }
+  }, {
+    "id" : "v-4-dom-3",
+    "type" : "pageHeader",
+    "left" : 179.0,
+    "top" : 0.0,
+    "width" : 698.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Home",
+    "zIndex" : 5,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "color" : "rgb(51, 51, 51)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "title" : "Home"
+    }
+  }, {
+    "id" : "v-5-dom-4",
+    "type" : "text",
+    "left" : 179.0,
+    "top" : 0.0,
+    "width" : 80.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Home",
+    "zIndex" : 6,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Home"
+    }
+  }, {
+    "id" : "v-6-dom-5",
+    "type" : "text",
+    "left" : 259.0,
+    "top" : 0.0,
+    "width" : 82.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Docs",
+    "zIndex" : 7,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Docs"
+    }
+  }, {
+    "id" : "v-7-dom-6",
+    "type" : "text",
+    "left" : 341.0,
+    "top" : 0.0,
+    "width" : 117.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Download",
+    "zIndex" : 8,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Download"
+    }
+  }, {
+    "id" : "v-8-dom-7",
+    "type" : "text",
+    "left" : 457.0,
+    "top" : 0.0,
+    "width" : 103.0,
+    "height" : 49.0,
+    "rotate" : 0.0,
+    "name" : "Examples",
+    "zIndex" : 9,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0,
+      "color" : "rgb(247, 44, 91)"
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Examples"
+    }
+  }, {
+    "id" : "v-9-dom-8",
+    "type" : "text",
+    "left" : 560.0,
+    "top" : 0.0,
+    "width" : 117.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Resources",
+    "zIndex" : 10,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Resources"
+    }
+  }, {
+    "id" : "v-10-dom-9",
+    "type" : "text",
+    "left" : 677.0,
+    "top" : 0.0,
+    "width" : 126.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "Community",
+    "zIndex" : 11,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Community"
+    }
+  }, {
+    "id" : "v-11-dom-10",
+    "type" : "text",
+    "left" : 803.0,
+    "top" : 0.0,
+    "width" : 74.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "ASF",
+    "zIndex" : 12,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "ASF"
+    }
+  }, {
+    "id" : "v-12-dom-11",
+    "type" : "text",
+    "left" : 1315.0,
+    "top" : 0.0,
+    "width" : 68.0,
+    "height" : 50.0,
+    "rotate" : 0.0,
+    "name" : "中文",
+    "zIndex" : 13,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(8, 22, 66)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "中文"
+    }
+  }, {
+    "id" : "v-13-dom-14",
+    "type" : "menu",
+    "left" : 0.0,
+    "top" : 50.0,
+    "width" : 200.0,
+    "height" : 850.0,
+    "rotate" : 0.0,
+    "name" : "line Created with Sketch. Line",
+    "zIndex" : 14,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "color" : "rgb(17, 17, 17)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "items" : [ ]
+    }
+  }, {
+    "id" : "v-14-dom-15",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 50.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Line",
+    "zIndex" : 15,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Line"
+    }
+  }, {
+    "id" : "v-15-dom-16",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 95.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Bar",
+    "zIndex" : 16,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Bar"
+    }
+  }, {
+    "id" : "v-16-dom-17",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 140.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Pie",
+    "zIndex" : 17,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Pie"
+    }
+  }, {
+    "id" : "v-17-dom-18",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 185.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Scatter",
+    "zIndex" : 18,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Scatter"
+    }
+  }, {
+    "id" : "v-18-dom-19",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 230.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "GEO/Map",
+    "zIndex" : 19,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "GEO/Map"
+    }
+  }, {
+    "id" : "v-19-dom-20",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 275.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Candlestick",
+    "zIndex" : 20,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Candlestick"
+    }
+  }, {
+    "id" : "v-20-dom-21",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 320.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Radar",
+    "zIndex" : 21,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Radar"
+    }
+  }, {
+    "id" : "v-21-dom-22",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 365.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Boxplot",
+    "zIndex" : 22,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Boxplot"
+    }
+  }, {
+    "id" : "v-22-dom-23",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 410.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Heatmap",
+    "zIndex" : 23,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Heatmap"
+    }
+  }, {
+    "id" : "v-23-dom-24",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 455.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Graph",
+    "zIndex" : 24,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Graph"
+    }
+  }, {
+    "id" : "v-24-dom-25",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 500.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Lines",
+    "zIndex" : 25,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Lines"
+    }
+  }, {
+    "id" : "v-25-dom-26",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 545.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Tree",
+    "zIndex" : 26,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Tree"
+    }
+  }, {
+    "id" : "v-26-dom-27",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 590.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Treemap",
+    "zIndex" : 27,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Treemap"
+    }
+  }, {
+    "id" : "v-27-dom-28",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 635.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Sunburst",
+    "zIndex" : 28,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sunburst"
+    }
+  }, {
+    "id" : "v-28-dom-29",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 680.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Parallel",
+    "zIndex" : 29,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Parallel"
+    }
+  }, {
+    "id" : "v-29-dom-30",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 725.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Sankey",
+    "zIndex" : 30,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Sankey"
+    }
+  }, {
+    "id" : "v-30-dom-31",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 770.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Funnel",
+    "zIndex" : 31,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Funnel"
+    }
+  }, {
+    "id" : "v-31-dom-32",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 815.0,
+    "width" : 200.0,
+    "height" : 45.0,
+    "rotate" : 0.0,
+    "name" : "Gauge",
+    "zIndex" : 32,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Gauge"
+    }
+  }, {
+    "id" : "v-32-dom-33",
+    "type" : "text",
+    "left" : 0.0,
+    "top" : 860.0,
+    "width" : 200.0,
+    "height" : 40.0,
+    "rotate" : 0.0,
+    "name" : "PictorialBar",
+    "zIndex" : 33,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-1-sec-1-nav",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(110, 112, 121)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "PictorialBar"
+    }
+  }, {
+    "id" : "v-33-sec-2-content",
+    "type" : "flex",
+    "left" : 0.0,
+    "top" : 50.0,
+    "width" : 1430.0,
+    "height" : 851.0,
+    "rotate" : 0.0,
+    "name" : "stack",
+    "zIndex" : 34,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-0-page-shell",
+    "style" : { },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "vertical" : true
+    }
+  }, {
+    "id" : "v-34-dom-12",
+    "type" : "card",
+    "left" : 0.0,
+    "top" : 50.0,
+    "width" : 200.0,
+    "height" : 850.0,
+    "rotate" : 0.0,
+    "name" : "card 32",
+    "zIndex" : 35,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "color" : "rgb(51, 51, 51)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-35-dom-13",
+    "type" : "card",
+    "left" : 0.0,
+    "top" : 50.0,
+    "width" : 200.0,
+    "height" : 850.0,
+    "rotate" : 0.0,
+    "name" : "card 33",
+    "zIndex" : 36,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 400,
+      "color" : "rgb(17, 17, 17)",
+      "fill" : {
+        "type" : "solid",
+        "color" : "rgb(255, 255, 255)",
+        "opacity" : 1.0
+      },
+      "lineHeight" : 20.0,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-36-dom-44",
+    "type" : "switch",
+    "left" : 1275.0,
+    "top" : 86.0,
+    "width" : 120.0,
+    "height" : 20.0,
+    "rotate" : 0.0,
+    "name" : "DARK MODE",
+    "zIndex" : 37,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "color" : "rgb(51, 51, 51)",
+      "lineHeight" : 20.0,
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-37-dom-34",
+    "type" : "text",
+    "left" : 225.0,
+    "top" : 90.0,
+    "width" : 1190.0,
+    "height" : 33.0,
+    "rotate" : 0.0,
+    "name" : "Line line",
+    "zIndex" : 38,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 22.0,
+      "color" : "rgb(70, 70, 70)",
+      "fontWeight" : 400,
+      "fontSize" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Line line"
+    }
+  }, {
+    "id" : "v-38-dom-35",
+    "type" : "grid",
+    "left" : 210.0,
+    "top" : 143.0,
+    "width" : 1220.0,
+    "height" : 757.0,
+    "rotate" : 0.0,
+    "name" : "grid(2col)",
+    "zIndex" : 39,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "columns" : 2.0
+    }
+  }, {
+    "id" : "v-39-dom-46",
+    "type" : "chart",
+    "left" : 225.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 37",
+    "zIndex" : 40,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-40-dom-45",
+    "type" : "card",
+    "left" : 225.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 38",
+    "zIndex" : 41,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-41-dom-48",
+    "type" : "chart",
+    "left" : 530.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 39",
+    "zIndex" : 42,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-42-dom-47",
+    "type" : "card",
+    "left" : 530.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 40",
+    "zIndex" : 43,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-43-dom-50",
+    "type" : "chart",
+    "left" : 835.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 41",
+    "zIndex" : 44,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-44-dom-49",
+    "type" : "card",
+    "left" : 835.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 42",
+    "zIndex" : 45,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-45-dom-52",
+    "type" : "chart",
+    "left" : 1140.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 43",
+    "zIndex" : 46,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-46-dom-51",
+    "type" : "card",
+    "left" : 1140.0,
+    "top" : 153.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 44",
+    "zIndex" : 47,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-47-dom-36",
+    "type" : "text",
+    "left" : 225.0,
+    "top" : 364.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Basic Line Chart",
+    "zIndex" : 48,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Basic Line Chart"
+    }
+  }, {
+    "id" : "v-48-dom-37",
+    "type" : "text",
+    "left" : 530.0,
+    "top" : 364.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Smoothed Line Chart",
+    "zIndex" : 49,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Smoothed Line Chart"
+    }
+  }, {
+    "id" : "v-49-dom-38",
+    "type" : "text",
+    "left" : 835.0,
+    "top" : 364.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Basic area chart",
+    "zIndex" : 50,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Basic area chart"
+    }
+  }, {
+    "id" : "v-50-dom-39",
+    "type" : "text",
+    "left" : 1140.0,
+    "top" : 364.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Stacked Line Chart",
+    "zIndex" : 51,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stacked Line Chart"
+    }
+  }, {
+    "id" : "v-51-dom-54",
+    "type" : "chart",
+    "left" : 225.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 49",
+    "zIndex" : 52,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-52-dom-53",
+    "type" : "card",
+    "left" : 225.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 50",
+    "zIndex" : 53,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-53-dom-56",
+    "type" : "chart",
+    "left" : 530.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 51",
+    "zIndex" : 54,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-54-dom-55",
+    "type" : "card",
+    "left" : 530.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 52",
+    "zIndex" : 55,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-55-dom-58",
+    "type" : "chart",
+    "left" : 835.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 53",
+    "zIndex" : 56,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-56-dom-57",
+    "type" : "card",
+    "left" : 835.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 54",
+    "zIndex" : 57,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-57-dom-60",
+    "type" : "chart",
+    "left" : 1140.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 206.0,
+    "rotate" : 0.0,
+    "name" : "chart 55",
+    "zIndex" : 58,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-58-dom-59",
+    "type" : "card",
+    "left" : 1140.0,
+    "top" : 441.0,
+    "width" : 275.0,
+    "height" : 248.0,
+    "rotate" : 0.0,
+    "name" : "card 56",
+    "zIndex" : 59,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-59-dom-40",
+    "type" : "text",
+    "left" : 225.0,
+    "top" : 653.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Stacked Area Chart",
+    "zIndex" : 60,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Stacked Area Chart"
+    }
+  }, {
+    "id" : "v-60-dom-41",
+    "type" : "text",
+    "left" : 530.0,
+    "top" : 653.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Gradient Stacked Area Chart",
+    "zIndex" : 61,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Gradient Stacked Area Chart"
+    }
+  }, {
+    "id" : "v-61-dom-42",
+    "type" : "text",
+    "left" : 835.0,
+    "top" : 653.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Bump Chart (Ranking)",
+    "zIndex" : 62,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Bump Chart (Ranking)"
+    }
+  }, {
+    "id" : "v-62-dom-43",
+    "type" : "text",
+    "left" : 1140.0,
+    "top" : 653.0,
+    "width" : 275.0,
+    "height" : 32.0,
+    "rotate" : 0.0,
+    "name" : "Temperature Change in the Coming Week",
+    "zIndex" : 63,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "fontWeight" : 700,
+      "textAlign" : "left",
+      "color" : "rgb(41, 60, 85)",
+      "fontSize" : 14.0,
+      "lineHeight" : 20.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "text" : "Temperature Change in the Coming Week"
+    }
+  }, {
+    "id" : "v-63-dom-62",
+    "type" : "chart",
+    "left" : 225.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "chart 61",
+    "zIndex" : 64,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-64-dom-61",
+    "type" : "card",
+    "left" : 225.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "card 62",
+    "zIndex" : 65,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-65-dom-64",
+    "type" : "chart",
+    "left" : 530.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "chart 63",
+    "zIndex" : 66,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-66-dom-63",
+    "type" : "card",
+    "left" : 530.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "card 64",
+    "zIndex" : 67,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-67-dom-66",
+    "type" : "chart",
+    "left" : 835.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "chart 65",
+    "zIndex" : 68,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-68-dom-65",
+    "type" : "card",
+    "left" : 835.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "card 66",
+    "zIndex" : 69,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  }, {
+    "id" : "v-69-dom-68",
+    "type" : "chart",
+    "left" : 1140.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "chart 67",
+    "zIndex" : 70,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 122, 183)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : {
+      "showGrid" : true,
+      "showLegend" : true
+    }
+  }, {
+    "id" : "v-70-dom-67",
+    "type" : "card",
+    "left" : 1140.0,
+    "top" : 730.0,
+    "width" : 275.0,
+    "height" : 171.0,
+    "rotate" : 0.0,
+    "name" : "card 68",
+    "zIndex" : 71,
+    "locked" : false,
+    "hidden" : false,
+    "groupId" : null,
+    "parentId" : "v-33-sec-2-content",
+    "style" : {
+      "lineHeight" : 20.0,
+      "color" : "rgb(51, 51, 51)",
+      "fontWeight" : 400,
+      "fontSize" : 14.0
+    },
+    "radius" : 0.0,
+    "opacity" : 1.0,
+    "props" : { }
+  } ],
+  "comments" : [ ],
+  "view" : {
+    "x" : 0,
+    "y" : 0,
+    "zoom" : 1
+  },
+  "background" : null,
+  "guides" : [ ],
+  "dataSources" : [ ],
+  "variables" : [ ],
+  "events" : [ ],
+  "theme" : {
+    "mode" : "light",
+    "colorScheme" : "light",
+    "tokenCollectionIds" : [ ],
+    "textStyleIds" : [ ],
+    "tokens" : { }
+  }
+}

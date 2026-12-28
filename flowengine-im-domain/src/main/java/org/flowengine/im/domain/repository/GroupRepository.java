@@ -24,6 +24,9 @@ public interface GroupRepository {
 
     ImGroup save(ImGroup group);
 
+    /** 20261227-chenweihua：已存在群只能走 UPDATE，避免把更新误写为 INSERT 撞主键唯一约束。 */
+    void update(ImGroup group);
+
     void deleteById(String groupId);
 
     void disband(String groupId);

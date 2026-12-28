@@ -1,0 +1,11 @@
+{
+  "policy": "im.todo.schedule",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["ImAiTodo"],
+  "condition": "resource.tenantId == subject.tenantId && resource.userId == subject.userId && subject.permissions contains 'portal:layout:query'",
+  "require": ["hitl.confirmation", "audit.record", "idempotency.request_key"],
+  "deny_message": "当前用户无权将该 IM AI 待办转为日程",
+  "audit": true
+}

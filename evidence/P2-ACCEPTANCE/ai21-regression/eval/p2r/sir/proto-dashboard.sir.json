@@ -1,0 +1,853 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "IMAGE",
+    "assetId" : "1003",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "PNG",
+    "sha256" : "33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783",
+    "chunking" : {
+      "mode" : "single",
+      "chunkHeight" : 900,
+      "imageHeight" : 900,
+      "splitCount" : 0,
+      "degraded" : false,
+      "chunks" : [ {
+        "label" : "c0",
+        "yOffset" : 0,
+        "height" : 900,
+        "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+        "model" : "deepseek-v4.1-flash-1214",
+        "finishReason" : "stop",
+        "slices" : 1,
+        "promptTokens" : 2072,
+        "completionTokens" : 3926,
+        "ocrEngine" : "unavailable",
+        "ocrDegraded" : true,
+        "ocrBlocks" : 0,
+        "truncated" : false,
+        "textAuditStatus" : "ok",
+        "textAuditPromptTokens" : 1518,
+        "textAuditCompletionTokens" : 1823,
+        "textAuditItems" : 64,
+        "textAuditTextsAdded" : 0
+      } ]
+    }
+  },
+  "page" : {
+    "title" : "销售数据仪表盘",
+    "archetype" : "dashboard"
+  },
+  "tokens" : {
+    "colors" : [ "#f4f6fa", "#ffffff", "#1677ff", "#2563eb", "#22b8e6", "#f59e0b", "#10b981", "#8b5cf6", "#1f2937", "#6b7280", "#e5e7eb" ],
+    "fontFamily" : "system",
+    "fontSizes" : [ 12, 13, 14, 16, 18, 24, 28 ],
+    "radius" : 8
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "ocr" : {
+      "engine" : "unavailable",
+      "degraded" : true,
+      "note" : "未配置 paddleocr/easyocr 命令行，已降级为 VLM 文本抽取（VLM 校验/补漏）",
+      "blockCount" : 0
+    },
+    "vlm" : {
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "modelsUsed" : [ "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214" ],
+      "calls" : 2,
+      "promptTokens" : 3590,
+      "completionTokens" : 5749,
+      "truncationRetries" : 0,
+      "splitCount" : 0,
+      "repairedCount" : 0,
+      "chunkingDegraded" : false,
+      "textAuditCalls" : 1,
+      "textAuditTextsAdded" : 0,
+      "textAuditTextsEnriched" : 0,
+      "omniparser" : {
+        "enabled" : false,
+        "note" : "OmniParser 仅可选增强，首期不引入本地检测权重/GPU"
+      }
+    },
+    "textAudit" : {
+      "enabled" : true,
+      "calls" : 1,
+      "textsAdded" : 0,
+      "textsEnriched" : 0
+    },
+    "warnings" : [ ],
+    "rawImageStored" : false,
+    "rawImageNote" : "原图字节不落库/不入摘要/不入日志"
+  },
+  "sections" : [ {
+    "id" : "c0-s1",
+    "role" : "content",
+    "layout" : {
+      "type" : "column"
+    },
+    "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+    "children" : [ {
+      "id" : "n1",
+      "catalogType" : "page-shell",
+      "props" : { },
+      "bbox" : [ 0.0, 0.0, 1440.0, 900.0 ],
+      "style" : { },
+      "children" : [ {
+        "id" : "n2",
+        "catalogType" : "header",
+        "props" : { },
+        "bbox" : [ 0.0, 0.0, 1440.0, 90.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n3",
+          "catalogType" : "text",
+          "text" : "销售数据仪表盘",
+          "props" : { },
+          "confidence" : 0.98,
+          "bbox" : [ 24.0, 24.0, 160.0, 24.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n4",
+          "catalogType" : "text",
+          "text" : "数据更新时间 2026-12-27 09:00",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 24.0, 55.0, 220.0, 18.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n5",
+          "catalogType" : "avatar",
+          "text" : "张",
+          "props" : { },
+          "confidence" : 0.95,
+          "bbox" : [ 1348.0, 34.0, 32.0, 32.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n6",
+          "catalogType" : "text",
+          "text" : "张三",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 1390.0, 40.0, 34.0, 20.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n7",
+        "catalogType" : "card",
+        "props" : { },
+        "bbox" : [ 24.0, 94.0, 1392.0, 82.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n8",
+          "catalogType" : "select",
+          "text" : "时间范围",
+          "props" : {
+            "label" : "时间范围",
+            "placeholder" : "请选择时间范围"
+          },
+          "confidence" : 0.96,
+          "bbox" : [ 40.0, 110.0, 174.0, 50.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n9",
+            "catalogType" : "text",
+            "text" : "时间范围",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 40.0, 110.0, 80.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n10",
+            "catalogType" : "text",
+            "text" : "请选择时间范围",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 46.0, 136.0, 120.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n11",
+          "catalogType" : "input",
+          "text" : "销售区域",
+          "props" : {
+            "label" : "销售区域",
+            "placeholder" : "请输入销售区域"
+          },
+          "confidence" : 0.96,
+          "bbox" : [ 231.0, 110.0, 216.0, 50.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n12",
+            "catalogType" : "text",
+            "text" : "销售区域",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 231.0, 110.0, 80.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n13",
+            "catalogType" : "text",
+            "text" : "请输入销售区域",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 237.0, 136.0, 120.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n14",
+          "catalogType" : "button",
+          "text" : "查询",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 463.0, 119.0, 56.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n15",
+          "catalogType" : "button",
+          "text" : "重置",
+          "props" : { },
+          "confidence" : 0.96,
+          "bbox" : [ 535.0, 119.0, 56.0, 32.0 ],
+          "interactive" : true,
+          "style" : { },
+          "textSource" : "vlm"
+        } ]
+      }, {
+        "id" : "n16",
+        "catalogType" : "stats-row",
+        "props" : {
+          "columns" : 4
+        },
+        "bbox" : [ 24.0, 196.0, 1392.0, 122.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n17",
+          "catalogType" : "statistic",
+          "text" : "销售额",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 24.0, 196.0, 326.0, 122.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n18",
+            "catalogType" : "text",
+            "text" : "销售额",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 44.0, 218.0, 80.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n19",
+            "catalogType" : "text",
+            "text" : "¥1,268,000",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 44.0, 248.0, 180.0, 26.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n20",
+            "catalogType" : "text",
+            "text" : "销售额",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 44.0, 288.0, 60.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n21",
+          "catalogType" : "statistic",
+          "text" : "订单数",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 368.0, 196.0, 326.0, 122.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n22",
+            "catalogType" : "text",
+            "text" : "订单数",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 388.0, 218.0, 80.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n23",
+            "catalogType" : "text",
+            "text" : "3,420",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 388.0, 248.0, 120.0, 26.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n24",
+            "catalogType" : "text",
+            "text" : "订单数",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 388.0, 288.0, 60.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n25",
+          "catalogType" : "statistic",
+          "text" : "客单价",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 712.0, 196.0, 326.0, 122.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n26",
+            "catalogType" : "text",
+            "text" : "客单价",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 732.0, 218.0, 80.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n27",
+            "catalogType" : "text",
+            "text" : "¥370",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 732.0, 248.0, 110.0, 26.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n28",
+            "catalogType" : "text",
+            "text" : "客单价",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 732.0, 288.0, 60.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        }, {
+          "id" : "n29",
+          "catalogType" : "statistic",
+          "text" : "同比增长",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 1056.0, 196.0, 326.0, 122.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n30",
+            "catalogType" : "text",
+            "text" : "同比增长",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 1076.0, 218.0, 90.0, 18.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n31",
+            "catalogType" : "text",
+            "text" : "+12.5%",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 1076.0, 248.0, 130.0, 26.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n32",
+            "catalogType" : "text",
+            "text" : "同比增长",
+            "props" : { },
+            "confidence" : 0.94,
+            "bbox" : [ 1076.0, 288.0, 70.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      }, {
+        "id" : "n33",
+        "catalogType" : "grid",
+        "props" : {
+          "columns" : 2
+        },
+        "bbox" : [ 24.0, 334.0, 1392.0, 340.0 ],
+        "style" : { },
+        "children" : [ {
+          "id" : "n34",
+          "catalogType" : "card",
+          "text" : "销售趋势",
+          "props" : { },
+          "bbox" : [ 24.0, 334.0, 678.0, 340.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n35",
+            "catalogType" : "text",
+            "text" : "销售趋势",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 44.0, 356.0, 90.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n36",
+            "catalogType" : "chart",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 96.0, 390.0, 562.0, 262.0 ],
+            "chart" : {
+              "type" : "line",
+              "title" : "月度销售趋势",
+              "series" : [ "销售额" ],
+              "categories" : [ "1月", "2月", "3月", "4月", "5月", "6月" ]
+            },
+            "style" : { },
+            "children" : [ {
+              "id" : "n37",
+              "catalogType" : "text",
+              "text" : "月度销售趋势",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 96.0, 396.0, 100.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n38",
+              "catalogType" : "text",
+              "text" : "200",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 104.0, 418.0, 26.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n39",
+              "catalogType" : "text",
+              "text" : "150",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 104.0, 473.0, 26.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n40",
+              "catalogType" : "text",
+              "text" : "100",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 104.0, 528.0, 26.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n41",
+              "catalogType" : "text",
+              "text" : "50",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 110.0, 584.0, 20.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n42",
+              "catalogType" : "text",
+              "text" : "0",
+              "props" : { },
+              "confidence" : 0.93,
+              "bbox" : [ 116.0, 637.0, 10.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n43",
+              "catalogType" : "text",
+              "text" : "1月",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 118.0, 647.0, 24.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n44",
+              "catalogType" : "text",
+              "text" : "2月",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 228.0, 647.0, 24.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n45",
+              "catalogType" : "text",
+              "text" : "3月",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 338.0, 647.0, 24.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n46",
+              "catalogType" : "text",
+              "text" : "4月",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 448.0, 647.0, 24.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n47",
+              "catalogType" : "text",
+              "text" : "5月",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 558.0, 647.0, 24.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n48",
+              "catalogType" : "text",
+              "text" : "6月",
+              "props" : { },
+              "confidence" : 0.94,
+              "bbox" : [ 620.0, 647.0, 24.0, 14.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            } ]
+          } ]
+        }, {
+          "id" : "n49",
+          "catalogType" : "card",
+          "text" : "品类占比",
+          "props" : { },
+          "bbox" : [ 728.0, 334.0, 688.0, 340.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n50",
+            "catalogType" : "text",
+            "text" : "品类占比",
+            "props" : { },
+            "confidence" : 0.97,
+            "bbox" : [ 748.0, 356.0, 80.0, 20.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n51",
+            "catalogType" : "chart",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 800.0, 390.0, 596.0, 264.0 ],
+            "chart" : {
+              "type" : "pie",
+              "title" : "品类销售占比",
+              "series" : [ "办公用品", "电子设备", "耗材", "服务", "其他" ],
+              "categories" : [ "办公用品", "电子设备", "耗材", "服务", "其他" ]
+            },
+            "style" : { },
+            "children" : [ {
+              "id" : "n52",
+              "catalogType" : "text",
+              "text" : "品类销售占比",
+              "props" : { },
+              "confidence" : 0.95,
+              "bbox" : [ 800.0, 398.0, 90.0, 16.0 ],
+              "style" : { },
+              "textSource" : "vlm"
+            }, {
+              "id" : "n53",
+              "catalogType" : "legend",
+              "props" : { },
+              "bbox" : [ 1100.0, 474.0, 240.0, 110.0 ],
+              "style" : { },
+              "children" : [ {
+                "id" : "n54",
+                "catalogType" : "text",
+                "text" : "办公用品",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 1126.0, 476.0, 70.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n55",
+                "catalogType" : "text",
+                "text" : "38.0%",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1294.0, 476.0, 46.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n56",
+                "catalogType" : "text",
+                "text" : "电子设备",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 1126.0, 501.0, 70.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n57",
+                "catalogType" : "text",
+                "text" : "26.0%",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1294.0, 501.0, 46.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n58",
+                "catalogType" : "text",
+                "text" : "耗材",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 1126.0, 526.0, 40.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n59",
+                "catalogType" : "text",
+                "text" : "18.0%",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1294.0, 526.0, 46.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n60",
+                "catalogType" : "text",
+                "text" : "服务",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 1126.0, 551.0, 40.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n61",
+                "catalogType" : "text",
+                "text" : "12.0%",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1294.0, 551.0, 46.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n62",
+                "catalogType" : "text",
+                "text" : "其他",
+                "props" : { },
+                "confidence" : 0.95,
+                "bbox" : [ 1126.0, 576.0, 40.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              }, {
+                "id" : "n63",
+                "catalogType" : "text",
+                "text" : "6.0%",
+                "props" : { },
+                "confidence" : 0.94,
+                "bbox" : [ 1300.0, 576.0, 40.0, 16.0 ],
+                "style" : { },
+                "textSource" : "vlm"
+              } ]
+            } ]
+          } ]
+        } ]
+      }, {
+        "id" : "n64",
+        "catalogType" : "card",
+        "text" : "Top10 销售明细",
+        "props" : { },
+        "bbox" : [ 24.0, 690.0, 1392.0, 210.0 ],
+        "style" : { },
+        "textSource" : "vlm",
+        "children" : [ {
+          "id" : "n65",
+          "catalogType" : "text",
+          "text" : "Top10 销售明细",
+          "props" : { },
+          "confidence" : 0.97,
+          "bbox" : [ 44.0, 718.0, 150.0, 22.0 ],
+          "style" : { },
+          "textSource" : "vlm"
+        }, {
+          "id" : "n66",
+          "catalogType" : "table",
+          "text" : "Top10 销售明细",
+          "props" : { },
+          "confidence" : 0.94,
+          "bbox" : [ 40.0, 752.0, 1359.0, 148.0 ],
+          "style" : { },
+          "textSource" : "vlm",
+          "children" : [ {
+            "id" : "n67",
+            "catalogType" : "text",
+            "text" : "排名",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 56.0, 764.0, 40.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n68",
+            "catalogType" : "text",
+            "text" : "客户名称",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 218.0, 764.0, 70.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n69",
+            "catalogType" : "text",
+            "text" : "销售额",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 764.0, 764.0, 60.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n70",
+            "catalogType" : "text",
+            "text" : "订单数",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1130.0, 764.0, 60.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n71",
+            "catalogType" : "text",
+            "text" : "1",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 56.0, 806.0, 12.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n72",
+            "catalogType" : "text",
+            "text" : "华东制造",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 218.0, 806.0, 70.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n73",
+            "catalogType" : "text",
+            "text" : "¥128,000",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 764.0, 806.0, 70.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n74",
+            "catalogType" : "text",
+            "text" : "320",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1138.0, 806.0, 30.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n75",
+            "catalogType" : "text",
+            "text" : "2",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 56.0, 846.0, 12.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n76",
+            "catalogType" : "text",
+            "text" : "北方能源",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 218.0, 846.0, 70.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n77",
+            "catalogType" : "text",
+            "text" : "¥96,000",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 764.0, 846.0, 70.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n78",
+            "catalogType" : "text",
+            "text" : "210",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1138.0, 846.0, 30.0, 16.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n79",
+            "catalogType" : "text",
+            "text" : "3",
+            "props" : { },
+            "confidence" : 0.96,
+            "bbox" : [ 56.0, 886.0, 12.0, 14.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n80",
+            "catalogType" : "text",
+            "text" : "南方科技",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 218.0, 886.0, 70.0, 14.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n81",
+            "catalogType" : "text",
+            "text" : "¥88,500",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 764.0, 886.0, 70.0, 14.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          }, {
+            "id" : "n82",
+            "catalogType" : "text",
+            "text" : "180",
+            "props" : { },
+            "confidence" : 0.95,
+            "bbox" : [ 1138.0, 886.0, 30.0, 14.0 ],
+            "style" : { },
+            "textSource" : "vlm"
+          } ]
+        } ]
+      } ]
+    } ],
+    "chunkId" : "c0"
+  } ]
+}

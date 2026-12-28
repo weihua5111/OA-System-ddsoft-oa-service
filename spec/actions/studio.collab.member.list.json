@@ -1,7 +1,7 @@
 {
   "action": "studio.collab.member.list",
   "version": "1.0.0",
-  "object_type": "D3StudioAiGen",
+  "object_type": "StudioProject",
   "display_name": "设计协作成员列表",
   "business_definition": "查询项目成员及其协作角色（不暴露令牌/哈希）",
   "capability_type": "QUERY",

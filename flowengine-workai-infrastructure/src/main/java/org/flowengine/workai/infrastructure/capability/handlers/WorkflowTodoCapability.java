@@ -57,9 +57,10 @@ public class WorkflowTodoCapability implements WaCapabilityHandler {
     public Map<String, Object> execute(CapabilityContext ctx, Map<String, Object> args) {
         int limit = intArg(args, "limit", 10, 1, 30);
         var rows = jdbc.query("SELECT task_id, task_name, proc_inst_id, business_type, business_key, create_time "
-                        + "FROM fe_wf_task WHERE assignee = :uid AND status IN (0, 1) "
+                        + "FROM fe_wf_task WHERE assignee = :uid AND tenant_id = :tenantNum AND status IN (0, 1) "
                         + "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT :lim",
-                new MapSqlParameterSource("uid", String.valueOf(ctx.userId())).addValue("lim", limit), (rs, i) -> {
+                new MapSqlParameterSource("uid", String.valueOf(ctx.userId())).addValue("lim", limit)
+                        .addValue("tenantNum", OaCapabilitySupport.tenantIdNumeric(ctx)), (rs, i) -> {
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("taskId", rs.getString("task_id"));
                     item.put("taskName", rs.getString("task_name"));
@@ -69,10 +70,9 @@ public class WorkflowTodoCapability implements WaCapabilityHandler {
                     item.put("createTime", fmt(rs.getObject("create_time", LocalDateTime.class)));
                     return item;
                 });
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("count", rows.size());
-        out.put("todos", new ArrayList<>(rows));
-        return out;
+        return OaCapabilitySupport.queryResult("todos", rows, "暂无待办任务",
+                OaCapabilitySupport.sourceRef("query", "workflow.todo.list",
+                        "我的待办", "/workflow/workflow/task", null));
     }
 
     static int intArg(Map<String, Object> args, String key, int def, int min, int max) {

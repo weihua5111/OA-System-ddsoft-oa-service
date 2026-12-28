@@ -106,7 +106,8 @@
     "TenantContextSwitched"
   ],
   "context_providers": [
-    "platform.tenant.context.standard"
+    "platform.tenant.context.standard",
+    "platform.tenant.pii.mask"
   ],
   "relations": [
     {

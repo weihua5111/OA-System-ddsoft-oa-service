@@ -1,0 +1,1688 @@
+{
+  "schemaVersion": "studio.p3-acceptance/v1",
+  "task": "STUDIO-P3-EXIT-GATE",
+  "generatedAt": "2026-12-28T13:37:20+08:00",
+  "status": "PASS_WITH_LIMITATIONS",
+  "exitGateStatus": "PASS_WITH_LIMITATIONS",
+  "statusSummary": "P3 出口门禁已收口为 PASS_WITH_LIMITATIONS（2026-12-28 下午收口；收口前原结论 NOT_CLOSED 与独立 verifier 两轮记录保留于 closure/independentVerification，未改写历史原始值）。6/6 任务交付包通过 check:ai-delivery（exit 0）；FE-04~08 维持 ACCEPTED_WITH_LIMITATIONS，FE-09 由 NOT_FULLY_ACCEPTED 更新为 ACCEPTED_WITH_LIMITATIONS（收口后 FE-09 交付门禁复跑 PASS，gates=7/7，evidence=30）。OI-1 收口：后端 /studio/ai/vision/clone 与 /studio/ai/url/clone 传 pageId 时经既有 StudioAiDraftApplicationService.createDraft 落标准草稿并返回 draftId/previewToken/SIR/document（previewToken 仅响应体不入 run 摘要，草稿/预览失败如实返回 draftError 不伪造 draftId）；GET /studio/ai/vision/preview/{token} 先查可重复预览 token（DraftPreviewTokenStore.issueReusable，TTL 默认 600000ms、24 字节随机、上限 512 淘汰），未命中再按既有一次性 consume 语义。真实浏览器 E2E：图片收口运行 2026-12-28 11:41:40-11:43:09 +08:00（ok=true，browser-image-e2e.json；对应 11:40:39 就绪的 8083 实例）：proto-login-v1.png 上传（assetId 2137393338768097282，EXIF 剥离）、compare=true + iframeSrc=/dev-api/studio/ai/vision/preview/<redacted>、preview GET 200、草稿 31、sirSections=1；应用 HITL 确认单 652/调用单 5432 → SUCCESS StudioAiDraftApplied；回滚 HITL 确认单 653/调用单 5433 → SUCCESS StudioAiDraftReverted；脚本 errors 保留 30 条 console 噪声（ERR_CONNECTION_REFUSED/动态导入失败/可选 IM 接口网络错误，未唯一归因），未宣称 0 error。URL 收口运行 2026-12-28 13:23:43-13:24:41 +08:00（ok=true，browser-url-e2e.json；对应 r8 后端 13:15:30 启动、13:18:49 就绪，承载并发会话 13:11 的 ActionGatewayActionService SCHEMA_OUTPUT_MAPPER 输出校验修复，非本轮改动）：https://www.iana.org、compare=true + iframeSrc、preview GET 200、草稿 36、sirSections=3；应用 HITL 确认单 847/调用单 6473 → SUCCESS StudioAiDraftApplied；回滚 HITL 确认单 848/调用单 6474 → SUCCESS StudioAiDraftReverted；1 条 console X-Frame-Options 提示、network=[]；E2E 脚本仅对自动化页面屏蔽 vite-hmr WebSocket 以避免并发会话编辑触发 Vite full-reload（测试稳定化，未改产品代码/9527）。DB 清理轮次 2（2026-12-28 13:27:18 +08:00，精确 id 归因，保留并发会话与既存行）：删除 fe_ai_audit_log 55、audit_operation_log 55、sys_action_hitl 24、sys_action_invocation 31、sys_event_outbox 22、sys_ops_action_event 4、sys_model_decision 6、sys_model_usage 6、studio_ai_draft 5（32-36）、studio_ai_generation 6（18-23）、studio_version 8、studio_collab_op 4，并恢复 page 与 collab snapshot；后验残留归零（ours_left 全 0，residualOwnedZero=true；draft=1、generation=0、vision_asset=0、projects=39、pages=246、collab_op=48/seq=48、page revision=6/len=1066/sha256=2dc2dfe4…/update_time 2026-12-28 13:10:09.946174）。OI-6 关闭：VisionUploader.vue 6 处显式 aria-label；收口浏览器检查图片面板初始态 controls=8/unnamed=0、URL 面板 controls=4/unnamed=0（a11y-closure.json；未复测上传后 29 控件全态）。OI-16 关闭：studioVisualHttp.ts upload/paste timeout=60000（clone 保持 300000）。OI-13 关闭：生产 vite build --mode prod 于临时快照（含全部收口改动，7 个文件哈希与工作区一致）成功 exit 0，17m53s，dist 5464 文件/361,376,463 字节（4 次失败尝试如实记录；CSP VITE_CSP_CONNECT_EXTRA 未配置/__CSP_CONNECT_WILDCARD__ 占位缺失与 12 条 unocss icon 非阻塞警告）。前端加载体验收口：AI 助手异步组件 loading/error 占位（ai-panel-loading/ai-panel-error）、模型加载中/加载失败重试/未配置可用模型区分（model-loading/model-load-error/retry-models/model-unavailable），真实浏览器 loading-ux-browser.json ok=true（窗口内 models 500 → modelError+重试按钮，attemptsDuringError=3；重试 → modelLoading → 3 选项；errors=[]）。收口后定向验证：Vitest 10 文件 105/105（2026-12-28 13:33）、ESLint 收口改动 8 文件 exit 0（0 error/4 warnings）、FE-09 check:ai-delivery PASS（evidence=30）；scoped vue-tsc 未在收口改动后重跑（可用内存约 2.2GB），prod build 成功且快照哈希一致。结论口径：本收口为 implementer self-assessment（未新增独立 verifier 复验前）；仍保留非阻塞开放项 OI-2/OI-3/OI-4/OI-5/OI-7/OI-8/OI-9/OI-10/OI-11/OI-12/OI-14/OI-15/OI-17。P4 已启动：AI-14 Golden Set 273 条已扩充（evaluationStatus=NOT_RUN），真实模型离线评测执行器/e_eval/CI 门禁与 AI-23/16/15/17 未完成。",
+  "planRef": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md（§5.0.7 勾选表 L479-484、P3 出口门禁 L786、P3 验收记录 L788、§11.1 执行记录）；docs/ai-native/STUDIO-AI-NATIVE-PLAN.md（台账 FE-04~09 条目与最终汇总）",
+  "generatedBy": "集成者（本轮 P3 验收）；独立验收方=verifier 子代理（见 independentVerification）",
+  "scope": {
+    "tasks": [
+      "STUDIO-FE-04",
+      "STUDIO-FE-05",
+      "STUDIO-FE-06",
+      "STUDIO-FE-07",
+      "STUDIO-FE-08",
+      "STUDIO-FE-09"
+    ],
+    "backendFixes": [
+      "StudioAiGenerationRepositoryImpl jsonb CAST",
+      "StudioAiSessionRepositoryImpl jsonb CAST",
+      "StudioAiGenerationController SSE v2 序列化/UTF-8/DRAFT preview *Id 字符串化"
+    ],
+    "outOfScope": [
+      "P4（AI-14/15/16/17/23）",
+      "P5（AI-18/19/20/BE-04 待拍板）",
+      "commit/push（并发脏工作区未授权 git 写操作）",
+      "（历史）收口前 outOfScope 曾列『后端视觉克隆落草稿/扩展契约（OI-1）』；该补齐已于 2026-12-28 收口完成，见 closure.oi1Closure 与 oi1-closure/ 证据"
+    ]
+  },
+  "checklist": {
+    "deliveryPackagesPassed": "6/6（check:ai-delivery exit 0）",
+    "acceptedWithLimitations": [
+      "STUDIO-FE-04",
+      "STUDIO-FE-05",
+      "STUDIO-FE-06",
+      "STUDIO-FE-07",
+      "STUDIO-FE-08",
+      "STUDIO-FE-09"
+    ],
+    "notFullyAccepted": [],
+    "notAccepted": [],
+    "exitGate": "PASS_WITH_LIMITATIONS",
+    "note": "收口后更新（2026-12-28）：FE-09 升 ACCEPTED_WITH_LIMITATIONS（交付门禁复跑 PASS evidence=30），exitGate 由 NOT_CLOSED 更新为 PASS_WITH_LIMITATIONS；历史值保留于 closure/independentVerification。交付包机器门禁 6/6 PASS 仍仅证明证据包完整，不等同出口门禁本身。",
+    "previousExitGate": "NOT_CLOSED（收口前历史值，保留于 closure/independentVerification）",
+    "previousNotFullyAccepted": [
+      "STUDIO-FE-09"
+    ]
+  },
+  "taskVerdicts": [
+    {
+      "taskId": "STUDIO-FE-04",
+      "title": "AI 生成工作台（新建/生成/预览/差异/历史）",
+      "deliveryGate": {
+        "command": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-04",
+        "exitCode": 0,
+        "result": "PASS",
+        "gates": "6/6",
+        "evidenceCount": 23,
+        "filesCount": 22
+      },
+      "acceptanceVerdict": "ACCEPTED_WITH_LIMITATIONS",
+      "tests": "Vitest 5 文件 62/62",
+      "e2e": "核心 run7 EDIT_PAGE：SSE v2 runId ab4ade8a-2884-4946-bd7d-a5784425ae0d → 差异新增1更新1 → 沙箱预览 → 整单 apply HITL（确认单 388/确认码 HITL-b0d13b55…/调用单 3591/Success StudioAiDraftApplied）→ 画布 4 节点 → rollback 拒绝（确认单 389 REJECTED 零写入画布不变）→ rollback 批准（确认单 390/调用单 3593/Success StudioAiDraftReverted）→ 画布 3 节点 → reload 3 节点「文字内容」；invokeActions 5 次；AI 写路径仅 /action/invoke + hitl confirm（另 1 次传统编辑器自动保存 legacy POST /studio/version）；flag 关闭传统编辑器可用；pageErrors=0；原始 ok=false 仅命中 2 个只读 GET 429（疑似配额/并发限流，raw 未捕获响应体/Retry-After/拦截器标识，不唯一归因），分类 PASS_WITH_EXTERNAL_QUOTA_429_ON_READ_ENDPOINTS，原值未改。",
+      "keyFixes": [
+        "generationClient.ts:469-470,530-531 readErrorPayload/readDonePayload",
+        "SelectionAiEntry.vue:37 buttonStyle 显式 Record<string,string>",
+        "generationClient.ts:579-640 / useGenerationWorkbench.ts:719-731 默认 maxOutputTokens=32768 + MODEL_TRUNCATED 自动升档一次（闭环 P2 F-TOKEN-BUDGET）"
+      ],
+      "limitations": [
+        "NEW_PAGE/NEW_PROJECT 与逐块应用浏览器路径仅单测覆盖",
+        "历史重试无缓存时如实提示不发起假重试",
+        "核心 run7 未重跑至 ok=true（2 个只读 GET 429，疑似配额/并发限流，不唯一归因）",
+        "仓库级 ai-gate 外部阻断、全仓 vue-tsc 有 1 条外部既有 TS2664"
+      ],
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-04/summary.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core-classification.json"
+      ]
+    },
+    {
+      "taskId": "STUDIO-FE-05",
+      "title": "多轮编辑、选区编辑与 Patch 预览",
+      "deliveryGate": {
+        "command": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-05",
+        "exitCode": 0,
+        "result": "PASS",
+        "gates": "7/7",
+        "evidenceCount": 20,
+        "filesCount": 16
+      },
+      "acceptanceVerdict": "ACCEPTED_WITH_LIMITATIONS",
+      "tests": "与 FE-06 合并 11 文件 94/94",
+      "e2e": "run2 ok=true：暗→亮→恢复主题；无选区入口隐藏、有选区入口可见/aria 用 AI 修改选中节点/可聚焦；选区请求带入工作台→生成（差异更新1）→高亮 1→apply HITL→画布「选区修改成功」→rollback→「文字内容」；invokeActions 4 次；0 error；promptFocusedAfterSelectionRequest=false 观察项。",
+      "keyFixes": [
+        "SelectionAiEntry.vue:37 buttonStyle 显式 Record<string,string>"
+      ],
+      "limitations": [
+        "promptFocusedAfterSelectionRequest=false 观察项",
+        "右键菜单完整点击分发由单测覆盖（存在性由核心 E2E 断言）",
+        "旋转节点高亮采用未旋转包围盒"
+      ],
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-05/summary.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-theme.json"
+      ]
+    },
+    {
+      "taskId": "STUDIO-FE-06",
+      "title": "Action Mesh 收敛与 HITL 回执",
+      "deliveryGate": {
+        "command": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-06",
+        "exitCode": 0,
+        "result": "PASS",
+        "gates": "7/7",
+        "evidenceCount": 19,
+        "filesCount": 9
+      },
+      "acceptanceVerdict": "ACCEPTED_WITH_LIMITATIONS",
+      "tests": "FE-06 相关 4 文件 46/46（actionMeshIdempotency 13、actionMeshReceipts 7、AIAssistantPanel 13、generationWorkbench 13）",
+      "e2e": "核心 run7：apply/rollback 真实 HITL 两段请求（首次 /action/invoke→PENDING_CONFIRMATION→确认卡确认单/确认码/调用单→/action/hitl/{id}/confirm→同 requestKey+confirmCode 重放 SUCCESS），回执含 invocationId/eventsPublished/confirmation/confirmCode；拒绝确认单 389 REJECTED 零写入并显示转人工；AI 写请求仅 /action/invoke + hitl confirm，无 apply|rollback|patch|draft 走 legacy REST（writePathOnlyActionMesh=true）；另 1 次传统编辑器自动保存 legacy POST /studio/version 属既有行为。",
+      "keyFixes": [
+        "useActionExecutor.ts 回执字段/超时/错误码",
+        "HitlConfirmCard.vue 258 行确认卡"
+      ],
+      "limitations": [
+        "同 requestKey 浏览器第三次重放未单独断言 idempotentReplay=true（13 项单测覆盖；真实两段同 requestKey+confirmCode 重放 SUCCESS 已验证）",
+        "provider CRUD/test 与传统保存/发布/版本等前端写路径仍为 legacy REST（超文件域，needsBackendAction）",
+        "低置信度 0.6 阈值未由后端契约确认",
+        "d5Projection.spec.ts 既有外部基线失败",
+        "核心 run7 原始 ok=false 仅 2 个只读 GET 429（疑似配额/并发限流，不唯一归因）；HITL apply/rollback 写路径无 429"
+      ],
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-06/summary.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core.json"
+      ]
+    },
+    {
+      "taskId": "STUDIO-FE-07",
+      "title": "动态 UI 投影 v2 与 fallback",
+      "deliveryGate": {
+        "command": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-07",
+        "exitCode": 0,
+        "result": "PASS",
+        "gates": "7/7",
+        "evidenceCount": 15,
+        "filesCount": 10
+      },
+      "acceptanceVerdict": "ACCEPTED_WITH_LIMITATIONS",
+      "tests": "Vitest 4 文件 44/44；spec_lint PASS（objects=126 actions=420 events=186 policies=343 agents=9 ui=62 features=62）",
+      "e2e": "壳层 run4 ok=true：studio-ai-assistant v2.0.0 投影 11 槽位（StatusChip/TaskCard/PlanCard/ProgressCard/MetricCards/DiffCard/DiffPreview/HistoryList/ErrorCard/ActionBar/ConfirmCard）；AI 开关关闭显示「AI 入口已关闭，经典页面可完整办理全部业务。」+ 经典按钮 + 3 节点经典页可用 + 卡片隐藏；再启用恢复；0 error。",
+      "keyFixes": [
+        "StudioAiTaskCards.vue（482 行）v2 槽位组件",
+        "studioProjectionV2.spec.ts 新增"
+      ],
+      "limitations": [
+        "外部 ModuleAiNativeEntry.vue watch 非 immediate、localStorage ai-native:entry:studio=0 刷新初始不生效（未改外部文件；真实 UI 开关验证通过）",
+        "ErrorCard/aiAvailable=false 等降级路径由 44 项单测覆盖",
+        "d5Projection.spec.ts 既有外部失败"
+      ],
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-07/summary.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-shell.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/spec-lint.log"
+      ]
+    },
+    {
+      "taskId": "STUDIO-FE-08",
+      "title": "运行时深化（事件动作、DataSource 治理、性能）",
+      "deliveryGate": {
+        "command": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-08",
+        "exitCode": 0,
+        "result": "PASS",
+        "gates": "8/8",
+        "evidenceCount": 29,
+        "filesCount": 25
+      },
+      "acceptanceVerdict": "ACCEPTED_WITH_LIMITATIONS",
+      "tests": "核心 21 文件 145/145（--maxWorkers=1）+ runtimePerf 2/2 + eventBudget 单文件 3/3",
+      "e2e": "预览双主题（暗/亮 3 节点、boundary 未触发、390/768 无溢出，ok=true）；运行时 run1（临时为测试页写事件+2 按钮节点 fe08_openurl/fe08_cond，revision 14→15，测试后严格恢复 revision 14）：toast FE08_TOAST_OK、submitForm 缺 params.action 提示、fetchData 缺源 ds-missing 提示、javascript: openUrl 拦截（alerts=[]/opens=[]/URL 不变）、恶意表达式 window.__fe08Pwn 未赋值；pageErrors=0；ok=true。",
+      "keyFixes": [
+        "preview/index.vue:63-64,384 ui.setLowcodeEnabled(true) + 卸载恢复 previousLowcodeEnabled"
+      ],
+      "limitations": [
+        "受管代理成功取数、submitForm HITL 成功路径、错误边界真实渲染异常仅单测覆盖",
+        "既有 studioBudget.spec.ts cull10kMs 相对基线失败（未改基线/源码）",
+        "微基准单文件口径：heapGrowthMb 未启用 --expose-gc 不断言",
+        "ESLint 0 error/277 存量 warnings",
+        "核心 run7 原始 ok=false 仅 2 个只读 GET 429（疑似配额/并发限流，不唯一归因；raw 无响应体/拦截器标识），分类说明"
+      ],
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-08/summary.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-preview.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-fe08.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/db-after-verify.json"
+      ]
+    },
+    {
+      "taskId": "STUDIO-FE-09",
+      "title": "视觉复刻前端入口（上传图片 / 输入 URL / 并排对比）",
+      "deliveryGate": {
+        "command": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-09",
+        "exitCode": 0,
+        "result": "PASS",
+        "gates": "7/7",
+        "evidenceCount": 30,
+        "filesCount": 16
+      },
+      "acceptanceVerdict": "ACCEPTED_WITH_LIMITATIONS",
+      "tests": "Vitest 10 文件 103/103（04:09 原验收）；收口后 2026-12-28 13:33 复跑 10 文件 105/105（含加载体验新增断言；oi1-closure/vitest-closure.log）",
+      "e2e": "原验收：图片 clone run1（assetId 2137273360085553154，5 节点/映射 5/5/SSIM 0.993 收敛）与公网 URL run2（37s，DOM_PLUS_VLM，38 节点/映射 34/34/SSIM 0.856 收敛）见 runtime-vision.json/runtime-url.json。收口后（OI-1 补齐）：图片浏览器 E2E 2026-12-28 11:41:40-11:43:09 +08:00（oi1-closure/browser-image-e2e.json，ok=true）：上传 proto-login-v1.png（assetId 2137393338768097282，1440×900，EXIF 剥离），compare=true、iframeSrc=/dev-api/studio/ai/vision/preview/<redacted>、preview GET 200、草稿 31、sirSections=1；apply HITL 确认单 652/调用单 5432 → SUCCESS StudioAiDraftApplied；rollback HITL 确认单 653/调用单 5433 → SUCCESS StudioAiDraftReverted；脚本 errors 保留 30 条 console 噪声（未唯一归因，不宣称 0 error）。URL 浏览器 E2E 2026-12-28 13:23:43-13:24:41 +08:00（oi1-closure/browser-url-e2e.json，ok=true，r8 后端 13:18:49 就绪）：https://www.iana.org，compare=true、iframeSrc 存在、preview GET 200、草稿 36、sirSections=3；apply HITL 确认单 847/调用单 6473 → SUCCESS StudioAiDraftApplied；rollback HITL 确认单 848/调用单 6474 → SUCCESS StudioAiDraftReverted；1 条 console X-Frame-Options 提示、network=[]。a11y 收口检查（a11y-closure.json）：图片面板初始态 controls=8/unnamed=0/8 显式 aria-label；URL 面板 controls=4/unnamed=0。URL E2E 脚本仅对自动化页面屏蔽 vite-hmr WebSocket 以避免并发会话编辑触发 Vite full-reload（测试稳定化，未改产品代码/9527）。",
+      "keyFixes": [
+        "studioVisualHttp.ts:130,157,190,228 upload/paste timeout:60000、cloneVisionRaw/cloneUrlRaw timeout:300000",
+        "后端 OI-1 收口（11:16-11:18）：StudioAiVisionApplicationService/StudioAiUrlApplicationService 传 pageId 调 StudioAiDraftApplicationService.createDraft 落标准草稿 + 签发 previewToken；StudioAiVisionPreviewController + DraftPreviewTokenStore.issueReusable/peekReusable（TTL 600000ms/24B/512 淘汰）；StudioAiVisionController/StudioAiUrlController 响应返回 draftId/previewToken/SIR/document（previewToken 不入 run 摘要）；控制器/服务测试更新",
+        "VisionUploader.vue:221,232,249,284,301,312 显式 aria-label（OI-6）",
+        "加载体验：PanelLeft.vue AiAssistantPanelLoading/Error（ai-panel-loading/ai-panel-error）；WorkbenchStartForm.vue model-loading/model-load-error/retry-models/model-unavailable；GenerationWorkbench.vue/useGenerationWorkbench.ts reloadModels；studioAiHttp.ts:54 models timeout:60000"
+      ],
+      "limitations": [
+        "真实浏览器截图（url-02/04/06、image-05/07/09）记录 AI 面板状态与应用/回滚回执；并排对比 iframe 以 DOM 断言（iframeSrc 存在）+ 预览 GET 200 同 HTML 佐证，截图受面板宽度/滚动位置未完整呈现 iframe 内容",
+        "图片收口 E2E errors 保留 30 条 console 噪声（ERR_CONNECTION_REFUSED/动态导入失败/可选 IM 接口，未唯一归因，不宣称 0 error）；URL 收口 E2E 1 条 console X-Frame-Options 提示、network=[]",
+        "URL 收口 E2E 脚本仅在自动化页面屏蔽 vite-hmr WebSocket（防并发会话编辑触发 Vite full-reload），未改产品代码/9527；属测试稳定化手段",
+        "区块级应用无后端契约（接受时按整份草稿走 studio.ai.draft.apply）；Action 规格 studio.ai.url.* 仍由真实 REST 控制器承载（Java 网关未分发）",
+        "视觉资产 DB 行已清（round2 后 vision_asset=0），磁盘文件未删（OI-10）",
+        "收口改动（11:18-11:39）后未重跑 scoped vue-tsc（空闲内存约 2.2GB，避免 OOM）；以 ESLint 0 error、Vitest 105/105、prod build 成功（快照含全部改动）佐证",
+        "a11y 未复测上传后 29 控件全态快照（初始态 controls=8/unnamed=0）"
+      ],
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-09/summary.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-url.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-image-e2e.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-url-e2e.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-url.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/a11y-closure.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/loading-ux-browser.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/prod-build.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/db-cleanup-round2.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/vitest-closure.log",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/eslint-closure.log",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/manifest.json"
+      ]
+    }
+  ],
+  "gateItems": [
+    {
+      "id": "G1",
+      "requirement": "浏览器端到端核心链路通过（新建→生成→预览→确认应用→回滚）",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core-classification.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-theme.json"
+      ],
+      "result": {
+        "coreRun": "e2e-core run7",
+        "functionalAllPass": true,
+        "pageErrors": 0,
+        "appliedNodes": 4,
+        "afterRollbackNodes": 3,
+        "afterReloadNodes": 3,
+        "invokeActions": 5,
+        "hitlConfirm": 3,
+        "rawOk": false,
+        "classification": "PASS_WITH_EXTERNAL_QUOTA_429_ON_READ_ENDPOINTS",
+        "externalQuota429": [
+          "GET /dev-api/studio/ai/generation/runs?limit=20",
+          "GET /dev-api/studio/page/list/2136374347903791105"
+        ],
+        "writePathNote": "AI 写请求仅 /action/invoke + /action/hitl/{id}/confirm，无 apply|rollback|patch|draft 走 legacy REST；打开页后传统编辑器自动保存 1 次 POST /studio/version（legacy，非 AI 写路径）",
+        "classificationNote": "raw 未捕获 429 响应体/Retry-After/拦截器标识；UserQuotaInterceptor 与 AdaptiveConcurrencyFilter 均可返回 429，不唯一归因（OI-7，分类名保留既有命名并在 classification 文件加 attributionCaveat）"
+      },
+      "limitations": [
+        "EDIT_PAGE 核心链路真实浏览器通过；NEW_PAGE/NEW_PROJECT 与逐块应用仅单测覆盖",
+        "run7 原始 ok=false 仅命中 2 个只读 GET 429（疑似配额/并发限流，不唯一归因），未重跑至 ok=true，原值未改"
+      ]
+    },
+    {
+      "id": "G2",
+      "requirement": "浏览器端到端视觉链路通过（上传图片/输入 URL→并排对比→应用→回滚）",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-url.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-image-e2e.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-url-e2e.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-url.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/a11y-closure.json",
+        "docs/ai-native/evidence/STUDIO-FE-09/summary.json"
+      ],
+      "result": {
+        "imageClonePassed": true,
+        "urlClonePassed": true,
+        "sideBySidePassed": true,
+        "viewports": [
+          "1440",
+          "768",
+          "390"
+        ],
+        "themeTogglePassed": true,
+        "iframeCompareReached": true,
+        "iframeProof": "图片/URL 收口 E2E 均 iframeSrc=/dev-api/studio/ai/vision/preview/<redacted>；api-vision.json 与 api-url.json preview first=200/second=200/sameHtml=true/hasScript=false",
+        "applyRollbackBrowserReachable": true,
+        "applyDisabled": false,
+        "rollbackDisabled": false,
+        "imageE2E": {
+          "evidence": "oi1-closure/browser-image-e2e.json",
+          "at": "2026-12-28 11:41:40-11:43:09 +08:00",
+          "ok": true,
+          "draftId": "31",
+          "apply": "确认单 652 / 调用单 5432 / SUCCESS StudioAiDraftApplied",
+          "rollback": "确认单 653 / 调用单 5433 / SUCCESS StudioAiDraftReverted",
+          "consoleErrors": 30
+        },
+        "urlE2E": {
+          "evidence": "oi1-closure/browser-url-e2e.json",
+          "at": "2026-12-28 13:23:43-13:24:41 +08:00",
+          "ok": true,
+          "draftId": "36",
+          "apply": "确认单 847 / 调用单 6473 / SUCCESS StudioAiDraftApplied",
+          "rollback": "确认单 848 / 调用单 6474 / SUCCESS StudioAiDraftReverted",
+          "consoleErrors": 1,
+          "networkErrors": 0,
+          "redacted": true
+        },
+        "backendContractGap": "已补齐（2026-12-28 OI-1 closure）：clone 传 pageId 落标准草稿并返回 draftId/previewToken/SIR/document",
+        "priorStatus": "收口前 not_met（应用/回滚不可达、仅单测 mock 覆盖），历史保留于 §14/closure"
+      },
+      "limitations": [
+        "收口后通过：上传图片/URL→克隆→并排对比（iframe+previewToken）→应用→回滚均在真实浏览器完成（图片草稿 31、URL 草稿 36；HITL 确认单 652/653、847/848）",
+        "保留局限：截图未完整呈现 iframe 内容（DOM 断言 + preview GET 200 佐证）；图片收口 E2E 30 条 console 噪声（未唯一归因）、URL E2E 1 条 console X-Frame-Options 提示、URL E2E HMR WebSocket shield 测试稳定化；区块级应用无后端契约；a11y 仅初始态快照（未复测上传后 29 控件全态）"
+      ]
+    },
+    {
+      "id": "G3",
+      "requirement": "feature flag 关闭时传统编辑器 100% 可用",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-shell.json"
+      ],
+      "result": {
+        "coreRunFlagOff": {
+          "disabledVisible": true,
+          "workbenchVisible": false,
+          "fallbackBtn": true,
+          "nodes": 3,
+          "afterFallbackDisabledGone": true,
+          "pageErrors": 0
+        },
+        "shellRunAiOff": {
+          "offText": "AI 入口已关闭，经典页面可完整办理全部业务。",
+          "classicBtn": "打开经典页面",
+          "stRootPresent": false,
+          "canvasNodes": 3,
+          "classicPageUsable": true,
+          "cardsHidden": true
+        }
+      },
+      "limitations": [
+        "已验范围：flag 关闭工作台隐藏 + 经典编辑器/经典页面可用（3 节点操作）；未重跑传统编辑器全功能回归套件"
+      ]
+    },
+    {
+      "id": "G4",
+      "requirement": "安全负例（注入/越权/恶意 URL/恶意文件）通过",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-fe08.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core.json",
+        "docs/ai-native/evidence/STUDIO-FE-09/summary.json"
+      ],
+      "result": {
+        "javascriptOpenUrlBlocked": true,
+        "maliciousExpressionNotExecuted": true,
+        "ftpSchemeRejected": "URL_SCHEME_NOT_ALLOWED",
+        "ssrfBlocked": "example.com → URL_BLOCKED_PRIVATE_ADDRESS",
+        "hitlRejectZeroWrite": true,
+        "actionMeshOnlyAiWrites": true,
+        "injectionScanGates": "FE-05/FE-06/FE-09 PASS",
+        "maliciousFileUpload": "单测覆盖（告知/SVG/EXIF/像素/解压上限）"
+      },
+      "limitations": [
+        "恶意文件上传未在真实浏览器构造（单测覆盖；AI-21 既有 12 用例）",
+        "跨租户/越权拒绝用例沿用既有后端单测，P3 未新增"
+      ]
+    },
+    {
+      "id": "G5",
+      "requirement": "生成/评测使用独立测试租户或测试项目",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/db-before.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/db-cleanup.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/db-after-verify.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/db-cleanup-round2.json"
+      ],
+      "result": {
+        "testProjectId": "2136374347903791105",
+        "testPageId": "2136374348373553154",
+        "independentTenant": false,
+        "projectTotalBefore": 39,
+        "projectTotalAfter": 39,
+        "pageTotalBefore": 246,
+        "pageTotalAfter": 246,
+        "targetPageRevision": 6,
+        "targetPageNodes": 3,
+        "targetPageText": [
+          "文字内容"
+        ],
+        "ownedResidualInvocations": 0,
+        "ownedResidualOutbox": 0,
+        "externalPreservedOutbox": {
+          "knowledge.doc.expiry.reminder": 6,
+          "preservedIds": [
+            2260,
+            2261,
+            2265,
+            2266
+          ]
+        },
+        "targetPageLength": 1066,
+        "targetPageSha256": "2dc2dfe4e664e0731c36a9b9eb86a5a3ad575ce6ec2cae25cb613b1957ea0107",
+        "targetPageUpdateTime": "2026-12-28 13:10:09.946174",
+        "draftTotalAfter": 1,
+        "generationTotalAfter": 0,
+        "visionAssetTotalAfter": 0,
+        "collabOpTotalAfter": 48,
+        "collabSnapshotSeqAfter": 48,
+        "round1Note": "2026-12-28 04:11 轮次 1 清理后 page 恢复 rev4（历史记录）",
+        "round2Note": "2026-12-28 13:27:18 轮次 2 精确 id 清理（oi1-closure/db-cleanup-round2.json），恢复至 13:10 基线 rev6；ours_left 全 0，residualOwnedZero=true；保留并发会话行与既存 version 2137337571205693441"
+      },
+      "limitations": [
+        "使用共享租户下测试项目（未建独立租户）",
+        "FE-09 视觉资产磁盘文件未删（OI-10）",
+        "db-cleanup.json ownedResidualZero=false 为判定 bug，db-after-verify.json 重算 allNewRowsDeleted=true",
+        "轮次 2 精确 id 清理后残留归零；collab_snapshot.update_time 恢复为 seq=48 末次 op create_time（原始精确时间戳未预采集）"
+      ]
+    },
+    {
+      "id": "G6",
+      "requirement": "双主题截图",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/STUDIO-FE-04/shots/",
+        "docs/ai-native/evidence/STUDIO-FE-05/shots/",
+        "docs/ai-native/evidence/STUDIO-FE-06/shots/",
+        "docs/ai-native/evidence/STUDIO-FE-07/shots/",
+        "docs/ai-native/evidence/STUDIO-FE-08/shots/",
+        "docs/ai-native/evidence/STUDIO-FE-09/shots/",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/shots/"
+      ],
+      "result": {
+        "taskEvidencePngFiles": 37,
+        "p3UniquePngFiles": 33,
+        "pairedDarkLightTasks": [
+          "STUDIO-FE-05",
+          "STUDIO-FE-08",
+          "STUDIO-FE-09"
+        ],
+        "singleThemeFlowTasks": [
+          "STUDIO-FE-04",
+          "STUDIO-FE-06"
+        ],
+        "covers": [
+          "FE-05 选区/工作台暗/亮成对截图",
+          "FE-08 预览暗/亮 + 390/768 视口成对截图",
+          "FE-09 视觉面板暗/亮 + 视口 + URL/结果成对截图",
+          "FE-07 壳层 AI 开/关截图",
+          "FE-04 / FE-06 核心 E2E 单主题流程截图（非暗/亮成对）"
+        ]
+      },
+      "limitations": [
+        "37 张任务目录 PNG（33 张唯一名）中，暗/亮成对截图在 FE-05/FE-08/FE-09；FE-04/FE-06 为单主题流程截图，不统称全部双主题"
+      ]
+    },
+    {
+      "id": "G7",
+      "requirement": "pnpm check:ai-gate、check:sfc-syntax、check:blank-layout（如触及）PASS",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/ai-delivery.log",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/sfc-syntax-p3.log",
+        "docs/ai-native/evidence/STUDIO-FE-04/aigate-scoped.log",
+        "docs/ai-native/evidence/STUDIO-FE-09/aigate-scoped.log"
+      ],
+      "result": {
+        "scopedAiGate": "6 tasks exit 0",
+        "repoLevelAiGate": "BLOCKED_BY_EXTERNAL scripts/check-type-baseline.mjs (lines 21/43/45 console residual, not P3, unmodified)",
+        "sfcSyntax": "PASS 3392 files (04:24:27 rerun exit 0)",
+        "blankLayout": "N/A（P3 89 文件无 layout/blank 路径引用）"
+      },
+      "limitations": [
+        "仓库级 pnpm check:ai-gate 未 PASS（外部未提交文件阻断）；以同规则 scoped 校验取证"
+      ]
+    },
+    {
+      "id": "G8",
+      "requirement": "vue-tsc 无新增错误",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/typecheck-p3.log",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/tsconfig.p3-vue-check.json"
+      ],
+      "result": {
+        "p3FileCount": 89,
+        "p3ErrorLines": 0,
+        "totalErrorLines": 1,
+        "externalErrorLines": 1,
+        "exitStatus": "EXIT=2",
+        "externalError": "ddsoft-oa-web/src/views/FormCreate/fieldsConfig.ts(698,16): error TS2664: Invalid module name in augmentation, module '@/service/api/flow' cannot be found."
+      },
+      "limitations": [
+        "全量 scoped vue-tsc exit 2 因 1 条外部既有错误；P3 文件 0 新增错误"
+      ]
+    },
+    {
+      "id": "G9",
+      "requirement": "传统编辑器回归 PASS",
+      "status": "passed_with_limitations",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-core.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/runtime-shell.json"
+      ],
+      "result": {
+        "flagOffClassicEditorUsable": true,
+        "classicPageUsable": true,
+        "nodes": 3,
+        "pageErrors": 0
+      },
+      "limitations": [
+        "未重跑完整传统编辑器回归套件；已验 flag-off 打开/3 节点操作/经典页面可用"
+      ]
+    },
+    {
+      "id": "G10",
+      "requirement": "独立 red-team 验收（标准通用原则：用户路径/异常路径/安全边界）",
+      "status": "completed_reverify_pass_with_minor",
+      "evidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/REPORT.md#10",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/summary.json#independentVerification"
+      ],
+      "result": {
+        "verifier": "独立 verifier 子代理只读执行（非实现者自验）",
+        "firstRoundVerdict": "FAIL（交付文档与证据一致性）",
+        "firstRoundFindings": 13,
+        "firstRoundFindingsBySeverity": {
+          "high": 3,
+          "medium": 6,
+          "low": 4
+        },
+        "gateConclusion": "NOT_CLOSED（verifier 认可实现方判定；FE-04~08 ACCEPTED_WITH_LIMITATIONS、FE-09 NOT_FULLY_ACCEPTED）",
+        "remediationStatus": "13 项已逐项整改（REPORT.md §10.3）",
+        "reverifyVerdict": "PASS_WITH_MINOR",
+        "reverifyTaskId": "bg_e5a0ed98-7814-45ee-a7af-bcbd5958634e",
+        "reverifyMinorItems": [
+          "N1 REPORT G1 旧归因措辞 → 已修正",
+          "N2 REPORT 出口项/G10/F-04 复验状态说明 → 已补",
+          "N3 规划/台账 OI-16/OI-17 编号 → 已补"
+        ],
+        "reverifyGateReconfirmation": "NOT_CLOSED / FE-09 NOT_FULLY_ACCEPTED",
+        "reverifyMinorFixesIndependentlyReverified": false,
+        "reverifyMinorFixesNote": "N1/N2/N3 由实现方在复验后回填修正，未再第三轮独立复验"
+      },
+      "limitations": []
+    }
+  ],
+  "standardsMapping": {
+    "note": "三份标准定位不同；Studio 非 Audit 域，Audit 4.0 仅映射通用原则。本报告不宣称通过任何一份标准的『全套验收』；P3 结论 NOT_CLOSED。",
+    "v5": {
+      "document": "docs/ai-native/DDSOFT-OA-AI原生OA架构规划与实施验收标准-v5.md",
+      "clauses": [
+        {
+          "clause": "§1.1 单任务标准流程（L439-452）",
+          "applicability": "适用（进度裁剪）",
+          "verdict": "部分符合",
+          "note": "任务卡→依赖→实现→测试→证据→文档已执行；未建分支/worktree、未提 PR（共享脏工作区+未授权 git 写操作）；前端用 check:ai-delivery 而非 make verify（后端主验收入口）"
+        },
+        {
+          "clause": "§1.2 分支、PR 与变更边界（L454-461）",
+          "applicability": "适用",
+          "verdict": "部分符合/N/A",
+          "note": "未执行 git 写操作；未改 package.json/pom.xml/历史 Flyway；仅 P3 文件域与证据/文档"
+        },
+        {
+          "clause": "§1.3 多 Agent 协作协议（L463-469）",
+          "applicability": "适用",
+          "verdict": "通过有局限",
+          "note": "未覆盖他人改动；未改共享契约；无 lock/handoff 文件（以报告/台账替代）"
+        },
+        {
+          "clause": "§7 D3-05-01 Studio 项目/页面/画布（L1442-1443）",
+          "applicability": "既有能力回归",
+          "verdict": "通过有局限",
+          "note": "核心 E2E 打开/操作/回滚/reload；未做全量旧项目回归"
+        },
+        {
+          "clause": "§7 D3-05-02 Studio AI 生成/编辑/发布/代码导出（L1444-1445）",
+          "applicability": "适用（代码导出属 P5）",
+          "verdict": "通过有局限",
+          "note": "生成可控可回滚（FE-04/05/06）；flag-off/fallback；E2E 核心通过、视觉应用/回滚未达（OI-1）；安全负例通过；E-EVAL 属 P2/P4；代码导出 N/A"
+        },
+        {
+          "clause": "§8.1 N-01~N-16 新功能门禁（L1698-1715）",
+          "applicability": "部分适用（无新增后端契约对象）",
+          "verdict": "通过有局限/多项 N/A",
+          "note": "N-01~N-07/N-10/N-16 无新增契约 N/A；N-08 传统兼容已验范围；N-09 AI 入口+HITL 通过（FE-09 应用/回滚未达）；N-11 属 P4 AI-14；N-12 安全负例+独立 red-team；N-13 无新增遥测 N/A；N-14 FE-08 微基准通过，1000 节点压测属 P4；N-15 SBOM/ADR/CHANGELOG 未在本轮交付；另：spec_lint WARN 中 STUDIO-AI-ASSISTANT N-04/N-05/N-11/N-12/N-13/N-14 pending（OI-15）"
+        },
+        {
+          "clause": "§9.2 DoD（L1779-1789）",
+          "applicability": "适用（阶段裁剪）",
+          "verdict": "不满足全部/通过有局限",
+          "note": "任务卡/测试/证据完成；make verify 不适用前端；N 门禁无新增契约多项 N/A；写入分级/HITL/幂等通过；PR/CHANGELOG 未做；OI-1 MUST 未达"
+        },
+        {
+          "clause": "§9.3 最终发布门禁 F-01~F-15（L1791-1807）",
+          "applicability": "发布级，不适用 P3 阶段门禁",
+          "verdict": "N/A（P3 相关项登记）",
+          "note": "F-05 安全、F-10 证据、F-11 工程质量（外部阻断）、F-15 兜底（flag-off 通过）；其余发布级 N/A，不声称"
+        },
+        {
+          "clause": "§9.5 写入分级开放与兜底门禁（L1823-1842）",
+          "applicability": "适用（G1/G2 既有 + 兜底）",
+          "verdict": "通过有局限",
+          "note": "沿用 G1 草稿+G2 确认型写入；关闭 AI 入口传统可用通过；失败/缺参/缺源/未创建草稿降级提示；转人工有回执+传统编辑器入口；灰度/5 分钟收回/影子对比/G3 受控自治未验证不宣称"
+        }
+      ]
+    },
+    "backend4": {
+      "document": "docs/ai-native/DDSOFT-OA AI-NATIVE 4.0 —— 全项目后端 AI 原生规范与验收标准.md",
+      "applicability": "P3 后端仅 2 处缺陷最小修复（jsonb CAST、SSE v2 控制器序列化/UTF-8/DRAFT preview *Id），无新增 Action/Object/Event/Policy/迁移/Agent；非独立后端 Feature 验收，随 P3 交付包映射",
+      "commands": [
+        {
+          "id": "§15.2 spec_lint",
+          "status": "PASS_WITH_WARNINGS",
+          "evidence": "P3-ACCEPTANCE/spec-lint.log（exit 0 objects=126 actions=420 events=186 policies=343 agents=9 ui=62 features=62；WARN：STUDIO-AI-ASSISTANT N-04/N-05/N-11/N-12/N-13/N-14 pending，未 waived，不满足 §15.2 严格口径，OI-15）"
+        },
+        {
+          "id": "§15.2 mvn targeted",
+          "status": "PASS",
+          "evidence": "P3-ACCEPTANCE/mvn-api-test3.log（StudioAiGenerationControllerTest 7/7 BUILD SUCCESS）"
+        },
+        {
+          "id": "§15.2 status-check/inventory/coverage/bypass_scan/half_done_scan/action_binding_check/backend_acceptance",
+          "status": "NOT_RUN",
+          "evidence": "P3 无新增契约/Action/迁移，属后端 4.0 专项流程，登记局限（OI-12），不宣称后端 4.0 全套通过"
+        }
+      ],
+      "groups": [
+        {
+          "group": "A 契约与语义 A-01~A-12",
+          "verdict": "N/A",
+          "note": "无新增/变更 Object/Action/Event/Policy/UI Schema/Agent；既有 Studio 契约沿用 P0-P2；spec_lint PASS"
+        },
+        {
+          "group": "B Action Mesh 与领域实现 B-01~B-15",
+          "verdict": "部分沿用/部分 N/A",
+          "note": "B-03/B-04/B-05/B-06/B-14 随既有 Action Gateway 沿用（真实 HITL apply/rollback、拒绝零写入、requestKey 重放 SUCCESS、错误码单测 7/7）；B-10 无新增旁路/分层违规（控制器仅序列化透传）；B-01/B-02/B-07/B-08/B-09/B-11/B-12/B-13/B-15 N/A（未改 Handler/事务/Outbox/补偿）"
+        },
+        {
+          "group": "C Agent Runtime、SSE 与写链路 C-01~C-12",
+          "verdict": "部分适用 PASS/部分 N/A",
+          "note": "C-02 SSE 事件契约与顺序 PASS（专用 ObjectMapper+UTF-8 byte[]，单测 7/7+真实 SSE run7）；C-05 拒绝零写入 PASS（确认单 389）；C-11 部分（错误映射单测+真实模型成功路径）；C-01/C-03/C-04/C-06~C-10/C-12 N/A（非 WorkAi Agent Runtime /workai/assistant/runs 接口）"
+        },
+        {
+          "group": "D 事件、审计、安全、非功能 D-01~D-12",
+          "verdict": "部分适用 PASS/部分 N/A",
+          "note": "D-04 P3 证据无 P3 密钥/token 泄漏（OI-11 非 P3 lib.py 另行整改）；D-05 安全负例通过；D-06 ACTIVE 端点/env://WORKAI_AI_API_KEY/GRAY 未激活；D-10 错误映射/超时修复/降级提示通过有局限；D-01/D-02/D-03/D-07/D-08/D-09/D-11/D-12 N/A/沿用既有（无新增 Outbox/消费者/审计/管理端点/性能专项/覆盖率未测）"
+        },
+        {
+          "group": "E 传统兼容与操作投影 E-01~E-06",
+          "verdict": "部分适用 PASS/部分 N/A",
+          "note": "E-01 旧 REST 兼容 PASS（未改既有 DTO/默认值，仅序列化修正）；E-02 UI 投影映射通过（FE-07 v2 11 槽位+fallback，真实浏览器）；E-05 双轨 Parity 已验核心 apply/rollback；E-03 N/A（无新增接口）；E-04 ArchUnit 未重跑（无新增违规）；E-06 无新增迁移 N/A，文档已更新"
+        },
+        {
+          "group": "F 证据、流程与独立验收 F-01~F-08",
+          "verdict": "部分 PASS/部分 N/A",
+          "note": "F-01 证据齐全+新鲜度核查（SFC 04:24 复跑）；F-02 make verify 不适用前端（用 check:ai-delivery）；F-03 backend_acceptance 未跑（无新增后端 Feature）；F-04 独立 verifier 见 §10；F-05 无 commit/未删改用户数据/未覆盖他人改动；F-06 规划/台账/任务卡已更新（未 commit）；F-07 N/A；F-08 本报告结论 NOT_CLOSED（不宣称 ACCEPT）"
+        }
+      ]
+    },
+    "frontendAudit4": {
+      "document": "docs/ai-native/specs/AUDIT AI-NATIVE 4.0 —— 内控·风控·审计·合规一体化前端 AI 原生规范与验收标准.md",
+      "applicability": "Audit 域 /audit/** 专用标准；Studio 仅映射通用原则（§6.2、§7.3-7.4 原则、§10.1、§10.2 部分、§10.3 部分、§13），audit 专属对象/能力/5 场景/44 重定向/6 视角等 N/A；不宣称通过 Audit 4.0 验收",
+      "clauses": [
+        {
+          "clause": "§6.1 统一块协议（AuditBlockBase/11 块）",
+          "verdict": "N/A",
+          "note": "Studio 使用 UI Schema v2 11 槽位（FE-07），非 Audit 块协议"
+        },
+        {
+          "clause": "§6.2 强制安全与降级规则",
+          "verdict": "通过有局限",
+          "note": "禁 v-html/innerHTML/eval；Catalog 白名单+Schema+fallback；确认卡键盘/拒绝零写入；受限 iframe sandbox；图片面板 2 控件无显式 aria-label 局限"
+        },
+        {
+          "clause": "§7.1~7.3 Audit 工作台/侧栏/命令面板",
+          "verdict": "N/A",
+          "note": "Studio 无 /audit/workspace、6 主入口、6 视角、命令面板"
+        },
+        {
+          "clause": "§7.4 传统兜底（不可破坏）",
+          "verdict": "通过（已验范围）",
+          "note": "AI 开关关闭 .mae-off + 经典编辑器/经典页面可用；不依赖 Agent 初始化；未重跑全量传统页面回归"
+        },
+        {
+          "clause": "§8 5 个核心场景与 E2E",
+          "verdict": "N/A",
+          "note": "S1~S5 为审计域场景，不适用 Studio"
+        },
+        {
+          "clause": "§10.1 验收总流程与硬规则",
+          "verdict": "已执行",
+          "note": "独立 verifier 三类 red-team（非实现者自验）；MUST 未过不口头放行（FE-09 NOT_FULLY_ACCEPTED、P3 NOT_CLOSED）；证据新鲜度核查；未改验收脚本/阈值；audit 专用脚本 N/A"
+        },
+        {
+          "clause": "§10.2 G0~G8",
+          "verdict": "部分 PASS/部分 N/A",
+          "note": "G0 文件域/无调试残留（临时已清；非 P3 lib.py 口令 OI-11）；G1 ESLint/vue-tsc/scoped AI-Gate/SFC PASS，仓库级 ai-gate 外部阻断、prod build 未跑；G2 无跨层违规；G3 N/A；G4 运行时通过有局限；G5 N/A；G6 flag-off/经典页通过（Audit 404/重定向 N/A）；G7 双主题/视口/a11y 有局限/性能微基准 2+3，未做 i18n/打印导出全量；G8 报告+summary+截图齐全"
+        },
+        {
+          "clause": "§10.3 逐条清单 A~F",
+          "verdict": "逐组：A N/A/A-06 PASS；B N/A；C 部分映射；D 部分通过有局限；E 映射通过/部分 N/A；F-01 部分 PASS、F-02 未达、F-03 PASS、F-04 本报告+独立 verifier、F-05 通过",
+          "note": "A-01~A-05 N/A；A-06 适用 PASS；B-01~B-04 N/A；C-01~C-03/C-06 N/A，C-04/C-05 PASS（不伪造成功/诚实提示）；D-01 N/A，D-02 部分，D-03/D-04 PASS（flag-off/经典页），D-05 N/A，D-06 通过有局限（2 控件 aria-label；未做 Audit 专项 skip link/landmark）；E-01 N/A（Audit 11 块），E-02/E-03 映射通过（FE-06 HITL+幂等 13 项+真实两段重放），E-04/E-05 N/A；F-01 静态门禁部分（外部阻断/prod build 未跑），F-02 未达（核心 run7 原始 ok=false 外部 429；FE-09 应用/回滚未达），F-03 通过（SFC 04:24 复跑），F-04 本 REPORT+summary+verifier，F-05 临时清理/无 git 写"
+        },
+        {
+          "clause": "§13 明确禁止的反模式",
+          "verdict": "未发现适用违规",
+          "note": "无模型直接渲染 HTML/任意组件；无绕过审批；无 AI 关闭后白屏；无仅旧截图/代码审查验收；Audit 专属反模式 N/A"
+        }
+      ]
+    }
+  },
+  "defectsFixed": [
+    {
+      "id": "D-1",
+      "location": "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiGenerationRepositoryImpl.java:55-67; StudioAiSessionRepositoryImpl.java:51-64",
+      "problem": "MyBatis-Plus LambdaUpdateWrapper.set 不经过 JsonbTypeHandler，jsonb 列更新报 type jsonb vs character varying",
+      "fix": "setSql(column + \" = CAST({0} AS jsonb)\") 参数化绑定（空值置 NULL）",
+      "verification": "真实 E2E 落库/清理核对；StudioAiGenerationControllerTest 7/7"
+    },
+    {
+      "id": "D-2",
+      "location": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java:66,258-290,339",
+      "problem": "SSE v2 事件序列化/UTF-8 契约偏差；draft.preview 雪花 ID number 下发在 JS 端丢精度",
+      "fix": "专用 ObjectMapper 序列化 + UTF-8 byte[]；stringifyPreviewSnowflakeIds 将 preview 内 *Id 数值转字符串",
+      "verification": "StudioAiGenerationControllerTest 7/7 BUILD SUCCESS；真实 SSE v2 run7 全事件流"
+    },
+    {
+      "id": "D-3",
+      "location": "ddsoft-oa-web/src/views/studio/core/ai/generationClient.ts:469-470,530-531",
+      "problem": "dispatch 闭包后 TS 类型无法收窄 errorPayload/donePayload",
+      "fix": "新增 readErrorPayload()/readDonePayload()",
+      "verification": "scoped vue-tsc P3 89 文件 0 error"
+    },
+    {
+      "id": "D-4",
+      "location": "ddsoft-oa-web/src/views/studio/components/selection/SelectionAiEntry.vue:37",
+      "problem": "computed 返回类型推断不兼容 :style",
+      "fix": "computed<Record<string, string>> 显式对象填充",
+      "verification": "scoped vue-tsc 0 error；FE-05 run2 选区入口可用"
+    },
+    {
+      "id": "D-5",
+      "location": "ddsoft-oa-web/src/views/studio/preview/index.vue:63-64,384",
+      "problem": "ui.lowcodeEnabled 默认 false 且预览页未开启，低代码动作在预览中 skipped",
+      "fix": "setup 中 ui.setLowcodeEnabled(true)，onBeforeUnmount 恢复 previousLowcodeEnabled",
+      "verification": "FE-08 预览运行时 run1 全部动作在真实浏览器生效"
+    },
+    {
+      "id": "D-6",
+      "location": "ddsoft-oa-web/src/views/studio/repository/remote/studioVisualHttp.ts:169-186,207-224",
+      "problem": "全局 axios 默认 10s 超时，公网 URL 抓取+复刻约 37s 触发 ECONNABORTED",
+      "fix": "cloneVisionRaw/cloneUrlRaw 显式 timeout: 300000",
+      "verification": "FE-09 公网 URL run2 37s 成功（DOM_PLUS_VLM）；ESLint/AI-Gate/Vitest/URL E2E 修复后重跑"
+    },
+    {
+      "id": "D-7",
+      "location": "ddsoft-oa-web/src/views/studio/core/ai/generationClient.ts:579-640; useGenerationWorkbench.ts:719-731",
+      "problem": "P2 遗留 F-TOKEN-BUDGET：推理模型默认 maxOutputTokens=4096 截断",
+      "fix": "默认 32768；首次 MODEL_TRUNCATED 且未达上限自动升档 32768 重试 1 次",
+      "verification": "FE-04 Vitest 62/62"
+    },
+    {
+      "id": "D-8",
+      "location": "flowengine-studio-application/.../ai/vision/run/StudioAiVisionApplicationService.java; .../ai/url/StudioAiUrlApplicationService.java; flowengine-studio-api/.../StudioAiVisionController.java; StudioAiUrlController.java; StudioAiVisionPreviewController.java; .../ai/vision/render/DraftPreviewTokenStore.java; DraftPreviewService.java; VisionSettings.java",
+      "problem": "后端 /studio/ai/vision/clone 与 /studio/ai/url/clone 同步返回、不含 draftId/previewToken/SIR 文档，不落库草稿/页面，浏览器应用/回滚不可达（OI-1）",
+      "fix": "传 pageId 时经既有 StudioAiDraftApplicationService.createDraft 落标准草稿（供 studio.ai.draft.apply/rollback 经 HITL 应用/回滚）；签发可重复预览 token（issueReusable：TTL 默认 600000ms、24 字节随机、MAX_SESSIONS=512 淘汰最早过期），preview 控制器先 serveReusable 再回落一次性 consume；响应返回 draftId/previewToken/SIR/document，previewToken 不入 run 摘要；草稿/预览失败如实返回 draftError 不伪造 draftId",
+      "verification": "浏览器收口 E2E：图片 ok=true（草稿 31，确认单 652/调用单 5432 apply SUCCESS、确认单 653/调用单 5433 rollback SUCCESS）；URL ok=true（草稿 36，确认单 847/调用单 6473 apply SUCCESS、确认单 848/调用单 6474 rollback SUCCESS）；api-vision/api-url preview GET 200 两次同 HTML；DB round2 残留归零"
+    },
+    {
+      "id": "D-9",
+      "location": "ddsoft-oa-web/src/views/studio/components/ai/vision/VisionUploader.vue:221,232,249,284,301,312",
+      "problem": "图片面板 image-file-input、image-notice-ack 等控件无显式 aria-label（a11y 快照 unnamed=2，OI-6）",
+      "fix": "为选择文件/确认外发/剪贴板读取/上传/重试 6 处补显式 aria-label",
+      "verification": "收口浏览器检查（oi1-closure/a11y-closure.json）：图片面板初始态 controls=8/unnamed=0/8 显式 aria-label；URL 面板 controls=4/unnamed=0；ESLint exit 0、Vitest 105/105"
+    },
+    {
+      "id": "D-10",
+      "location": "ddsoft-oa-web/src/views/studio/repository/remote/studioVisualHttp.ts:130,157",
+      "problem": "upload/paste 仍沿用全局 axios 默认约 10s 超时，超大图/慢网络上传可能误超时（OI-16）",
+      "fix": "uploadVisionFileRaw 与 uploadVisionPasteRaw 显式 timeout: 60000（clone 行 190/228 保持 300000）",
+      "verification": "收口 ESLint 8 文件 exit 0（eslint-closure.log）；仅超时配置调整，未构造慢上传触发"
+    },
+    {
+      "id": "D-11",
+      "location": "ddsoft-oa-web/src/views/studio/components/PanelLeft.vue:79-105; components/ai/WorkbenchStartForm.vue:224-231; GenerationWorkbench.vue:237; useGenerationWorkbench.ts; repository/remote/studioAiHttp.ts:54",
+      "problem": "AI 助手异步组件加载无占位/错误态；模型列表加载中、加载失败与未配置可用模型不可区分且失败无重试入口（加载体验补齐）",
+      "fix": "PanelLeft defineAsyncComponent 配置 AiAssistantPanelLoading（data-role=ai-panel-loading）与 AiAssistantPanelError（ai-panel-error）；模型区区分 model-loading/model-load-error/retry-models/model-unavailable 并提供重试 reloadModels；studioAiHttp models timeout 60000；保留失败自动重试既有 axios-retry 行为（GET 5xx 重试 2 次）",
+      "verification": "真实浏览器 loading-ux-browser.json ok=true（loading 占位 seen→workbench；窗口内 models 500 → modelError+retry 按钮、attemptsDuringError=3、generateDisabled=true、modelUnavailable=false；重试 → modelLoading → 3 选项；errors=[]）；Vitest 10 文件 105/105；prod build 成功"
+    }
+  ],
+  "openItems": [
+    {
+      "id": "OI-1",
+      "severity": "blocker",
+      "status": "CLOSED",
+      "title": "FE-09 应用/回滚真实浏览器不可达（P3 出口门禁唯一阻塞项）",
+      "detail": "后端 /studio/ai/vision/clone 与 /studio/ai/url/clone 同步返回、无 draftId/previewToken、不落库草稿/页面；浏览器禁用并如实提示『未创建草稿…不会伪造成功』；Action 链路仅单测 mock draftId 覆盖。",
+      "owner": "后续后端补齐 draftId/previewToken + 落库草稿，FE-09 复验浏览器上传→生成→并排→应用→回滚 / URL→生成→应用",
+      "previousStatus": "OPEN",
+      "closedAt": "2026-12-28T13:37:20+08:00",
+      "resolution": "后端 clone 传 pageId 落标准草稿并返回 draftId/previewToken/SIR/document；预览可重复 token（TTL 10min）；图片浏览器 E2E ok=true（草稿 31，HITL 652/5432 apply、653/5433 rollback）；URL 浏览器 E2E ok=true（草稿 36，HITL 847/6473 apply、848/6474 rollback）；DB round2 残留归零",
+      "closureEvidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-image-e2e.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-url-e2e.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-url.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/db-cleanup-round2.json"
+      ]
+    },
+    {
+      "id": "OI-2",
+      "severity": "low",
+      "status": "OPEN",
+      "title": "FE-06 同 requestKey 第三次重放浏览器未单独断言",
+      "detail": "真实 HITL 两段同 requestKey+confirmCode 重放 SUCCESS 已验证；idempotentReplay=true 由 actionMeshIdempotency.spec.ts 13 项覆盖。",
+      "owner": "隔离配额浏览器补一次重放断言"
+    },
+    {
+      "id": "OI-3",
+      "severity": "medium",
+      "status": "OPEN",
+      "title": "FE-08 受管代理成功取数 / submitForm HITL 成功 / 错误边界真实触发仅单测覆盖",
+      "detail": "浏览器验证了缺源/缺参提示、toast、恶意 URL/表达式拦截与双主题预览。",
+      "owner": "浏览器补造成功代理/HITL 场景"
+    },
+    {
+      "id": "OI-4",
+      "severity": "low",
+      "status": "OPEN",
+      "title": "FE-05 promptFocusedAfterSelectionRequest=false 观察项",
+      "detail": "选区请求已带入工作台并进入生成/高亮/应用/回滚全链路，但自动聚焦 prompt-input 断言未成立。",
+      "owner": "产品确认是否要求自动聚焦"
+    },
+    {
+      "id": "OI-5",
+      "severity": "low",
+      "status": "OPEN",
+      "title": "FE-07 外部 ModuleAiNativeEntry.vue localStorage 初始值观察项",
+      "detail": "watch config.moduleId 非 immediate，ai-native:entry:studio=0 刷新后初始不生效；外部文件未改；真实 UI 开关关闭→降级+经典页可用已通过。",
+      "owner": "外部会话/后续修外部组件"
+    },
+    {
+      "id": "OI-6",
+      "severity": "low",
+      "status": "CLOSED",
+      "title": "FE-09 图片面板 2 控件无显式 aria-label",
+      "detail": "input[data-role=image-file-input]、input[data-role=image-notice-ack]；URL 面板 unnamed=[]。",
+      "owner": "补显式 aria-label",
+      "previousStatus": "OPEN",
+      "closedAt": "2026-12-28T13:37:20+08:00",
+      "resolution": "VisionUploader.vue 6 处显式 aria-label（221/232/249/284/301/312）；浏览器收口检查图片面板初始态 controls=8/unnamed=0、URL 面板 controls=4/unnamed=0；未复测上传后 29 控件全态",
+      "closureEvidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/a11y-closure.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/vitest-closure.log"
+      ]
+    },
+    {
+      "id": "OI-7",
+      "severity": "medium",
+      "status": "OPEN",
+      "title": "核心 E2E run7 原始 ok=false（2 个只读 GET 429，疑似配额/并发限流，不唯一归因）",
+      "detail": "429 命中 /studio/ai/generation/runs?limit=20 与 /studio/page/list/2136374347903791105；功能 17/17 全 true；原值未改；分类名 PASS_WITH_EXTERNAL_QUOTA_429_ON_READ_ENDPOINTS（既有命名）。raw 未捕获 429 响应体/Retry-After/拦截器标识，仅能确认 429；疑似外部共享配额（UserQuotaInterceptor）或并发限流（AdaptiveConcurrencyFilter），不唯一归因（分类文件已加 attributionCaveat）。另：raw runtime-core.json 中 assertions.p3ConsoleErrors/p3HttpErrors 含这 2 条 429，分类文件归入 externalQuota429 后将分类 p3 错误记为 []（透明保留原始清单）。",
+      "owner": "隔离配额/独立用户复跑至 ok=true（严格 0 error 口径）"
+    },
+    {
+      "id": "OI-8",
+      "severity": "external",
+      "status": "OPEN",
+      "title": "仓库级 check:ai-gate 外部阻断 + 全仓 vue-tsc 1 条外部既有错误",
+      "detail": "scripts/check-type-baseline.mjs:21,43,45 console 残留（他人未提交）；FormCreate/fieldsConfig.ts(698,16) TS2664；scoped 同规则 6/6 PASS、P3 文件 0 error。",
+      "owner": "外部会话清理后重跑仓库级门禁"
+    },
+    {
+      "id": "OI-9",
+      "severity": "external",
+      "status": "OPEN",
+      "title": "既有 studioBudget.spec.ts cull10kMs 失败 + d5Projection.spec.ts 既有失败",
+      "detail": "未修改其代码/基线；d5Projection 失败由外部改 contract.ts 引发。",
+      "owner": "外部/后续处理"
+    },
+    {
+      "id": "OI-10",
+      "severity": "low",
+      "status": "OPEN",
+      "title": "FE-09 视觉资产磁盘文件未删",
+      "detail": "DB 行已清理（studio_vision_asset 0），storage_ref 磁盘文件残留。",
+      "owner": "存储清理策略"
+    },
+    {
+      "id": "OI-11",
+      "severity": "medium",
+      "status": "OPEN",
+      "title": "非 P3 历史证据脚本含明文口令",
+      "detail": "ddsoft-oa-web/docs/ai-native/evidence/IM-FULL-TEST-20261227/scripts/lib.py:22,28 含明文数据库/登录口令（非 P3 引入，未修改，本报告不回显）；建议脱敏清理。",
+      "owner": "另行安全整改"
+    },
+    {
+      "id": "OI-12",
+      "severity": "low",
+      "status": "OPEN",
+      "title": "后端 4.0 §15.2 全套验收脚本未在 P3 重跑",
+      "detail": "bypass_scan/half_done_scan/action_binding_check/backend_acceptance 等：P3 无新增后端契约/Action/迁移，属后端 4.0 专项流程。",
+      "owner": "后端 4.0 专项验收统一跑"
+    },
+    {
+      "id": "OI-13",
+      "severity": "low",
+      "status": "CLOSED",
+      "title": "生产 vite build --mode prod 未在 P3 执行 + FE-09 图片 E2E 早于 04:09 超时修复",
+      "detail": "并发约束避免 build 内存/文件冲突；04:09 修复仅加 timeout=300000，URL E2E run2 在修复后验证，图片 E2E 功能不受影响。",
+      "owner": "发布前统一 build/回归",
+      "previousStatus": "OPEN",
+      "closedAt": "2026-12-28T13:37:20+08:00",
+      "resolution": "生产 vite build --mode prod 于临时快照（含收口改动，7 文件哈希与工作区一致）成功 exit 0（17m53s，dist 5464 文件/361,376,463 字节）；4 次失败尝试如实记录；CSP/unocss 警告非阻塞；图片 E2E 已于 11:41（超时修复后）重跑 ok=true（草稿 31）",
+      "closureEvidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/prod-build.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-image-e2e.json"
+      ]
+    },
+    {
+      "id": "OI-14",
+      "severity": "medium",
+      "status": "OPEN",
+      "title": "DB 清理按全局 studio.% + invocation_id 删除，未按项目/会话隔离（并发风险）",
+      "detail": "清理脚本删除 sys_action_invocation 的条件为全局 action_code LIKE 'studio.%' AND invocation_id > snapshot，未按项目/会话归属隔离；同一窗口若有其他并发会话的 Studio 调用会被一并删除；本次删除 102 条明细见 deleted，无法事后证明窗口内无外部 Studio 调用；后续清理按项目/会话/调用单归属过滤（OI-14）",
+      "owner": "后续清理按项目/会话/调用单归属过滤，或断言窗口内无并发 Studio 调用",
+      "round2Note": "轮次 2 已改为精确 id 归因清理（未按全局 studio.%），后验残留归零；轮次 1 的并发风险不可回溯，本条保持 OPEN 作为历史披露"
+    },
+    {
+      "id": "OI-15",
+      "severity": "medium",
+      "status": "OPEN",
+      "title": "spec_lint WARN：STUDIO-AI-ASSISTANT N-04/N-05/N-11/N-12/N-13/N-14 pending",
+      "detail": "spec_lint exit 0 PASS，但 STUDIO-AI-ASSISTANT 的 N-04/N-05/N-11/N-12/N-13/N-14 为 WARN pending（未 waived/无 ADR），不满足后端 4.0 §15.2「适用 gate 无 pending 或合法 waived」严格口径；N-12 安全评审由 P3 安全负例+独立 red-team 局部覆盖但不替代登记。",
+      "owner": "按 N 编号补齐或走 ADR waived 流程；N-11/N-13/N-14 归 P4"
+    },
+    {
+      "id": "OI-16",
+      "severity": "low",
+      "status": "CLOSED",
+      "title": "FE-09 upload/paste 仍沿用全局 axios 默认约 10s 超时",
+      "detail": "studioVisualHttp.ts 仅 cloneVisionRaw/cloneUrlRaw 设 timeout:300000；upload/paste 未单独设置，超大图/慢网络上传可能误超时（本轮未构造触发；未改源码避免使已复跑门禁/E2E 失效）。",
+      "owner": "给 upload/paste 设合理超时并回归",
+      "previousStatus": "OPEN",
+      "closedAt": "2026-12-28T13:37:20+08:00",
+      "resolution": "studioVisualHttp.ts upload/paste timeout=60000（130/157 行）；ESLint exit 0；仅配置调整未构造慢上传触发",
+      "closureEvidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/eslint-closure.log"
+      ]
+    },
+    {
+      "id": "OI-17",
+      "severity": "low",
+      "status": "OPEN",
+      "title": "代码审查观察项：useActionExecutor pending / fetchSource 未知 status / preview 异常恢复",
+      "detail": "独立 verifier 指出、未真实浏览器构造触发：useActionExecutor 非超时失败后 pending 状态未清空（仅超时转 TIMEOUT）；fetchSource.interpretProxyPayload 对空/未知 status 视为 success；preview/index.vue lowcodeEnabled 在 setup 异常时可能不恢复。已同步 FE-08 summary gaps/limitations（未改源码）。",
+      "owner": "后续加固并补触发用例"
+    }
+  ],
+  "residualRisks": [
+    "P3 出口门禁已收口为 PASS_WITH_LIMITATIONS（OI-1/OI-6/OI-13/OI-16 CLOSED）；非阻塞开放项 OI-2/OI-3/OI-4/OI-5/OI-7/OI-8/OI-9/OI-10/OI-11/OI-12/OI-14/OI-15/OI-17 仍保留，未宣称全部关闭",
+    "收口 E2E 环境噪声：图片 E2E 30 条 console error（未唯一归因）、URL E2E 1 条 X-Frame-Options；URL E2E 使用 HMR WebSocket shield 测试稳定化（仅自动化页面，未改产品代码/9527）",
+    "收口改动后未重跑 scoped vue-tsc（空闲内存约 2.2GB）；生产构建在临时快照执行（含全部收口改动、7 文件哈希一致），未覆盖工作区 dist；prod build 有 CSP/unocss 非阻塞警告",
+    "共享测试项目/租户（未建独立租户）；round2 清理后残留归零但磁盘视觉资产文件未删（OI-10）；collab_snapshot.update_time 为推算恢复值；外部并发 r3/r3perf/r3smoke 行保留",
+    "核心 E2E run7 原始 ok=false（2 只读 GET 429，疑似配额/并发限流，不唯一归因）未重跑至 ok=true（OI-7）",
+    "外部依赖：ActionGatewayActionService 输出校验修复（SCHEMA_OUTPUT_MAPPER）由并发会话 13:11 完成，r8 后端承载 URL 收口 E2E；非本轮改动，若被回退 URL apply 可能再现 [ACTION_OUTPUT_INVALID]",
+    "收口结论为 implementer self-assessment（截至 summary 写入未新增独立 verifier 复验；收口前 independentVerification 首轮 FAIL→复验 PASS_WITH_MINOR、门禁 NOT_CLOSED 的记录保留不变）",
+    "截图记录 AI 面板状态与回执；并排对比 iframe 内容未在截图中完整呈现（以 DOM 断言 + preview GET 200 同 HTML 佐证）"
+  ],
+  "dbCleanup": {
+    "snapshotAt": "2026-12-28T03:22:39+08:00",
+    "cleanedAt": "2026-12-28T04:11:22+08:00",
+    "verifiedAt": "2026-12-28T04:18:38+08:00",
+    "targetProjectId": "2136374347903791105",
+    "targetPageId": "2136374348373553154",
+    "deleted": {
+      "ownedInvocations": 102,
+      "ownedByAction": {
+        "studio.preference.user.save": 44,
+        "studio.ai.generation.list": 26,
+        "studio.version.create": 18,
+        "studio.ai.draft.apply": 5,
+        "studio.ai.draft.rollback": 9
+      },
+      "hitl": 76,
+      "outbox": 72,
+      "opsActionEvent": 6,
+      "newRowsByTable": {
+        "studio_collab_op": 63,
+        "studio_version": 28,
+        "studio_ai_generation": 14,
+        "studio_ai_session": 9,
+        "studio_ai_draft": 9,
+        "studio_vision_asset": 1,
+        "studio_release": 0,
+        "studio_asset": 0,
+        "studio_component": 0,
+        "studio_event": 0,
+        "studio_canvas": 0,
+        "studio_page": 0
+      },
+      "collabSnapshot": 1
+    },
+    "restored": {
+      "studio_project": 1,
+      "studio_page": 1,
+      "studio_canvas": 1,
+      "studio_version": 8,
+      "studio_ai_draft": 1,
+      "studio_collab_op": 44,
+      "studio_collab_snapshot": 1
+    },
+    "totals": {
+      "projects": 39,
+      "pages": 246,
+      "before": {
+        "projects": 39,
+        "pages": 246
+      }
+    },
+    "targetPage": {
+      "revision": 4,
+      "nodeCount": 3,
+      "nodeIds": [
+        "n_g2hsj3k65",
+        "n_g2hsj3k69",
+        "tx_g2hsj3k6b"
+      ],
+      "textNodeTexts": [
+        "文字内容"
+      ]
+    },
+    "allTargetTablesMatchSnapshot": true,
+    "externalPreservedOutbox": {
+      "knowledge.doc.expiry.reminder": 6
+    },
+    "cleanupReportOwnedResidualZero": false,
+    "cleanupReportBugNote": "db-cleanup.json ownedResidualZero=false 系脚本用清理前 new_project_ids 快照在清理后复判的判定缺陷；db-after-verify.json 逐表核对 allNewRowsDeleted=true、ownedInvocationsLeft=0、ownedOutboxLeft=0、targetProjectOutboxEntriesInCleanupWindow=0",
+    "residual": [
+      "FE-09 visual asset 磁盘文件未删（OI-10）；DB studio_vision_asset=0（round2 后验）"
+    ],
+    "evidence": [
+      "docs/ai-native/evidence/P3-ACCEPTANCE/db-before.json",
+      "docs/ai-native/evidence/P3-ACCEPTANCE/db-cleanup.json",
+      "docs/ai-native/evidence/P3-ACCEPTANCE/db-after-verify.json",
+      "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/db-cleanup-round2.json"
+    ],
+    "concurrentScopeRisk": "清理脚本删除 sys_action_invocation 的条件为全局 action_code LIKE 'studio.%' AND invocation_id > snapshot，未按项目/会话归属隔离；同一窗口若有其他并发会话的 Studio 调用会被一并删除；本次删除 102 条明细见 deleted，无法事后证明窗口内无外部 Studio 调用；后续清理按项目/会话/调用单归属过滤（OI-14）",
+    "round2": {
+      "cleanedAt": "2026-12-28T13:27:18.411978+08:00",
+      "evidence": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/db-cleanup-round2.json",
+      "method": "exact-id attribution cleanup (round 2); concurrent-session rows preserved",
+      "deletedCounts": {
+        "fe_ai_audit_log": 55,
+        "audit_operation_log": 55,
+        "sys_action_hitl": 24,
+        "sys_action_invocation": 31,
+        "sys_event_outbox": 22,
+        "sys_ops_action_event": 4,
+        "sys_model_decision": 6,
+        "sys_model_usage": 6,
+        "studio_ai_draft": 5,
+        "studio_ai_generation": 6,
+        "studio_version": 8,
+        "studio_collab_op": 4,
+        "studio_page_restore": 1,
+        "studio_collab_snapshot_restore": 1
+      },
+      "postBaseline": {
+        "draft": "1 (max id 1)",
+        "generation": "0",
+        "visionAsset": "0",
+        "versionGlobal": "793",
+        "versionTargetProject": "9 (8 原有 + 既存 2137337571205693441)",
+        "projects": "39",
+        "pages": "246",
+        "collabOpTarget": "48 (max id 12539, max seq 48)",
+        "collabSnapshotSeq": "48",
+        "pageRevision": 6,
+        "pageLength": 1066,
+        "pageSha256": "2dc2dfe4e664e0731c36a9b9eb86a5a3ad575ce6ec2cae25cb613b1957ea0107",
+        "pageUpdateTime": "2026-12-28 13:10:09.946174"
+      },
+      "residualOwnedZero": true,
+      "externalPreservedIds": {
+        "outboxKnowledgeExpiry": [
+          2260,
+          2261,
+          2265,
+          2266
+        ],
+        "preExistingVersion": "2137337571205693441"
+      },
+      "note": "保留并发会话 r3/r3perf/r3smoke 写入行；collab_snapshot.update_time 恢复为 seq=48 末次 op create_time（原始精确时间戳未预采集）"
+    }
+  },
+  "staticGates": {
+    "eslint": {
+      "FE-04": "22 files exit 0",
+      "FE-05": "16 files exit 0",
+      "FE-06": "9 files exit 0",
+      "FE-07": "10 files exit 0 (0 error/14 warnings)",
+      "FE-08": "24 files exit 0 (0 error/277 warnings)",
+      "FE-09": "16 files exit 0"
+    },
+    "sfcSyntax": {
+      "result": "PASS",
+      "files": 3392,
+      "rerunAt": "2026-12-28T04:24:27+08:00",
+      "log": "docs/ai-native/evidence/P3-ACCEPTANCE/sfc-syntax-p3.log"
+    },
+    "scopedAiGate": {
+      "result": "6 tasks exit 0",
+      "repoLevel": "BLOCKED_BY_EXTERNAL scripts/check-type-baseline.mjs:21,43,45"
+    },
+    "vueTsc": {
+      "p3FileCount": 89,
+      "p3ErrorLines": 0,
+      "totalErrorLines": 1,
+      "externalErrorLines": 1,
+      "exitStatus": "EXIT=2",
+      "log": "docs/ai-native/evidence/P3-ACCEPTANCE/typecheck-p3.log",
+      "externalError": "ddsoft-oa-web/src/views/FormCreate/fieldsConfig.ts(698,16): error TS2664: Invalid module name in augmentation, module '@/service/api/flow' cannot be found."
+    },
+    "specLint": {
+      "result": "PASS",
+      "exitCode": 0,
+      "counts": {
+        "objects": 126,
+        "actions": 420,
+        "events": 186,
+        "policies": 343,
+        "agents": 9,
+        "ui": 62,
+        "features": 62
+      },
+      "log": "docs/ai-native/evidence/P3-ACCEPTANCE/spec-lint.log",
+      "warningsPending": {
+        "agent": "STUDIO-AI-ASSISTANT",
+        "ids": [
+          "N-04",
+          "N-05",
+          "N-11",
+          "N-12",
+          "N-13",
+          "N-14"
+        ],
+        "note": "spec_lint exit 0 PASS 但上述 N 门禁为 WARN pending（未 waived/无 ADR），不满足后端 4.0 §15.2「适用 gate 无 pending 或合法 waived」严格口径；登 OI-15，不宣称通过后端 4.0 全套"
+      }
+    },
+    "backendTests": {
+      "command": "mvn -o -pl flowengine-studio-api -am test -Dtest=StudioAiGenerationControllerTest -Dsurefire.failIfNoSpecifiedTests=false",
+      "result": "7/7 BUILD SUCCESS",
+      "log": "docs/ai-native/evidence/P3-ACCEPTANCE/mvn-api-test3.log",
+      "infrastructureTests": {
+        "command": "mvnw.cmd -o -pl flowengine-studio-infrastructure -am test -Dtest=StudioAiGenerationConverterTest,StudioB1PoConverterRoundTripEquivalenceTest,StudioB2PoConverterRoundTripEquivalenceTest,StudioB3PoConverterRoundTripEquivalenceTest -Dsurefire.failIfNoSpecifiedTests=false",
+        "result": "103/103 BUILD SUCCESS",
+        "finishedAt": "2026-12-28T04:33:30+08:00",
+        "log": "docs/ai-native/evidence/P3-ACCEPTANCE/mvn-studio-infrastructure-tests.log",
+        "note": "4 类均为 converter 测试，仓库内无 RepositoryImpl 专门单测；jsonb CAST 修复由真实 E2E 落库/清理核对与 controller 单测佐证"
+      }
+    },
+    "tests": {
+      "FE-04": "5 files 62/62",
+      "FE-05/06": "11 files 94/94 (FE-06 46/46)",
+      "FE-07": "4 files 44/44",
+      "FE-08": "21 files 145/145 + runtimePerf 2/2 + eventBudget 3/3",
+      "FE-09": "10 files 103/103"
+    },
+    "prodBuild": {
+      "result": "PASS (exit 0)",
+      "mode": "prod",
+      "executedAt": "2026-12-28T13:03:04+08:00",
+      "duration": "17m53s (1073116ms)",
+      "dist": {
+        "fileCount": 5464,
+        "totalBytes": 361376463,
+        "indexHtml": 15747,
+        "legalHtml": 1645
+      },
+      "method": "临时快照目录 + junction node_modules/.git + 程序化 vite.build({mode:'prod'})（16GB 堆），不覆盖工作区 dist；快照 src 7 文件哈希与工作区一致（快照时点约 12:06）",
+      "priorFailedAttempts": "4 次失败（工作区 gen-route 竞态 UNKNOWN、默认堆 OOM exit 134、缺 legal.html、10GB 堆 OOM exit 134）见 prod-build.json",
+      "warnings": "VITE_CSP_CONNECT_EXTRA 未配置/__CSP_CONNECT_WILDCARD__ 占位缺失；12 条 unocss icon 加载失败非阻塞",
+      "evidence": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/prod-build.json"
+    },
+    "closureChecks": {
+      "fe09DeliveryGate": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-09 → PASS gates=7/7 evidence=30（oi1-closure/ai-delivery-fe09-closure.log）",
+      "vitest": "2026-12-28 13:33 复跑 10 文件 105/105（oi1-closure/vitest-closure.log）",
+      "eslint": "收口改动 8 文件 exit 0（0 error / 4 warnings：PanelLeft.vue 新增内联 loading/error 组件触发 vue/one-component-per-file ×2、vue/component-api-style ×2；oi1-closure/eslint-closure.log）",
+      "vueTsc": "收口改动后未重跑（空闲内存约 2.2GB）；P3 89 文件 0 error 原记录保留",
+      "a11yBrowser": "oi1-closure/a11y-closure.json ok=true（图片 panel controls=8/unnamed=0；URL panel controls=4/unnamed=0）"
+    }
+  },
+  "freshnessCheck": {
+    "windowStart": "2026-12-28T04:02:00+08:00",
+    "studioSourceFilesChangedAfterWindow": [
+      "ddsoft-oa-web/src/views/studio/repository/remote/studioVisualHttp.ts @ 04:09:12"
+    ],
+    "gatesAfterChange": [
+      "FE-09 eslint 04:09:22",
+      "FE-09 scoped ai-gate 04:09:23",
+      "FE-09 vitest 04:09:27",
+      "FE-09 URL E2E run2 finished 04:10:45",
+      "scoped vue-tsc finished 04:13:51",
+      "spec_lint 04:14:55",
+      "sfc-syntax rerun 04:24:27",
+      "flowengine-studio-infrastructure tests finished 04:33:30 (103/103)"
+    ],
+    "backendJavaChangedAfterWindow": [],
+    "summariesFinishedAt": "2026-12-28T04:17:17.245+08:00",
+    "rawScreenshotPathNote": "runtime-*.json screenshots 保留生成时临时路径 D:/dev/.tmp-fe-p3/shots/...；副本已归档 6 任务 shots/ 与 P3-ACCEPTANCE/shots/（37 文件/33 唯一名），临时目录已清理",
+    "infraTestsFinishedAt": "2026-12-28T04:33:30+08:00",
+    "summaryTimeline": [
+      "2026-12-28T04:17:17+08:00 6 份 summary 首次归一化",
+      "2026-12-28T04:28:09+08:00 6 份 summary 二次重写（acceptanceVerdict）+ 04:28:10 门禁复跑",
+      "2026-12-28T04:31:54+08:00 baseline summary.json 写盘",
+      "2026-12-28T04:38:13+08:00 6 份 summary（FE-04/06/08/09）与 P3 summary 更新后复跑 check:ai-delivery 6/6 PASS（ALL_OK=true，ai-delivery.log）",
+      "第二轮独立 verifier 聚焦复验 PASS_WITH_MINOR（V-01~V-13 实质整改；V-06 残留与 N1/N2/N3 已修正）"
+    ],
+    "closureUpdate": {
+      "at": "2026-12-28T13:37:20+08:00",
+      "frontendFilesChanged": [
+        "src/views/studio/repository/remote/studioVisualHttp.ts @ 11:18:43 (upload/paste timeout 60000)",
+        "src/views/studio/repository/remote/studioAiHttp.ts @ 11:20:58 (models timeout 60000)",
+        "src/views/studio/components/PanelLeft.vue @ 11:20:48 (AI panel loading/error async)",
+        "src/views/studio/components/ai/useGenerationWorkbench.ts @ 11:20:48 (reloadModels/状态)",
+        "src/views/studio/components/ai/GenerationWorkbench.vue @ 11:20:57 (@retry-models)",
+        "src/views/studio/components/ai/WorkbenchStartForm.vue @ 11:20:57 (model-loading/load-error/retry/unavailable)",
+        "src/views/studio/components/ai/__tests__/generationWorkbench.spec.ts @ 11:23:01",
+        "src/views/studio/components/ai/vision/VisionUploader.vue @ 11:39:31 (6 处 aria-label)"
+      ],
+      "backendFilesChanged": [
+        "flowengine-studio-api/...StudioAiVisionPreviewController.java @ 11:16:33",
+        "flowengine-studio-application/...render/DraftPreviewTokenStore.java @ 11:16:26",
+        "flowengine-studio-application/...render/DraftPreviewService.java @ 11:16:33",
+        "flowengine-studio-application/...VisionSettings.java @ 11:16:33",
+        "flowengine-studio-application/...run/VisionRunResult.java @ 11:16:43",
+        "flowengine-studio-application/...url/UrlRunResult.java @ 11:16:43",
+        "flowengine-studio-application/...vision/run/StudioAiVisionApplicationService.java @ 11:17:16",
+        "flowengine-studio-application/...url/StudioAiUrlApplicationService.java @ 11:17:29",
+        "flowengine-studio-api/...StudioAiVisionController.java @ 11:17:38",
+        "flowengine-studio-api/...StudioAiUrlController.java @ 11:17:38",
+        "tests: VisionRenderMetricsDiffTest/StudioAiVisionControllerTest/StudioAiUrlControllerTest/StudioAiVisionApplicationServiceTest/UrlClonePipelineTest @ 11:17:56-11:18:37"
+      ],
+      "verificationTimeline": [
+        "2026-12-28 11:40:39 8083 启动就绪（图片收口 E2E 所用实例）",
+        "2026-12-28 11:41:40-11:43:09 图片浏览器 E2E ok=true（草稿 31；HITL 652/5432、653/5433）",
+        "2026-12-28 12:06 前后 快照复制 → 13:03:04 生产构建成功（17m53s）",
+        "2026-12-28 12:50:06-12:50:22 加载体验浏览器验证 ok=true",
+        "2026-12-28 13:15:30 r8 后端启动（PID 2752）/ 13:18:49 就绪",
+        "2026-12-28 13:23:43-13:24:41 URL 浏览器 E2E ok=true（草稿 36；HITL 847/6473、848/6474）",
+        "2026-12-28 13:27:18 DB 清理轮次 2 + 后验（残留归零）",
+        "2026-12-28 13:33:43 Vitest 10 文件 105/105（含加载体验新增断言）",
+        "2026-12-28 13:33 ESLint 收口改动 8 文件 exit 0",
+        "2026-12-28 13:34 左右 a11y 只读浏览器检查 ok=true",
+        "2026-12-28 13:36 FE-09 交付门禁复跑 PASS gates=7/7 evidence=30"
+      ],
+      "hmrShieldNote": "URL E2E 在 Playwright context addInitScript 屏蔽 vite-hmr WebSocket（假 socket，不接收 HMR），仅自动化页面；避免并发会话编辑共享前端触发 Vite full-reload；未改产品代码/9527/其他页面",
+      "notRerunAfterClosure": [
+        "scoped vue-tsc（空闲内存约 2.2GB，未重跑）",
+        "上传后 29 控件全态 a11y 快照（仅初始态 8 控件）"
+      ]
+    }
+  },
+  "concurrencyAndDiscipline": {
+    "gitWrites": "none（未 commit/stash/checkout/reset/clean/restore）",
+    "sharedWebDevServer": "9527 pid 10056 未动",
+    "backendServer": "8083 本轮启动/重启：验收期间 pid 25748；收口清理 .tmp-fe-p3 时为释放被其占用的 backend7 日志文件短暂停止并以 detached 方式重启为 pid 46640（日志落系统临时目录，代码未改，E2E 证据仍对应验收期间运行）；无 mvn clean；未并发跑多 Maven；未在 worker 并行时 vite build/vue-tsc；未 pnpm install；未改 package.json/pom.xml",
+    "externalChangesUntouched": [
+      "scripts/check-type-baseline.mjs",
+      "src/views/FormCreate/fieldsConfig.ts",
+      "ai-native-shell contract.ts",
+      "d5Projection.spec.ts",
+      "studioBudget.spec.ts"
+    ],
+    "scope": "P3 tasks FE-04~09 + 最小后端修复（2 RepositoryImpl + Controller + 1 Test）+ 文档/证据",
+    "tempCleanup": "D:/dev/.tmp-fe-p3 清理（证据已归档）；未触碰 .tmp-boot-lib、.tmp-r1-verify",
+    "tempWorkDirNote": "重启后 8083 的运行日志与 backend.args 副本位于用户临时目录 C:/Users/45113/AppData/Local/Temp/p3work（工作区外，不含密钥打印）；.tmp-fe-p3 已清理不存在",
+    "closureRound": {
+      "date": "2026-12-28 下午",
+      "gitWrites": "none",
+      "sharedWebDevServer": "9527 pid 33228 未动",
+      "backendServer": "复用并发会话持有的 8083 r8（PID 2752，13:15:30 启动、13:18:49 就绪）；本轮收口未重启/未杀进程/未 mvn clean；图片 E2E 使用 11:40:39 就绪的 8083 实例",
+      "externalChangesUntouched": "未改 ActionGatewayActionService.java（并发会话 13:11 SCHEMA_OUTPUT_MAPPER 修复为 URL 收口 E2E 前置依赖）、未改 package.json/pom.xml/其他会话文件",
+      "tempFiles": "临时脚本/日志位于 C:/Users/45113/AppData/Local/Temp/p3work 与构建快照 C:/Users/45113/AppData/Local/Temp/webbuild-snap（工作区外，未清理）"
+    }
+  },
+  "evidenceIndex": {
+    "webEvidenceRoot": "ddsoft-oa-web/docs/ai-native/evidence",
+    "serviceEvidenceRoot": "ddsoft-oa-service/evidence/P3-ACCEPTANCE",
+    "tasks": [
+      "STUDIO-FE-04",
+      "STUDIO-FE-05",
+      "STUDIO-FE-06",
+      "STUDIO-FE-07",
+      "STUDIO-FE-08",
+      "STUDIO-FE-09"
+    ],
+    "p3Files": [
+      "REPORT.md",
+      "summary.json",
+      "ai-delivery.log",
+      "typecheck-p3.log",
+      "tsconfig.p3-vue-check.json",
+      "sfc-syntax-p3.log",
+      "spec-lint.log",
+      "mvn-api-test3.log",
+      "mvn-studio-infrastructure-tests.log",
+      "runtime-core.json",
+      "runtime-core.log",
+      "runtime-core-classification.json",
+      "runtime-theme.json",
+      "runtime-theme.log",
+      "runtime-shell.json",
+      "runtime-shell.log",
+      "runtime-preview.json",
+      "runtime-fe08.json",
+      "runtime-fe08.log",
+      "runtime-vision.json",
+      "runtime-vision.log",
+      "runtime-url.json",
+      "runtime-url.log",
+      "db-before.json",
+      "db-cleanup.json",
+      "db-after-verify.json",
+      "shots/"
+    ],
+    "oi1ClosureDir": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/",
+    "oi1ClosureFiles": [
+      "api-vision.json",
+      "api-url.json",
+      "browser-image-e2e.json",
+      "browser-url-e2e.json",
+      "loading-ux-browser.json",
+      "prod-build.json",
+      "db-cleanup-round2.json",
+      "a11y-closure.json",
+      "vitest-closure.log",
+      "eslint-closure.log",
+      "ai-delivery-fe09-closure.log",
+      "image-02-workbench.png",
+      "image-03-uploader.png",
+      "image-05-compare.png",
+      "image-07-applied.png",
+      "image-09-rolledback.png",
+      "url-02-compare.png",
+      "url-04-applied.png",
+      "url-06-rolledback.png",
+      "ux-01-panel-loading.png",
+      "ux-02-model-error.png",
+      "ux-03-model-loading.png",
+      "ux-04-model-loaded.png",
+      "manifest.json"
+    ],
+    "mirrorNote": "service 与 web 两处 P3-ACCEPTANCE（含 REPORT.md、summary.json、oi1-closure/**）逐文件 sha256 一致（mirror-sync.json 记录）；FE-09 任务交付包 summary 位于 web docs/ai-native/evidence/STUDIO-FE-09/summary.json"
+  },
+  "independentVerification": {
+    "verifierSubagent": "bg_08d3f587-08a1-4b7f-b722-950d18a42b16",
+    "mode": "独立 verifier 只读 red-team（非实现者自验；不修改文件/不重启服务/不写库）",
+    "status": "REVERIFY_PASS_WITH_MINOR",
+    "firstRound": {
+      "completedAt": "2026-12-28T04:31:49+08:00",
+      "verdict": "FAIL（交付文档与证据一致性）",
+      "gateVerdict": "NOT_CLOSED（verifier 认可实现方判定）",
+      "verdictNote": "认可 FE-04~08=ACCEPTED_WITH_LIMITATIONS、FE-09=NOT_FULLY_ACCEPTED、P3 出口门禁=NOT_CLOSED；FE-09 后端契约确无 draftId/previewToken、前端禁用不伪造成功；无环境/工具阻塞",
+      "verifiedOk": [
+        "6/6 交付包机器门禁与日志数字一致",
+        "核心 E2E run7 功能 17/17 复算一致、raw ok=false 原值保留、429 仅只读 GET、HITL 388/389/390 与 SSE v2 12 事件、reload 基线",
+        "FE-09 后端契约确无 draftId/previewToken 且网关未分发 studio.ai.url.*、前端禁用不伪造",
+        "generationClient.ts 12 事件/401/abort/升档 32768；useActionExecutor 重放/拒绝零写入/超时；fetchSource 无直连外网；resolveSafeUrl/isDangerousActionUrl/表达式安全",
+        "modules/studio.ts v2 11 白名单+fallback；preview/index.vue 的 v-html 为 HEAD 既有非 P3 新增；浏览器安全负例全部通过",
+        "ESLint/AI-Gate/SFC/vue-tsc/单测数字与日志一致；P3 窗口 0 未声明文件、禁改文件未动；DB 恢复 12 表 match=true；P3 目录敏感信息扫描 0 命中"
+      ],
+      "findingsTotal": 13,
+      "findingsBySeverity": {
+        "high": 3,
+        "medium": 6,
+        "low": 4
+      },
+      "findings": [
+        {
+          "id": "V-01",
+          "severity": "high",
+          "finding": "REPORT §10 为空占位符却被多处引用为已完成独立 red-team",
+          "remediation": "REPORT.md §10 填实方式/结论/发现/复验；G10 与 summary.independentVerification 同步；规划/台账引用对齐"
+        },
+        {
+          "id": "V-02",
+          "severity": "high",
+          "finding": "FE-09 checks.applyRollback.passed=true 与 NOT_FULLY_ACCEPTED 冲突；sideBySide.passed=true 把结构化摘要当真实对比",
+          "remediation": "checks.applyRollback.passed=false（reachableInRealBrowser=false/unitMockOnly=true/browserHonestDisable=true）；sideBySide 拆 passed=false、structuredSummaryPassed=true、realIframeCompareReached=false；a11y 改 passed=false/partial=true"
+        },
+        {
+          "id": "V-03",
+          "severity": "high",
+          "finding": "声称已同步 ddsoft-oa-service/evidence/P3-ACCEPTANCE 但该目录为空",
+          "remediation": "将 web 侧 P3-ACCEPTANCE 全部文件同步到 service 侧并逐文件核对数量/大小"
+        },
+        {
+          "id": "V-04",
+          "severity": "medium",
+          "finding": "报告称 .tmp-fe-p3 已清理，实测仍存在 209 文件",
+          "remediation": "实际清理 .tmp-fe-p3 并复核路径不存在；报告证据索引不引用该目录"
+        },
+        {
+          "id": "V-05",
+          "severity": "medium",
+          "finding": "规划 L788 标注 04:40（未来时间戳，文件 mtime 04:29）",
+          "remediation": "规划记录时间改为实际落盘编辑时间并复核 mtime 与标注一致"
+        },
+        {
+          "id": "V-06",
+          "severity": "medium",
+          "finding": "429 被写成确定归因 UserQuotaInterceptor，raw 无响应体/Retry-After/拦截器标识，AdaptiveConcurrencyFilter 亦可 429",
+          "remediation": "报告/规划/台账/FE-04/06 summary/runtime-core-classification.json note 全部降级为疑似配额/并发限流（不唯一归因），加 attributionCaveat；保留 raw ok=false 与只读 GET 事实；分类脚本改进登 OI-7"
+        },
+        {
+          "id": "V-07",
+          "severity": "medium",
+          "finding": "DB 清理按全局 studio.% + invocation_id 删除，未按项目/会话隔离，存在并发误删审计行风险",
+          "remediation": "登记 OI-14、报告 §8、summary.dbCleanup.concurrentScopeRisk、规划/台账披露；本次删除 102 条明细与 12 表恢复核对保持"
+        },
+        {
+          "id": "V-08",
+          "severity": "medium",
+          "finding": "spec_lint WARN 中 STUDIO-AI-ASSISTANT N-04/N-05/N-11/N-12/N-13/N-14 pending 未逐编号披露",
+          "remediation": "报告 §3.2/§5.1/§5.2、summary.standardsMapping、规划/台账逐编号披露，明确未 waived、不满足后端 4.0 §15.2 严格口径，登 OI-15"
+        },
+        {
+          "id": "V-09",
+          "severity": "medium",
+          "finding": "后端 jsonb CAST 修复缺 infrastructure 模块单测日志",
+          "remediation": "补跑 infrastructure 4 类 103/103 BUILD SUCCESS（mvn-studio-infrastructure-tests.log）；如实注明均为 converter 测试、无 RepositoryImpl 专门单测"
+        },
+        {
+          "id": "V-10",
+          "severity": "low",
+          "finding": "报告时间线与 04:28 重写不符",
+          "remediation": "§2.3 更新时间线：04:17:17 首次 → 04:28:09 二次 → 04:28:10 复跑 → verifier 整改后最终复跑；infrastructure 测试 04:33:30"
+        },
+        {
+          "id": "V-11",
+          "severity": "low",
+          "finding": "G6 用 37 张 PNG 统称双主题截图，实际 FE-04/06 无暗/亮成对截图",
+          "remediation": "G6 明确暗/亮成对截图在 FE-05/FE-08/FE-09；FE-04/06 为单主题流程截图；状态 passed_with_limitations"
+        },
+        {
+          "id": "V-12",
+          "severity": "low",
+          "finding": "studioVisualHttp.ts 仅 clone 设 300s 超时，upload/paste 仍默认约 10s",
+          "remediation": "登记 OI-16 + FE-09 summary gaps/limitations（未改源码，避免使已复跑门禁/E2E 失效）"
+        },
+        {
+          "id": "V-13",
+          "severity": "low",
+          "finding": "useActionExecutor pending、fetchSource 空/未知 status success、preview 异常恢复观察",
+          "remediation": "登记 OI-17 + FE-08 summary gaps/limitations（观察项，本轮未构造触发）"
+        }
+      ]
+    },
+    "reverify": {
+      "status": "PASS_WITH_MINOR",
+      "taskId": "bg_e5a0ed98-7814-45ee-a7af-bcbd5958634e",
+      "completedAt": "2026-12-28T04:47:25+08:00",
+      "mode": "同一独立 verifier 第二轮聚焦复验（只读）",
+      "verdict": "PASS_WITH_MINOR",
+      "itemStatuses": {
+        "V-01": "FIXED",
+        "V-02": "FIXED",
+        "V-03": "FIXED",
+        "V-04": "FIXED",
+        "V-05": "FIXED",
+        "V-06": "FIXED_AFTER_REVERIFY",
+        "V-07": "FIXED",
+        "V-08": "FIXED",
+        "V-09": "FIXED",
+        "V-10": "FIXED",
+        "V-11": "FIXED",
+        "V-12": "FIXED",
+        "V-13": "FIXED"
+      },
+      "v06Note": "复验时判定 PARTIAL：REPORT G1 行残留「仅外部配额 429」旧措辞；回填时已改为疑似配额/并发限流不唯一归因（OI-7）",
+      "minorFindings": [
+        {
+          "id": "N1",
+          "severity": "low",
+          "finding": "REPORT G1 行残留旧归因措辞",
+          "disposition": "FIXED（已改为疑似配额/并发限流，不唯一归因，OI-7）",
+          "independentlyReverified": false
+        },
+        {
+          "id": "N2",
+          "severity": "low",
+          "finding": "REPORT 出口项/G10/F-04 未附首轮 FAIL 与复验状态",
+          "disposition": "FIXED（已补 §10.4 与相应说明）",
+          "independentlyReverified": false
+        },
+        {
+          "id": "N3",
+          "severity": "info",
+          "finding": "规划/台账未按编号点出 OI-16/OI-17",
+          "disposition": "FIXED（已补编号）",
+          "independentlyReverified": false
+        }
+      ],
+      "gateReconfirmation": "NOT_CLOSED / FE-09 NOT_FULLY_ACCEPTED（verifier 再次确认未放水）",
+      "verifiedOk": [
+        "web/service P3-ACCEPTANCE 各 59 文件，相对路径集合一致，逐文件 SHA256/大小无差异",
+        ".tmp-fe-p3 不存在",
+        "规划 mtime 与落盘时间一致（非未来时间）",
+        "infra 日志 103/103 BUILD SUCCESS，4 类 converter、无 RepositoryImpl 专门单测",
+        "ai-delivery.log 04:38:13 6/6 PASS、ALL_OK=true",
+        "7 份 JSON 可解析；6 份任务 acceptanceVerdict 未变；openItems OI-1~OI-17 与 REPORT §7 一致"
+      ],
+      "postReverifyNote": "N1/N2/N3 为第二轮复验结论出具后由实现方回填修正，未再请求第三轮独立复验"
+    }
+  },
+  "nextStepsToCloseP3": [
+    "后端补齐 /studio/ai/vision/clone 与 /studio/ai/url/clone 草稿落库并返回 draftId/previewToken（或等价可应用预览契约），FE-09 应用/回滚接回 FE-06 Action 通道",
+    "隔离配额复跑 FE-09 浏览器 E2E（上传图片→生成→并排对比→应用→回滚；输入 URL→生成→应用）与核心 E2E 至 ok=true",
+    "补验 OI-2/OI-3 浏览器路径、OI-6 a11y、OI-10 磁盘清理；外部处理 OI-8/OI-9/OI-11 后重跑仓库级门禁",
+    "以上完成后更新 FE-09 acceptanceVerdict 与 P3 出口门禁结论；P4/P5 待拍板",
+    "同一独立 verifier 聚焦复验 V-01~V-13 整改并回填 REPORT.md §10.4 / summary.independentVerification"
+  ],
+  "closure": {
+    "closedAt": "2026-12-28T13:37:20+08:00",
+    "previousStatus": "NOT_CLOSED",
+    "previousExitGateStatus": "NOT_CLOSED",
+    "currentStatus": "PASS_WITH_LIMITATIONS",
+    "currentExitGateStatus": "PASS_WITH_LIMITATIONS",
+    "verdictBasis": "implementer self-assessment（截至 summary 写入时未新增独立 verifier 复验；收口前 independentVerification 两轮结论针对 NOT_CLOSED 状态保留不变）",
+    "closedOpenItems": [
+      "OI-1",
+      "OI-6",
+      "OI-13",
+      "OI-16"
+    ],
+    "remainingOpenItems": [
+      "OI-2",
+      "OI-3",
+      "OI-4",
+      "OI-5",
+      "OI-7",
+      "OI-8",
+      "OI-9",
+      "OI-10",
+      "OI-11",
+      "OI-12",
+      "OI-14",
+      "OI-15",
+      "OI-17"
+    ],
+    "oi1Closure": {
+      "summary": "后端 clone 传 pageId 落标准草稿 + 返回 draftId/previewToken/SIR/document；预览可重复 token（TTL 10 分钟）；真实浏览器图片/URL E2E 应用+回滚 HITL SUCCESS；DB round2 归零",
+      "backendFiles": [
+        "flowengine-studio-application/.../ai/vision/run/StudioAiVisionApplicationService.java (11:17)",
+        "flowengine-studio-application/.../ai/url/StudioAiUrlApplicationService.java (11:17)",
+        "flowengine-studio-api/.../StudioAiVisionController.java (11:17)",
+        "flowengine-studio-api/.../StudioAiUrlController.java (11:17)",
+        "flowengine-studio-api/.../StudioAiVisionPreviewController.java (11:16)",
+        "flowengine-studio-application/.../ai/vision/render/DraftPreviewTokenStore.java (11:16)",
+        "flowengine-studio-application/.../ai/vision/render/DraftPreviewService.java (11:16)",
+        "flowengine-studio-application/.../ai/vision/VisionSettings.java (11:16)",
+        "flowengine-studio-application/.../ai/vision/run/VisionRunResult.java (11:16)",
+        "flowengine-studio-application/.../ai/url/UrlRunResult.java (11:16)",
+        "tests: StudioAiVisionControllerTest.java、StudioAiUrlControllerTest.java、StudioAiVisionApplicationServiceTest.java、UrlClonePipelineTest.java、VisionRenderMetricsDiffTest.java (11:17-11:18)"
+      ],
+      "tokenFacts": "DraftPreviewTokenStore.issueReusable: SecureRandom 24 字节 Base64URL token；TTL = VisionSettings.uiPreviewTokenTtlMs 默认 600000ms（≤0 时 600_000 兜底）；MAX_SESSIONS=512 淘汰最早过期；peekReusable 不消费；一次性 issue/consume 语义不变（默认 60_000ms）",
+      "e2e": {
+        "image": {
+          "evidence": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-image-e2e.json",
+          "at": "2026-12-28 11:41:40-11:43:09 +08:00 (03:41:40Z-03:43:09Z)",
+          "ok": true,
+          "backendInstance": "8083 实例（sys-info.log Started 2026-12-28 11:40:39）",
+          "assetId": "2137393338768097282",
+          "draftId": "31",
+          "preview": "GET /dev-api/studio/ai/vision/preview/<redacted> → 200（报告 previewResponses）",
+          "apply": {
+            "confirmationId": 652,
+            "invocationId": 5432,
+            "receiptStatus": "SUCCESS",
+            "event": "StudioAiDraftApplied"
+          },
+          "rollback": {
+            "confirmationId": 653,
+            "invocationId": 5433,
+            "receiptStatus": "SUCCESS",
+            "event": "StudioAiDraftReverted"
+          },
+          "consoleErrors": 30,
+          "consoleErrorsNote": "30 条 console 噪声（20 ERR_CONNECTION_REFUSED、6 GET /fe/im/message/history ERR_NETWORK、1 POST /auth/connection-ticket ERR_NETWORK、动态导入失败/错误边界捕获；未唯一归因）；脚本 ok 由关键步骤断言决定，errors 数组如实保留，未宣称 0 error"
+        },
+        "url": {
+          "evidence": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/browser-url-e2e.json",
+          "at": "2026-12-28 13:23:43-13:24:41 +08:00 (05:23:43Z-05:24:41Z)",
+          "ok": true,
+          "backendInstance": "r8 8083（PID 2752，13:15:30 启动，13:18:49 就绪；含并发会话 13:11 ActionGatewayActionService SCHEMA_OUTPUT_MAPPER 修复）",
+          "draftId": "36",
+          "iframeSrc": "/dev-api/studio/ai/vision/preview/<redacted>",
+          "preview": "GET → 200（previewResponses [200 at 48848ms]）",
+          "apply": {
+            "confirmationId": 847,
+            "invocationId": 6473,
+            "receiptStatus": "SUCCESS",
+            "event": "StudioAiDraftApplied"
+          },
+          "rollback": {
+            "confirmationId": 848,
+            "invocationId": 6474,
+            "receiptStatus": "SUCCESS",
+            "event": "StudioAiDraftReverted"
+          },
+          "consoleErrors": 1,
+          "consoleErrorsNote": "1 条 console：X-Frame-Options deny（预览 iframe 内嵌资源/页面）；network=[]；previewToken 已脱敏为 <redacted>",
+          "hmrShieldNote": "E2E 脚本在 Playwright context addInitScript 屏蔽 vite-hmr WebSocket（返回假 socket 不接收 HMR），仅对自动化页面；避免并行会话编辑共享前端触发 Vite full-reload；未改产品代码/9527 服务"
+        }
+      },
+      "apiEvidence": [
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-vision.json",
+        "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/api-url.json"
+      ],
+      "apiPreview": "api-vision.json: preview first=200/second=200 sameHtml=true htmlLength=5637 CSP script-src 'none' hasScript=false；api-url.json: first=200/second=200 sameHtml=true htmlLength=11932 hasScript=false；previewToken 字段脱敏 <redacted:len=32>",
+      "dbCleanupRound2": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/db-cleanup-round2.json（详见 dbCleanup.round2）"
+    },
+    "oi6Closure": {
+      "files": "ddsoft-oa-web/src/views/studio/components/ai/vision/VisionUploader.vue:221,232,249,284,301,312（6 处显式 aria-label）",
+      "browserCheck": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/a11y-closure.json（图片面板初始态 controls=8/unnamed=0/8 显式 aria-label；URL 面板 controls=4/unnamed=0；未复测上传后 29 控件全态）"
+    },
+    "oi16Closure": {
+      "files": "ddsoft-oa-web/src/views/studio/repository/remote/studioVisualHttp.ts:130,157 upload/paste timeout=60000（clone 行 190/228 timeout=300000 不变）",
+      "note": "超时配置调整，未构造慢上传触发"
+    },
+    "oi13Closure": {
+      "files": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/prod-build.json",
+      "result": "PASS exit 0；mode prod；17m53s (1073116ms)；dist 5464 文件/361376463 字节；快照 src 哈希与工作区一致（7 文件 same=true）；不覆盖工作区 dist；4 次失败尝试记录在 priorFailedAttempts；警告：VITE_CSP_CONNECT_EXTRA 未配置/__CSP_CONNECT_WILDCARD__ 占位缺失、12 条 unocss icon 非阻塞"
+    },
+    "loadingUx": {
+      "evidence": "docs/ai-native/evidence/P3-ACCEPTANCE/oi1-closure/loading-ux-browser.json",
+      "result": "ok=true；panelLoading seen（AI 助手面板加载中，请稍候…）→ workbench；窗口内 models 500 → modelError+retry 按钮（attemptsDuringError=3，generateDisabled=true，modelUnavailable=false）→ 点击重试 → modelLoading（正在加载可用 AI 模型…）→ 3 个模型选项；errors=[]"
+    },
+    "postClosureChecks": {
+      "fe09DeliveryGate": "node scripts/check-ai-delivery.mjs --task STUDIO-FE-09 → PASS gates=7/7 evidence=30（oi1-closure/ai-delivery-fe09-closure.log）",
+      "vitest": "2026-12-28 13:33:43 复跑 10 文件 105/105（oi1-closure/vitest-closure.log；含加载体验新增断言，原 FE-09 103/103 为 04:09 记录）",
+      "eslint": "收口改动 8 文件 exit 0（0 error / 4 warnings：PanelLeft.vue 新增内联 loading/error 组件触发 vue/one-component-per-file ×2、vue/component-api-style ×2；oi1-closure/eslint-closure.log）",
+      "vueTsc": "收口改动后未重跑（Win32_OperatingSystem 空闲内存约 2.2GB，避免 OOM 风险）；P3 89 文件 0 error 原记录保留"
+    },
+    "externalDependencies": [
+      "并发会话 13:11 修改 ActionGatewayActionService.java（SCHEMA_OUTPUT_MAPPER 纯 JSON 输出校验，L72-85/L1316-1338）并重编 target/classes；r8 后端 13:15:30 启动（PID 2752）、13:18:49 就绪承载 URL 收口 E2E；非本轮改动、未触碰该文件，若该修复被回退 URL apply 可能再现 [ACTION_OUTPUT_INVALID]",
+      "后端 8083 r8 为并发会话持有，本轮收口未重启/未杀进程/未 mvn clean；9527 共享 dev server pid 33228 未动"
+    ],
+    "updatedDocuments": [
+      "ddsoft-oa-service/evidence/P3-ACCEPTANCE/summary.json + REPORT.md（同步 ddsoft-oa-web/docs/ai-native/evidence/P3-ACCEPTANCE/）",
+      "ddsoft-oa-web/docs/ai-native/evidence/STUDIO-FE-09/summary.json",
+      "ddsoft-oa-service/docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md",
+      "ddsoft-oa-service/docs/ai-native/STUDIO-AI-NATIVE-PLAN.md"
+    ]
+  },
+  "nextStepsToCloseP3HistoricalNote": "以下列表为收口前遗留步骤；第 1/2 项已由 2026-12-28 收口完成（见 closure），OI-2/OI-3 与外部项仍为非阻塞遗留",
+  "nextStepsAfterClosure": [
+    "P4 推进：AI-14 真实模型离线评测执行器 + e_eval/summary/CI 门禁（Golden Set 273 条已扩充，evaluationStatus=NOT_RUN）；AI-23 视觉保真评测；AI-16 性能与 1000 节点基线；AI-15 安全合规 E-SEC；AI-17 可观测/故障演练/E-TRACE",
+    "非阻塞遗留：OI-2（浏览器第三次重放断言）、OI-3（受管代理成功取数/submitForm HITL 成功/错误边界浏览器路径）、OI-4（自动聚焦产品确认）、OI-5（外部 ModuleAiNativeEntry watch）、OI-7（隔离配额重跑核心 E2E 至 ok=true 并抓 429 响应体/头）、OI-8/OI-9/OI-11（外部文件清理/门禁）、OI-10（磁盘视觉资产清理）、OI-12（后端 4.0 全套脚本）、OI-14（历史清理风险不可回溯）、OI-15（N 门禁补齐/ADR waived）、OI-17（观察项加固）"
+  ]
+}

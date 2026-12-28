@@ -1,0 +1,14 @@
+{
+  "task": "IM-AI-NATIVE-4.0",
+  "status": "passed",
+  "commit": "8c8f65241c769654db5418b61232812b3a0d2fdd",
+  "verifiedAt": "2026-12-28T15:12:41+08:00",
+  "checks": [
+    {
+      "name": "im-ai-workspace",
+      "ok": true,
+      "output": "IM-AI-NATIVE-4.0 校验通过：21 actions / 6 object types / 5 events / FeatureRecord D2-IM-AI-WORKSPACE done / Java 实现齐全 / evidence e_eval,e_sec,e_trace,e_perf,e_parity passed"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

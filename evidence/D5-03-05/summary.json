@@ -15,7 +15,7 @@
     "e_verify": "passed"
   },
   "evidenceGrade": "E-A",
-  "method": "真实 HTTP 调用 8084 执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS",
+  "method": "真实 HTTP 调用被测实例执行 E-EVAL(50 条 Golden Set)/E-SEC/E-PARITY/E-TRACE(PostgreSQL Outbox 实库回读)/E-PERF(20 次请求、并发 2) 并 verify.py 复核 PASS",
   "evidenceConfidence": "high",
   "gradedAt": "2026-12-26",
   "gradedBy": "MiniMax Code 基于真实运行证据与 verify.py 复核登记"

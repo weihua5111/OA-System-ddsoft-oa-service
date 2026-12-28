@@ -1,0 +1,12 @@
+{
+  "test" : "D3-01-04-audit-security",
+  "sensitivePlaintextAbsent" : true,
+  "interceptor" : "cn.dev33.satoken.interceptor.SaInterceptor(isAnnotation=true)",
+  "maskedResponse" : true,
+  "authorizedHttpStatus" : 200,
+  "permissionAnnotation" : "system:config:list",
+  "recordedAt" : "2026-12-28T11:33:19.698708100",
+  "unauthorizedHttpStatus" : 401,
+  "forbiddenWithoutPermission" : true,
+  "forbiddenHttpStatus" : 403
+}

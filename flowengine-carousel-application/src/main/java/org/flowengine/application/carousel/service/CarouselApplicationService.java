@@ -50,6 +50,8 @@ public class CarouselApplicationService {
         // 查询图片列表
         List<CarouselImage> images = repository.findImagesByCarouselId(id);
         vo.setImages(images.stream().map(this::convertImageToVO).toList());
+        // 20261228-ROOT-MERGE 修复：详情响应补齐图片数量（此前 imageCount 恒为 null）
+        vo.setImageCount(vo.getImages().size());
         return vo;
     }
 

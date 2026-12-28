@@ -1,0 +1,47 @@
+{
+  "action": "studio.ai.url.run.detail",
+  "version": "1.0.0",
+  "object_type": "StudioAiGeneration",
+  "display_name": "URL 复刻运行记录详情",
+  "business_definition": "按 runId 查询 URL 复刻 run 记录摘要（仅 intent=CLONE_URL 且属于当前租户；跨租户按不存在处理）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:list",
+    "run intent=CLONE_URL and requestSummary.tenantId equals subject tenantId"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.ai.url.run.detail.input.json",
+  "output_schema": "spec/schema/action/studio.ai.url.run.detail.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

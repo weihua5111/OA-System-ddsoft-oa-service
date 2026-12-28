@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["question"],
+  "properties": {
+    "question": {"type": "string", "minLength": 1, "maxLength": 500, "description": "FAQ 问题，必填"},
+    "context": {"type": "string", "maxLength": 2000, "description": "补充背景，可空"}
+  },
+  "additionalProperties": false
+}

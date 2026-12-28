@@ -1,7 +1,7 @@
 {
   "action": "studio.token.collection.create",
   "version": "1.0.0",
-  "object_type": "D3StudioProject",
+  "object_type": "StudioProject",
   "display_name": "创建变量集合",
   "business_definition": "在有权访问的设计项目中创建变量集合（写操作，需审批）",
   "capability_type": "COMMAND",
@@ -16,7 +16,7 @@
   ],
   "effects": [
     "studio_token_collection created by studio.token.collection.create",
-    "emit D3StudioSaved"
+    "emit StudioTokenCollectionCreated"
   ],
   "dry_run": true,
   "audience": [
@@ -38,7 +38,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D3StudioSaved"
+    "StudioTokenCollectionCreated"
   ],
   "audit": {
     "required": true,

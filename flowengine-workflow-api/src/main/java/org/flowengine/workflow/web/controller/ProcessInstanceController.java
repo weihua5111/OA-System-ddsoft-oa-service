@@ -13,10 +13,19 @@ import org.flowengine.workflow.application.workflow.service.ProcessDefinitionApp
 import org.flowengine.workflow.application.workflow.vo.*;
 import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
+import org.flowengine.system.service.EventBackboneActionPort;
+import org.flowengine.system.service.impl.D3AuditTrailService;
+import org.flowengine.system.service.impl.D3ClassicRestAudit;
+import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,11 +50,29 @@ public class ProcessInstanceController {
     private final ProcessInstanceManagementService processInstanceManagementService;
     private final org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService processMonitorApplicationService;
 
+    /** B-12 双路径同源：经典渠道审计账本（可选注入，直接 new Controller 的旧单测不写审计）。 */
+    @Autowired(required = false)
+    private D3AuditTrailService auditTrail;
+
+    /** B-12 双路径同源：经典渠道声明事件走 Event Backbone 事务 Outbox（可选注入）。 */
+    @Autowired(required = false)
+    private EventBackboneActionPort eventBackbone;
+
+    public void setAuditTrail(D3AuditTrailService auditTrail) {
+        this.auditTrail = auditTrail;
+    }
+
+    public void setEventBackbone(EventBackboneActionPort eventBackbone) {
+        this.eventBackbone = eventBackbone;
+    }
+
     // ==================== 基础功能 ====================
 
     @PostMapping("/start")
     @Operation(summary = "启动流程", description = "启动一个新的流程实例")
+    @Transactional(rollbackFor = Exception.class)
     public R<ProcessInstanceVO> start(@Validated @RequestBody ProcessInstanceCreateDTO dto) {
+        long startedNanos = System.nanoTime();
         // 发起人必须来自服务端认证上下文；X-User-Id 仅为兼容请求头，不作为身份凭据。
         // 系统代发应走独立、可审计的授权入口，不能由调用方自行指定 starter。
         String effectiveUserId = currentLoginIdOrNull();
@@ -55,6 +82,7 @@ public class ProcessInstanceController {
         }
         log.info("启动流程请求: procKey={}, userId={}", dto.getProcKey(), effectiveUserId);
         ProcessInstanceVO result = processInstanceApplicationService.start(dto, effectiveUserId);
+        recordClassicStartAuditAndEvent(dto, result, startedNanos);
         return R.ok(result);
     }
 
@@ -646,6 +674,49 @@ public class ProcessInstanceController {
         //          而不是流程实例收藏（fe_wf_inst_favorite）。改走 definitionFavoriteService。
         int favorite = (int) definitionFavoriteService.getFavoriteCount(userId);
         return R.ok(Map.of("recent", recent, "query", query, "favorite", favorite));
+    }
+
+    /**
+     * B-12 双路径同源：经典 REST 渠道 workflow.instance.start 成功审计 + 声明事件 Outbox。
+     * 在业务事务内写入，任一失败抛出触发整体回滚（与 Action 网关渠道同账本/同事件语义）。
+     */
+    private void recordClassicStartAuditAndEvent(ProcessInstanceCreateDTO dto, ProcessInstanceVO result,
+                                                  long startedNanos) {
+        if (auditTrail == null && eventBackbone == null) {
+            return;
+        }
+        Map<String, Object> inputMap = new LinkedHashMap<>();
+        if (dto.getProcId() != null) {
+            inputMap.put("procId", dto.getProcId());
+        }
+        if (dto.getProcKey() != null) {
+            inputMap.put("procKey", dto.getProcKey());
+        }
+        if (dto.getTitle() != null) {
+            inputMap.put("title", dto.getTitle());
+        }
+        if (dto.getBusinessType() != null) {
+            inputMap.put("businessType", dto.getBusinessType());
+        }
+        if (dto.getVariables() != null) {
+            inputMap.put("variables", dto.getVariables());
+        }
+        Map<String, Object> afterMap = new LinkedHashMap<>();
+        afterMap.put("success", true);
+        afterMap.put("instId", result.getInstId());
+        afterMap.put("sn", result.getSn());
+        afterMap.put("status", result.getStatus());
+        long durationMs = (System.nanoTime() - startedNanos) / 1_000_000L;
+        String traceId = D3ClassicRestAudit.currentTraceId();
+        D3ClassicRestAudit.recordSuccess(auditTrail, "workflow.instance.start", "L2", "COMMAND", null,
+                inputMap, afterMap, durationMs);
+        if (eventBackbone != null) {
+            Map<String, Object> payload = D3ClassicRestAudit.buildActionEventPayload(
+                    "workflow.instance.start", "L2", TenantIsolationGuard.requireTenantId(),
+                    LoginHelper.getUserId(), "classic-rest", false, traceId, traceId, inputMap, afterMap);
+            D3ClassicRestAudit.publishDeclaredEvent(eventBackbone, "D3WorkflowInstanceStarted", "1.0.0",
+                    "D3WorkflowInstance", result.getInstId(), payload, traceId);
+        }
     }
 
     // ==================== 辅助方法 ====================

@@ -48,6 +48,7 @@ public class OaWorkflowWriteCapabilities {
         return new SimpleCapability("workflow.instance.start", "发起流程",
                 "以当前员工身份发起一个已发布流程（写操作，需要审批）",
                 "流程", "WRITE", START_SCHEMA, (ctx, args) -> {
+                    OaCapabilitySupport.requireTenant(ctx);
                     OaActionGateway gateway = requireGateway(gateways);
                     String procId = OaCapabilitySupport.str(args, "procId", false, 80);
                     String procKey = OaCapabilitySupport.str(args, "procKey", false, 80);
@@ -65,6 +66,7 @@ public class OaWorkflowWriteCapabilities {
         return new SimpleCapability("workflow.task.approve", "审批通过",
                 "以当前员工身份审批通过指定待办任务（写操作，需要审批）",
                 "流程", "WRITE", APPROVE_SCHEMA, (ctx, args) -> {
+                    OaCapabilitySupport.requireTenant(ctx);
                     OaActionGateway gateway = requireGateway(gateways);
                     String taskId = OaCapabilitySupport.str(args, "taskId", true, 64);
                     String opinion = OaCapabilitySupport.str(args, "opinion", false, 500);
@@ -77,6 +79,7 @@ public class OaWorkflowWriteCapabilities {
         return new SimpleCapability("workflow.task.reject", "审批驳回",
                 "以当前员工身份驳回指定待办任务（写操作，需要审批）",
                 "流程", "WRITE", OPINION_SCHEMA, (ctx, args) -> {
+                    OaCapabilitySupport.requireTenant(ctx);
                     OaActionGateway gateway = requireGateway(gateways);
                     String taskId = OaCapabilitySupport.str(args, "taskId", true, 64);
                     String opinion = OaCapabilitySupport.str(args, "opinion", false, 500);
@@ -89,6 +92,7 @@ public class OaWorkflowWriteCapabilities {
         return new SimpleCapability("workflow.instance.withdraw", "撤回流程",
                 "以当前员工身份撤回本人发起的流程实例（写操作，需要审批）",
                 "流程", "WRITE", WITHDRAW_SCHEMA, (ctx, args) -> {
+                    OaCapabilitySupport.requireTenant(ctx);
                     OaActionGateway gateway = requireGateway(gateways);
                     String instId = OaCapabilitySupport.str(args, "instId", true, 64);
                     String opinion = OaCapabilitySupport.str(args, "opinion", false, 500);
@@ -101,6 +105,7 @@ public class OaWorkflowWriteCapabilities {
         return new SimpleCapability("workflow.task.transfer", "转办任务",
                 "以当前员工身份将指定待办任务转办给其他员工（写操作，需要审批）",
                 "流程", "WRITE", TRANSFER_SCHEMA, (ctx, args) -> {
+                    OaCapabilitySupport.requireTenant(ctx);
                     OaActionGateway gateway = requireGateway(gateways);
                     String taskId = OaCapabilitySupport.str(args, "taskId", true, 64);
                     String targetUserId = OaCapabilitySupport.str(args, "targetUserId", true, 40);

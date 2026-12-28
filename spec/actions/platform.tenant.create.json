@@ -4,7 +4,7 @@
   "object_type": "Tenant",
   "display_name": "创建租户",
   "risk": "L2",
-  "requires_confirmation": false,
+  "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
     "system:tenant:add"
@@ -14,7 +14,7 @@
   "output_schema": "spec/schema/action/platform-tenant-create.output.json",
   "idempotency": {
     "strategy": "request_key",
-    "ttl_seconds": 300
+    "ttl_seconds": 86400
   },
   "slo": {
     "p95_ms": 500,
@@ -34,18 +34,23 @@
   },
   "agent_allowed": true,
   "capability_type": "COMMAND",
-  "business_definition": "以当前登录员工身份执行创建租户，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "business_definition": "新建租户档案并初始化 sys_tenant_quota 配额行（accountCount/maxUsers，-1 表示不限制），校验企业名称唯一（重复返回 TENANT_DUPLICATE）；同一事务内写 sys_tenant、sys_tenant_quota，并向 ai_outbox_event 追加 TenantCreated 事件（tenantId=新租户编号，operatorTenantId 单独留痕）。仅平台超级管理员可执行。",
   "audience": [
     "platform_admin"
   ],
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:tenant:add"
+    "subject.isSuperAdmin == true",
+    "permission: system:tenant:add",
+    "companyName 非空且唯一",
+    "packageId 存在的有效套餐",
+    "accountCount/maxUsers >= -1"
   ],
   "effects": [
     "Tenant state mutated by platform.tenant.create",
     "emit TenantCreated"
   ],
-  "dry_run": true
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 预演：执行到校验与影响预览阶段，不写业务表/Outbox/幂等记录"
 }

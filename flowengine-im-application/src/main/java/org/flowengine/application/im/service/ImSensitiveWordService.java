@@ -5,6 +5,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.regex.Pattern;
 
 /**
@@ -36,12 +39,14 @@ public class ImSensitiveWordService {
     /**
      * 敏感词库（从配置文件读取）
      */
-    private Map<String, List<String>> sensitiveWords = new HashMap<>();
+    private final Map<String, List<String>> sensitiveWords = new ConcurrentHashMap<>();
 
     /**
-     * 正则表达式缓存
+     * 20261227-chenweihua：并发 reload 时 patternCache 与 sensitiveWords 必须作为同一版本切换，
+     * 否则读取线程会命中半重建词库或陈旧 Pattern；用读写锁保证 reload 写侧互斥、读侧无锁竞争。
      */
-    private Map<String, Pattern> patternCache = new HashMap<>();
+    private final Map<String, Pattern> patternCache = new ConcurrentHashMap<>();
+    private final ReentrantReadWriteLock wordLock = new ReentrantReadWriteLock();
 
     /**
      * 预定义的敏感词分类
@@ -57,35 +62,36 @@ public class ImSensitiveWordService {
      * 初始化敏感词库
      */
     public void initSensitiveWords(Map<String, List<String>> configWords) {
-        if (configWords == null || configWords.isEmpty()) {
-            log.info("[SensitiveWord] 未配置敏感词库，使用默认空库");
-            return;
-        }
-
-        this.sensitiveWords = new HashMap<>(configWords);
-        this.patternCache.clear();
-
-        // 编译正则表达式
-        for (Map.Entry<String, List<String>> entry : sensitiveWords.entrySet()) {
-            List<String> words = entry.getValue();
-            if (words == null || words.isEmpty()) continue;
-
-            for (String word : words) {
-                try {
-                    // 如果是正则表达式（以/开头和结尾），编译为Pattern
-                    if (word.startsWith("/") && word.endsWith("/")) {
-                        String regex = word.substring(1, word.length() - 1);
-                        patternCache.put(word, Pattern.compile(regex));
+        wordLock.writeLock().lock();
+        try {
+            Map<String, List<String>> nextWords = new HashMap<>();
+            Map<String, Pattern> nextPatterns = new HashMap<>();
+            if (configWords == null || configWords.isEmpty()) {
+                log.info("[SensitiveWord] 未配置敏感词库，使用默认空库");
+            } else {
+                configWords.forEach((category, words) -> {
+                    if (words == null) return;
+                    nextWords.put(category, words.stream().filter(Objects::nonNull).toList());
+                    for (String word : words) {
+                        if (word == null || !word.startsWith("/") || !word.endsWith("/")) continue;
+                        try {
+                            nextPatterns.put(word, Pattern.compile(word.substring(1, word.length() - 1)));
+                        } catch (Exception e) {
+                            log.warn("[SensitiveWord] 正则表达式编译失败: word={}, error={}", word, e.getMessage());
+                        }
                     }
-                } catch (Exception e) {
-                    log.warn("[SensitiveWord] 正则表达式编译失败: word={}, error={}", word, e.getMessage());
-                }
+                });
             }
+            this.sensitiveWords.clear();
+            this.sensitiveWords.putAll(nextWords);
+            this.patternCache.clear();
+            this.patternCache.putAll(nextPatterns);
+            log.info("[SensitiveWord] 敏感词库初始化完成，分类数: {}, 敏感词总数: {}",
+                    sensitiveWords.size(),
+                    sensitiveWords.values().stream().mapToInt(List::size).sum());
+        } finally {
+            wordLock.writeLock().unlock();
         }
-
-        log.info("[SensitiveWord] 敏感词库初始化完成，分类数: {}, 敏感词总数: {}",
-                sensitiveWords.size(),
-                sensitiveWords.values().stream().mapToInt(List::size).sum());
     }
 
     /**
@@ -99,18 +105,22 @@ public class ImSensitiveWordService {
             return false;
         }
 
-        for (Map.Entry<String, List<String>> entry : sensitiveWords.entrySet()) {
-            List<String> words = entry.getValue();
-            if (words == null || words.isEmpty()) continue;
+        wordLock.readLock().lock();
+        try {
+            for (Map.Entry<String, List<String>> entry : sensitiveWords.entrySet()) {
+                List<String> words = entry.getValue();
+                if (words == null || words.isEmpty()) continue;
 
-            for (String word : words) {
-                if (isSensitiveWord(text, word)) {
-                    return true;
+                for (String word : words) {
+                    if (isSensitiveWord(text, word)) {
+                        return true;
+                    }
                 }
             }
+            return false;
+        } finally {
+            wordLock.readLock().unlock();
         }
-
-        return false;
     }
 
     /**
@@ -124,18 +134,22 @@ public class ImSensitiveWordService {
             return text;
         }
 
-        // 按长度降序排序，先匹配长的词（避免"测试"和"测试词"的问题）
-        List<String> allWords = sensitiveWords.values().stream()
-                .flatMap(List::stream)
-                .sorted((a, b) -> Integer.compare(b.length(), a.length()))
-                .toList();
+        wordLock.readLock().lock();
+        try {
+            // 按长度降序排序，先匹配长的词（避免"测试"和"测试词"的问题）
+            List<String> allWords = sensitiveWords.values().stream()
+                    .flatMap(List::stream)
+                    .sorted((a, b) -> Integer.compare(b.length(), a.length()))
+                    .toList();
 
-        String result = text;
-        for (String word : allWords) {
-            result = replaceSensitiveWord(result, word);
+            String result = text;
+            for (String word : allWords) {
+                result = replaceSensitiveWord(result, word);
+            }
+            return result;
+        } finally {
+            wordLock.readLock().unlock();
         }
-
-        return result;
     }
 
     /**
@@ -151,18 +165,22 @@ public class ImSensitiveWordService {
             return foundWords;
         }
 
-        for (Map.Entry<String, List<String>> entry : sensitiveWords.entrySet()) {
-            List<String> words = entry.getValue();
-            if (words == null || words.isEmpty()) continue;
+        wordLock.readLock().lock();
+        try {
+            for (Map.Entry<String, List<String>> entry : sensitiveWords.entrySet()) {
+                List<String> words = entry.getValue();
+                if (words == null || words.isEmpty()) continue;
 
-            for (String word : words) {
-                if (isSensitiveWord(text, word)) {
-                    foundWords.add(word);
+                for (String word : words) {
+                    if (isSensitiveWord(text, word)) {
+                        foundWords.add(word);
+                    }
                 }
             }
+            return foundWords;
+        } finally {
+            wordLock.readLock().unlock();
         }
-
-        return foundWords;
     }
 
     /**
@@ -210,23 +228,28 @@ public class ImSensitiveWordService {
             return;
         }
 
-        List<String> words = sensitiveWords.computeIfAbsent(category, k -> new ArrayList<>());
-        if (!words.contains(word)) {
-            words.add(word);
+        wordLock.writeLock().lock();
+        try {
+            List<String> words = sensitiveWords.computeIfAbsent(category, k -> new CopyOnWriteArrayList<>());
+            if (!words.contains(word)) {
+                words.add(word);
 
-            // 如果是正则表达式，编译缓存
-            if (word.startsWith("/") && word.endsWith("/")) {
-                String regex = word.substring(1, word.length() - 1);
-                try {
-                    patternCache.put(word, Pattern.compile(regex));
-                } catch (Exception e) {
-                    log.warn("[SensitiveWord] 正则表达式编译失败: word={}, error={}", word, e.getMessage());
+                // 如果是正则表达式，编译缓存
+                if (word.startsWith("/") && word.endsWith("/")) {
+                    String regex = word.substring(1, word.length() - 1);
+                    try {
+                        patternCache.put(word, Pattern.compile(regex));
+                    } catch (Exception e) {
+                        log.warn("[SensitiveWord] 正则表达式编译失败: word={}, error={}", word, e.getMessage());
+                    }
                 }
-            }
 
-            log.info("[SensitiveWord] 添加敏感词: category={}, word={}", category, word);
-        } else {
-            log.warn("[SensitiveWord] 敏感词已存在，跳过添加: category={}, word={}", category, word);
+                log.info("[SensitiveWord] 添加敏感词: category={}, word={}", category, word);
+            } else {
+                log.warn("[SensitiveWord] 敏感词已存在，跳过添加: category={}, word={}", category, word);
+            }
+        } finally {
+            wordLock.writeLock().unlock();
         }
     }
 
@@ -237,17 +260,22 @@ public class ImSensitiveWordService {
      * @param word 敏感词
      */
     public void removeSensitiveWord(String category, String word) {
-        if (category == null || !sensitiveWords.containsKey(category)) {
-            return;
-        }
+        wordLock.writeLock().lock();
+        try {
+            if (category == null || !sensitiveWords.containsKey(category)) {
+                return;
+            }
 
-        List<String> words = sensitiveWords.get(category);
-        if (words != null) {
-            words.removeAll(java.util.Collections.singletonList(word));
-            patternCache.remove(word);
-        }
+            List<String> words = sensitiveWords.get(category);
+            if (words != null) {
+                words.removeAll(java.util.Collections.singletonList(word));
+                patternCache.remove(word);
+            }
 
-        log.info("[SensitiveWord] 删除敏感词: category={}, word={}", category, word);
+            log.info("[SensitiveWord] 删除敏感词: category={}, word={}", category, word);
+        } finally {
+            wordLock.writeLock().unlock();
+        }
     }
 
     /**
@@ -256,7 +284,14 @@ public class ImSensitiveWordService {
      * @return 敏感词映射
      */
     public Map<String, List<String>> getAllSensitiveWords() {
-        return new HashMap<>(sensitiveWords);
+        wordLock.readLock().lock();
+        try {
+            Map<String, List<String>> snapshot = new HashMap<>();
+            sensitiveWords.forEach((k, v) -> snapshot.put(k, List.copyOf(v)));
+            return snapshot;
+        } finally {
+            wordLock.readLock().unlock();
+        }
     }
 
     /**
@@ -266,16 +301,26 @@ public class ImSensitiveWordService {
      * @return 敏感词列表
      */
     public List<String> getSensitiveWordsByCategory(String category) {
-        return sensitiveWords.getOrDefault(category, new ArrayList<>());
+        wordLock.readLock().lock();
+        try {
+            return List.copyOf(sensitiveWords.getOrDefault(category, List.of()));
+        } finally {
+            wordLock.readLock().unlock();
+        }
     }
 
     /**
      * 清空敏感词库
      */
     public void clearSensitiveWords() {
-        sensitiveWords.clear();
-        patternCache.clear();
-        log.info("[SensitiveWord] 敏感词库已清空");
+        wordLock.writeLock().lock();
+        try {
+            sensitiveWords.clear();
+            patternCache.clear();
+            log.info("[SensitiveWord] 敏感词库已清空");
+        } finally {
+            wordLock.writeLock().unlock();
+        }
     }
 
     /**

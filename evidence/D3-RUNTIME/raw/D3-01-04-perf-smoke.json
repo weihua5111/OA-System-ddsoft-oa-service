@@ -1,0 +1,46 @@
+{
+  "test" : "D3-01-04-perf-smoke",
+  "recordedAt" : "2026-12-28T11:35:02.454944600",
+  "method" : "真实 PostgreSQL 能力层并发压测冒烟：能力层直连 JDBC，不经 HTTP 8083（8883/8083 未启动）；提交探针数据以支持多连接并发，finally 清理并核对零残留；经 WaCapabilityHandler 而非 HTTP 层；数据源为 HikariCP 连接池（maximumPoolSize=8，与压测并发一致）连真实 PostgreSQL 容器实例（无池的 DriverManagerDataSource 在 8 线程连接风暴下经 Docker 端口转发偶发取连失败，故改用池）",
+  "concurrency" : 8,
+  "threads" : 8,
+  "totalCalls" : 1600,
+  "warmupCalls" : 40,
+  "durationMs" : 12835.949,
+  "throughputRps" : 124.65,
+  "successRate" : 100.0,
+  "errorCount" : 0,
+  "errors" : [ ],
+  "latencyMs" : {
+    "min" : 1.09,
+    "p50" : 33.126,
+    "p95" : 203.451,
+    "p99" : 342.679,
+    "max" : 589.902,
+    "mean" : 60.787
+  },
+  "dataset" : {
+    "runId" : "ecba7476",
+    "seedRows" : {
+      "fe_wf_inst_info" : 1,
+      "fe_wf_task" : 10,
+      "fe_wf_inst_step" : 2,
+      "fe_wf_opinion" : 1,
+      "total" : 14
+    },
+    "tableTotalRowsAtPerf" : {
+      "fe_wf_inst_info" : 32,
+      "fe_wf_task" : 62,
+      "fe_wf_inst_step" : 48,
+      "fe_wf_opinion" : 16
+    }
+  },
+  "capabilities" : [ "workflow.initiated.list", "workflow.todo.list", "workflow.done.list", "workflow.inst.detail" ],
+  "zeroResidue" : true,
+  "residueCounts" : {
+    "fe_wf_task" : 0,
+    "fe_wf_inst_step" : 0,
+    "fe_wf_opinion" : 0,
+    "fe_wf_inst_info" : 0
+  }
+}

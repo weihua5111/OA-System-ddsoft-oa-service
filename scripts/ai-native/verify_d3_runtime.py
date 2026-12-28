@@ -196,9 +196,24 @@ def main(argv: list[str] | None = None) -> int:
             ui: dict[str, Any] = {}
         else:
             ui = json.loads(ui_path.read_text(encoding="utf-8"))
-        route_ok = bool(ctrl) and f'"{route}"' in ctrl and (ui.get("fallback") or {}).get("classicRoute") == route
-        if not route_ok:
-            contract_errors.append(f"route mismatch: {t['code']} {route}")
+        fallback = ui.get("fallback") or {}
+        ctrl_route_ok = bool(ctrl) and f'"{route}"' in ctrl
+        frontend_route = t.get("frontend_route")
+        frontend_component = t.get("frontend_component")
+        if frontend_route is not None or frontend_component is not None:
+            frontend_ok = (
+                (frontend_route is None or fallback.get("classicRoute") == frontend_route)
+                and (frontend_component is None or fallback.get("component") == frontend_component)
+            )
+            route_label = frontend_route or route
+        else:
+            frontend_ok = fallback.get("classicRoute") == route
+            route_label = route
+        route_ok = ctrl_route_ok and frontend_ok
+        if not ctrl_route_ok:
+            contract_errors.append(f"controller route missing: {t['code']} {route}")
+        if not frontend_ok:
+            contract_errors.append(f"ui fallback mismatch: {t['code']} {route_label}")
         perms = [t["perm_query"], t["perm_write"], t["perm_act"]]
         perms_ok = all(f'@SaCheckPermission("{perm}")' in ctrl for perm in perms)
         for perm in perms:
@@ -211,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
                 contract_errors.append(f"endpoint missing: {t['code']} {endpoint}")
         contract_report.append({
             "task": t["code"], "route": route,
+            "frontendRoute": frontend_route or route,
+            "frontendComponent": frontend_component,
             "routeMatch": route_ok, "permissionsPresent": perms_ok, "endpointsPresent": endpoints_ok,
             "uiParity": route_ok and perms_ok and endpoints_ok,
             "permissions": perms, "endpoints": endpoints,

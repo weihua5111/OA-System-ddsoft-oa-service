@@ -1,0 +1,16 @@
+{
+  "term": "tenant_package",
+  "version": "1.0.0",
+  "display_name": "租户套餐",
+  "definition": "租户可使用的菜单/功能集合（sys_tenant_package）；租户通过 package_id 关联套餐，套餐状态 0 正常 1 停用；保存或启停套餐后通过 TenantPackageSaved/TenantPackageStatusChanged/TenantPackageSynced 事件同步租户菜单权限",
+  "synonyms": [
+    "租户套餐",
+    "套餐"
+  ],
+  "metric_refs": [],
+  "related_object_types": [
+    "TenantPackage",
+    "Tenant"
+  ],
+  "owner": "platform-team"
+}

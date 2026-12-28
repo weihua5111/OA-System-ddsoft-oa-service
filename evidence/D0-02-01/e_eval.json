@@ -1,0 +1,32 @@
+{
+  "task": "D0-02-01",
+  "check": "E-EVAL",
+  "feature": "ORG-GOVERNANCE",
+  "suite": "spec/evals/org-governance-ai-native/cases.json",
+  "cases": 238,
+  "metrics": {
+    "total": 238,
+    "categories": {
+      "intent": 100,
+      "unauthorized": 25,
+      "cross_tenant": 12,
+      "empty_data": 12,
+      "invalid_params": 25,
+      "duplicate_submit": 19,
+      "injection": 10,
+      "l4_approval": 12,
+      "confirmation_gate": 15,
+      "boundary": 8
+    }
+  },
+  "cover_actions": 25,
+  "status": "passed",
+  "timestamp": "2026-12-28T00:30:00+08:00",
+  "measurement": "Golden Set 用例集结构校验：238 条用例覆盖正例/越权/跨租户/空数据/非法参数/重复提交/提示注入/L4 双人审批/L2 确认门禁；每条用例动作均已登记且 schema 校验通过（py scripts/ai-native/spec_lint.py）。后端 8083 未监听、未配置在线模型，未执行在线模型评测（SKIPPED）；不声称在线 pass_rate",
+  "skipped": [
+    {
+      "check": "live_model_eval",
+      "reason": "backend 8083 not listening / no live model eval run in this session"
+    }
+  ]
+}

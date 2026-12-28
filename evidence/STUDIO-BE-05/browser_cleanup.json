@@ -1,0 +1,422 @@
+{
+  "startedAt": "2026-12-27 14:29:36",
+  "deleted": {
+    "sys_event_outbox": 13,
+    "sys_action_hitl": 13,
+    "sys_action_invocation": 13,
+    "studio_ai_draft": 1,
+    "studio_version": 5,
+    "studio_page_restored": 1,
+    "studio_project_restored": 1,
+    "studio_canvas_restored": 1
+  },
+  "rows": {
+    "newDrafts": [
+      {
+        "id": 10,
+        "status": "REVERTED",
+        "appliedRevision": 6,
+        "appliedVersionId": 2137073258788278274,
+        "rollbackVersionId": 2137073258595340289,
+        "baseRevision": 4,
+        "resultJsonHead": "{\"taskType\":\"UI_GENERATION\",\"uiMode\":\"PAGE\",\"nodes\":[{\"id\":\"ai_s6_card\",\"type\":\"RECT\",\"parentId\":null,\"name\":\"AI回归卡片\",\"left\":600.0,\"top\":300.0,\"width\":280.0,\"height\":140.0,\"rotate\":0.0,\"style\":{\"fill\""
+      }
+    ],
+    "newVersions": [
+      {
+        "id": 2137073251997700097,
+        "pageId": null,
+        "label": "自动保存",
+        "nodeCount": 3,
+        "snapshotLen": 1105
+      },
+      {
+        "id": 2137073258595340289,
+        "pageId": 2136374348373553154,
+        "label": "应用前快照 · AI 应用：人工确认",
+        "nodeCount": 0,
+        "snapshotLen": 1066
+      },
+      {
+        "id": 2137073258788278274,
+        "pageId": 2136374348373553154,
+        "label": "AI 应用：人工确认",
+        "nodeCount": 0,
+        "snapshotLen": 339
+      },
+      {
+        "id": 2137073334126366721,
+        "pageId": null,
+        "label": "BE05冒烟版本",
+        "nodeCount": 4,
+        "snapshotLen": 1453
+      },
+      {
+        "id": 2137073356934991874,
+        "pageId": null,
+        "label": "恢复前自动存档",
+        "nodeCount": 5,
+        "snapshotLen": 1800
+      }
+    ],
+    "newInvocations": [
+      {
+        "id": 3381,
+        "requestKey": "studio-rest:1:9449bce6-82e3-45a2-b48d-ebb396488e9c",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3382,
+        "requestKey": "studio-rest:1:c5daefd9-3d81-440f-a5a8-db4db36312f7",
+        "action": "studio.version.create",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3383,
+        "requestKey": "studio-rest:1:7fa64fa2-3726-47c5-a0c9-c68f5e62cfdd",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3384,
+        "requestKey": "ui-studio.ai.draft.apply-7fb1e498-fe05-4222-812e-08176dfa8ad4",
+        "action": "studio.ai.draft.apply",
+        "caller": "classic",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3385,
+        "requestKey": "ui-studio.ai.draft.rollback-8c16f177-cb84-4e38-8325-fe99c1e443e0",
+        "action": "studio.ai.draft.rollback",
+        "caller": "classic",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3386,
+        "requestKey": "studio-rest:1:cbbdee1c-543c-4d62-ac35-e43af0497ab0",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3387,
+        "requestKey": "studio-rest:1:6ae9dc15-d759-4d2f-9142-ee73fbe3fc56",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3388,
+        "requestKey": "studio-rest:1:01c4b139-fb06-4aff-9f91-007cf1779097",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3389,
+        "requestKey": "studio-rest:1:c72fdcda-0f36-4013-bc8e-29987647ef1e",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3390,
+        "requestKey": "studio-rest:1:31f66dab-30ff-4c05-a3a2-1a9375758b33",
+        "action": "studio.version.create",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3391,
+        "requestKey": "studio-rest:1:fef2da08-3d35-4283-b29f-8f996ffa080f",
+        "action": "studio.preference.user.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3392,
+        "requestKey": "studio-rest:1:cca9dda6-fc90-4e69-8bdd-ddb619635f25",
+        "action": "studio.view.save",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      },
+      {
+        "id": 3393,
+        "requestKey": "studio-rest:1:d90c4aa7-d57f-49ab-b076-cadb55ae11f5",
+        "action": "studio.version.create",
+        "caller": "studio-rest",
+        "status": "SUCCESS",
+        "error": ""
+      }
+    ],
+    "newHitl": [
+      {
+        "id": 202,
+        "invocationId": 3381,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 203,
+        "invocationId": 3382,
+        "action": "studio.version.create",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 204,
+        "invocationId": 3383,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 205,
+        "invocationId": 3384,
+        "action": "studio.ai.draft.apply",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 206,
+        "invocationId": 3385,
+        "action": "studio.ai.draft.rollback",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 207,
+        "invocationId": 3386,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 208,
+        "invocationId": 3387,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 209,
+        "invocationId": 3388,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 210,
+        "invocationId": 3389,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 211,
+        "invocationId": 3390,
+        "action": "studio.version.create",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 212,
+        "invocationId": 3391,
+        "action": "studio.preference.user.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 213,
+        "invocationId": 3392,
+        "action": "studio.view.save",
+        "state": "APPROVED",
+        "approver": 1
+      },
+      {
+        "id": 214,
+        "invocationId": 3393,
+        "action": "studio.version.create",
+        "state": "APPROVED",
+        "approver": 1
+      }
+    ],
+    "newOutbox": [
+      {
+        "id": 979,
+        "eventId": "1ded7fa6-60d7-4359-9337-9da14b0e35df",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:9449bce6-82e3-45a2-b48d-ebb396488e9c",
+        "aggregateId": null
+      },
+      {
+        "id": 980,
+        "eventId": "4c5738f8-f64f-4027-9a9d-aea584e7c5ef",
+        "eventType": "StudioVersionCreated",
+        "correlationId": "studio-rest:1:c5daefd9-3d81-440f-a5a8-db4db36312f7",
+        "aggregateId": "2136374347903791105"
+      },
+      {
+        "id": 981,
+        "eventId": "e0b666c2-b9af-4616-a5c3-63c8bd635a51",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:7fa64fa2-3726-47c5-a0c9-c68f5e62cfdd",
+        "aggregateId": null
+      },
+      {
+        "id": 982,
+        "eventId": "d75b1e16-d055-45b7-add9-46a790562743",
+        "eventType": "StudioAiDraftApplied",
+        "correlationId": "ui-studio.ai.draft.apply-7fb1e498-fe05-4222-812e-08176dfa8ad4",
+        "aggregateId": "10"
+      },
+      {
+        "id": 983,
+        "eventId": "a936b2b5-bb84-429f-b510-add81f073d75",
+        "eventType": "StudioAiDraftReverted",
+        "correlationId": "ui-studio.ai.draft.rollback-8c16f177-cb84-4e38-8325-fe99c1e443e0",
+        "aggregateId": "10"
+      },
+      {
+        "id": 984,
+        "eventId": "45f18334-176d-43d9-ae6c-d611f256a2d3",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:cbbdee1c-543c-4d62-ac35-e43af0497ab0",
+        "aggregateId": null
+      },
+      {
+        "id": 985,
+        "eventId": "2cc59441-defe-4f1b-8cba-4a770ffa94a1",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:6ae9dc15-d759-4d2f-9142-ee73fbe3fc56",
+        "aggregateId": null
+      },
+      {
+        "id": 986,
+        "eventId": "5bbb50d8-e142-4f4f-aacc-1252da12fc7d",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:01c4b139-fb06-4aff-9f91-007cf1779097",
+        "aggregateId": null
+      },
+      {
+        "id": 987,
+        "eventId": "1477e690-0ad4-4d15-8b07-80f628f925bc",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:c72fdcda-0f36-4013-bc8e-29987647ef1e",
+        "aggregateId": null
+      },
+      {
+        "id": 988,
+        "eventId": "2689cd39-e346-4dcb-a982-0ae476837886",
+        "eventType": "StudioVersionCreated",
+        "correlationId": "studio-rest:1:31f66dab-30ff-4c05-a3a2-1a9375758b33",
+        "aggregateId": "2136374347903791105"
+      },
+      {
+        "id": 989,
+        "eventId": "c6d253a9-13d0-491c-9c1b-9b2315fb6790",
+        "eventType": "StudioUserPreferenceSaved",
+        "correlationId": "studio-rest:1:fef2da08-3d35-4283-b29f-8f996ffa080f",
+        "aggregateId": null
+      },
+      {
+        "id": 990,
+        "eventId": "df9cf2a7-0a95-4274-a6b1-8ff612eca0e5",
+        "eventType": "StudioViewportSaved",
+        "correlationId": "studio-rest:1:cca9dda6-fc90-4e69-8bdd-ddb619635f25",
+        "aggregateId": "2136374347903791105"
+      },
+      {
+        "id": 991,
+        "eventId": "e97f5b95-bd9e-4195-86cd-e8e9ac14cbab",
+        "eventType": "StudioVersionCreated",
+        "correlationId": "studio-rest:1:d90c4aa7-d57f-49ab-b076-cadb55ae11f5",
+        "aggregateId": "2136374347903791105"
+      }
+    ],
+    "unrelatedOutboxKept": []
+  },
+  "after": {
+    "counts": {
+      "studio_project": 39,
+      "studio_page": 246,
+      "studio_canvas": 130,
+      "studio_variable": 3,
+      "studio_ai_draft": 1,
+      "studio_ai_provider": 1,
+      "studio_version": 791,
+      "sys_action_invocation": 3073,
+      "sys_action_hitl": 115,
+      "sys_event_outbox": 596
+    },
+    "residual": {
+      "studio_project": 0,
+      "studio_page": 0,
+      "studio_canvas": 0,
+      "studio_variable": 0,
+      "studio_ai_draft": 0,
+      "studio_ai_provider": 0,
+      "studio_version": 0,
+      "sys_action_invocation": 0,
+      "sys_action_hitl": 0,
+      "sys_event_outbox": 0
+    },
+    "residualExcludingBackgroundOutbox": {
+      "studio_project": 0,
+      "studio_page": 0,
+      "studio_canvas": 0,
+      "studio_variable": 0,
+      "studio_ai_draft": 0,
+      "studio_ai_provider": 0,
+      "studio_version": 0,
+      "sys_action_invocation": 0,
+      "sys_action_hitl": 0,
+      "sys_event_outbox": 0
+    },
+    "unrelatedOutboxKept": 0,
+    "pageRevision": 4,
+    "pageContentEqual": true,
+    "pageUpdateTimeEqual": true,
+    "allRestored": true
+  },
+  "baseline": {
+    "counts": {
+      "studio_project": 39,
+      "studio_page": 246,
+      "studio_canvas": 130,
+      "studio_variable": 3,
+      "studio_ai_draft": 1,
+      "studio_ai_provider": 1,
+      "studio_version": 791,
+      "sys_action_invocation": 3073,
+      "sys_action_hitl": 115,
+      "sys_event_outbox": 596
+    },
+    "maxIds": {
+      "studio_version": 2136383657874550786,
+      "studio_ai_draft": 1,
+      "sys_action_invocation": 3316,
+      "sys_action_hitl": 137,
+      "sys_event_outbox": 972
+    },
+    "pageRevision": 4
+  },
+  "status": "passed"
+}

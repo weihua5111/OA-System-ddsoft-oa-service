@@ -1,7 +1,7 @@
 {
   "schema": "ai-native-permission-registry/v1",
   "generatedBy": "scripts/ai-native/permission_registry.py",
-  "total": 1760,
+  "total": 1762,
   "coreMapped": 43,
   "featureRecords": [
     {
@@ -53,6 +53,7 @@
         "ai:eval:execute",
         "ai:eval:list",
         "ai:eval:remove",
+        "ai:fde:edit",
         "ai:knowledge:add",
         "ai:knowledge:edit",
         "ai:knowledge:execute",
@@ -77,6 +78,7 @@
         "ai:provider:execute",
         "ai:provider:list",
         "ai:provider:remove",
+        "ai:registry:edit",
         "ai:run:list",
         "ai:skill:add",
         "ai:skill:edit",
@@ -426,11 +428,7 @@
         "community:group:list",
         "community:group:query",
         "community:group:remove",
-        "community:vote:add",
-        "community:vote:edit",
-        "community:vote:list",
-        "community:vote:query",
-        "community:vote:remove"
+        "community:vote:add"
       ],
       "modules": [
         "community"
@@ -784,6 +782,18 @@
       ],
       "modules": [
         "hr"
+      ]
+    },
+    {
+      "feature_id": "MODULE:im",
+      "feature_class": "module_feature_record",
+      "status": "in_progress",
+      "permissions": [
+        "im:monitoring:manage",
+        "im:sensitive:manage"
+      ],
+      "modules": [
+        "im"
       ]
     },
     {
@@ -1899,6 +1909,8 @@
         "system:theme:remove",
         "system:timingMsg:edit",
         "system:timingMsg:remove",
+        "system:user-config:query",
+        "system:user-config:save",
         "system:userScope:edit",
         "system:userScope:list",
         "system:userScope:query",
@@ -2791,6 +2803,29 @@
       "base_path": "/workai/admin/eval"
     },
     {
+      "permission": "ai:fde:edit",
+      "kind": "button",
+      "module": "ai",
+      "feature_id": "MODULE:ai",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.ai.fde.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:ai:fde:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiGovernanceLedgerController.java",
+      "base_path": "/ai/governance"
+    },
+    {
       "permission": "ai:knowledge:add",
       "kind": "button",
       "module": "ai",
@@ -3132,8 +3167,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiOpsController.java",
-      "base_path": "/workai/admin"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiGovernanceLedgerController.java",
+      "base_path": "/ai/governance"
     },
     {
       "permission": "ai:prompt:add",
@@ -3341,6 +3376,29 @@
       },
       "controller": "flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiModelController.java",
       "base_path": "/workai/admin/model"
+    },
+    {
+      "permission": "ai:registry:edit",
+      "kind": "button",
+      "module": "ai",
+      "feature_id": "MODULE:ai",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.ai.registry.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:ai:registry:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiGovernanceLedgerController.java",
+      "base_path": "/ai/governance"
     },
     {
       "permission": "ai:run:list",
@@ -9779,100 +9837,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "base_path": "/fe/community-c/admin/vote"
-    },
-    {
-      "permission": "community:vote:edit",
-      "kind": "button",
-      "module": "community",
-      "feature_id": "MODULE:community",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.community.vote.edit",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:community:vote:edit"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "base_path": "/fe/community-c/admin/vote"
-    },
-    {
-      "permission": "community:vote:list",
-      "kind": "menu_or_query",
-      "module": "community",
-      "feature_id": "MODULE:community",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.community.vote.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:community:vote:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "base_path": "/fe/community-c/admin/vote"
-    },
-    {
-      "permission": "community:vote:query",
-      "kind": "menu_or_query",
-      "module": "community",
-      "feature_id": "MODULE:community",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.community.vote.query",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:community:vote:query"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "base_path": "/fe/community-c/admin/vote"
-    },
-    {
-      "permission": "community:vote:remove",
-      "kind": "button",
-      "module": "community",
-      "feature_id": "MODULE:community",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.community.vote.remove",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:community:vote:remove"
-        ],
-        "risk": "confirm"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/CommunityVoteAdminController.java",
-      "base_path": "/fe/community-c/admin/vote"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D8CommunityGovernanceController.java",
+      "base_path": "/d8/community"
     },
     {
       "permission": "crm:approval:add",
@@ -16083,6 +16049,52 @@
       },
       "controller": "flowengine-hr-api/src/main/java/org/flowengine/hr/api/talent/HrCourseController.java",
       "base_path": "/hr/course"
+    },
+    {
+      "permission": "im:monitoring:manage",
+      "kind": "button",
+      "module": "im",
+      "feature_id": "MODULE:im",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.im.monitoring.manage",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:im:monitoring:manage"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImMonitoringSessionController.java",
+      "base_path": "/fe/im/monitoring"
+    },
+    {
+      "permission": "im:sensitive:manage",
+      "kind": "button",
+      "module": "im",
+      "feature_id": "MODULE:im",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.im.sensitive.manage",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:im:sensitive:manage"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImSensitiveWordController.java",
+      "base_path": "/fe/im/sensitive-word"
     },
     {
       "permission": "indicator:alert:meta:query",
@@ -39014,6 +39026,52 @@
       },
       "controller": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AdminTimingMsgController.java",
       "base_path": "/fe/admin/timingMsg"
+    },
+    {
+      "permission": "system:user-config:query",
+      "kind": "menu_or_query",
+      "module": "system",
+      "feature_id": "MODULE:system",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.system.user_config.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:system:user-config:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-app-admin/src/main/java/org/flowengine/app/web/controller/SystemUserConfigController.java",
+      "base_path": "/system/user-config"
+    },
+    {
+      "permission": "system:user-config:save",
+      "kind": "button",
+      "module": "system",
+      "feature_id": "MODULE:system",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.system.user_config.save",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:system:user-config:save"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-app-admin/src/main/java/org/flowengine/app/web/controller/SystemUserConfigController.java",
+      "base_path": "/system/user-config"
     },
     {
       "permission": "system:user:add",

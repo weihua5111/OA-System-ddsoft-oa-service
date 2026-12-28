@@ -1,0 +1,33 @@
+{
+  "action": "im.monitoring.add",
+  "version": "1.0.0",
+  "object_type": "ImUser",
+  "display_name": "添加 IM 会话监控",
+  "business_definition": "管理端为当前操作人添加对目标用户的会话监控关系；经 Policy Kernel 与 Action Gateway 统一判定权限、requestKey 幂等、HITL 与事件 Outbox；保留不能监控自己、上限 50、30 次/60 秒限流",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: im:monitoring:manage",
+    "actorId != targetUserId"
+  ],
+  "effects": [
+    "写入 Redis 监控关系 Set 与 im_monitoring_operation 持久化",
+    "emit ImMonitoringAdded 到事件 Outbox",
+    "sys_action_invocation 与 sys_policy_decision_log 审计"
+  ],
+  "dry_run": true,
+  "audience": ["im_admin"],
+  "permissions": ["im:monitoring:manage"],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.monitoring.add.input.json",
+  "output_schema": "spec/schema/action/im.monitoring.add.output.json",
+  "idempotency": {"strategy": "request_key", "ttl_seconds": 86400},
+  "slo": {"p95_ms": 500, "p99_ms": 1500, "availability": "99.99%"},
+  "events": ["ImMonitoringAdded"],
+  "audit": {"required": true, "include_diff": true, "pii_fields": []},
+  "agent_allowed": false
+}

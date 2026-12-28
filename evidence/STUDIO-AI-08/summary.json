@@ -1,0 +1,361 @@
+{
+  "task": "STUDIO-AI-08",
+  "taskId": "STUDIO-AI-08",
+  "status": "passed",
+  "commit": "eb930bda3",
+  "date": "2026-12-27",
+  "verifiedAt": "2026-12-27T20:46:00+08:00",
+  "worker": "Worker (STUDIO-AI-08 WP1/WP2/WP3 后端实现)",
+  "scope": {
+    "plan": "docs/ai-native/STUDIO-AI-FREE-GENERATION-PLAN.md（§5.0.7 / STUDIO-AI-08 卡片 / §6.1-6.5）",
+    "inScope": [
+      "生成编排服务 StudioAiGenerationApplicationService（Plan→Generate→Compile→Validate→Repair≤2→Diff→Draft）",
+      "SSE v2 事件协议（12 事件）+ v1 兼容投影层",
+      "studio_ai_generation 迁移/回滚/PO/Mapper/仓储/真实 PG 事务内 DDL 验证",
+      "spec/studio/generation-protocol/v2.json 契约",
+      "窄端口（模型/校验/页面快照/审计）与默认适配器",
+      "测试、spec_lint、evidence 证据"
+    ],
+    "outOfScopeRespected": [
+      "未改 pom.xml / docs/ai-native/*.md / 既有 spec/actions/*.json / 既有迁移",
+      "未改 ai/catalog/**、ai/design/**、ai/validation/**、StudioAiApplicationService、StudioAiDraftApplicationService",
+      "未改 ModelGateway 相关（flowengine-modules/flowengine-system/**、flowengine-workai-*）",
+      "未改 application/document/** 既有文件",
+      "未做任何 git 写操作（commit/stash/checkout/reset/clean）"
+    ]
+  },
+  "deliverables": [
+    {
+      "name": "生成编排服务 + 窄端口 + SSE v2 组件",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioGenerationModelPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapter.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidatorPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/DefaultGenerationValidatorAdapter.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioGenerationPagePort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioPageSnapshotAdapter.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationAuditPort.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/LoggingGenerationAuditAdapter.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunRegistry.java"
+      ]
+    },
+    {
+      "name": "SSE v2 事件模型/序列化/v1 兼容投影",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationEventType.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationEvent.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationSseSerializer.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationV1CompatProjector.java"
+      ]
+    },
+    {
+      "name": "解析/归一/文档构建/差异/校验/取消/异常/脱敏",
+      "paths": [
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationCancelToken.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationException.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationSanitizer.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPlanBuilder.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationOutputParser.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDocumentBuilder.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDiff.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDiffCalculator.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidationIssue.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidationOutcome.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunCommand.java",
+        "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunResult.java"
+      ]
+    },
+    {
+      "name": "领域实体/枚举/仓储接口",
+      "paths": [
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/GenerationStatus.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/GenerationIntent.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/StudioAiGeneration.java",
+        "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/StudioAiGenerationRepository.java"
+      ]
+    },
+    {
+      "name": "基础设施 PO/Mapper/Converter/仓储实现",
+      "paths": [
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioAiGenerationPO.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/mapper/StudioAiGenerationMapper.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiGenerationConverter.java",
+        "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiGenerationRepositoryImpl.java"
+      ]
+    },
+    {
+      "name": "HTTP 接口（POST /run SSE v2/v1、GET /runs、GET /runs/{runId}、POST /runs/{runId}/cancel）",
+      "paths": [
+        "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java"
+      ]
+    },
+    {
+      "name": "DDL 迁移与回滚",
+      "paths": [
+        "script/ddl/postgresql/migrations/V20270214_02__studio_ai_generation.sql",
+        "script/ddl/postgresql/rollbacks/V20270214_02__studio_ai_generation__down.sql"
+      ]
+    },
+    {
+      "name": "SSE v2 协议契约",
+      "paths": [
+        "spec/studio/generation-protocol/v2.json"
+      ]
+    },
+    {
+      "name": "测试",
+      "paths": [
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationTestSupport.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationServiceTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationSseSerializerTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationDiffCalculatorTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationOutputParserTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationProtocolContractTest.java",
+        "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapterTest.java",
+        "flowengine-studio-infrastructure/src/test/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiGenerationConverterTest.java",
+        "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiGenerationControllerTest.java"
+      ]
+    },
+    {
+      "name": "证据文件",
+      "paths": [
+        "evidence/STUDIO-AI-08/summary.json",
+        "evidence/STUDIO-AI-08/ddl-verify.py",
+        "evidence/STUDIO-AI-08/ddl-verify.log",
+        "evidence/STUDIO-AI-08/mvn-new-tests.log",
+        "evidence/STUDIO-AI-08/mvn-test.log",
+        "evidence/STUDIO-AI-08/spec-lint.log"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC1",
+      "criterion": "编排器跑通 Plan→Generate→Compile→Validate→(Repair≤2)→Diff→Draft，run 落库 RUNNING→终态，取消/超时/上游异常不落草稿，复用 StudioAiConcurrencyGuard",
+      "result": "passed",
+      "evidence": [
+        "StudioAiGenerationApplicationService.MAX_REPAIR_ROUNDS = 2；run 开始即 repository.insert(RUNNING)，结束 updateRun(SUCCEEDED/FAILED/CANCELLED)",
+        "StudioAiGenerationApplicationServiceTest 14 用例：happy path 事件序列精确、repair 1 轮成功、repair 耗尽 VALIDATION_FAILED、UNSAFE_OUTPUT、取消/超时/上游异常/页面缺失/草稿失败均不落草稿、sink 失败 CANCELLED、无 pageId 成功无 draft、service.cancel 传播、查询、RUNNING 时点断言",
+        "StudioAiGenerationControllerTest.busyGuardEmitsAiBusyErrorWithoutCallingService：复用 StudioAiConcurrencyGuard.forTest，同用户超额返回 AI_BUSY 且不调用编排服务；完成后额度归还"
+      ]
+    },
+    {
+      "id": "AC2",
+      "criterion": "SSE v2 事件协议 12 事件 + v1 兼容层",
+      "result": "passed",
+      "evidence": [
+        "GenerationEventType 12 项 wireName 顺序：run_started/plan/delta/sir/section/visual_diff/validation/repair/diff/draft/error/done",
+        "GenerationSseSerializerTest 4 用例（SSE 帧精确文本、枚举顺序、v1 投影成功/失败）",
+        "GenerationProtocolContractTest 5 用例：Java 枚举/ERROR_CODES 与 v2.json 逐项一致；happy/repair/耗尽失败/取消/超时实际事件载荷递归校验 payload schema（additionalProperties=false、required=properties 键集合）",
+        "StudioAiGenerationControllerTest：MockMvc 验证 v2 真实 HTTP 帧 event:run_started/delta/done + data 为 JSON 对象；protocol=v1 投影为 stage/delta/result/draft 且不泄露 v2 事件名"
+      ]
+    },
+    {
+      "id": "AC3",
+      "criterion": "studio_ai_generation 迁移/回滚/PO/Mapper/仓储 + 真实 PG 验证",
+      "result": "passed",
+      "evidence": [
+        "迁移 V20270214_02__studio_ai_generation.sql：26 列（§6.3 草案字段 + run_id varchar(64) NOT NULL；tenant_id varchar(20) 沿用 Studio 表口径）、4 索引（含 uk_studio_ai_generation_run(tenant_id, run_id) 唯一）、表/列 COMMENT、全部 IF NOT EXISTS 幂等；回滚 V20270214_02__studio_ai_generation__down.sql 幂等 DROP",
+        "ddl-verify.log：真实 PostgreSQL 18.7 @ 127.0.0.1:5432/postgres 单事务临时 schema 验证 44 项全 PASS（列名/类型/非空、索引定义、COMMENT、迁移×2 幂等、INSERT/SELECT/UPDATE（error_code 置 NULL、jsonb 更新）/DELETE、唯一约束拒绝同租户重复 run_id、不同租户可复用、回滚后表消失×2），最后 ROLLBACK 无 schema 漂移",
+        "StudioAiGenerationConverterTest 3 用例：领域实体↔PO↔视图往返等价、字段集一致、null 透传；PO 的 jsonb 字段用 @TableField(value=..., typeHandler=JsonbTypeHandler.class) 显式对齐迁移列名 fidelity/request_summary/result_summary"
+      ]
+    },
+    {
+      "id": "AC4",
+      "criterion": "spec/studio/generation-protocol/v2.json 契约",
+      "result": "passed",
+      "evidence": [
+        "protocol=studio.generation/v2；endpoint POST /studio/ai/generation/run 及关联 3 端点；enums status(4)/intent(6)/errorCode(17)/event(12)；12 事件 payload schema（additionalProperties=false、required=properties 键）；eventOrder；cancellation；timeout；upstreamFailure；repairPolicy.maxRounds=2；v1Compatibility 映射",
+        "GenerationProtocolContractTest 直接读取契约文件与实现逐项比对并校验实际事件载荷"
+      ]
+    },
+    {
+      "id": "AC5",
+      "criterion": "测试、spec_lint PASS、evidence summary 与日志",
+      "result": "passed",
+      "evidence": [
+        "新增测试 41 个全绿（infra 3 + application 32 + api 6）",
+        "四模块完整回归全绿：domain 43 / infrastructure 103 / application 315 / api 48，BUILD SUCCESS",
+        "py scripts/ai-native/spec_lint.py exit=0 PASS（仅既有 WARN）",
+        "evidence/STUDIO-AI-08/{summary.json,ddl-verify.py,ddl-verify.log,mvn-new-tests.log,mvn-test.log,spec-lint.log}"
+      ]
+    }
+  ],
+  "filesAdded": [
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/GenerationIntent.java",
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/GenerationStatus.java",
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/StudioAiGeneration.java",
+    "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/generation/StudioAiGenerationRepository.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/DefaultGenerationValidatorAdapter.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationAuditPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationCancelToken.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDiff.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDiffCalculator.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDocumentBuilder.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationEvent.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationEventType.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationException.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationOutputParser.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPlanBuilder.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunCommand.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunRegistry.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationRunResult.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationSanitizer.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationSseSerializer.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationV1CompatProjector.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidationIssue.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidationOutcome.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationValidatorPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/LoggingGenerationAuditAdapter.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapter.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioGenerationModelPort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioGenerationPagePort.java",
+    "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioPageSnapshotAdapter.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationDiffCalculatorTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationOutputParserTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationProtocolContractTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationSseSerializerTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationTestSupport.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapterTest.java",
+    "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationServiceTest.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/StudioAiGenerationPO.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/mapper/StudioAiGenerationMapper.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiGenerationConverter.java",
+    "flowengine-studio-infrastructure/src/main/java/org/flowengine/studio/domain/repository/impl/StudioAiGenerationRepositoryImpl.java",
+    "flowengine-studio-infrastructure/src/test/java/org/flowengine/infrastructure/studio/persistence/converter/StudioAiGenerationConverterTest.java",
+    "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiGenerationController.java",
+    "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiGenerationControllerTest.java",
+    "script/ddl/postgresql/migrations/V20270214_02__studio_ai_generation.sql",
+    "script/ddl/postgresql/rollbacks/V20270214_02__studio_ai_generation__down.sql",
+    "spec/studio/generation-protocol/v2.json",
+    "evidence/STUDIO-AI-08/summary.json",
+    "evidence/STUDIO-AI-08/ddl-verify.py",
+    "evidence/STUDIO-AI-08/ddl-verify.log",
+    "evidence/STUDIO-AI-08/mvn-new-tests.log",
+    "evidence/STUDIO-AI-08/mvn-test.log",
+    "evidence/STUDIO-AI-08/spec-lint.log"
+  ],
+  "filesModified": [],
+  "gates": {
+    "mvn": {
+      "newTests": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test -Dtest=StudioAiGeneration*Test,Generation*Test,ModelGatewayStudioGenerationModelAdapterTest,StudioAiGenerationConverterTest -Dsurefire.failIfNoSpecifiedTests=false",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "tests": 41,
+        "breakdown": {
+          "StudioAiGenerationConverterTest": 3,
+          "GenerationDiffCalculatorTest": 2,
+          "GenerationOutputParserTest": 3,
+          "GenerationProtocolContractTest": 5,
+          "GenerationSseSerializerTest": 4,
+          "ModelGatewayStudioGenerationModelAdapterTest": 4,
+          "StudioAiGenerationApplicationServiceTest": 14,
+          "StudioAiGenerationControllerTest": 6
+        },
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "evidence/STUDIO-AI-08/mvn-new-tests.log"
+      },
+      "fullStudioRegression": {
+        "command": "mvn -o -f D:/dev/ddsoft-oa-service/pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test",
+        "exitCode": 0,
+        "result": "BUILD SUCCESS",
+        "moduleTotals": {
+          "flowengine-studio-domain": 43,
+          "flowengine-studio-infrastructure": 103,
+          "flowengine-studio-application": 315,
+          "flowengine-studio-api": 48
+        },
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "evidence/STUDIO-AI-08/mvn-test.log"
+      }
+    },
+    "ddl": {
+      "command": "py evidence/STUDIO-AI-08/ddl-verify.py",
+      "exitCode": 0,
+      "result": "RESULT: PASS (all DDL checks)",
+      "server": "PostgreSQL 18.7 @ 127.0.0.1:5432/postgres",
+      "checks": 44,
+      "method": "单连接单事务 + 临时 schema，执行迁移/校验/幂等/CRUD/唯一约束/回滚后整体 ROLLBACK，共享库无变更",
+      "log": "evidence/STUDIO-AI-08/ddl-verify.log"
+    },
+    "spec_lint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "notes": "仅既有 WARN（与本次无关的 pending 项）；未新增错误",
+      "log": "evidence/STUDIO-AI-08/spec-lint.log"
+    }
+  },
+  "decisions": [
+    "studio_ai_generation 在规划 §6.3 草案字段基础上追加 run_id varchar(64) NOT NULL（SSE runId/按 run 查询/租户内唯一 uk_studio_ai_generation_run(tenant_id, run_id)）；tenant_id 使用 varchar(20) 与既有 Studio 表（如 V20270202_01__studio_ai_draft.sql）口径一致",
+    "PO jsonb 字段显式 @TableField(value=\"fidelity\"|\"request_summary\"|\"result_summary\", typeHandler=JsonbTypeHandler.class)，避免 MyBatis-Plus camelCase 默认映射为 *_json 列名",
+    "run 记录开始即 INSERT(RUNNING)，结束用 LambdaUpdateWrapper 显式 SET 全部可变字段（含 error_code 可置 null）",
+    "默认模型适配器直接使用 ModelGatewayInvocationPort + SysModelEndpointMapper + ModelGatewaySecretResolver（不走 ModelGatewayActionPort.invokeForAgent，规避并发池 worker 线程缺登录态的 requireLogin 失败）；默认 Bean 均 @ConditionalOnProperty(prefix=\"flowengine.studio.ai.generation\", ...)，可用 @Primary 或属性切换替换",
+    "事件顺序：成功 run_started→plan→delta*→section→validation(ok)→diff→draft(仅 pageId 非空)→done；修复 validation(false)→repair(round)→delta*→…；失败 …→error→done；取消/超时/上游异常 error→done 且不落草稿",
+    "错误码 17 项与契约 enums.errorCode 逐项一致；并发准入拒绝为 AI_BUSY（仅 error 事件，不建 run 记录）",
+    "生成不动页面：只产出 run 记录 + 草稿，草稿创建复用既有 StudioAiDraftApplicationService.createDraft（页面应用/回退仍走既有 Action Mesh）；审计默认脱敏结构化日志 + run 记录，不直写 SQL/Outbox",
+    "UNSAFE_CONTENT 除字符串正则（<script/javascript:/ onxxx=）外，额外拒绝结构化 props 中 DOM 事件处理器键（onclick/onerror 等），防止不经 HTML 拼接的存储型 XSS"
+  ],
+  "limitations": [
+    "ModelGatewayStudioGenerationModelAdapter 在并发池 worker 线程无登录/租户上下文时，SysModelEndpointMapper 查询走全局租户插件回落默认租户 000000（与既有 v1 worker 现象一致）；非默认租户端点可能查不到 ⇒ 返回 MODEL_GATEWAY_UNAVAILABLE，需后续通过显式租户上下文/端点解析器增强",
+    "flowengine-studio-infrastructure 测试依赖仅 junit-jupiter（无 mockito），仓储实现为 MyBatis-Plus 薄封装，未做 Mockito 单测；以 PO 列映射核对 + 真实 PG 事务内 CRUD 验证替代 MyBatis 端到端集成（未在 Spring 容器内跑真实 Mapper 插入）",
+    "未发布 Event Backbone Outbox 事件（publishRuntime 需登录态且新事件类型未登记契约，避免绕过 Action Mesh/Schema 门禁）；审计当前仅结构化日志 + studio_ai_generation 记录，作为集成点留待后续",
+    "Repair 轮仅重发模型并重走解析/校验（最多 2 轮），未做字段级局部修复与视觉保真（fidelity 字段已预留，图/URL 复刻属其他 WP）",
+    "draft 事件依赖 pageId 非空；无 pageId（新建项目/页面）成功时不发 draft 事件且不创建草稿（属 AI-09 范围）",
+    "未做真实浏览器端到端 SSE 消费验证与真实 LLM 调用（按约束测试全部 fake/stub）"
+  ],
+  "notCompleted": [
+    "AI-09 新建项目/页面落库（无 pageId 时跳草稿）",
+    "图/URL 复刻与视觉保真指标计算（fidelity 已预留列）",
+    "Outbox/Event Backbone 审计事件发布（需先登记事件契约与登录上下文方案）"
+  ],
+  "blockers": [],
+  "integrationPoints": {
+    "replaceModelPort": "实现 StudioGenerationModelPort 并注册 @Primary Bean（或设置 flowengine.studio.ai.generation.model-adapter 为非 model-gateway 并排除默认适配器）；AI-07 若统一网关客户端（如 StudioModelGatewayClient 演进版），在适配器内把 GenerateRequest(systemPrompt/userPrompt/onDelta/cancelToken) 映射为网关请求并回填 modelKey/promptTokens/completionTokens/latencyMs/finishReason",
+    "replaceValidatorPort": "实现 GenerationValidatorPort.compileAndValidate(List<AiGeneratedNode>)，返回 GenerationValidationOutcome（ok/issues/normalizedNodes/compiledDocument）；默认 DefaultGenerationValidatorAdapter 通过 @ConditionalOnProperty(prefix=\"flowengine.studio.ai.generation\", name=\"validator-adapter\", havingValue=\"default\", matchIfMissing=true) 注册，可置为其他值并注册 @Primary 新 Bean；AI-11 若升级校验器，保持四键 GenerationValidationIssue(path/code/message/hint) 输出即可",
+    "replaceAuditPort": "实现 GenerationAuditPort 注册 @Primary Bean（或 flowengine.studio.ai.generation.audit-adapter 非 logging）；AuditRecord 含 event/runId/tenantId/userId/intent/status/draftId/repairCount/errorCode/tokens/latencyMs，不含密钥与 prompt 原文",
+    "pagePort": "StudioGenerationPagePort 默认 StudioPageSnapshotAdapter 只读调用 StudioPageApplicationService.selectOwned；AI-09 若新增页面上下文富化，可替换该端口返回 PageSnapshot(pageId/projectId/baseRevision/contentJson)"
+  },
+  "integratorVerification": {
+    "date": "2026-12-27",
+    "verifier": "root session integrator",
+    "result": "PASS_WITH_LIMITATIONS",
+    "strictValidatorWiring": {
+      "change": "新增 flowengine-studio-application/.../ai/generation/StrictGenerationValidatorAdapter.java（@Component @Primary）：先调用 STUDIO-AI-11 StudioAiOutputValidator.validateNodes（安全扫描/URL 白名单/ECharts option 白名单/引用/几何/质量阻断/autoLayout 归一）→ 归一化节点还原为 AiGeneratedNode → StudioCatalogValidator → GenerationDocumentBuilder + UiDocumentMapper.compile + UiDocumentValidator；DefaultGenerationValidatorAdapter 的 @ConditionalOnProperty 由 havingValue=default matchIfMissing=true 改为 havingValue=legacy（默认走严格适配器）。",
+      "tests": "StrictGenerationValidatorAdapterTest 6/6 PASS（合法样本 ok + UI Document v2 编译、空节点 EMPTY_NODES、script 注入拦截、负坐标拦截、ECharts option 函数字符串拦截、未知 props 确定性剥离）",
+      "log": "evidence/P2-ACCEPTANCE/integrator-strict-adapter-test.log"
+    },
+    "mavenRerun": {
+      "command": "mvn -o -f D:\\dev\\ddsoft-oa-service\\pom.xml -pl flowengine-studio-domain,flowengine-studio-application,flowengine-studio-infrastructure,flowengine-studio-api test",
+      "exitCode": 0,
+      "result": "BUILD SUCCESS; domain 43 + infrastructure 103 + application 321（含新增 StrictGenerationValidatorAdapterTest 6）+ api 48 = 515 tests, 0 failures/errors",
+      "log": "evidence/P2-ACCEPTANCE/integrator-studio-4modules.log"
+    },
+    "ddlVerify": {
+      "command": "py evidence/STUDIO-AI-08/ddl-verify.py",
+      "exitCode": 0,
+      "result": "RESULT: PASS (all DDL checks) 44 项；单事务临时 schema 后整体 ROLLBACK，共享库无 schema 漂移",
+      "log": "evidence/P2-ACCEPTANCE/integrator-ddl-verify.log",
+      "dbReadOnlyCheck": "flyway_schema_history max version 20270213.02（V20270214_02 尚未登记；8083 下次启动 Flyway 将幂等建表）；共享库信息模式中 studio_ai_generation 表当前不存在（仅临时 schema 验证后回滚，符合预期）"
+    },
+    "specLint": {
+      "command": "py scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "output": "[spec-lint] PASS",
+      "rerunByIntegrator": true
+    },
+    "notes": [
+      "集成者复跑 Studio 四模块全量 515 用例 0 失败、DDL 事务内验证 PASS、spec_lint PASS；并完成 AI-11 严格校验器接入编排（默认 @Primary 适配器）。验收结论：AI-08 验收通过（PASS_WITH_LIMITATIONS）。",
+      "局限维持 worker 登记（非默认租户 worker 线程回落默认租户端点、未发 Outbox 事件、修复轮整轮重发、无 pageId 不发 draft 事件归 AI-09、未做真实 LLM/浏览器 SSE e2e 属后续任务）之外，另记：AiGeneratedNode 无 autoLayout 字段，AI-11 的 autoLayout 子节点坐标归一在 legacy 扁平节点协议下不会触发（待 UI Document 输出协议扩展）。"
+    ]
+  }
+}

@@ -22,7 +22,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -56,7 +55,8 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
         }
 
         ImGroupAnnouncement announcement = new ImGroupAnnouncement();
-        announcement.setId(UUID.randomUUID().toString().replace("-", ""));
+        // 20261227-chenweihua：不预置主键，仓储 save() 依 id==null 走 INSERT 并由 MP ASSIGN_UUID 回写 ID；
+        // 原先预置 UUID 使 save() 误走 updateById，导致公告从未落库、发布返回 data:null。
         announcement.setGroupId(groupId);
         announcement.setContent(content);
         announcement.setPublisherId(String.valueOf(userId));

@@ -1,0 +1,82 @@
+{
+  "rule": "settings.config.ai.write_requires_confirmation",
+  "version": "1.0.0",
+  "display_name": "个人设置 AI 写入确认与权限守卫",
+  "scope": {
+    "domain": "D0",
+    "org": "*",
+    "effective_from": "2026-12-28"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "subject.permissions",
+    "manifest.requires_confirmation"
+  ],
+  "condition": "settings.config.save invoked by AI page-copilot / agent",
+  "consequences": [
+    {
+      "require_permission": "system:user-config:save"
+    },
+    {
+      "require_human_confirmation": true
+    },
+    {
+      "require": "manifest.requires_confirmation"
+    }
+  ],
+  "priority": 100,
+  "owner": "system-platform-team",
+  "tests": [
+    {
+      "given": {
+        "action": "settings.config.save",
+        "subject": {
+          "permissions": [
+            "system:user-config:save"
+          ]
+        },
+        "manifest": {
+          "requires_confirmation": true
+        }
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "action": "settings.config.save",
+        "subject": {
+          "permissions": [
+            "system:user-config:save"
+          ]
+        },
+        "manifest": {
+          "requires_confirmation": false
+        }
+      },
+      "expect": {
+        "allowed": false,
+        "code": "D5_HITL_REQUIRED"
+      }
+    },
+    {
+      "given": {
+        "action": "settings.config.save",
+        "subject": {
+          "permissions": []
+        },
+        "manifest": {
+          "requires_confirmation": true
+        }
+      },
+      "expect": {
+        "allowed": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0-rc",
+    "strategy": "回退到上一版本规则并重新跑规则测试"
+  }
+}

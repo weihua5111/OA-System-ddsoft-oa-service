@@ -1,35 +1,106 @@
 {
+  "task": "STUDIO-BE-01-03",
   "taskId": "STUDIO-BE-01 / STUDIO-BE-03（第一批切片）",
   "title": "Studio AI 草稿语义底座与治理契约（第一批）",
-  "status": "E-B",
+  "status": "passed",
+  "verifiedAt": "2026-12-26T22:57:01+08:00",
+  "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-26",
+  "gradedBy": "MiniMax Code 基于真实运行证据复核登记",
+  "method": "语义契约与真实运行证据复核：spec_lint PASS（0 error）；真实 PostgreSQL 校验 studio_ai_draft 表 19 列与 spec/ontology/StudioAiDraft.json 19 个属性逐项对齐（missing=[] extra=[]）；状态机 DRAFT→APPLIED→REVERTED 与 4 个回绑 Action（studio.ai.draft.list/detail/apply/rollback）均为 object_type=StudioAiDraft 且 policy 齐全；2 个事件（StudioAiDraftApplied/StudioAiDraftReverted）已登记；规则守卫含 4 条允许/拒绝/边界样例；UI Schema（fallback=/studio/editor/:projectId）、Agent Manifest（studio-design-assistant，5 个 allowed_actions）与 Golden Set 52 条存在；引用真实双轨运行证据 evidence/STUDIO-BE-02/e_studio_dual_track.json（16/16：真实库观测到 StudioAiDraftApplied/StudioAiDraftReverted 事件与 DRAFT→APPLIED→REVERTED 状态迁移，Outbox 4/4 匹配）；e_semantic_runtime.json 7/7 通过。",
+  "checks": [
+    {
+      "name": "studio-semantic-runtime",
+      "ok": true,
+      "output": "e_semantic_runtime.json 7/7 通过：真实库表列与本体属性对齐、状态机/动作/策略/事件/规则样例/UI/Agent/Eval 契约齐全、运行事件与迁移已观测"
+    },
+    {
+      "name": "spec-lint",
+      "ok": true,
+      "output": "spec_lint.py PASS（0 error；objects=106 actions=357 events=123 policies=279 agents=3 ui=52 features=52）"
+    },
+    {
+      "name": "runtime-dual-track-reference",
+      "ok": true,
+      "output": "evidence/STUDIO-BE-02/e_studio_dual_track.json passed 16/16，outbox matched=4/4，事件 StudioAiDraftApplied/StudioAiDraftReverted"
+    }
+  ],
+  "executedChecks": [
+    {
+      "check": "spec-lint",
+      "command": "py scripts/ai-native/spec_lint.py",
+      "result": "PASS（0 error）"
+    },
+    {
+      "check": "studio-semantic-runtime",
+      "command": "py scripts/ai-native/verify_studio_semantic_runtime.py",
+      "result": "passed 7/7（schema 19/19 对齐；状态机/4 Action+Policy/2 事件/4 规则样例/UI/Agent/52 评测样例；运行观测事件与状态迁移）"
+    }
+  ],
+  "evidenceFiles": [
+    "evidence/STUDIO-BE-01-03/e_semantic_runtime.json",
+    "evidence/STUDIO-BE-01-03/spec_lint.log",
+    "evidence/STUDIO-BE-02/e_studio_dual_track.json"
+  ],
+  "evidence": [
+    "evidence/STUDIO-BE-01-03/e_semantic_runtime.json",
+    "evidence/STUDIO-BE-01-03/spec_lint.log",
+    "evidence/STUDIO-BE-02/e_studio_dual_track.json"
+  ],
   "gates": {
     "specLint": {
       "command": "py scripts/ai-native/spec_lint.py",
       "status": "PASS",
-      "summary": "objects=100 actions=344 events=113 policies=264 agents=2 ui=46 features=46；0 error"
+      "summary": "objects=106 actions=357 events=123 policies=279 agents=3 ui=52 features=52；0 error"
     },
     "realDb": {
-      "command": "真实 PostgreSQL Studio AI 草稿应用/回退链路（由用户重启服务后验证）",
-      "status": "SKIPPED",
-      "summary": "用户在运行应用，本轮未执行 mvn 编译或数据库写入验证"
+      "command": "py scripts/ai-native/verify_studio_semantic_runtime.py + py scripts/ai-native/e2e_studio_ai_native.py --base <OA_AI_BASE> --write",
+      "status": "PASS",
+      "summary": "真实 PostgreSQL 校验 studio_ai_draft 表 19 列与本体 19 属性对齐（missing=[] extra=[]），双轨运行 16/16 观测到 StudioAiDraftApplied/StudioAiDraftReverted 与状态迁移，Outbox 4/4 匹配"
     }
   },
   "contracts": {
-    "objectTypes": ["spec/ontology/StudioAiDraft.json"],
-    "metrics": ["spec/ontology/metrics/studio.ai.draft.pending_count.json"],
-    "glossary": ["spec/ontology/glossary/studio_ai_draft.json"],
-    "rules": ["spec/ontology/rules/studio.ai.draft.apply.guard.json"],
-    "events": ["spec/events/StudioAiDraftApplied.json", "spec/events/StudioAiDraftReverted.json"],
-    "uiSchema": ["spec/ui/studio-ai-assistant.json"],
-    "agent": ["spec/agents/studio-design-assistant.json"],
-    "evals": ["spec/evals/studio-design-assistant/cases.json"],
-    "reboundActions": ["studio.ai.draft.apply", "studio.ai.draft.detail", "studio.ai.draft.list", "studio.ai.draft.rollback"],
-    "schemaUpdate": ["spec/schema/ui-schema.schema.json"]
+    "objectTypes": [
+      "spec/ontology/StudioAiDraft.json"
+    ],
+    "metrics": [
+      "spec/ontology/metrics/studio.ai.draft.pending_count.json"
+    ],
+    "glossary": [
+      "spec/ontology/glossary/studio_ai_draft.json"
+    ],
+    "rules": [
+      "spec/ontology/rules/studio.ai.draft.apply.guard.json"
+    ],
+    "events": [
+      "spec/events/StudioAiDraftApplied.json",
+      "spec/events/StudioAiDraftReverted.json"
+    ],
+    "uiSchema": [
+      "spec/ui/studio-ai-assistant.json"
+    ],
+    "agent": [
+      "spec/agents/studio-design-assistant.json"
+    ],
+    "evals": [
+      "spec/evals/studio-design-assistant/cases.json"
+    ],
+    "reboundActions": [
+      "studio.ai.draft.apply",
+      "studio.ai.draft.detail",
+      "studio.ai.draft.list",
+      "studio.ai.draft.rollback"
+    ],
+    "schemaUpdate": [
+      "spec/schema/ui-schema.schema.json"
+    ]
   },
-  "evidence": ["evidence/STUDIO-BE-01-03/spec_lint.log"],
+  "scopeNote": "第一批切片仅覆盖 StudioAiDraft 真实对象（studio_ai_draft 表、4 个 studio.ai.draft.* Action、2 个事件、1 条规则、1 个 UI Schema、1 个 Agent Manifest、52 条评测样例）。",
   "gaps": [
-    "STUDIO-BE-01 仅完成 StudioAiDraft 真实对象；StudioProject / StudioPage / StudioRelease 及其余 53 个 studio.* Action 的语义迁出待后续切片",
-    "真实运行层 Outbox 事件与 HITL 双轨闭环需后端重启后复验；未执行不计入通过项"
+    "STUDIO-BE-01 仅完成 StudioAiDraft 真实对象；StudioProject / StudioPage / StudioRelease 及其余 53 个 studio.* Action 的语义迁出待后续切片，v5 的 STUDIO-BE-01 卡不勾选",
+    "STUDIO-BE-03 卡片要求的 STUDIO-* FeatureRecord 与 N-06/N-07/N-09/N-10/N-11 门禁登记尚未完成，v5 的 STUDIO-BE-03 卡不勾选",
+    "本目录 summary 为 STUDIO-BE-01 与 STUDIO-BE-03 第一批切片的合并取证，不等于两张整卡完成"
   ],
   "finishedAt": "2026-12-26T15:15:00+08:00"
 }

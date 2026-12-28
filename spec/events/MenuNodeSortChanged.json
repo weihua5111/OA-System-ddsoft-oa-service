@@ -1,0 +1,17 @@
+{
+  "event": "MenuNodeSortChanged",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "MenuNode",
+  "aggregate_id_field": "aggregateId",
+  "tenant_field": "tenantId",
+  "partition_key": "aggregate_id",
+  "schema": "spec/schema/event/menunodesortchanged.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "menu-cache-evict"
+  ],
+  "retention_days": 365
+}

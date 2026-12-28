@@ -1,0 +1,3107 @@
+{
+  "sirVersion" : "1.0",
+  "source" : {
+    "type" : "URL",
+    "assetId" : "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+    "viewport" : {
+      "width" : 1440,
+      "height" : 900
+    },
+    "format" : "HTML",
+    "sha256" : "8a482eee427f1f7e2b186d05c41b1a32963a889fddb4f226b71adc75343e08d7"
+  },
+  "page" : {
+    "title" : "<form> HTML form element - HTML | MDN",
+    "archetype" : "detail"
+  },
+  "tokens" : {
+    "colors" : [ "#000000", "#51565d", "#f7f7f8", "#edeef0", "#044c9f" ],
+    "fontFamily" : "Inter",
+    "fontSizes" : [ ],
+    "radius" : 0
+  },
+  "unmapped" : [ ],
+  "perception" : {
+    "mode" : "DOM_PLUS_VLM",
+    "domPrimary" : true,
+    "source" : "URL",
+    "url" : {
+      "requestedUrl" : "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form",
+      "finalUrl" : "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+      "httpStatus" : 200,
+      "contentType" : "text/html",
+      "title" : "<form> HTML form element - HTML | MDN",
+      "engine" : "chromium-headless+playwright",
+      "durationMs" : 10200,
+      "loadTimedOut" : false,
+      "redirectCount" : 1,
+      "redirectChain" : [ "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form", "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form" ],
+      "robots" : {
+        "allowed" : true,
+        "status" : 200,
+        "rule" : "no matching disallow",
+        "note" : null
+      },
+      "screenshotMeta" : {
+        "390" : {
+          "width" : 390,
+          "height" : 900,
+          "bytes" : 56396
+        },
+        "768" : {
+          "width" : 768,
+          "height" : 900,
+          "bytes" : 69188
+        },
+        "1440" : {
+          "width" : 1440,
+          "height" : 900,
+          "bytes" : 139093
+        }
+      },
+      "markers" : {
+        "iframesCount" : 0,
+        "shadowDom" : {
+          "openHosts" : 8,
+          "extractedElements" : 4,
+          "hosts" : [ {
+            "tag" : "mdn-placement-top",
+            "id" : "",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-search-modal",
+            "id" : "mdn-search",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-toggle-sidebar",
+            "id" : "",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-collection-save-button",
+            "id" : "",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-color-theme",
+            "id" : "",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-language-switcher",
+            "id" : "",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-sidebar-filter",
+            "id" : "",
+            "cls" : ""
+          }, {
+            "tag" : "mdn-placement-bottom",
+            "id" : "",
+            "cls" : ""
+          } ]
+        },
+        "hiddenTextsCount" : 2,
+        "duplicateTextsCount" : 3,
+        "canvasesCount" : 0,
+        "svgChartsCount" : 0,
+        "pseudoTextsCount" : 0,
+        "forms" : "0",
+        "tables" : "0",
+        "charts" : "0",
+        "images" : "0",
+        "icons" : "19",
+        "links" : "122",
+        "buttons" : "0",
+        "inputs" : "1",
+        "loginPasswordFields" : "0"
+      },
+      "unmappedCount" : 0,
+      "metrics" : {
+        "durationMs" : 10200,
+        "requestCount" : 118,
+        "blockedNonGet" : 5,
+        "blockedHosts" : 0,
+        "blockedSchemes" : 0,
+        "downloadsBlocked" : 0,
+        "popupsClosed" : 0,
+        "dialogsDismissed" : 0,
+        "totalBytes" : 1659235,
+        "subresourceBytes" : 1461923,
+        "mainBytes" : 197312,
+        "blockedRequests" : [ {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://incoming.telemetry.mozilla.org/submit/mdn-fred/events/1/424cf49c-e431-4dd9-80de-08b42cf25707",
+          "resourceType" : "ping"
+        }, {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://incoming.telemetry.mozilla.org/submit/mdn-fred/events/1/36351047-364c-40f9-acb3-c66c3e5e41c0",
+          "resourceType" : "ping"
+        }, {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://developer.mozilla.org/pong/get",
+          "resourceType" : "fetch"
+        }, {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://incoming.telemetry.mozilla.org/submit/mdn-fred/events/1/c7484714-88a8-4004-84e5-f073e205bd57",
+          "resourceType" : "ping"
+        }, {
+          "reason" : "NON_GET",
+          "method" : "POST",
+          "url" : "https://incoming.telemetry.mozilla.org/submit/mdn-fred/events/1/55f48e3f-27a8-4e48-ae50-02a141502a4b",
+          "resourceType" : "ping"
+        } ],
+        "blockedFormSubmits" : 0
+      },
+      "warnings" : [ ]
+    },
+    "externalAssetPolicy" : "placeholder-no-hotlink",
+    "markers" : {
+      "iframes" : [ ],
+      "shadowDom" : {
+        "openHosts" : 8,
+        "extractedElements" : 4,
+        "hosts" : [ {
+          "tag" : "mdn-placement-top",
+          "id" : null,
+          "cls" : null
+        }, {
+          "tag" : "mdn-search-modal",
+          "id" : "mdn-search",
+          "cls" : null
+        }, {
+          "tag" : "mdn-toggle-sidebar",
+          "id" : null,
+          "cls" : null
+        }, {
+          "tag" : "mdn-collection-save-button",
+          "id" : null,
+          "cls" : null
+        }, {
+          "tag" : "mdn-color-theme",
+          "id" : null,
+          "cls" : null
+        }, {
+          "tag" : "mdn-language-switcher",
+          "id" : null,
+          "cls" : null
+        }, {
+          "tag" : "mdn-sidebar-filter",
+          "id" : null,
+          "cls" : null
+        }, {
+          "tag" : "mdn-placement-bottom",
+          "id" : null,
+          "cls" : null
+        } ]
+      },
+      "hiddenTexts" : [ {
+        "text" : "Filter sidebar",
+        "tag" : "span",
+        "reason" : "offscreen"
+      }, {
+        "text" : "Clear filter input",
+        "tag" : "mdn-button",
+        "reason" : "visibility-hidden"
+      } ],
+      "duplicateTexts" : [ {
+        "text" : "html",
+        "count" : 3
+      }, {
+        "text" : "mdn",
+        "count" : 2
+      }, {
+        "text" : "<form>",
+        "count" : 2
+      } ],
+      "canvases" : [ ],
+      "svgCharts" : [ ],
+      "pseudoTexts" : [ ],
+      "forms" : 0,
+      "tables" : 0,
+      "charts" : 0,
+      "images" : 0,
+      "icons" : 19,
+      "links" : 122,
+      "buttons" : 0,
+      "inputs" : 1,
+      "loginPasswordFields" : 0
+    },
+    "flaggedElements" : [ {
+      "id" : "dom-14",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-16",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-17",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-18",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-19",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-20",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-21",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-1",
+      "flags" : [ "card" ]
+    }, {
+      "id" : "dom-2",
+      "flags" : [ "card", "shadow-dom" ]
+    }, {
+      "id" : "dom-3",
+      "flags" : [ "shadow-dom" ]
+    }, {
+      "id" : "dom-22",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-4",
+      "flags" : [ "link", "shadow-dom" ]
+    }, {
+      "id" : "dom-23",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-5",
+      "flags" : [ "header" ]
+    }, {
+      "id" : "dom-24",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-25",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-8",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-9",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-10",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-11",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-12",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-26",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-13",
+      "flags" : [ "nav" ]
+    }, {
+      "id" : "dom-15",
+      "flags" : [ "shadow-dom" ]
+    }, {
+      "id" : "dom-27",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-28",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-29",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-30",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-31",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-32",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-33",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-34",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-35",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-36",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-37",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-38",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-39",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-40",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-41",
+      "flags" : [ "link" ]
+    }, {
+      "id" : "dom-42",
+      "flags" : [ "link" ]
+    } ],
+    "layoutTreeSize" : 24,
+    "accessibilityNodeCount" : 4532,
+    "resourceSummary" : [ {
+      "url" : "https://developer.mozilla.org/static/client/styles-global.11c9a1a9ee9d6692.css",
+      "type" : "link",
+      "transferSize" : 25463
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/270.c4deb27edf934078.css",
+      "type" : "link",
+      "transferSize" : 3501
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-reference-layout.632d2f3884f10ca3.css",
+      "type" : "link",
+      "transferSize" : 1191
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/9228.c46ef79d5582674d.css",
+      "type" : "link",
+      "transferSize" : 1981
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-heading-anchor.0eec5185ab9425b7.css",
+      "type" : "link",
+      "transferSize" : 994
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-content-section.352d0526fef383a2.css",
+      "type" : "link",
+      "transferSize" : 15452
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-left-sidebar.46e37af4d0b5c883.css",
+      "type" : "link",
+      "transferSize" : 3388
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-article-footer.81ae18c89fc527dc.css",
+      "type" : "link",
+      "transferSize" : 1149
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-reference-toc.9b9bd019efd16b86.css",
+      "type" : "link",
+      "transferSize" : 1043
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-baseline-indicator.dcd17e42ea043f53.css",
+      "type" : "link",
+      "transferSize" : 18225
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-page-layout.5a4354f33e894319.css",
+      "type" : "link",
+      "transferSize" : 1018
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-menu.dda947eed04ea42d.css",
+      "type" : "link",
+      "transferSize" : 5411
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-logo.aea5ff6edf1b9cfb.css",
+      "type" : "link",
+      "transferSize" : 778
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-a11y-menu.5796ee87cb69f93f.css",
+      "type" : "link",
+      "transferSize" : 848
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-navigation.c3ebf384e65df345.css",
+      "type" : "link",
+      "transferSize" : 2287
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-breadcrumbs.87eb742f4e711dc3.css",
+      "type" : "link",
+      "transferSize" : 1159
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-breadcrumbs-bar.2d1bed1ab424b6b3.css",
+      "type" : "link",
+      "transferSize" : 1625
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/styles-footer.66072dd619a4ef50.css",
+      "type" : "link",
+      "transferSize" : 3416
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/jetbrains-mono-latin.119994ed445212c7.woff2",
+      "type" : "link",
+      "transferSize" : 28716
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/inter-latin.9a3b1bc220d426ef.woff2",
+      "type" : "link",
+      "transferSize" : 105784
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/runtime.a47cb930e9a16c92.js",
+      "type" : "script",
+      "transferSize" : 19623
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/5909.d36a4f4f6da05392.js",
+      "type" : "script",
+      "transferSize" : 23705
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/4585.3cc54cf409ec4e91.js",
+      "type" : "script",
+      "transferSize" : 76055
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/1216.adee8e88502c83c4.js",
+      "type" : "script",
+      "transferSize" : 1181
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/index.33070e990dad7339.js",
+      "type" : "script",
+      "transferSize" : 50576
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/chevron-down.7c923b7054da305b.svg",
+      "type" : "css",
+      "transferSize" : 511
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/graduation-cap.c7aa0f3430c53718.svg",
+      "type" : "css",
+      "transferSize" : 667
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/wrench.a3caa7312a364b47.svg",
+      "type" : "css",
+      "transferSize" : 651
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/chevron-right.a81fc439dd5e4839.svg",
+      "type" : "css",
+      "transferSize" : 512
+    }, {
+      "url" : "https://developer.mozilla.org/static/ssr/contrast.d86e85c43de8dee8.svg",
+      "type" : "css",
+      "transferSize" : 553
+    }, {
+      "url" : "https://developer.mozilla.org/static/ssr/languages.dcba936080e5be86.svg",
+      "type" : "css",
+      "transferSize" : 555
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/high.712917a113e51658.svg",
+      "type" : "css",
+      "transferSize" : 565
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/browser-check.20ed6fe43e745587.svg",
+      "type" : "css",
+      "transferSize" : 803
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/edge.8646730d02c8a77d.svg",
+      "type" : "css",
+      "transferSize" : 4540
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/chrome.5978d1a2dbdc06cc.svg",
+      "type" : "css",
+      "transferSize" : 1356
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/firefox.56f320db61f46184.svg",
+      "type" : "css",
+      "transferSize" : 12083
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/safari.7843065f2edf13d1.svg",
+      "type" : "css",
+      "transferSize" : 10450
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/obsolete.103e80a32b90e7f1.svg",
+      "type" : "css",
+      "transferSize" : 789
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/info.d40b80f84482feba.svg",
+      "type" : "css",
+      "transferSize" : 548
+    }, {
+      "url" : "https://developer.mozilla.org/static/client/external-link.4f3a2dc8e402cae5.svg",
+      "type" : "css",
+      "transferSize" : 575
+    } ],
+    "interactiveElements" : 123,
+    "interactiveMapped" : 123,
+    "truncatedElements" : 0,
+    "textSource" : "dom",
+    "vlm" : {
+      "used" : true,
+      "degraded" : false,
+      "endpoint" : "vision-primary-deepseek-v4.1-flash-1214",
+      "model" : "deepseek-v4.1-flash-1214",
+      "modelKey" : "vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214",
+      "calls" : 1,
+      "promptTokens" : 1130,
+      "completionTokens" : 336,
+      "chartsAdded" : 0,
+      "note" : "MDN 的 <form> 元素参考文档详情页，含 Baseline 兼容性横幅、交互式示例与目录，无数据图表。",
+      "errorCode" : null,
+      "unmappedRemoved" : 0,
+      "archetypeUpdated" : false,
+      "semantics" : {
+        "icons" : [ "MDN 标志", "搜索", "主题切换", "语言切换", "浏览器兼容性状态勾选", "Baseline 绿色对勾", "过滤器漏斗", "实验性/非标准标记" ],
+        "sections" : [ "顶部合作伙伴推广条", "全局导航栏", "面包屑导航", "左侧 HTML 元素列表与过滤框", "主内容标题与 Baseline 兼容性横幅", "正文说明段落", "Try it 交互式代码示例与输出面板", "右侧 In this article 目录" ]
+      },
+      "candidateCount" : 0
+    }
+  },
+  "sections" : [ {
+    "id" : "sec-1-nav",
+    "role" : "nav",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 16.0, 0.0, 265.0, 5318.0 ],
+    "children" : [ {
+      "id" : "dom-14",
+      "catalogType" : "menu",
+      "text" : "HTML",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 0.0, 265.0, 1200.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-16",
+      "catalogType" : "link",
+      "text" : "<del>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 0.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-17",
+      "catalogType" : "link",
+      "text" : "<details>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 0.0, 82.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-18",
+      "catalogType" : "link",
+      "text" : "<dfn>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 0.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-19",
+      "catalogType" : "link",
+      "text" : "<dialog>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 0.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-20",
+      "catalogType" : "link",
+      "text" : "<dir>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 0.0, 74.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-21",
+      "catalogType" : "link",
+      "text" : "<div>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 0.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-22",
+      "catalogType" : "link",
+      "text" : "<dl>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 14.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-23",
+      "catalogType" : "link",
+      "text" : "<dt>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 54.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-24",
+      "catalogType" : "link",
+      "text" : "<em>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 94.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-25",
+      "catalogType" : "link",
+      "text" : "<embed>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 134.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-26",
+      "catalogType" : "link",
+      "text" : "<fencedframe>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 174.0, 147.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-27",
+      "catalogType" : "link",
+      "text" : "<fieldset>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 214.0, 91.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-28",
+      "catalogType" : "link",
+      "text" : "<figcaption>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 254.0, 109.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-29",
+      "catalogType" : "link",
+      "text" : "<figure>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 294.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-30",
+      "catalogType" : "link",
+      "text" : "<font>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 334.0, 83.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-31",
+      "catalogType" : "link",
+      "text" : "<footer>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 374.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-32",
+      "catalogType" : "link",
+      "text" : "<form>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 414.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-33",
+      "catalogType" : "link",
+      "text" : "<frame>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 454.0, 92.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-34",
+      "catalogType" : "link",
+      "text" : "<frameset>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 494.0, 119.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-35",
+      "catalogType" : "link",
+      "text" : "<geolocation>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 534.0, 140.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-36",
+      "catalogType" : "link",
+      "text" : "<h1>–<h6>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 574.0, 82.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-37",
+      "catalogType" : "link",
+      "text" : "<head>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 614.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-38",
+      "catalogType" : "link",
+      "text" : "<header>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 654.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-39",
+      "catalogType" : "link",
+      "text" : "<hgroup>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 694.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-40",
+      "catalogType" : "link",
+      "text" : "<hr>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 734.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-41",
+      "catalogType" : "link",
+      "text" : "<html>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 774.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-42",
+      "catalogType" : "link",
+      "text" : "<i>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 814.0, 27.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-43",
+      "catalogType" : "link",
+      "text" : "<iframe>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 854.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-44",
+      "catalogType" : "link",
+      "text" : "<img>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 894.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-45",
+      "catalogType" : "link",
+      "text" : "<input>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 934.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-46",
+      "catalogType" : "link",
+      "text" : "<ins>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 974.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-47",
+      "catalogType" : "link",
+      "text" : "<install>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1014.0, 103.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-48",
+      "catalogType" : "link",
+      "text" : "<kbd>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1054.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-49",
+      "catalogType" : "link",
+      "text" : "<label>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1094.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-50",
+      "catalogType" : "link",
+      "text" : "<legend>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1134.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-51",
+      "catalogType" : "link",
+      "text" : "<li>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1174.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-52",
+      "catalogType" : "link",
+      "text" : "<link>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1214.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-53",
+      "catalogType" : "link",
+      "text" : "<main>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1254.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-54",
+      "catalogType" : "link",
+      "text" : "<map>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1294.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-55",
+      "catalogType" : "link",
+      "text" : "<mark>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1334.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-56",
+      "catalogType" : "link",
+      "text" : "<marquee>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1374.0, 110.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-57",
+      "catalogType" : "link",
+      "text" : "<menu>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1414.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-58",
+      "catalogType" : "link",
+      "text" : "<meta>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1454.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-59",
+      "catalogType" : "link",
+      "text" : "<meter>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1494.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-60",
+      "catalogType" : "link",
+      "text" : "<nav>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1534.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-61",
+      "catalogType" : "link",
+      "text" : "<nobr>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1574.0, 83.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-62",
+      "catalogType" : "link",
+      "text" : "<noembed>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1614.0, 110.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-63",
+      "catalogType" : "link",
+      "text" : "<noframes>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1654.0, 119.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-64",
+      "catalogType" : "link",
+      "text" : "<noscript>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1694.0, 91.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-65",
+      "catalogType" : "link",
+      "text" : "<object>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1734.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-66",
+      "catalogType" : "link",
+      "text" : "<ol>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1774.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-67",
+      "catalogType" : "link",
+      "text" : "<optgroup>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1814.0, 91.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-68",
+      "catalogType" : "link",
+      "text" : "<option>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1854.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-69",
+      "catalogType" : "link",
+      "text" : "<output>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1894.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-70",
+      "catalogType" : "link",
+      "text" : "<p>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1934.0, 27.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-71",
+      "catalogType" : "link",
+      "text" : "<param>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 1974.0, 92.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-72",
+      "catalogType" : "link",
+      "text" : "<picture>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2014.0, 82.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-73",
+      "catalogType" : "link",
+      "text" : "<plaintext>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2054.0, 128.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-74",
+      "catalogType" : "link",
+      "text" : "<pre>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2094.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-75",
+      "catalogType" : "link",
+      "text" : "<progress>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2134.0, 91.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-76",
+      "catalogType" : "link",
+      "text" : "<q>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2174.0, 27.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-77",
+      "catalogType" : "link",
+      "text" : "<rb>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2214.0, 65.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-78",
+      "catalogType" : "link",
+      "text" : "<rp>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2254.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-79",
+      "catalogType" : "link",
+      "text" : "<rt>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2294.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-80",
+      "catalogType" : "link",
+      "text" : "<rtc>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2334.0, 74.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-81",
+      "catalogType" : "link",
+      "text" : "<ruby>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2374.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-82",
+      "catalogType" : "link",
+      "text" : "<s>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2414.0, 27.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-83",
+      "catalogType" : "link",
+      "text" : "<samp>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2454.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-84",
+      "catalogType" : "link",
+      "text" : "<script>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2494.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-85",
+      "catalogType" : "link",
+      "text" : "<search>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2534.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-86",
+      "catalogType" : "link",
+      "text" : "<section>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2574.0, 82.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-87",
+      "catalogType" : "link",
+      "text" : "<select>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2614.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-88",
+      "catalogType" : "link",
+      "text" : "<selectedcontent>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2654.0, 155.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-89",
+      "catalogType" : "link",
+      "text" : "<slot>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2694.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-90",
+      "catalogType" : "link",
+      "text" : "<small>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2734.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-91",
+      "catalogType" : "link",
+      "text" : "<source>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2774.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-92",
+      "catalogType" : "link",
+      "text" : "<span>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2814.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-93",
+      "catalogType" : "link",
+      "text" : "<strike>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2854.0, 101.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-94",
+      "catalogType" : "link",
+      "text" : "<strong>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2894.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-95",
+      "catalogType" : "link",
+      "text" : "<style>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2934.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-96",
+      "catalogType" : "link",
+      "text" : "<sub>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 2974.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-97",
+      "catalogType" : "link",
+      "text" : "<summary>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3014.0, 82.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-98",
+      "catalogType" : "link",
+      "text" : "<sup>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3054.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-99",
+      "catalogType" : "link",
+      "text" : "<table>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3094.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-100",
+      "catalogType" : "link",
+      "text" : "<tbody>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3134.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-101",
+      "catalogType" : "link",
+      "text" : "<td>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3174.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-102",
+      "catalogType" : "link",
+      "text" : "<template>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3214.0, 91.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-103",
+      "catalogType" : "link",
+      "text" : "<textarea>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3254.0, 91.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-104",
+      "catalogType" : "link",
+      "text" : "<tfoot>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3294.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-105",
+      "catalogType" : "link",
+      "text" : "<th>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3334.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-106",
+      "catalogType" : "link",
+      "text" : "<thead>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3374.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-107",
+      "catalogType" : "link",
+      "text" : "<time>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3414.0, 55.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-108",
+      "catalogType" : "link",
+      "text" : "<title>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3454.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-109",
+      "catalogType" : "link",
+      "text" : "<tr>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3494.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-110",
+      "catalogType" : "link",
+      "text" : "<track>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3534.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-111",
+      "catalogType" : "link",
+      "text" : "<tt>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3574.0, 65.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-112",
+      "catalogType" : "link",
+      "text" : "<u>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3614.0, 27.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-113",
+      "catalogType" : "link",
+      "text" : "<ul>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3654.0, 36.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-114",
+      "catalogType" : "link",
+      "text" : "<var>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3694.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-115",
+      "catalogType" : "link",
+      "text" : "<video>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3734.0, 64.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-116",
+      "catalogType" : "link",
+      "text" : "<wbr>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3774.0, 46.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-117",
+      "catalogType" : "link",
+      "text" : "<xmp>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 3814.0, 74.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-118",
+      "catalogType" : "link",
+      "text" : "Attributes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 3854.0, 73.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-126",
+      "catalogType" : "link",
+      "text" : "Global attributes",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 3894.0, 124.0, 32.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-138",
+      "catalogType" : "text",
+      "text" : "Attributes by element",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 3934.0, 160.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-139",
+      "catalogType" : "text",
+      "text" : "<input type>",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 48.0, 3972.0, 109.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-140",
+      "catalogType" : "text",
+      "text" : "Attribute values",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 32.0, 3974.0, 118.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-141",
+      "catalogType" : "text",
+      "text" : "keywords",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 48.0, 4006.0, 168.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-142",
+      "catalogType" : "text",
+      "text" : "<link rel>",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 48.0, 4012.0, 91.0, 21.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-127",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4126.0, 46.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-143",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 56.0, 4198.0, 18.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-119",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4246.0, 27.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-120",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4286.0, 36.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-128",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4326.0, 27.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-121",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4366.0, 27.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-122",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4446.0, 27.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-129",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4606.0, 18.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-130",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4646.0, 46.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-123",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4686.0, 27.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-131",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4726.0, 18.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-124",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4766.0, 36.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-125",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4806.0, 36.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-132",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 4966.0, 36.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-133",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 5006.0, 46.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-134",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 5046.0, 36.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-135",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 5126.0, 36.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-136",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 5206.0, 46.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-137",
+      "catalogType" : "icon",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 40.0, 5286.0, 46.0, 32.0 ],
+      "icon" : "icon",
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-2-main",
+    "role" : "main",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 0.0, 1425.0, 233.0 ],
+    "children" : [ {
+      "id" : "dom-1",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 0.0, 1425.0, 91.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(247, 247, 248)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-2",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 0.0, 1425.0, 55.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(237, 238, 240)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-3",
+      "catalogType" : "text",
+      "text" : "Learn frontend, backend, and AI from our course partner",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 466.0, 0.0, 494.0, 54.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-4",
+      "catalogType" : "link",
+      "text" : "Scrimba",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 897.0, 17.0, 62.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(4, 76, 159)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-15",
+      "catalogType" : "input",
+      "text" : "Filter",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 197.0, 257.0, 36.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-3-header",
+    "role" : "header",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 91.0, 1425.0, 98.0 ],
+    "children" : [ {
+      "id" : "dom-5",
+      "catalogType" : "pageHeader",
+      "text" : "MDN",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 91.0, 1425.0, 98.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-6",
+      "catalogType" : "breadcrumb",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 157.0, 1425.0, 32.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fill" : "rgb(247, 247, 248)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-7",
+      "catalogType" : "breadcrumb",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 159.0, 397.0, 28.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-8",
+      "catalogType" : "link",
+      "text" : "Web",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 18.0, 161.0, 34.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-9",
+      "catalogType" : "link",
+      "text" : "HTML",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 80.0, 161.0, 45.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-10",
+      "catalogType" : "link",
+      "text" : "Reference",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 153.0, 161.0, 76.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-11",
+      "catalogType" : "link",
+      "text" : "Elements",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 258.0, 161.0, 69.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-12",
+      "catalogType" : "link",
+      "text" : "<form>",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 355.0, 161.0, 56.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-4-aside",
+    "role" : "aside",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 189.0, 297.0, 802.0 ],
+    "children" : [ {
+      "id" : "dom-13",
+      "catalogType" : "menu",
+      "text" : "HTML",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 189.0, 297.0, 802.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(0, 0, 0)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  }, {
+    "id" : "sec-5-footer",
+    "role" : "footer",
+    "layout" : {
+      "type" : "column",
+      "direction" : "vertical"
+    },
+    "bbox" : [ 0.0, 7114.0, 1425.0, 423.0 ],
+    "children" : [ {
+      "id" : "dom-144",
+      "catalogType" : "grid",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 7114.0, 1425.0, 302.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-145",
+      "catalogType" : "link",
+      "text" : "MDN logo",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 7146.0, 83.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-152",
+      "catalogType" : "text",
+      "text" : "MDN",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 570.0, 7146.0, 269.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 20.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-153",
+      "catalogType" : "text",
+      "text" : "Contribute",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 855.0, 7146.0, 269.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 20.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-154",
+      "catalogType" : "text",
+      "text" : "Developers",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 1140.0, 7146.0, 269.0, 30.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 20.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-146",
+      "catalogType" : "text",
+      "text" : "Your blueprint for a better internet.",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 7186.0, 259.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-147",
+      "catalogType" : "link",
+      "text" : "MDN on GitHub",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 7305.0, 24.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-148",
+      "catalogType" : "link",
+      "text" : "MDN on Bluesky",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 52.0, 7305.0, 24.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-149",
+      "catalogType" : "link",
+      "text" : "MDN on X",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 88.0, 7305.0, 24.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-150",
+      "catalogType" : "link",
+      "text" : "MDN on Mastodon",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 124.0, 7305.0, 24.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-151",
+      "catalogType" : "link",
+      "text" : "MDN blog RSS feed",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 160.0, 7305.0, 24.0, 24.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-155",
+      "catalogType" : "card",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 0.0, 7416.0, 1425.0, 121.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-156",
+      "catalogType" : "link",
+      "text" : "Mozilla logo",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 7441.0, 128.0, 30.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-157",
+      "catalogType" : "link",
+      "text" : "Website Privacy Notice",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 168.0, 7447.0, 191.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-158",
+      "catalogType" : "link",
+      "text" : "Telemetry Settings",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 375.0, 7447.0, 159.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-159",
+      "catalogType" : "link",
+      "text" : "Legal",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 550.0, 7447.0, 59.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-160",
+      "catalogType" : "link",
+      "text" : "Community Participation Guidelines",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 625.0, 7447.0, 286.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-161",
+      "catalogType" : "text",
+      "text" : "Portions of this content are ©1998–2026 by individual mozilla.org contributors. Content available under .",
+      "props" : { },
+      "confidence" : 0.95,
+      "bbox" : [ 16.0, 7489.0, 997.0, 24.0 ],
+      "interactive" : false,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    }, {
+      "id" : "dom-162",
+      "catalogType" : "link",
+      "text" : "a Creative Commons license",
+      "props" : {
+        "placeholderEvent" : "placeholderEvent"
+      },
+      "confidence" : 0.95,
+      "bbox" : [ 794.0, 7491.0, 214.0, 20.0 ],
+      "interactive" : true,
+      "style" : {
+        "color" : "rgb(81, 86, 93)",
+        "fontSize" : 16.0,
+        "fontWeight" : 400
+      },
+      "textSource" : "dom"
+    } ],
+    "confidence" : 0.9,
+    "chunkId" : "dom"
+  } ]
+}

@@ -1,0 +1,30 @@
+{
+  "metric": "studio.release.count",
+  "version": "1.0.0",
+  "display_name": "发布/导出记录数",
+  "business_definition": "当前租户指定设计项目下的发布与导出审计记录总数（studio_release，含已被替换的历史发布）",
+  "formula": "count(studio_release where tenant_id = :tenantId and project_id = :projectId)",
+  "grain": ["tenant", "project"],
+  "dimensions": ["kind", "status"],
+  "source": {
+    "object_types": ["StudioRelease"],
+    "service": "studio.release.list"
+  },
+  "exclusions": [],
+  "sensitivity": "INTERNAL",
+  "owner": "studio-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "releases": [
+          { "kind": "PUBLISH", "status": "ACTIVE" },
+          { "kind": "PUBLISH", "status": "SUPERSEDED" },
+          { "kind": "EXPORT", "status": "EXPORTED" }
+        ]
+      },
+      "expect": { "count": 3 }
+    },
+    { "given": { "releases": [] }, "expect": { "count": 0 } }
+  ]
+}

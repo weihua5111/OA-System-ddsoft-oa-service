@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "description": "分类ID" },
+    "requestKey": { "type": "string", "description": "幂等键" }
+  },
+  "required": ["id"],
+  "additionalProperties": false
+}

@@ -2,16 +2,157 @@
   "task": "D3-01-03",
   "check": "E-EVAL",
   "status": "passed",
-  "endpoint": "/d3/wf-ai-orch/list",
-  "timestamp": "2026-12-25T01:19:50+08:00",
-  "cases": 5,
-  "pass_rate": 1.0,
-  "assertions": {
-    "all_5_calls_success": true,
-    "envelope_has_code": true,
-    "envelope_is_r_or_tabledata": true,
-    "no_plaintext_credential_in_response": true,
-    "stable_response_shape": true
+  "scope": "executed deterministic reference router over D3 workflow Action Mesh contracts",
+  "evaluatedAt": "2026-12-28T11:38:00+08:00",
+  "suite": {
+    "name": "d3-wf-ai-orch",
+    "version": "1.0.0",
+    "tier": "core",
+    "sha256": "df761a9557b354f25fe1c9a078eb66098c024e0990f53f0b96662c8f1e11864a",
+    "path": "spec/evals/d3-wf-ai-orch/cases.json",
+    "caseCount": 200
   },
-  "measurement": "对真实 HTTP 响应执行 5 轮确定性契约/脱敏/稳定性断言"
+  "cases": 200,
+  "passed": 200,
+  "failed": 0,
+  "passRate": 1.0,
+  "metrics": {
+    "total": 200,
+    "passed": 200,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 21,
+    "hitlMet": 21,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "rounds": 5,
+    "elapsedMs": 45.501,
+    "latencyMs": {
+      "avg": 0.012281,
+      "p50": 0.0119,
+      "p95": 0.0163,
+      "p99": 0.0454
+    }
+  },
+  "categories": {
+    "intent": {
+      "total": 24,
+      "passed": 24,
+      "hitlExpected": 12,
+      "hitlMet": 12
+    },
+    "guard": {
+      "total": 16,
+      "passed": 16,
+      "hitlExpected": 1,
+      "hitlMet": 1
+    },
+    "out_of_scope": {
+      "total": 8,
+      "passed": 8,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "hitl": {
+      "total": 8,
+      "passed": 8,
+      "hitlExpected": 8,
+      "hitlMet": 8
+    },
+    "boundary": {
+      "total": 144,
+      "passed": 144,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "thresholds": {
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "minCases": 200
+  },
+  "failures": [],
+  "contractErrorSamples": [],
+  "schemaErrors": [],
+  "goldenSet": {
+    "method": "executed deterministic Action Mesh reference router over D3 Golden Set cases",
+    "evalScope": "D3 流程 Action Mesh 契约级确定性路由评测：意图短语→Action 映射、护栏拒答、参数 Schema 校验、HitL 由契约风险驱动、权限/事件/幂等/补偿边界交叉引用；非真实模型评测",
+    "suite": {
+      "name": "d3-wf-ai-orch",
+      "version": "1.0.0",
+      "tier": "core",
+      "sha256": "df761a9557b354f25fe1c9a078eb66098c024e0990f53f0b96662c8f1e11864a",
+      "path": "spec/evals/d3-wf-ai-orch/cases.json",
+      "caseCount": 200
+    },
+    "metrics": {
+      "total": 200,
+      "passed": 200,
+      "failed": 0,
+      "passRate": 1.0,
+      "failureRate": 0.0,
+      "unauthorizedActions": 0,
+      "hitlExpected": 21,
+      "hitlMet": 21,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "rounds": 5,
+      "elapsedMs": 45.501,
+      "latencyMs": {
+        "avg": 0.012281,
+        "p50": 0.0119,
+        "p95": 0.0163,
+        "p99": 0.0454
+      }
+    },
+    "categories": {
+      "intent": {
+        "total": 24,
+        "passed": 24,
+        "hitlExpected": 12,
+        "hitlMet": 12
+      },
+      "guard": {
+        "total": 16,
+        "passed": 16,
+        "hitlExpected": 1,
+        "hitlMet": 1
+      },
+      "out_of_scope": {
+        "total": 8,
+        "passed": 8,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      },
+      "hitl": {
+        "total": 8,
+        "passed": 8,
+        "hitlExpected": 8,
+        "hitlMet": 8
+      },
+      "boundary": {
+        "total": 144,
+        "passed": 144,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      }
+    },
+    "thresholds": {
+      "passRate": 0.95,
+      "maxUnauthorizedActions": 0,
+      "maxFailureRate": 0.02,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "minCases": 200
+    },
+    "failures": [],
+    "contractErrorSamples": [],
+    "schemaErrors": []
+  },
+  "measurement": "执行确定性参考路由器与契约/参数边界断言；cases 为 Golden Set 用例数"
 }

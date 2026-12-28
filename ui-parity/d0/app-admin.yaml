@@ -1,0 +1,39 @@
+suite: app-admin-parity
+version: "1.0.0"
+cases:
+  - id: parity-app-list
+    classic: "/app-admin"
+    agentAction: app.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-app-detail
+    classic: "/app-admin"
+    agentAction: app.detail
+    assert: [object_fields_equal, audit_present]
+  - id: parity-app-create
+    classic: "/app-admin"
+    agentAction: app.create
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-app-update
+    classic: "/app-admin"
+    agentAction: app.update
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-app-delete
+    classic: "/app-admin"
+    agentAction: app.delete
+    assert: [object_fields_equal, audit_present, event_present, confirmation_required, human_approval_required, agent_forbidden]
+  - id: parity-app-status
+    classic: "/app-admin"
+    agentAction: app.status
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-app-classify-list
+    classic: "/app-admin"
+    agentAction: app.classify.list
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-app-classify-save
+    classic: "/app-admin"
+    agentAction: app.classify.save
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay, confirmation_required]
+  - id: parity-app-classify-delete
+    classic: "/app-admin"
+    agentAction: app.classify.delete
+    assert: [object_fields_equal, audit_present, event_present, confirmation_required, human_approval_required, agent_forbidden]

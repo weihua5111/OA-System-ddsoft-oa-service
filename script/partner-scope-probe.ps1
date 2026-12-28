@@ -1,8 +1,12 @@
 # scope root-cause probe (ASCII output, no BOM needed)
 # Confirms: blank scope -> mine -> owner_id=admin(1); seed owner_id=NULL -> empty.
 # scope=all (superadmin) -> full view. Prints total/rows per scope variant.
-param([string]$Base = 'http://localhost:8084')
+param([string]$Base = $env:OA_AI_BASE)
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($Base)) {
+  throw 'Backend base URL is required: pass -Base or set env OA_AI_BASE (no hardcoded IP/port in scripts).'
+}
+$Base = $Base.TrimEnd('/')
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 function Invoke-Json {

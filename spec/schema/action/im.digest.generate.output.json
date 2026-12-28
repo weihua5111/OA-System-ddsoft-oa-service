@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "sourceRefs",
+    "dataReady"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "digestText": {
+      "type": "string"
+    },
+    "modelUsed": {
+      "type": "boolean"
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "model": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "totals": {
+      "type": "object"
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "dataReady": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

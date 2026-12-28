@@ -10,8 +10,9 @@
   "properties": [
     { "name": "id", "type": "long", "required": true, "pii": false },
     { "name": "tenantId", "type": "string", "required": true, "pii": false },
-    { "name": "projectId", "type": "long", "required": true, "pii": false },
-    { "name": "pageId", "type": "long", "required": true, "pii": false },
+    { "name": "projectId", "type": "long", "required": false, "pii": false },
+    { "name": "pageId", "type": "long", "required": false, "pii": false },
+    { "name": "targetType", "type": "enum", "values": ["PAGE_PATCH", "NEW_PAGE", "NEW_PROJECT"], "required": true, "pii": false },
     { "name": "taskType", "type": "string", "required": true, "pii": false },
     { "name": "uiMode", "type": "string", "required": false, "pii": false },
     { "name": "providerId", "type": "string", "required": false, "pii": false },
