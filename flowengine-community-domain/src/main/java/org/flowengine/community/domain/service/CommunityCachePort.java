@@ -21,9 +21,6 @@ public interface CommunityCachePort {
     void setQuestionDetail(Long id, Map<String, Object> data);
     void evictQuestionDetail(Long id);
     void evictQuestionListCache();
-    Map<String, Object> getVoteDetail(Long id);
-    void setVoteDetail(Long id, Map<String, Object> data);
-    void evictVoteDetail(Long id);
     Map<String, Object> getActivityDetail(Long id);
     void setActivityDetail(Long id, Map<String, Object> data);
     void evictActivityDetail(Long id);
@@ -32,9 +29,6 @@ public interface CommunityCachePort {
     List<Map<String, Object>> getNoticeList(Long userId, int pageNo, int pageSize);
     void setNoticeList(Long userId, int pageNo, int pageSize, List<Map<String, Object>> data);
     void evictNoticeList(Long userId);
-    Map<String, Object> getUserInfo(String userId);
-    void setUserInfo(String userId, Map<String, Object> data);
-    void evictUserInfo(String userId);
     void evictByPrefix(String prefix);
     Map<String, Object> getQuestionnaireListFromL1(String cacheKey);
     void setQuestionnaireListToL1(String cacheKey, Map<String, Object> data);
@@ -71,17 +65,4 @@ public interface CommunityCachePort {
     void evictFavoritesFromCache(String cacheKey);
     void evictEbookDetail(Long id);
     void evictEbookListCache();
-    Map<String, Object> getWeiboListFromL1(String cacheKey);
-    void setWeiboListToL1(String cacheKey, Map<String, Object> data);
-    Map<String, Object> getWeiboListFromL2(String cacheKey);
-    void setWeiboListToL2(String cacheKey, Map<String, Object> data);
-    void evictWeiboListCache();
-    Map<String, Object> getWeiboDetailFromL1(Long id);
-    void setWeiboDetailToL1(Long id, Map<String, Object> data);
-    Map<String, Object> getWeiboDetailFromL2(Long id);
-    void setWeiboDetailToL2(Long id, Map<String, Object> data);
-    void evictWeiboDetail(Long id);
-    Boolean getFromL2Like(String likeKey);
-    void setLikeToCache(String likeKey, Boolean liked);
-    void removeLikeFromCache(String likeKey);
 }

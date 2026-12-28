@@ -26,10 +26,6 @@ public final class CommunityLockKeys {
         return "question:create:" + title.hashCode();
     }
 
-    public static String voteSubmitLockKey(Long voteId, String userId) {
-        return "vote:submit:" + voteId + ":" + userId;
-    }
-
     public static String activityRegisterLockKey(Long activityId, String userId) {
         return "activity:register:" + activityId + ":" + userId;
     }

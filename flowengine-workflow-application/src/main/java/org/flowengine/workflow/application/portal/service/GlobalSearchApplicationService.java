@@ -121,7 +121,6 @@ public class GlobalSearchApplicationService {
                 .notes(result.getNotes())
                 .contracts(result.getContracts())
                 .notices(result.getNotices())
-                .communities(result.getCommunities())
                 .objectives(result.getObjectives())
                 .schedules(result.getSchedules())
                 .others(result.getOthers())
@@ -218,7 +217,6 @@ public class GlobalSearchApplicationService {
         List<SearchResultDTO.NoteSearchItem> notesFull = searchNotes(type, like);
         List<SearchResultDTO.ContractSearchItem> contractsFull = searchContracts(type, like);
         List<SearchResultDTO.NoticeSearchItem> noticesFull = searchNotices(type, like);
-        List<SearchResultDTO.CommunitySearchItem> communitiesFull = searchCommunities(type, like);
         List<SearchResultDTO.ObjectiveSearchItem> objectivesFull = searchObjectives(type, like);
         List<SearchResultDTO.ScheduleSearchItem> schedulesFull = searchSchedules(type, like);
 
@@ -234,7 +232,6 @@ public class GlobalSearchApplicationService {
         categoryTotals.put("notes", (long) notesFull.size());
         categoryTotals.put("contracts", (long) contractsFull.size());
         categoryTotals.put("notices", (long) noticesFull.size());
-        categoryTotals.put("communities", (long) communitiesFull.size());
         categoryTotals.put("objectives", (long) objectivesFull.size());
         categoryTotals.put("schedules", (long) schedulesFull.size());
 
@@ -256,7 +253,6 @@ public class GlobalSearchApplicationService {
             .notes(pageOf(notesFull, limit, offset))
             .contracts(pageOf(contractsFull, limit, offset))
             .notices(pageOf(noticesFull, limit, offset))
-            .communities(pageOf(communitiesFull, limit, offset))
             .objectives(pageOf(objectivesFull, limit, offset))
             .schedules(pageOf(schedulesFull, limit, offset))
             .others(Collections.emptyList())
@@ -291,7 +287,6 @@ public class GlobalSearchApplicationService {
             .notes(Collections.emptyList())
             .contracts(Collections.emptyList())
             .notices(Collections.emptyList())
-            .communities(Collections.emptyList())
             .objectives(Collections.emptyList())
             .schedules(Collections.emptyList())
             .others(Collections.emptyList())
@@ -1012,35 +1007,6 @@ public class GlobalSearchApplicationService {
         return result;
     }
 
-    // ==================== 社区搜索 ====================
-
-    private List<SearchResultDTO.CommunitySearchItem> searchCommunities(String searchType, String like) {
-        if (!"all".equals(searchType) && !"community".equals(searchType)) {
-            return Collections.emptyList();
-        }
-        List<SearchResultDTO.CommunitySearchItem> result = new ArrayList<>();
-
-        // community_question 旧问答表已随旧实现删除（问答统一由 flowengine-answer 承载），question 搜索分支移除
-        String sql2 = "SELECT id, content, user_name, read_count, create_time " +
-            "FROM community_weibo WHERE del_flag = '0' AND content ILIKE ? " +
-            "ORDER BY create_time DESC";
-        try {
-            result.addAll(tenantQuery(sql2, (rs, rowNum) -> new SearchResultDTO.CommunitySearchItem(
-                rs.getLong("id"),
-                truncate(safeText(rs.getString("content")), 100),
-                truncate(safeText(rs.getString("content")), 200),
-                "weibo",
-                safeText(rs.getString("user_name")),
-                rs.getInt("read_count"),
-                formatTimestamp(rs.getTimestamp("create_time"))
-            ), like));
-        } catch (Exception e) {
-            log.warn("搜索community_weibo失败: {}", e.getMessage());
-        }
-
-        return result;
-    }
-
     // ==================== 目标 / OKR 搜索 ====================
 
     private List<SearchResultDTO.ObjectiveSearchItem> searchObjectives(String searchType, String like) {
@@ -1348,7 +1314,7 @@ public class GlobalSearchApplicationService {
         return switch (normalized) {
             case "workflow", "document", "task", "meeting", "project",
                  "file", "user", "form", "note", "contract", "notice",
-                 "community", "objective", "schedule", "all" -> normalized;
+                 "objective", "schedule", "all" -> normalized;
             default -> "all";
         };
     }

@@ -51,11 +51,6 @@ public class CommunityCacheService implements CommunityCachePort {
     private final Cache<Long, Object> chapterContentCache;
     @Qualifier("shelfCache")
     private final Cache<String, Object> shelfCache;
-    @Qualifier("weiboListCache")
-    private final Cache<String, Object> weiboListCache;
-    @Qualifier("weiboDetailCache")
-    private final Cache<Long, Object> weiboDetailCache;
-
     // ==================== 布隆过滤器注入 ====================
     private final CommunityBloomFilterConfig bloomFilterConfig;
 
@@ -131,27 +126,6 @@ public class CommunityCacheService implements CommunityCachePort {
         }
     }
 
-    // ==================== 投票缓存 ====================
-
-    public Map<String, Object> getVoteDetail(Long id) {
-        String key = CommunityCacheUtil.voteDetailKey(id);
-        Object cached = communityRedisTemplate.opsForValue().get(key);
-        if (cached != null) {
-            return objectMapper.convertValue(cached, new TypeReference<Map<String, Object>>() {});
-        }
-        return null;
-    }
-
-    public void setVoteDetail(Long id, Map<String, Object> data) {
-        String key = CommunityCacheUtil.voteDetailKey(id);
-        communityRedisTemplate.opsForValue().set(key, data, Duration.ofSeconds(CommunityConstants.CACHE_TTL_VOTE));
-    }
-
-    public void evictVoteDetail(Long id) {
-        String key = CommunityCacheUtil.voteDetailKey(id);
-        communityRedisTemplate.delete(key);
-    }
-
     // ==================== 活动缓存 ====================
 
     public Map<String, Object> getActivityDetail(Long id) {
@@ -209,28 +183,6 @@ public class CommunityCacheService implements CommunityCachePort {
             communityRedisTemplate.delete(keys);
         }
         communityRedisTemplate.delete(CommunityCacheUtil.noticeUnreadCountKey(userId));
-    }
-
-    // ==================== 用户信息缓存 ====================
-
-    public Map<String, Object> getUserInfo(String userId) {
-        String key = CommunityCacheUtil.userInfoKey(userId);
-        Object cached = communityRedisTemplate.opsForValue().get(key);
-        if (cached != null) {
-            return objectMapper.convertValue(cached, new TypeReference<Map<String, Object>>() {});
-        }
-        return null;
-    }
-
-    public void setUserInfo(String userId, Map<String, Object> data) {
-        String key = CommunityCacheUtil.userInfoKey(userId);
-        communityRedisTemplate.opsForValue().set(key, data, Duration.ofSeconds(CommunityConstants.CACHE_TTL_USER_INFO));
-    }
-
-    public void evictUserInfo(String userId) {
-        communityRedisTemplate.delete(CommunityCacheUtil.userInfoKey(userId));
-        communityRedisTemplate.delete(CommunityCacheUtil.userFollowCountKey(userId));
-        communityRedisTemplate.delete(CommunityCacheUtil.userFansCountKey(userId));
     }
 
     // ==================== 通用缓存操作 ====================
@@ -696,176 +648,6 @@ public class CommunityCacheService implements CommunityCachePort {
             log.debug("[Cache] 淘汰 ebook list cache");
         } catch (Exception e) {
             log.warn("[Cache] 淘汰 ebook list cache 失败", e);
-        }
-    }
-
-    // ==================== 微博缓存（L1 Caffeine + L2 Redis）====================
-
-    private static final String CACHE_WEIBO = "community:weibo:";
-    private static final int L2_TTL_WEIBO_LIST = 5;
-    private static final int L2_TTL_WEIBO_DETAIL = 10;
-
-    /** 微博列表 - L1 查询 */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> getWeiboListFromL1(String cacheKey) {
-        try {
-            Object cached = weiboListCache.getIfPresent(cacheKey);
-            if (cached != null) {
-                log.debug("[Weibo] L1缓存命中, key={}", cacheKey);
-                return (Map<String, Object>) cached;
-            }
-        } catch (Exception e) {
-            log.warn("[Weibo] L1获取失败, key={}", cacheKey, e);
-        }
-        return null;
-    }
-
-    /** 微博列表 - L1 设置 */
-    public void setWeiboListToL1(String cacheKey, Map<String, Object> data) {
-        try {
-            weiboListCache.put(cacheKey, data);
-            log.debug("[Weibo] L1设置, key={}", cacheKey);
-        } catch (Exception e) {
-            log.warn("[Weibo] L1设置失败, key={}", cacheKey, e);
-        }
-    }
-
-    /** 微博列表 - L2 查询 */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> getWeiboListFromL2(String cacheKey) {
-        try {
-            String key = CACHE_WEIBO + "list:" + cacheKey;
-            Object cached = communityRedisTemplate.opsForValue().get(key);
-            if (cached != null) {
-                log.debug("[Weibo] L2缓存命中, key={}", cacheKey);
-                return (Map<String, Object>) cached;
-            }
-        } catch (Exception e) {
-            log.warn("[Weibo] L2获取失败, key={}", cacheKey, e);
-        }
-        return null;
-    }
-
-    /** 微博列表 - L2 设置 */
-    public void setWeiboListToL2(String cacheKey, Map<String, Object> data) {
-        try {
-            String key = CACHE_WEIBO + "list:" + cacheKey;
-            communityRedisTemplate.opsForValue().set(key, data, Duration.ofMinutes(L2_TTL_WEIBO_LIST));
-            log.debug("[Weibo] L2设置, key={}, ttl={}min", cacheKey, L2_TTL_WEIBO_LIST);
-        } catch (Exception e) {
-            log.warn("[Weibo] L2设置失败, key={}", cacheKey, e);
-        }
-    }
-
-    /** 微博列表缓存淘汰 */
-    public void evictWeiboListCache() {
-        try {
-            weiboListCache.invalidateAll();
-            var keys = RedisUtils.keys(CACHE_WEIBO + "list:*");
-            if (keys != null && !keys.isEmpty()) {
-                communityRedisTemplate.delete(keys);
-            }
-            log.debug("[Weibo] 列表缓存淘汰成功");
-        } catch (Exception e) {
-            log.warn("[Weibo] 列表缓存淘汰失败", e);
-        }
-    }
-
-    /** 微博详情 - L1 查询 */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> getWeiboDetailFromL1(Long id) {
-        try {
-            Object cached = weiboDetailCache.getIfPresent(id);
-            if (cached != null) {
-                log.debug("[Weibo] L1缓存命中, id={}", id);
-                return (Map<String, Object>) cached;
-            }
-        } catch (Exception e) {
-            log.warn("[Weibo] L1获取失败, id={}", id, e);
-        }
-        return null;
-    }
-
-    /** 微博详情 - L1 设置 */
-    public void setWeiboDetailToL1(Long id, Map<String, Object> data) {
-        try {
-            weiboDetailCache.put(id, data);
-            log.debug("[Weibo] L1设置, id={}", id);
-        } catch (Exception e) {
-            log.warn("[Weibo] L1设置失败, id={}", id, e);
-        }
-    }
-
-    /** 微博详情 - L2 查询 */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> getWeiboDetailFromL2(Long id) {
-        try {
-            String key = CACHE_WEIBO + "detail:" + id;
-            Object cached = communityRedisTemplate.opsForValue().get(key);
-            if (cached != null) {
-                log.debug("[Weibo] L2缓存命中, id={}", id);
-                return (Map<String, Object>) cached;
-            }
-        } catch (Exception e) {
-            log.warn("[Weibo] L2获取失败, id={}", id, e);
-        }
-        return null;
-    }
-
-    /** 微博详情 - L2 设置 */
-    public void setWeiboDetailToL2(Long id, Map<String, Object> data) {
-        try {
-            String key = CACHE_WEIBO + "detail:" + id;
-            communityRedisTemplate.opsForValue().set(key, data, Duration.ofMinutes(L2_TTL_WEIBO_DETAIL));
-            log.debug("[Weibo] L2设置, id={}, ttl={}min", id, L2_TTL_WEIBO_DETAIL);
-        } catch (Exception e) {
-            log.warn("[Weibo] L2设置失败, id={}", id, e);
-        }
-    }
-
-    /** 微博详情缓存淘汰 */
-    public void evictWeiboDetail(Long id) {
-        try {
-            weiboDetailCache.invalidate(id);
-            String key = CACHE_WEIBO + "detail:" + id;
-            communityRedisTemplate.delete(key);
-            log.debug("[Weibo] 详情缓存淘汰, id={}", id);
-        } catch (Exception e) {
-            log.warn("[Weibo] 详情缓存淘汰失败, id={}", id, e);
-        }
-    }
-
-    /** 微博点赞状态 - L2 查询 */
-    public Boolean getFromL2Like(String likeKey) {
-        try {
-            String key = CACHE_WEIBO + likeKey;
-            Object cached = communityStringRedisTemplate.opsForValue().get(key);
-            return cached != null ? Boolean.TRUE : null;
-        } catch (Exception e) {
-            log.warn("[Weibo] 点赞状态查询失败, key={}", likeKey, e);
-        }
-        return null;
-    }
-
-    /** 微博点赞状态 - L2 设置 */
-    public void setLikeToCache(String likeKey, Boolean liked) {
-        try {
-            String key = CACHE_WEIBO + likeKey;
-            communityStringRedisTemplate.opsForValue().set(key, liked ? "1" : "0", Duration.ofHours(24));
-            log.debug("[Weibo] 点赞状态缓存, key={}, liked={}", likeKey, liked);
-        } catch (Exception e) {
-            log.warn("[Weibo] 点赞状态缓存失败, key={}", likeKey, e);
-        }
-    }
-
-    /** 微博点赞状态删除 */
-    public void removeLikeFromCache(String likeKey) {
-        try {
-            String key = CACHE_WEIBO + likeKey;
-            communityStringRedisTemplate.delete(key);
-            log.debug("[Weibo] 点赞状态缓存删除, key={}", likeKey);
-        } catch (Exception e) {
-            log.warn("[Weibo] 点赞状态缓存删除失败, key={}", likeKey, e);
         }
     }
 }

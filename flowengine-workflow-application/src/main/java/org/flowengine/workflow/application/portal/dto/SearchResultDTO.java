@@ -34,7 +34,6 @@ public class SearchResultDTO implements Serializable {
     private List<NoteSearchItem> notes;
     private List<ContractSearchItem> contracts;
     private List<NoticeSearchItem> notices;
-    private List<CommunitySearchItem> communities;
     private List<ObjectiveSearchItem> objectives;
     private List<ScheduleSearchItem> schedules;
     private List<OtherSearchItem> others;
@@ -231,21 +230,6 @@ public class SearchResultDTO implements Serializable {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class CommunitySearchItem implements Serializable {
-        @Serial
-        private static final long serialVersionUID = 1L;
-        private Long id;
-        private String title;
-        private String content;
-        private String module;
-        private String userName;
-        private Integer viewCount;
-        private String createTime;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
     public static class ObjectiveSearchItem implements Serializable {
         @Serial
         private static final long serialVersionUID = 1L;
@@ -309,7 +293,6 @@ public class SearchResultDTO implements Serializable {
         private List<NoteSearchItem> notes;
         private List<ContractSearchItem> contracts;
         private List<NoticeSearchItem> notices;
-        private List<CommunitySearchItem> communities;
         private List<ObjectiveSearchItem> objectives;
         private List<ScheduleSearchItem> schedules;
         private List<OtherSearchItem> others;
@@ -330,7 +313,6 @@ public class SearchResultDTO implements Serializable {
         public Builder notes(List<NoteSearchItem> notes) { this.notes = notes; return this; }
         public Builder contracts(List<ContractSearchItem> contracts) { this.contracts = contracts; return this; }
         public Builder notices(List<NoticeSearchItem> notices) { this.notices = notices; return this; }
-        public Builder communities(List<CommunitySearchItem> communities) { this.communities = communities; return this; }
         public Builder objectives(List<ObjectiveSearchItem> objectives) { this.objectives = objectives; return this; }
         public Builder schedules(List<ScheduleSearchItem> schedules) { this.schedules = schedules; return this; }
         public Builder others(List<OtherSearchItem> others) { this.others = others; return this; }
@@ -340,7 +322,7 @@ public class SearchResultDTO implements Serializable {
         public SearchResultDTO build() {
             return new SearchResultDTO(keyword, searchType, totalCount,
                 workflows, documents, tasks, meetings, projects, files, users,
-                forms, notes, contracts, notices, communities, objectives,
+                forms, notes, contracts, notices, objectives,
                 schedules, others, costTime, categoryTotals);
         }
     }
