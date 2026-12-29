@@ -69,6 +69,8 @@ public class AiOpsController {
     @GetMapping("/runs")
     public R<Map<String, Object>> runs(@RequestParam(required = false) Long userId,
                                        @RequestParam(required = false) Long agentId,
+                                       @RequestParam(required = false) Long workflowId,
+                                       @RequestParam(required = false) Long automationId,
                                        @RequestParam(required = false) String status,
                                        @RequestParam(required = false) String triggerType,
                                        @RequestParam(required = false) String from,
@@ -78,6 +80,9 @@ public class AiOpsController {
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("userId", userId);
         f.put("agentId", agentId);
+        // 20261230-chenweihua：支持按工作流 / 自动化任务维度审计使用明细
+        f.put("workflowId", workflowId);
+        f.put("automationId", automationId);
         f.put("status", status);
         f.put("triggerType", triggerType);
         f.put("from", from);

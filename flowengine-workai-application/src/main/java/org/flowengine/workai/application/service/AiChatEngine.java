@@ -121,9 +121,10 @@ public class AiChatEngine {
         long runId = AiIds.next();
         LocalDateTime now = LocalDateTime.now();
         String cleanInput = input == null ? "" : input.trim();
-        chatRepo.insertRun(tenant, new Run(runId, conversationId, messageId, agent.id(), agentVersionId, null,
-                automationId, user.userId(), triggerType, null, "RUNNING", null, 0, 0, 0, BigDecimal.ZERO, 0,
-                AiRules.truncate(cleanInput, 2000), null, null, now, null));
+        // 20261230-chenweihua：智能体绑定工作流时把 workflowId 落到运行记录，便于工作流使用明细日志审计
+        chatRepo.insertRun(tenant, new Run(runId, conversationId, messageId, agent.id(), agentVersionId,
+                agent.workflowId(), automationId, user.userId(), triggerType, null, "RUNNING", null, 0, 0, 0,
+                BigDecimal.ZERO, 0, AiRules.truncate(cleanInput, 2000), null, null, now, null));
         if (conversationId != null) {
             Map<String, Object> meta = new LinkedHashMap<>();
             meta.put("conversationId", String.valueOf(conversationId));
@@ -349,10 +350,11 @@ public class AiChatEngine {
         BigDecimal cost = conn == null ? BigDecimal.ZERO : AiRules.estimateCost(conn.model().inputPrice(),
                 conn.model().outputPrice(), promptTokens, completionTokens);
         int duration = (int) (System.currentTimeMillis() - t0);
-        chatRepo.updateRun(tenant, new Run(runId, conversationId, messageId, agent.id(), agentVersionId, null,
-                automationId, user.userId(), triggerType, conn == null ? null : conn.model().modelKey(), status, error,
-                promptTokens, completionTokens, totalTokens, cost, duration, AiRules.truncate(cleanInput, 2000),
-                AiRules.truncate(finalContent, 8000), null, now, LocalDateTime.now()));
+        chatRepo.updateRun(tenant, new Run(runId, conversationId, messageId, agent.id(), agentVersionId,
+                agent.workflowId(), automationId, user.userId(), triggerType,
+                conn == null ? null : conn.model().modelKey(), status, error, promptTokens, completionTokens,
+                totalTokens, cost, duration, AiRules.truncate(cleanInput, 2000), AiRules.truncate(finalContent, 8000),
+                null, now, LocalDateTime.now()));
         if (messageId != null && conversationId != null) {
             chatRepo.updateAssistantMessage(tenant, messageId, finalContent, AiRules.truncate(finalReasoning, 20000),
                     toolEvents.isEmpty() ? null : AiJson.toJson(toolEvents),

@@ -12,9 +12,12 @@ import org.flowengine.workai.application.support.AiChatSink;
 import org.flowengine.workai.application.support.AiContext;
 import org.flowengine.workai.application.support.AiJson;
 import org.flowengine.workai.domain.model.ai.AiModels.Agent;
+import org.flowengine.workai.domain.model.ai.AiModels.Automation;
 import org.flowengine.workai.domain.model.ai.AiModels.Conversation;
 import org.flowengine.workai.domain.model.ai.AiModels.Message;
+import org.flowengine.workai.domain.model.ai.AiModels.Workflow;
 import org.flowengine.workai.domain.port.AiChatRepository;
+import org.flowengine.workai.domain.port.AiContentRepository;
 import org.flowengine.workai.domain.port.AiModelAgentRepository;
 import org.flowengine.workai.domain.service.AiIds;
 import org.flowengine.workai.domain.service.AiRules;
@@ -28,13 +31,16 @@ public class AiChatAppService {
     private final AiModelAgentRepository modelRepo;
     private final AiAgentAppService agentService;
     private final AiChatEngine engine;
+    // 20261230-chenweihua：侧栏需要展示智能体绑定的工作流与自动化任务信息
+    private final AiContentRepository contentRepo;
 
     public AiChatAppService(AiChatRepository chatRepo, AiModelAgentRepository modelRepo,
-                            AiAgentAppService agentService, AiChatEngine engine) {
+                            AiAgentAppService agentService, AiChatEngine engine, AiContentRepository contentRepo) {
         this.chatRepo = chatRepo;
         this.modelRepo = modelRepo;
         this.agentService = agentService;
         this.engine = engine;
+        this.contentRepo = contentRepo;
     }
 
     /** 当前用户可见的已发布智能体（按全员 / 角色 / 部门范围过滤） */
@@ -42,6 +48,20 @@ public class AiChatAppService {
         List<Agent> all = chatRepoAgents(ctx.tenantId());
         Set<Long> roles = AiRules.toLongSet(modelRepo.listRoleIds(ctx.userId()));
         String dept = ctx.deptId() == null ? null : String.valueOf(ctx.deptId());
+        // 20261230-chenweihua：一次性加载工作流与自动化任务，避免在智能体循环中重复查询
+        Map<Long, String> workflowNames = new LinkedHashMap<>();
+        for (Workflow wf : contentRepo.listWorkflows(ctx.tenantId())) {
+            workflowNames.put(wf.id(), wf.name());
+        }
+        Map<Long, List<Map<String, String>>> agentAutomations = new LinkedHashMap<>();
+        for (Automation au : contentRepo.listAutomations(ctx.tenantId())) {
+            if ("AGENT".equals(au.targetType()) && au.targetId() != null) {
+                Map<String, String> item = new LinkedHashMap<>();
+                item.put("id", String.valueOf(au.id()));
+                item.put("name", au.name());
+                agentAutomations.computeIfAbsent(au.targetId(), k -> new ArrayList<>()).add(item);
+            }
+        }
         List<Map<String, Object>> out = new ArrayList<>();
         for (Agent a : all) {
             if (!"PUBLISHED".equals(a.status()) || a.publishedVersionId() == null) {
@@ -59,6 +79,10 @@ public class AiChatAppService {
             m.put("category", a.category());
             m.put("welcome", a.welcome());
             m.put("suggestions", a.suggestions());
+            m.put("toolCodes", a.toolCodes() == null ? List.of() : a.toolCodes());
+            m.put("workflowId", a.workflowId() == null ? null : String.valueOf(a.workflowId()));
+            m.put("workflowName", a.workflowId() == null ? null : workflowNames.get(a.workflowId()));
+            m.put("automations", agentAutomations.getOrDefault(a.id(), List.of()));
             m.put("publishedVersion", a.publishedVersion());
             m.put("mode", a.workflowId() != null ? "workflow" : "chat");
             out.add(m);

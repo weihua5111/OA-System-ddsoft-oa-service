@@ -271,26 +271,27 @@ public class JdbcAiChatRepository implements AiChatRepository {
     }
 
     @Override
-    public List<Run> listRuns(String tenantId, Long userId, Long agentId, String status, String triggerType,
-                              LocalDateTime from, LocalDateTime to, int offset, int limit) {
+    public List<Run> listRuns(String tenantId, Long userId, Long agentId, Long workflowId, Long automationId,
+                              String status, String triggerType, LocalDateTime from, LocalDateTime to, int offset,
+                              int limit) {
         MapSqlParameterSource params = new MapSqlParameterSource("t", tenantId)
                 .addValue("off", Math.max(0, offset)).addValue("lim", clamp(limit, 100));
-        String where = runWhere(userId, agentId, status, triggerType, from, to, params);
+        String where = runWhere(userId, agentId, workflowId, automationId, status, triggerType, from, to, params);
         return jdbc.query("SELECT " + RUN_COLS + " FROM fe_ai_run r WHERE " + where
                 + " ORDER BY create_time DESC, id DESC OFFSET :off LIMIT :lim", params, this::mapRun);
     }
 
     @Override
-    public long countRuns(String tenantId, Long userId, Long agentId, String status, String triggerType,
-                          LocalDateTime from, LocalDateTime to) {
+    public long countRuns(String tenantId, Long userId, Long agentId, Long workflowId, Long automationId,
+                          String status, String triggerType, LocalDateTime from, LocalDateTime to) {
         MapSqlParameterSource params = new MapSqlParameterSource("t", tenantId);
-        String where = runWhere(userId, agentId, status, triggerType, from, to, params);
+        String where = runWhere(userId, agentId, workflowId, automationId, status, triggerType, from, to, params);
         Long n = jdbc.queryForObject("SELECT count(*) FROM fe_ai_run r WHERE " + where, params, Long.class);
         return n == null ? 0 : n;
     }
 
-    private String runWhere(Long userId, Long agentId, String status, String triggerType, LocalDateTime from,
-                            LocalDateTime to, MapSqlParameterSource p) {
+    private String runWhere(Long userId, Long agentId, Long workflowId, Long automationId, String status,
+                            String triggerType, LocalDateTime from, LocalDateTime to, MapSqlParameterSource p) {
         StringBuilder sb = new StringBuilder("r.tenant_id = :t");
         if (userId != null) {
             sb.append(" AND r.user_id = :f_uid");
@@ -299,6 +300,15 @@ public class JdbcAiChatRepository implements AiChatRepository {
         if (agentId != null) {
             sb.append(" AND r.agent_id = :f_aid");
             p.addValue("f_aid", agentId);
+        }
+        // 20261230-chenweihua：工作流 / 自动化任务使用明细日志过滤
+        if (workflowId != null) {
+            sb.append(" AND r.workflow_id = :f_wfid");
+            p.addValue("f_wfid", workflowId);
+        }
+        if (automationId != null) {
+            sb.append(" AND r.automation_id = :f_auid");
+            p.addValue("f_auid", automationId);
         }
         if (status != null && !status.isBlank()) {
             sb.append(" AND r.status = :f_status");

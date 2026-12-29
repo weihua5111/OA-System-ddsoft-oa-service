@@ -37,17 +37,21 @@ public class AiOpsAppService {
         String tenant = ctx.tenantId();
         Long userId = AiJson.longVal(filters, "userId");
         Long agentId = AiJson.longVal(filters, "agentId");
+        // 20261230-chenweihua：工作流 / 自动化任务使用明细日志按目标 ID 过滤
+        Long workflowId = AiJson.longVal(filters, "workflowId");
+        Long automationId = AiJson.longVal(filters, "automationId");
         String status = blankToNull(AiJson.trimStr(filters, "status"));
         String triggerType = blankToNull(AiJson.trimStr(filters, "triggerType"));
         LocalDateTime from = parseDateTime(AiJson.str(filters, "from", null), false);
         LocalDateTime to = parseDateTime(AiJson.str(filters, "to", null), true);
         int num = Math.max(1, pageNum);
         int size = Math.max(1, Math.min(100, pageSize));
-        List<Map<String, Object>> rows = chatRepo.listRuns(tenant, userId, agentId, status, triggerType, from, to,
-                (num - 1) * size, size).stream().map(AiOpsAppService::runView).toList();
+        List<Map<String, Object>> rows = chatRepo.listRuns(tenant, userId, agentId, workflowId, automationId, status,
+                triggerType, from, to, (num - 1) * size, size).stream().map(AiOpsAppService::runView).toList();
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("rows", rows);
-        out.put("total", chatRepo.countRuns(tenant, userId, agentId, status, triggerType, from, to));
+        out.put("total", chatRepo.countRuns(tenant, userId, agentId, workflowId, automationId, status, triggerType,
+                from, to));
         out.put("pageNum", num);
         out.put("pageSize", size);
         return out;
@@ -355,7 +359,7 @@ public class AiOpsAppService {
         Map<String, Object> usage = chatRepo.userUsageSummary(ctx.tenantId(), ctx.userId(), from, to);
         long totalTokens = num(usage.get("tokens"));
         long failed = num(usage.get("failed_runs"));
-        List<Run> recent = chatRepo.listRuns(ctx.tenantId(), ctx.userId(), null, null, null, from, to, 0, 20);
+        List<Run> recent = chatRepo.listRuns(ctx.tenantId(), ctx.userId(), null, null, null, null, null, from, to, 0, 20);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("days", d);
         out.put("totalRuns", num(usage.get("runs")));

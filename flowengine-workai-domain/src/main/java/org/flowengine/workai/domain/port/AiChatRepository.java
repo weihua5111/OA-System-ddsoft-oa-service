@@ -64,11 +64,12 @@ public interface AiChatRepository {
 
     Run findRun(String tenantId, Long id);
 
-    List<Run> listRuns(String tenantId, Long userId, Long agentId, String status, String triggerType,
-                       LocalDateTime from, LocalDateTime to, int offset, int limit);
+    /** 20261230-chenweihua：支持按智能体 / 工作流 / 自动化任务维度查询运行明细 */
+    List<Run> listRuns(String tenantId, Long userId, Long agentId, Long workflowId, Long automationId,
+                       String status, String triggerType, LocalDateTime from, LocalDateTime to, int offset, int limit);
 
-    long countRuns(String tenantId, Long userId, Long agentId, String status, String triggerType,
-                   LocalDateTime from, LocalDateTime to);
+    long countRuns(String tenantId, Long userId, Long agentId, Long workflowId, Long automationId,
+                   String status, String triggerType, LocalDateTime from, LocalDateTime to);
 
     void insertRunStep(String tenantId, RunStep step);
 
