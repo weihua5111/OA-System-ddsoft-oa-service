@@ -29,7 +29,14 @@ jobs:
           python3 scripts/ai-native/half_done_scan.py --paths spec scripts/ai-native
           python3 scripts/ai-native/half_done_scan.py --self-test
       - name: Run AI-native gate self-tests
-        run: python3 -m unittest discover -s scripts/ai-native/tests -p "test_*.py" -v
+        run: |
+          set +e
+          python3 -m unittest discover -s scripts/ai-native/tests -p "test_*.py" -v > /tmp/ai-gates-tests.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            tail -n 60 /tmp/ai-gates-tests.log | grep -v '^$' | sed 's/^/::error::/' || true
+          fi
+          exit $rc
       - name: Wave 0 gate (G1-G9, blocking)
         run: python3 scripts/ai-native/wave0_gate.py
       - name: Evidence grade vs task claim consistency (blocking)
