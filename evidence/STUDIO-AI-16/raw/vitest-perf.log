@@ -1,0 +1,15 @@
+
+ RUN  v5.1.0 D:/dev/ddsoft-oa-web
+
+ ✓ src/views/studio/core/perf/runtimePerf.spec.ts > core/perf/runtimePerf 声明 > digest 可读 + 相对回归 >15% 检出 + 基线锚定取中位 2ms
+ ✓ src/views/studio/core/perf/runtimePerf.spec.ts > 预览运行时 1000 节点基准门禁（STUDIO-FE-08） > 裁剪 / 绑定解析 / 表达式 / 动作链 / 增量补丁 绝对预算 + 相对基线 + 近似堆 645ms
+ ✓ src/views/studio/core/perf/studioBudget.spec.ts > studioBudget 声明 > digest 可读 1ms
+ ✓ src/views/studio/core/perf/studioBudget.spec.ts > studioBudget 声明 > 相对回归：超 15% 检出 1ms
+ × src/views/studio/core/perf/studioBudget.spec.ts > Studio 性能基准门禁（P2-T38-02 / D19.2） > cull10k / cullSpatial10k / serialize300 / serialize1k 绝对预算 + 相对基线 4673ms
+   → 相对基线退化: cull10kMs,cullSpatial10kMs measured={"cull10kMs":0.056665833333333165,"cullSpatial10kMs":0.17259750000000243,"serialize300Ms":0.026407749999999622,"serialize1kMs":0.09436175000000048}: expected [ 'cull10kMs', 'cullSpatial10kMs' ] to deeply equal []
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  00:20:11
+   Duration  5.46s (tests 82%, environment 16%, transform 2%, import 1%)
+

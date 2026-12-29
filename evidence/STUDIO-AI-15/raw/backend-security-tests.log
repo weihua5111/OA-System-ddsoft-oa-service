@@ -1,0 +1,199 @@
+00:37:41.693 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=DAILY reasons=[DAILY_TOKEN_BUDGET_WARN(tokens=800>=800)]
+00:37:41.727 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=DAILY reasons=[DAILY_COST_BUDGET_WARN(costUsd=8.0>=8.0)]
+00:37:41.729 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=DAILY reasons=[DAILY_TOKEN_BUDGET_EXCEEDED(tokens=1001>1000)]
+00:37:41.730 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=DAILY reasons=[DAILY_COST_BUDGET_EXCEEDED(costUsd=10.01>10.0)]
+00:37:41.741 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=RUN reasons=[RUN_COST_BUDGET_WARN(costUsd=0.85>=0.8)]
+00:37:41.742 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=RUN reasons=[RUN_TOKEN_BUDGET_EXCEEDED(tokens=1001>1000)]
+00:37:41.750 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=RUN reasons=[RUN_COST_BUDGET_EXCEEDED(costUsd=1.01>1.0)]
+00:37:41.754 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=DAILY reasons=[DAILY_TOKEN_BUDGET_WARN(tokens=800>=800)]
+00:37:41.756 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=RUN reasons=[RUN_TOKEN_BUDGET_EXCEEDED(tokens=1001>1000)]
+00:37:41.761 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=DAILY reasons=[DAILY_TOKEN_BUDGET_WARN(tokens=800>=800)]
+00:37:42.874 [main] WARN org.flowengine.studio.application.ai.context.PromptVersionRegistry -- [StudioPrompts] �ļ�ϵͳδ�ҵ���ʾ��Ŀ¼��ʹ��������� classpath ģ�� classpath*:spec/prompts/studio-generation/v1��ԭ��δ�ҵ���ʾ�ʸ�Ŀ¼ no-such-prompts-dir-for-fallback-check���Ѵ� D:\dev\ddsoft-oa-service\flowengine-studio-application �����ϳ���: [D:\dev\ddsoft-oa-service\flowengine-studio-application\no-such-prompts-dir-for-fallback-check, D:\dev\ddsoft-oa-service\no-such-prompts-dir-for-fallback-check, D:\dev\no-such-prompts-dir-for-fallback-check, D:\no-such-prompts-dir-for-fallback-check]����ͨ�� -Dstudio.ai.prompts-path=<dir> �򻷾����� STUDIO_PROMPTS_PATH ָ����
+00:37:42.896 [main] WARN org.flowengine.studio.application.ai.context.VisualBudgetGuard -- Studio AI �Ӿ���·Ԥ�㽵��: code=VISUAL_MODEL_CALL_BUDGET_EXCEEDED reason=ģ�͵��ô����Ѵ����� 2������ 2�� snapshot=Snapshot[modelCallsUsed=2, maxModelCalls=2, tokensUsed=0, maxTokens=100000, costUsedUsd=0.0, maxCostUsd=100.0, diffRoundsUsed=0, maxDiffRounds=3]
+00:37:42.910 [main] WARN org.flowengine.studio.application.ai.context.VisualBudgetGuard -- Studio AI �Ӿ���·Ԥ�㽵��: code=VISUAL_TOKEN_BUDGET_EXCEEDED reason=token �ۼ� 1001 �������� 1000 snapshot=Snapshot[modelCallsUsed=2, maxModelCalls=10, tokensUsed=1001, maxTokens=1000, costUsedUsd=0.1, maxCostUsd=100.0, diffRoundsUsed=0, maxDiffRounds=3]
+00:37:42.915 [main] WARN org.flowengine.studio.application.ai.context.VisualBudgetGuard -- Studio AI �Ӿ���·Ԥ�㽵��: code=VISUAL_DIFF_ROUND_BUDGET_EXCEEDED reason=diff �ִ� 4 �������� 3����Ʒ�ھ�Ĭ�� ��3 �֣� snapshot=Snapshot[modelCallsUsed=0, maxModelCalls=8, tokensUsed=0, maxTokens=60000, costUsedUsd=0.0, maxCostUsd=1.0, diffRoundsUsed=3, maxDiffRounds=3]
+00:37:42.916 [main] WARN org.flowengine.studio.application.ai.context.VisualBudgetGuard -- Studio AI �Ӿ���·Ԥ�㽵��: code=VISUAL_DIFF_ROUND_BUDGET_EXCEEDED reason=diff �ִ� 1 �������� 0����Ʒ�ھ�Ĭ�� ��3 �֣� snapshot=Snapshot[modelCallsUsed=0, maxModelCalls=5, tokensUsed=0, maxTokens=1000, costUsedUsd=0.0, maxCostUsd=1.0, diffRoundsUsed=0, maxDiffRounds=0]
+00:37:42.923 [main] WARN org.flowengine.studio.application.ai.context.VisualBudgetGuard -- Studio AI �Ӿ���·Ԥ�㽵��: code=VISUAL_COST_BUDGET_EXCEEDED reason=����ɱ� 1.1 USD �������� 1.0 USD snapshot=Snapshot[modelCallsUsed=1, maxModelCalls=10, tokensUsed=800, maxTokens=100000, costUsedUsd=1.1, maxCostUsd=1.0, diffRoundsUsed=0, maxDiffRounds=3]
+00:37:47.821 [main] INFO org.flowengine.studio.application.ai.generation.LoggingGenerationAuditAdapter -- [StudioAiGen][audit] action=generation.finished traceId=trace-abc-123 runId=run-1 tenantId=tenant-a userId=1001 intent=EDIT_PAGE status=FAILED draftId=4321 repairCount=1 errorCode=VALIDATION_FAILED promptTokens=120 completionTokens=30 latencyMs=456
+00:37:47.825 [main] INFO org.flowengine.studio.application.ai.generation.LoggingGenerationAuditAdapter -- [StudioAiGen][audit] action=generation.started traceId=run-fallback-9 runId=run-fallback-9 tenantId=tenant-b userId=2002 intent=CREATE_PAGE status=RUNNING draftId=null repairCount=0 errorCode=null promptTokens=0 completionTokens=0 latencyMs=0
+00:37:48.554 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] �ɱ�Ԥ��Ԥ���쳣�Ѱ�ȫ����������ϣ� runId=240b5dbf-309e-43b1-98c6-b55608dc6c34 error=summarize boom
+00:37:48.565 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] ���ɻ����ȡʧ���Ѻ��� error=cache get boom
+00:37:48.570 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] ���ɻ���д��ʧ���Ѻ��� error=cache put boom
+00:37:48.570 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] �ɱ�Ԥ�������쳣�Ѻ��� runId=240b5dbf-309e-43b1-98c6-b55608dc6c34 error=summarize boom
+00:37:48.570 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] �ɱ��¼���¼ʧ���Ѻ��� runId=240b5dbf-309e-43b1-98c6-b55608dc6c34 error=record boom
+00:37:48.616 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=RUN reasons=[RUN_TOKEN_BUDGET_EXCEEDED(tokens=70>10)]
+00:37:48.617 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] �ɱ�Ԥ��澯 runId=1b3e4e57-6857-44a3-8d48-2d97ff6d15e6 level=DEGRADED degrade=true totalTokens=0 estimatedCostUsd=0.0 reasons=[RUN_TOKEN_BUDGET_EXCEEDED(tokens=70>10)]
+00:37:48.690 [main] INFO org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] ȱ��ģ�� key�������ɱ��¼���¼ runId=7774232c-8a69-485e-807d-b0e352dc2cb0 status=SUCCEEDED
+00:37:48.857 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=DAILY reasons=[DAILY_TOKEN_BUDGET_WARN(tokens=180>=160)]
+00:37:48.868 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=WARN scope=DAILY reasons=[DAILY_TOKEN_BUDGET_WARN(tokens=180>=160)]
+00:37:48.869 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] �ɱ�Ԥ��澯 runId=d82c94c0-9f06-458b-992b-2f07b93ebaf2 level=WARN degrade=false totalTokens=180 estimatedCostUsd=0.0 reasons=[DAILY_TOKEN_BUDGET_WARN(tokens=180>=160)]
+00:37:48.887 [main] WARN org.flowengine.studio.application.ai.context.CostBudgetGuard -- Studio AI �ɱ�Ԥ��澯: level=DEGRADED scope=DAILY reasons=[DAILY_TOKEN_BUDGET_EXCEEDED(tokens=100>5)]
+00:37:48.888 [main] WARN org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationService -- [StudioAiGen] �ɱ�Ԥ��Ԥ������ runId=fa3ffe40-8a09-45b5-b2ff-dfa71a559d5f level=DEGRADED reasons=[DAILY_TOKEN_BUDGET_EXCEEDED(tokens=100>5)]
+00:37:49.190 [main] WARN org.flowengine.studio.application.ai.catalog.StudioCatalogValidator -- [StudioCatalog] �ڵ� n_child��type=text������δ�Ǽ� props ��: [bogusField]
+00:37:49.552 [main] INFO org.flowengine.studio.application.ai.url.PlaywrightUrlCaptureClient -- [StudioAiUrl][capture] ץȡ��� url=https://example.com/page status=200 elements=1 screenshots=[1440] requests=4 blockedNonGet=2 blockedHosts=0 duration=777ms
+00:37:49.817 [main] WARN org.flowengine.studio.application.ai.url.PlaywrightUrlCaptureClient -- [StudioAiUrl][capture] worker ִ���쳣: Cannot run program "no-such-node-binary-studio-ai-22": CreateProcess error=2, ϵͳ�Ҳ���ָ�����ļ���
+00:37:50.381 [pool-2-thread-1] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=2 skipped=1 interactive=3/3 archetype=detail
+00:37:50.385 [pool-2-thread-1] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-default:fake-vision candidates=0 chartsAdded=0 removed=0 archetype=detail tokens=10/5
+00:37:50.493 [pool-2-thread-1] INFO org.flowengine.studio.application.ai.url.StudioAiUrlApplicationService -- [StudioAiUrl][run] ��� runId=6a94f9fa-fac0-4ea2-b752-2ab887228862 url=https://example.com/fixture mode=DOM_PLUS_VLM nodes=10 ssim=null rounds=null converged=null method=not-rendered latency=186ms
+00:37:50.653 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=2 skipped=1 interactive=3/3 archetype=detail
+00:37:50.655 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-default:fake-vision candidates=0 chartsAdded=0 removed=0 archetype=detail tokens=10/5
+00:37:50.688 [main] INFO org.flowengine.studio.application.ai.url.StudioAiUrlApplicationService -- [StudioAiUrl][run] ��� runId=a0833f20-7c66-41e5-b6d6-8d2a0004ff75 url=https://example.com/fixture mode=DOM_PLUS_VLM nodes=10 ssim=null rounds=null converged=null method=not-rendered latency=192ms
+00:37:51.705 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:51.709 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 candidates=1 chartsAdded=1 removed=1 archetype=dashboard tokens=120/80
+00:37:51.758 [main] INFO org.flowengine.studio.application.ai.url.StudioAiUrlApplicationService -- [StudioAiUrl][run] ��� runId=401ab56c-73c6-44aa-8e6b-6dd8f05306bc url=https://example.com/fixture mode=DOM_PLUS_VLM nodes=11 ssim=null rounds=null converged=null method=not-rendered latency=36ms
+00:37:51.888 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:51.890 [main] WARN org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ����ʧ�ܣ����� DOM_ONLY: code=VLM_UNAVAILABLE error=gateway down
+00:37:51.929 [main] INFO org.flowengine.studio.application.ai.url.StudioAiUrlApplicationService -- [StudioAiUrl][run] ��� runId=365d40b6-fc34-4ab3-9191-35784415efa9 url=https://example.com/fixture mode=DOM_ONLY nodes=10 ssim=null rounds=null converged=null method=not-rendered latency=50ms
+00:37:52.182 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:52.185 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 candidates=1 chartsAdded=1 removed=1 archetype=dashboard tokens=120/80
+00:37:52.475 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-18119291261151706473\no-such-render-script.mjs
+00:37:52.670 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-18119291261151706473\no-such-render-script.mjs
+00:37:52.746 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-18119291261151706473\no-such-render-script.mjs
+00:37:52.880 [main] INFO org.flowengine.studio.application.ai.url.StudioAiUrlApplicationService -- [StudioAiUrl][run] ��� runId=e1420448-42e7-471e-9e93-5645cd68ced8 url=https://example.com/fixture mode=DOM_PLUS_VLM nodes=11 ssim=0.9026 rounds=0 converged=true method=java2d-fallback latency=697ms
+00:37:53.104 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=1 skipped=1 interactive=3/3 archetype=detail
+00:37:53.108 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx elements=1 sections=1 unmapped=0 skipped=0 interactive=0/0 archetype=detail
+00:37:53.208 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=2 skipped=1 interactive=3/3 archetype=detail
+00:37:53.316 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=2 skipped=1 interactive=3/3 archetype=detail
+00:37:53.497 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:53.498 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 candidates=1 chartsAdded=0 removed=0 archetype=dashboard tokens=120/80
+00:37:53.501 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:53.501 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 candidates=1 chartsAdded=0 removed=1 archetype=detail tokens=120/80
+00:37:53.581 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=2 skipped=1 interactive=3/3 archetype=detail
+00:37:53.583 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 candidates=0 chartsAdded=0 removed=0 archetype=dashboard tokens=120/80
+00:37:53.661 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:53.664 [main] WARN org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ����ʧ�ܣ����� DOM_ONLY: code=MODEL_CAPABILITY_UNAVAILABLE error=model unavailable
+00:37:53.791 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:53.887 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:53.975 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:53.982 [main] INFO org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ������� model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 candidates=1 chartsAdded=1 removed=1 archetype=dashboard tokens=120/80
+00:37:54.073 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:54.180 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:54.183 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:54.285 [main] INFO org.flowengine.studio.application.ai.url.UrlDomSirBuilder -- [StudioAiUrl][sir] title=Example Fixture elements=8 sections=3 unmapped=3 skipped=1 interactive=3/3 archetype=detail
+00:37:54.287 [main] WARN org.flowengine.studio.application.ai.url.UrlVlmEnricher -- [StudioAiUrl][vlm] ����ʧ�ܣ����� DOM_ONLY: code=VLM_UNAVAILABLE error=gateway timeout
+00:37:54.587 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 320x200 bytes=663 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:54.606 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 320x200 bytes=663 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:54.666 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 1440x900 bytes=5938 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:54.679 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=1001 sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:54.757 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-1506519894530235430\no-such-render-script.mjs
+00:37:54.936 [main] INFO org.flowengine.studio.application.ai.vision.run.StudioAiVisionApplicationService -- [StudioAiVision][run] ��� runId=c28a379f-b2d1-4da7-8f37-1b143fd7b99d assetId=1001 model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 nodes=5 ssim=0.9183 rounds=0 converged=true method=java2d-fallback latency=255ms
+00:37:54.952 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 320x200 bytes=663 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:54.954 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=1001 sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:55.026 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-390385558763419074\no-such-render-script.mjs
+00:37:55.080 [main] INFO org.flowengine.studio.application.ai.vision.run.StudioAiVisionApplicationService -- [StudioAiVision][run] ��� runId=986027f0-907b-4446-aba0-255f88cf70e3 assetId=1001 model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 nodes=5 ssim=0.9731 rounds=0 converged=true method=java2d-fallback latency=126ms
+00:37:55.160 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 1440x900 bytes=5938 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:55.166 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=1001 sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:55.248 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-3565802629181397151\no-such-render-script.mjs
+00:37:55.426 [main] WARN org.flowengine.studio.application.ai.vision.run.StudioAiVisionApplicationService -- [StudioAiVision][run] ���ݸ�ʧ�� runId=fdce9716-e40e-4dce-bc76-33f29196d567 pageId=88: ҳ�治���ڻ���Ȩ����
+00:37:55.428 [main] INFO org.flowengine.studio.application.ai.vision.run.StudioAiVisionApplicationService -- [StudioAiVision][run] ��� runId=fdce9716-e40e-4dce-bc76-33f29196d567 assetId=1001 model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 nodes=5 ssim=0.9183 rounds=0 converged=true method=java2d-fallback latency=263ms
+00:37:55.487 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 1440x900 bytes=5938 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:55.489 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=1001 sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:55.555 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-6848380552799799476\no-such-render-script.mjs
+00:37:55.666 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-6848380552799799476\no-such-render-script.mjs
+00:37:55.807 [main] WARN org.flowengine.studio.application.ai.vision.render.DraftPreviewService -- [StudioAiVision][render] Playwright ��Ⱦʧ�ܣ��ѽ��� Java2D ȷ������Ⱦ: Playwright ��Ⱦ�ű�������: C:\Users\45113\AppData\Local\Temp\junit-6848380552799799476\no-such-render-script.mjs
+00:37:55.978 [main] INFO org.flowengine.studio.application.ai.vision.run.StudioAiVisionApplicationService -- [StudioAiVision][run] ��� runId=96fd5a51-aae9-4595-8dfb-bd1d50c7eacf assetId=1001 model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 nodes=5 ssim=0.9183 rounds=0 converged=true method=java2d-fallback latency=488ms
+00:37:56.038 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 1440x900 bytes=5938 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:56.058 [main] INFO org.flowengine.studio.application.ai.validation.InMemoryStudioAiValidationMetrics -- [StudioAiRepair] status=SUCCEEDED roundsUsed=1 failureCategory=null failureCode=null
+00:37:56.072 [main] INFO org.flowengine.studio.application.ai.validation.InMemoryStudioAiValidationMetrics -- [StudioAiRepair] status=FAILED roundsUsed=2 failureCategory=REPAIR_EXHAUSTED failureCode=REPAIR_ROUNDS_EXCEEDED
+00:37:56.309 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=asset-3 sections=2 children=8 vlmCalls=2 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:56.439 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=asset-ta sections=1 children=2 vlmCalls=2 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:56.498 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=asset-nested sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:56.563 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=asset-2 sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=false model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:56.618 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=asset-1 sections=1 children=5 vlmCalls=1 splitRetries=0 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:56.730 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] chunk c0 y=[0,900) truncated -> ���ֿ����� [0,450) + [450,900)
+00:37:56.806 [main] INFO org.flowengine.studio.application.ai.vision.sir.VisionSirPipeline -- [StudioAiVision][sir] assetId=asset-4 sections=2 children=8 vlmCalls=3 splitRetries=1 repairRetries=0 ocrDegraded=true model=vision-primary-deepseek-v4.1-flash-1214:deepseek-v4.1-flash-1214 warnings=[]
+00:37:56.859 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=JPEG 120x90 bytes=819 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:56.883 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 120x90 bytes=280 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:56.949 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=tenant-a userId=1001 assetId=1001 format=PNG 80x60 bytes=154 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:37:56.954 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] dedupe tenantId=tenant-a assetId=1001 format=PNG sha256=5b0e7b7d5e1e...
+00:38:28.039 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+00:38:31.012 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:31.023 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:31.038 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 13 ms
+00:38:32.219 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.220 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.220 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.289 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.290 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.290 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.362 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.363 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.363 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.399 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.400 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.400 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.431 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.432 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.432 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.504 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.505 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.505 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.524 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.524 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.525 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.573 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.574 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.574 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.712 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.713 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.713 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.739 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.739 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.740 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.812 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.813 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.814 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+00:38:32.826 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.827 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.827 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.930 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=t1 userId=1001 assetId=2001 format=PNG 64x48 bytes=135 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:38:32.968 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.969 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.969 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:32.980 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:32.981 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:32.981 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.015 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.015 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.016 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.025 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.026 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.027 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.047 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.048 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.048 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.059 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.059 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.060 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.066 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=t1 userId=1001 assetId=2001 format=PNG 20x20 bytes=88 exifStripped=true metadataStripped=true scan=heuristic-v1
+00:38:33.142 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.142 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.143 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.153 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.154 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.155 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.180 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.181 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.181 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.191 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.192 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.192 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.221 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.221 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.222 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+00:38:33.237 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.238 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.238 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.263 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.264 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.264 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.274 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.274 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.274 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.296 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.297 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.297 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.307 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+00:38:33.308 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+00:38:33.308 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+00:38:33.319 [main] INFO org.flowengine.studio.application.ai.vision.upload.VisionUploadService -- [StudioAiVision][upload] tenantId=t1 userId=1001 assetId=2001 format=PNG 32x24 bytes=101 exifStripped=true metadataStripped=true scan=heuristic-v1

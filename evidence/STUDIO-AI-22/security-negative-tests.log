@@ -1,0 +1,84 @@
+STUDIO-AI-22 安全负例与 URL 测试取证（来源：surefire XML 实际运行结果；生成时间 2026-12-27 22:50:36）
+说明：全部测试均 @Tag("local") 或纯单测；安全负例覆盖 SSRF/协议/凭证/端口/DNS 重绑定/重定向/robots/鉴权/下载/大小/超时/并发/跨租户/注入。
+
+== org.flowengine.studio.application.ai.url.PlaywrightUrlCaptureClientTest  tests=9 failures=0 errors=0 skipped=0 time=7.605s
+  [PASS] blankUrlRejectedBeforeSpawningWorker
+  [PASS] workerSuccessJsonIsParsedWithScreenshotsDomAndMetrics
+  [PASS] workerStructuredErrorCodeIsPropagatedAndSanitized
+  [PASS] missingScriptIsReportedWithStableCode
+  [PASS] workerScriptArgumentInjectionIsNotPossibleViaUrl
+  [PASS] missingNodeBinaryIsReportedAsCaptureFailed
+  [PASS] sanitizeMasksCredentialsAndDataUrls
+  [PASS] workerWithoutJsonOutputIsReportedAsCaptureFailed
+  [PASS] preCancelledHandleAbortsBeforeSpawningWorker
+
+== org.flowengine.studio.application.ai.url.UrlCaptureNodeIntegrationTest  tests=9 failures=0 errors=0 skipped=0 time=270.994s
+  [PASS] downloadsBinaryAndOversizedResponsesAreBlocked
+  [PASS] slowTargetTimesOutWithStableCode
+  [PASS] nonHttpSchemesAndMetadataAreRejectedByWorker
+  [PASS] capturesReadonlyFixtureWithMarkersScreenshotsAndNoPostMutation
+  [PASS] sameOriginRedirectIsFollowedAndRecorded
+  [PASS] defaultPolicyBlocksLoopbackWithoutAdminInternalAllowlist
+  [PASS] robotsDisallowAndRobotsServerErrorBlockCapture
+  [PASS] redirectsToMetadataInternalNonAllowlistedAndFileSchemeAndLoopsAreBlocked
+  [PASS] authRequiredAndHttpErrorStatusesAreReported
+
+== org.flowengine.studio.application.ai.url.UrlClonePipelineTest  tests=8 failures=0 errors=0 skipped=0 time=5.251s
+  [PASS] concurrencyLimitReturnsBusyWithoutBlockingOtherRuns
+  [PASS] cancelStopsActiveCaptureAndMarksRunCancelled
+  [PASS] disabledTenantRejectedBeforeAnyRunRecord
+  [PASS] cancelNonLocalRunningRunMarksRecordCancelledAndEnforcesTenantAndIntent
+  [PASS] captureFailureMarksRunFailedWithOriginalCode
+  [PASS] vlmUnavailableDegradesToDomOnlyAndReportsHonestly
+  [PASS] blockedUrlFailsFastAndRecordsFailedRun
+  [PASS] fullCloneRunProducesSirDocumentMetricsAndAuditedRun
+
+== org.flowengine.studio.application.ai.url.UrlDomSirBuilderTest  tests=7 failures=0 errors=0 skipped=0 time=0.529s
+  [PASS] nullCaptureRejected
+  [PASS] allUnmappableElementsThrowSirInvalid
+  [PASS] topLevelMarkersAreNotLostWhenDomMarkersMissing
+  [PASS] unmatchedAndOversizedValuesAreSanitizedAndClamped
+  [PASS] buildsSirFromDomAsPrimarySource
+  [PASS] emptyDomThrowsSirInvalid
+  [PASS] interactivePlaceholderEventNeverContainsScript
+
+== org.flowengine.studio.application.ai.url.UrlSecurityPolicyTest  tests=17 failures=0 errors=0 skipped=0 time=0.162s
+  [PASS] domainAllowlistRestrictsHostsWhenConfigured
+  [PASS] dnsFailureIsReportedAndRetryable
+  [PASS] rejectsIpv6LoopbackMappedUniqueLocalLinkLocalAndAwsMetadata
+  [PASS] rejectsLocalhostReservedSuffixMetadataHostsAndSingleLabelHosts
+  [PASS] dnsResolvingToPrivateOrMixedAddressesIsBlocked
+  [PASS] rejectsUserInfoCredentialsInUrl
+  [PASS] rejectsDecimalHexOctalAndShorthandIpv4Evasion
+  [PASS] sanitizeUrlForAuditStripsQueryFragmentAndUserInfo
+  [PASS] defaultInternalAllowlistIsEmptyAndConfigViewNeverLeaksHosts
+  [PASS] rejectsPortsOutsideAllowlist
+  [PASS] redirectsAreValidatedHopByHop
+  [PASS] internalAllowlistOnlyAllowsConfiguredHostsAndNeverMetadata
+  [PASS] rejectsNonHttpSchemes
+  [PASS] rejectsPrivateLoopbackLinkLocalAndMetadataIpv4Literals
+  [PASS] allowsPublicHttpsAndReturnsResolvedAddresses
+  [PASS] dnsRebindingSecondResolutionToPrivateIsBlocked
+  [PASS] tenantSwitchDisablesUrlFeature
+
+== org.flowengine.studio.application.ai.url.UrlVlmEnricherTest  tests=8 failures=0 errors=0 skipped=0 time=1.733s
+  [PASS] vlmCannotInventChartsOutsideCandidatesOrInjectScripts
+  [PASS] visionExceptionCodeIsPropagatedIntoDegradedMarker
+  [PASS] invalidJsonOutputDegradesToDomOnly
+  [PASS] emptyOutputDegradesToDomOnly
+  [PASS] vlmSupplementAddsChartAndRemovesResolvedUnmapped
+  [PASS] truncatedOutputDegradesToDomOnly
+  [PASS] disabledOrMissingPortDegradesWithoutCallingModel
+  [PASS] vlmExceptionDegradesToDomOnlyWithHonestMarkers
+
+== org.flowengine.studio.api.StudioAiUrlControllerTest  tests=8 failures=0 errors=0 skipped=0 time=17.736s
+  [PASS] urlExceptionMapsToStableErrorCodeWithRetryableFlag
+  [PASS] cloneHonoursExplicitPreviewAndViewportFlags
+  [PASS] crossTenantRunAccessReturnsRunNotFoundEnvelope
+  [PASS] invalidFieldValuesReturnStableErrorEnvelope
+  [PASS] cloneDelegatesCommandAndReturnsRunSummary
+  [PASS] controllerDeclaresLoginCheckAndExpectedEndpointMappings
+  [PASS] configExposesPolicyLimitsAndNoticeWithoutInternalHosts
+  [PASS] getRunAndCancelDelegateWithCurrentTenant
+
+TOTAL testcases=66 nonPass=0

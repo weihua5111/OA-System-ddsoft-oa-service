@@ -1,0 +1,63 @@
+
+ RUN  v5.1.0 D:/dev/ddsoft-oa-web
+
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression > unwrapMustache + 路径/算术/三元/白名单函数 17ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression > 空串与语法错误失败不抛 0ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression 安全限制（STUDIO-FE-08） > 危险标识 / 原型链 / 宿主全局 / 代码执行一律失败且不抛 6ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression 安全限制（STUDIO-FE-08） > 脚本 / 模板注入串解析失败 0ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression 安全限制（STUDIO-FE-08） > 仅读自有属性、数组越界安全、函数调用标量安全 1ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression 安全限制（STUDIO-FE-08） > 超长 / 深嵌套 / 连续取非 / 超宽平衡树触发上限失败不抛 1ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/expression 安全限制（STUDIO-FE-08） > toDisplayScalar：忽略原型链/危险键/循环引用与 toJSON，输出安全 JSON 0ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/buildContext + resolveBinding > 编辑态用 mock；绑定写 text 覆写；条件隐藏 2ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/buildContext + resolveBinding > 条件不满足：hide 隐藏；placeholder 写占位文案 1ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/validateField > 必填 / 邮箱 / 长度 1ms
+ ✓ src/views/studio/core/data/expression.spec.ts > core/data/validateField > validateFormTree 扫子树 4ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/builtin > $pi / 鼠标 / 循环内置 5ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression > 比较 / 逻辑 / 取非 10ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression > 内置变量与组件属性 8ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression > 非法 / 超长 / 未知变量 → 失败（否则） 0ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression > 条件构造器多分支 + AND/OR 1ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression > 全未命中且无 else → 空动作 7ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression 安全限制（STUDIO-FE-08） > 原型链 / 宿主全局 / 代码执行标识一律拒绝且不抛 7ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression 安全限制（STUDIO-FE-08） > 脚本 / 模板注入串解析失败且不抛 0ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression 安全限制（STUDIO-FE-08） > 超长 / 深括号 / 连续取非超出解析上限 → 失败不抛 1ms
+ ✓ src/views/studio/core/event/expression.spec.ts > event/expression 安全限制（STUDIO-FE-08） > 超宽平衡布尔树触发求值步数超限（深度远小于上限） 1ms
+ ✓ src/views/studio/core/sanitizeHtml.spec.ts > sanitizeRichTextHtml > 剥 script 与事件属性 55ms
+ ✓ src/views/studio/core/sanitizeHtml.spec.ts > sanitizeRichTextHtml > 空串回空 0ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：合法选项 > 允许数据/样式字段（series/xAxis/yAxis/legend/tooltip/grid/color/backgroundColor/title） 18ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > 拒绝字符串函数 formatter（function(...)） 1ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > 拒绝箭头函数字符串与真实函数值 0ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > 拒绝 HTML 内容（formatter / 标题 / 数据项）与 onerror= 8ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > 拒绝 link: javascript: / vbscript: / data:text/html URL 0ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > 拒绝 rich 嵌入 HTML、tooltip renderMode=html 与未知顶层/嵌套字段 0ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > 拒绝非纯数据对象 / 非有限数 / 原型污染键 5ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > ECharts option 安全白名单：注入与非法字段拒绝 > assertSafeChartOption 失败时抛 ChartOptionSecurityError 1ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > buildChartOption：12 类 chartType 全部生成合法 option > 12 类默认 props 均可通过白名单且 series.type 对应正确 22ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > buildChartOption：12 类 chartType 全部生成合法 option > props 注入（tooltip.formatter 函数字符串 / HTML 标题 / series.link）在构建入口被拒 9ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > buildChartOption：12 类 chartType 全部生成合法 option > 数据集绑定：props.dataset 生成类目轴与多系列，dataset 非法字段被拒 4ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > buildChartOption：12 类 chartType 全部生成合法 option > 暗色主题令牌注入 tooltip/坐标轴文字色 0ms
+ ✓ src/views/studio/core/chart/__tests__/chartOption.spec.ts > hasChartData 空数据判定 > 按图表类型识别空数据 0ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 本地数据源 > static / mock 本地确定性返回，不触发网络请求 14ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 本地数据源 > 非法定义 / 未知类型拒绝 1ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 直连拦截 > http 携带 url（含 javascript: 混淆）一律拒绝且不发请求 1ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 直连拦截 > http 无受管 params.action 拒绝；action 缺 actionCode 拒绝 0ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 直连拦截 > 受管数据源缺 pageId 拒绝（DATA_SOURCE_PAGE_REQUIRED） 1ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > http（无 url、带 params.action）经代理：方法/地址/请求体最小且不含敏感与直连字段 14ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > action 数据源且传 confirmCode / requestKey / args 时透传且 args 过滤危险键 4ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > args 仅允许标量：嵌套/数组/非法 JSON 拒绝 0ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > 响应敏感键脱敏，不修改原响应对象，transform 生效 16ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > PENDING_CONFIRMATION：结果保留 HITL 回执；旧签名抛 HITL_PENDING 带 receipt 2ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > 网关 R.fail 抛出时从 error.response.data.data 读取 outcome（pending/rejected/error） 7ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > 网络/代理异常 → error 且错误文案脱敏 7ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 受管代理 > 超时与外部取消分别返回 DATA_SOURCE_TIMEOUT / DATA_SOURCE_CANCELLED 31ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 解析与脱敏工具 > interpretProxyPayload：非法响应 / OK 缺省 / FAILED 分拒因 1ms
+ ✓ src/views/studio/core/data/fetchSource.spec.ts > core/data/fetchSource 解析与脱敏工具 > sanitizeDataSourcePayload：数组 / 危险键 / 循环引用安全 1ms
+ ✓ src/views/studio/components/ai/vision/__tests__/visualEntryAndUpload.spec.ts > STUDIO-FE-09 视觉复刻入口与上传/URL 校验 > 默认文本工作台不变；新增图片/网址入口与文本模式互斥切换 374ms
+ ✓ src/views/studio/components/ai/vision/__tests__/visualEntryAndUpload.spec.ts > STUDIO-FE-09 视觉复刻入口与上传/URL 校验 > 图片上传：未勾选外发告知不请求；SVG 本地拦截；确认后上传并展示受管资产 160ms
+ ✓ src/views/studio/components/ai/vision/__tests__/visualEntryAndUpload.spec.ts > STUDIO-FE-09 视觉复刻入口与上传/URL 校验 > 网址校验：非法协议/内网地址拦截且不可提交；缺协议补全提示；合法地址带指令发起克隆 107ms
+
+ Test Files  6 passed (6)
+      Tests  54 passed (54)
+   Start at  00:38:10
+   Duration  6.16s (environment 69%, import 17%, tests 6%, transform 6%, setup 1%, worker 1%)
+
