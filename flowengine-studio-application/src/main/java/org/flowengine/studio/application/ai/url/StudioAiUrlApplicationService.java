@@ -414,6 +414,13 @@ public class StudioAiUrlApplicationService {
             throw new UrlException(UrlConstants.ERR_BAD_REQUEST, "runId 不能为空");
         }
         String id = runId.trim();
+        if (generationRepository == null) {
+            throw new UrlException(UrlConstants.ERR_RUN_NOT_FOUND, "运行记录不存在或无权访问");
+        }
+        // 先按 run 记录校验租户与 intent，再触碰本地活动任务注册表：
+        // 否则任意登录用户凭 runId 可在跨租户校验之前终止他人运行中的抓取子进程。
+        StudioAiGeneration run = generationRepository.selectByRunId(id);
+        requireUrlRun(run, tenantId);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("runId", id);
         if (runRegistry.cancel(id)) {
@@ -422,11 +429,6 @@ public class StudioAiUrlApplicationService {
             out.put("note", "已向运行中的抓取/复刻任务发出取消信号（终止抓取子进程）");
             return out;
         }
-        if (generationRepository == null) {
-            throw new UrlException(UrlConstants.ERR_RUN_NOT_FOUND, "运行记录不存在或无权访问");
-        }
-        StudioAiGeneration run = generationRepository.selectByRunId(id);
-        requireUrlRun(run, tenantId);
         String status = run.getStatus();
         if (GenerationStatus.RUNNING.name().equals(status)) {
             try {

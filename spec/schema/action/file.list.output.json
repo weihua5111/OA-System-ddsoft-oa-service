@@ -3,11 +3,36 @@
   "type": "object",
   "required": [
     "count",
-    "items"
+    "items",
+    "dataReady",
+    "sourceRefs",
+    "metricRefs"
   ],
   "properties": {
     "count": {
       "type": "integer"
+    },
+    "dataReady": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": "string"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "metricKey": { "type": "string" }
+        }
+      }
+    },
+    "metricRefs": {
+      "type": "array",
+      "items": { "type": "string" }
     },
     "items": {
       "type": "array",

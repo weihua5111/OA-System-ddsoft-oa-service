@@ -44,9 +44,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * B-04 / B-07 HTTP 安全与状态码证据：
- * 1) 对运行中的 8083 做真实未登录请求探测 → 401；
+ * 1) 对运行中的后端实例做真实未登录请求探测 → 401（默认 8083，可用 D3_LIVE_BASE 指向隔离验证端口如 8084）；
  * 2) 真实 D3WorkflowInstanceGovernanceController 方法 @SaCheckPermission 注解核对 + GlobalExceptionHandler
- *    NotPermissionException → HTTP 403（无有效登录凭据时无法在 live 8083 上取得 403，报告如实标注）；
+ *    NotPermissionException → HTTP 403（无有效登录凭据时无法在 live 上取得 403，报告如实标注）；
  * 3) ActionGatewayController 对 ACTION_DRY_RUN_UNSUPPORTED 返回 HTTP 422。
  */
 @Tag("integration")
@@ -54,7 +54,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class D3WorkflowHttpSecurityTest {
 
     private static final ObjectMapper OM = new ObjectMapper();
-    private static final String BASE = "http://127.0.0.1:8083";
+    private static final String BASE = System.getenv("D3_LIVE_BASE") == null || System.getenv("D3_LIVE_BASE").isBlank()
+            ? "http://127.0.0.1:8083" : System.getenv("D3_LIVE_BASE");
 
     @RestController
     @RequestMapping("/__test_security")
@@ -100,9 +101,9 @@ class D3WorkflowHttpSecurityTest {
                     "401 响应体应包含认证失败语义: " + listBody);
             assertEquals(401, invokeStatus, "未登录访问 /action/invoke 必须 401");
         } catch (java.io.IOException e) {
-            // 8083 未运行/不可达时不伪造实时结论：如实记录 blocker，改由真实 GlobalExceptionHandler 映射断言证明 401/403
+            // live 实例未运行/不可达时不伪造实时结论：如实记录 blocker，改由真实 GlobalExceptionHandler 映射断言证明 401/403
             liveBlocker = e.getClass().getSimpleName() + ": " + e.getMessage()
-                    + "（本测试不启动/不重启 8083，避免干扰运行中的后端实例）";
+                    + "（本测试不启动/不重启后端实例；liveBase=" + BASE + "）";
         }
 
         // 401 / 403：真实 GlobalExceptionHandler 对 Sa-Token 异常的状态码映射 + 真实 D3 控制器 @SaCheckPermission 注解核对
@@ -158,8 +159,9 @@ class D3WorkflowHttpSecurityTest {
         report.put("mockMvc401HttpStatus", mapped401);
         report.put("mockMvc401Proof", "GlobalExceptionHandler NotLoginException→HTTP 401 MockMvc");
         report.put("live403Proven", false);
-        report.put("live403Blocker", "未持有 8083 有效登录凭据，无法在 live 上构造「已登录但缺权限」请求；"
-                + "不猜密码、不绕过登录");
+        report.put("live403Blocker", "本地仅有具备管理员权限的自动登录凭据（e_e2e/压测已在 liveBase=" + BASE
+                + " 登录成功），无法构造「已登录但缺权限」的受限账号请求；不猜密码、不绕过登录，"
+                + "live 403 改由 @SaCheckPermission 注解核对 + GlobalExceptionHandler MockMvc 映射证明");
         report.put("mapped403HttpStatus", mapped403);
         report.put("mapped403Proof", "真实控制器 @SaCheckPermission 注解核对(urge=workflow:step:edit, "
                 + "print=workflow:task:query) + GlobalExceptionHandler NotPermissionException→HTTP 403 MockMvc");

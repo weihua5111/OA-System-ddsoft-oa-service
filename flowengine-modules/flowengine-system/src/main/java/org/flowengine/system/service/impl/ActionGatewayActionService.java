@@ -152,6 +152,18 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
         this.auditTrail = auditTrail;
     }
 
+    /** Agent Run 服务端确认台帐校验端口（§9.2）：单测直接 new 时为空，仅 invokeRunConfirmed 路径要求非空。 */
+    @Autowired(required = false)
+    private org.flowengine.workai.domain.port.WaRunConfirmationPort runConfirmationPort;
+
+    public void setRunConfirmationPort(org.flowengine.workai.domain.port.WaRunConfirmationPort runConfirmationPort) {
+        this.runConfirmationPort = runConfirmationPort;
+    }
+
+    /** Agent Run 确认记录上下文：非空时表示走 invokeRunConfirmed 路径，跳过 sys_action_hitl 闸门。 */
+    private record RunConfirmation(String runCode, String stepId, String proposalId, String idempotencyKey) {
+    }
+
     /**
      * 内核执行失败后的审计落库：必须走独立事务。
      *
@@ -404,7 +416,28 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
         // traceId 与 request_key 对齐（D1-12-03 既有口径：sys_action_invocation.trace_id == request_key），
         // 同时作为 Outbox correlationId 与审计账本 biz_code 的串联键。
         String traceId = key;
-        Map<String, Object> out = invokeFlow(code, key, version, args, caller, agent, confirmCode, dryRun, traceId);
+        Map<String, Object> out = invokeFlow(code, key, version, args, caller, agent, confirmCode, dryRun, traceId,
+            null);
+        out.putIfAbsent("traceId", traceId);
+        if (!out.containsKey("auditId")) {
+            String auditId = recordOutcomeAudit(traceId, code, version, args, caller, agent, out, 0L);
+            if (auditId != null) {
+                out.put("auditId", auditId);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public Map<String, Object> invokeRunConfirmed(String actionCode, String version, Map<String, Object> args,
+                                                  String requestKey, String caller, boolean agent,
+                                                  String runCode, String stepId, String proposalId,
+                                                  String idempotencyKey, Boolean dryRun) {
+        String code = requireCode(actionCode);
+        String key = requireRequestKey(requestKey);
+        String traceId = key;
+        Map<String, Object> out = invokeFlow(code, key, version, args, caller, agent, null, dryRun, traceId,
+            new RunConfirmation(runCode, stepId, proposalId, idempotencyKey));
         out.putIfAbsent("traceId", traceId);
         if (!out.containsKey("auditId")) {
             String auditId = recordOutcomeAudit(traceId, code, version, args, caller, agent, out, 0L);
@@ -417,7 +450,7 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
 
     private Map<String, Object> invokeFlow(String code, String key, String version, Map<String, Object> args,
                                            String caller, boolean agent, String confirmCode, Boolean dryRun,
-                                           String traceId) {
+                                           String traceId, RunConfirmation runConfirmation) {
         long start = System.nanoTime();
         CALLS.incrementAndGet();
         try {
@@ -497,11 +530,31 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
                 }
             }
 
-            // 6) 五级风险 / HITL 闸门
-            String hitlDecision = hitlGate(tenantId, code, m, risk, confirmCode, user.getUserId());
-            if (!"ALLOW".equals(hitlDecision)) {
-                return pendingOrDeny(hitlDecision, tenantId, code, risk, paramsDigest, key,
-                    caller, agent, args, m, user.getUserId(), pendingInv, traceId);
+            // 6) 五级风险 / HITL 闸门：
+            //    - 原路径（runConfirmation == null）：走网关自身 sys_action_hitl 确认单，行为不变；
+            //    - Agent Run 路径（runConfirmation != null）：以服务端确认台帐（fe_ai_approval）取代，
+            //      端口未装配或记录不匹配一律 fail-closed 拒绝（§9.2）。
+            if (runConfirmation != null) {
+                if (runConfirmationPort == null) {
+                    return deny("ACTION_APPROVAL_REQUIRED", "服务端确认校验端口未装配，拒绝执行写动作: " + code);
+                }
+                boolean confirmed;
+                try {
+                    confirmed = runConfirmationPort.isConfirmed(tenantId, runConfirmation.runCode(),
+                            runConfirmation.stepId(), runConfirmation.proposalId(),
+                            runConfirmation.idempotencyKey(), code, args == null ? Map.of() : args);
+                } catch (RuntimeException e) {
+                    return deny("ACTION_APPROVAL_REQUIRED", "服务端确认记录校验失败，拒绝执行: " + code);
+                }
+                if (!confirmed) {
+                    return deny("ACTION_APPROVAL_REQUIRED", "缺少有效的服务端确认/审批记录，拒绝执行: " + code);
+                }
+            } else {
+                String hitlDecision = hitlGate(tenantId, code, m, risk, confirmCode, user.getUserId());
+                if (!"ALLOW".equals(hitlDecision)) {
+                    return pendingOrDeny(hitlDecision, tenantId, code, risk, paramsDigest, key,
+                        caller, agent, args, m, user.getUserId(), pendingInv, traceId);
+                }
             }
 
             // D1-04-01：写 Action 声明的事件必须走 Event Backbone 事务 Outbox，不允许绕开
@@ -569,7 +622,9 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
                 // 随后抛出异常让业务事务整体回滚（不得在此返回 deny 后再提交，那会抛 UnexpectedRollbackException）。
                 recordFailedInvocation(tenantId, key, code, text(m.get("version")), risk, caller, agent,
                     paramsDigest, msg, (System.nanoTime() - start) / 1_000_000L, claimed, traceId);
-                throw new ServiceException("[ACTION_EXECUTION_FAILED] " + msg);
+                // G-03：权限类异常保留 403 语义（控制器把 [ACTION_FORBIDDEN] 映射为 HTTP 403），
+                // 不再与普通执行失败一起统一包成 [ACTION_EXECUTION_FAILED]→422；其余失败维持 422。
+                throw new ServiceException(classifyExecutionFailure(e, msg));
             } finally {
                 captureScope.close();
             }
@@ -1938,6 +1993,52 @@ public class ActionGatewayActionService implements ActionGatewayActionPort {
     private static String safeMessage(Exception e) {
         String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
         return msg.length() > 480 ? msg.substring(0, 480) : msg;
+    }
+
+    /**
+     * G-03：执行期异常的对外错误码分类。
+     * 权限/越权类保留 {@code [ACTION_FORBIDDEN]} 语义（控制器映射 HTTP 403），
+     * 其余领域执行失败统一 {@code [ACTION_EXECUTION_FAILED]}（HTTP 422），行为不回退。
+     */
+    static String classifyExecutionFailure(Exception e, String msg) {
+        if (isForbiddenFailure(e, msg)) {
+            return "[ACTION_FORBIDDEN] " + msg;
+        }
+        return "[ACTION_EXECUTION_FAILED] " + msg;
+    }
+
+    private static boolean isForbiddenFailure(Exception e, String msg) {
+        // flowengine-system 不直接依赖 spring-security-access，按异常类名识别，避免新增模块依赖。
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            String type = t.getClass().getName();
+            if (type.equals("org.springframework.security.access.AccessDeniedException")
+                    || type.endsWith(".AccessDeniedException")) {
+                return true;
+            }
+            if (t instanceof ServiceException se && se.getCode() != null && se.getCode() == 403) {
+                return true;
+            }
+            String m = t.getMessage();
+            if (m != null && containsForbiddenMarker(m)) {
+                return true;
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return msg != null && containsForbiddenMarker(msg);
+    }
+
+    private static boolean containsForbiddenMarker(String text) {
+        String upper = text.toUpperCase(java.util.Locale.ROOT);
+        return upper.contains("[WORKFLOW_FORBIDDEN]")
+                || upper.contains("[ACTION_FORBIDDEN]")
+                || upper.contains("FORBIDDEN")
+                || text.contains("无权")
+                || text.contains("权限不足")
+                || text.contains("没有权限")
+                || text.contains("越权")
+                || text.contains("访问被拒绝");
     }
 
     private static String text(Object o) {

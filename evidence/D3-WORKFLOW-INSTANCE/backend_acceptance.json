@@ -8,41 +8,41 @@
   "tasks": [
     "D3-01-02"
   ],
-  "generatedAt": "2026-12-28T11:55:53+08:00",
+  "generatedAt": "2026-12-29T13:13:43+08:00",
   "tool": "scripts/ai-native/backend_acceptance.py",
   "mode": "full",
   "result": "FAIL",
-  "fail_count": 5,
+  "fail_count": 7,
   "p0_p1_open": 2,
   "counts": {
     "total": 65,
-    "pass": 39,
-    "fail": 5,
-    "na": 21
+    "pass": 50,
+    "fail": 7,
+    "na": 8
   },
   "sections": {
     "A": {
       "total": 12,
-      "pass": 11,
-      "fail": 0,
+      "pass": 10,
+      "fail": 1,
       "na": 1
     },
     "B": {
       "total": 15,
-      "pass": 13,
+      "pass": 14,
       "fail": 0,
-      "na": 2
+      "na": 1
     },
     "C": {
       "total": 12,
-      "pass": 0,
+      "pass": 12,
       "fail": 0,
-      "na": 12
+      "na": 0
     },
     "D": {
       "total": 12,
-      "pass": 6,
-      "fail": 1,
+      "pass": 5,
+      "fail": 2,
       "na": 5
     },
     "E": {
@@ -59,11 +59,13 @@
     }
   },
   "fail_items": [
+    "A-01",
     "D-08",
+    "D-11",
     "F-01",
-    "F-02",
     "F-03",
-    "F-04"
+    "F-04",
+    "F-06"
   ],
   "openRemediations": [
     {
@@ -78,16 +80,16 @@
     }
   ],
   "freshness": {
-    "latestWorkflowSourceChange": "2026-12-28T11:17:56+08:00",
-    "latestWorkflowSourceFile": "flowengine-server/src/test/java/org/flowengine/web/service/OaActionGatewayImplCoverageExtensionTest.java"
+    "latestWorkflowSourceChange": "2026-12-29T12:59:40+08:00",
+    "latestWorkflowSourceFile": "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java"
   },
   "items": [
     {
       "id": "A-01",
       "section": "A",
       "requirement": "FeatureRecord 已登记且字段完整",
-      "status": "PASS",
-      "detail": "all checks passed",
+      "status": "FAIL",
+      "detail": "statusDone: status=in_progress; gatesNoPending: pending={'N-14': 'pending'}",
       "evidence": [
         "spec/features/registry.json"
       ],
@@ -104,13 +106,13 @@
         },
         {
           "name": "statusDone",
-          "ok": true,
-          "detail": "status=done"
+          "ok": false,
+          "detail": "status=in_progress"
         },
         {
           "name": "gatesNoPending",
-          "ok": true,
-          "detail": "pending={}"
+          "ok": false,
+          "detail": "pending={'N-14': 'pending'}"
         }
       ]
     },
@@ -218,6 +220,14 @@
         "spec/actions/d30102.start.json",
         "spec/actions/d30102.decide.json",
         "spec/actions/d30102.transfer.json",
+        "spec/actions/workflow.form.prefill.json",
+        "spec/actions/workflow.precheck.json",
+        "spec/actions/workflow.task.brief.json",
+        "spec/actions/workflow.route.evaluate.json",
+        "spec/actions/workflow.autoapprove.apply.json",
+        "spec/actions/workflow.autoapprove.rollback.json",
+        "spec/actions/workflow.post.dispatch.json",
+        "spec/actions/workflow.post.status.json",
         "spec/schema/action/"
       ],
       "checks": [
@@ -237,9 +247,49 @@
           "detail": "ok"
         },
         {
+          "name": "action:workflow.form.prefill",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.precheck",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.task.brief",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.route.evaluate",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.autoapprove.apply",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.autoapprove.rollback",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.post.dispatch",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:workflow.post.status",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
           "name": "specLintFeature",
           "ok": true,
-          "detail": "globalErrors=3 featureRelated=0"
+          "detail": "globalErrors=0 featureRelated=0"
         }
       ]
     },
@@ -253,6 +303,13 @@
         "spec/schema/action/d30102.start.input.json",
         "spec/schema/action/d30102.decide.input.json",
         "spec/schema/action/d30102.transfer.input.json",
+        "spec/schema/action/workflow.form.prefill.input.json",
+        "spec/schema/action/workflow.precheck.input.json",
+        "spec/schema/action/workflow.task.brief.input.json",
+        "spec/schema/action/workflow.route.evaluate.input.json",
+        "spec/schema/action/workflow.autoapprove.apply.input.json",
+        "spec/schema/action/workflow.autoapprove.rollback.input.json",
+        "spec/schema/action/workflow.post.dispatch.input.json",
         "evidence/<TASK>/e_sec.json"
       ],
       "checks": [
@@ -272,6 +329,46 @@
           "detail": "inputOk=True outputOk=True input=spec/schema/action/d30102.transfer.input.json output=spec/schema/action/d30102.transfer.output.json"
         },
         {
+          "name": "schemas:workflow.form.prefill",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.form.prefill.input.json output=spec/schema/action/workflow.form.prefill.output.json"
+        },
+        {
+          "name": "schemas:workflow.precheck",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.precheck.input.json output=spec/schema/action/workflow.precheck.output.json"
+        },
+        {
+          "name": "schemas:workflow.task.brief",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.task.brief.input.json output=spec/schema/action/workflow.task.brief.output.json"
+        },
+        {
+          "name": "schemas:workflow.route.evaluate",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.route.evaluate.input.json output=spec/schema/action/workflow.route.evaluate.output.json"
+        },
+        {
+          "name": "schemas:workflow.autoapprove.apply",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.autoapprove.apply.input.json output=spec/schema/action/workflow.autoapprove.apply.output.json"
+        },
+        {
+          "name": "schemas:workflow.autoapprove.rollback",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.autoapprove.rollback.input.json output=spec/schema/action/workflow.autoapprove.rollback.output.json"
+        },
+        {
+          "name": "schemas:workflow.post.dispatch",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.post.dispatch.input.json output=spec/schema/action/workflow.post.dispatch.output.json"
+        },
+        {
+          "name": "schemas:workflow.post.status",
+          "ok": true,
+          "detail": "inputOk=True outputOk=True input=spec/schema/action/workflow.post.status.input.json output=spec/schema/action/workflow.post.status.output.json"
+        },
+        {
           "name": "invalidInputTests",
           "ok": true,
           "detail": "evidenceInvalid=True rejectTestCases=7"
@@ -288,6 +385,14 @@
         "spec/policies/d30102.start.json",
         "spec/policies/d30102.decide.json",
         "spec/policies/d30102.transfer.json",
+        "spec/policies/workflow.form.prefill.json",
+        "spec/policies/workflow.precheck.json",
+        "spec/policies/workflow.task.brief.json",
+        "spec/policies/workflow.route.evaluate.json",
+        "spec/policies/workflow.autoapprove.apply.json",
+        "spec/policies/workflow.autoapprove.rollback.json",
+        "spec/policies/workflow.post.dispatch.json",
+        "spec/policies/workflow.post.status.json",
         "evidence/<TASK>/e_sec.json"
       ],
       "checks": [
@@ -303,6 +408,46 @@
         },
         {
           "name": "policy:d30102.transfer",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.form.prefill",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.precheck",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.task.brief",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.route.evaluate",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.autoapprove.apply",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.autoapprove.rollback",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.post.dispatch",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:workflow.post.status",
           "ok": true,
           "detail": "exists=True audit=True"
         },
@@ -364,6 +509,31 @@
           "name": "event:D3WorkflowInstanceTransferred",
           "ok": true,
           "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "queryNoEvents:workflow.form.prefill",
+          "ok": true,
+          "detail": "events=[]"
+        },
+        {
+          "name": "queryNoEvents:workflow.precheck",
+          "ok": true,
+          "detail": "events=[]"
+        },
+        {
+          "name": "queryNoEvents:workflow.task.brief",
+          "ok": true,
+          "detail": "events=[]"
+        },
+        {
+          "name": "queryNoEvents:workflow.route.evaluate",
+          "ok": true,
+          "detail": "events=[]"
+        },
+        {
+          "name": "queryNoEvents:workflow.post.status",
+          "ok": true,
+          "detail": "events=[]"
         }
       ]
     },
@@ -372,9 +542,10 @@
       "section": "A",
       "requirement": "UI Schema / Agent 契约（适用时）",
       "status": "PASS",
-      "detail": "ai_native.entry 不含 agent，无 Agent Manifest（N-10 not_applicable）",
+      "detail": "all checks passed",
       "evidence": [
-        "spec/ui/d3-workflow-instance.json"
+        "spec/ui/d3-workflow-instance.json",
+        "spec/agents/workflow-copilot.json"
       ],
       "checks": [
         {
@@ -395,7 +566,7 @@
         {
           "name": "agentContract",
           "ok": true,
-          "detail": "entry=['intent', 'page-copilot'] agentManifests=[]"
+          "detail": "entry=['intent', 'page-copilot', 'agent'] agentManifests=['spec/agents/workflow-copilot.json']"
         }
       ]
     },
@@ -428,6 +599,46 @@
           "name": "mapped:d30102.transfer",
           "ok": true,
           "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.form.prefill",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.precheck",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.task.brief",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.route.evaluate",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.autoapprove.apply",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.autoapprove.rollback",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.post.dispatch",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
+        },
+        {
+          "name": "mapped:workflow.post.status",
+          "ok": true,
+          "detail": "mapped=True unimplemented=False"
         }
       ]
     },
@@ -441,7 +652,15 @@
         "evidence/D3-01-02/e_binding.json",
         "spec/actions/d30102.start.json",
         "spec/actions/d30102.decide.json",
-        "spec/actions/d30102.transfer.json"
+        "spec/actions/d30102.transfer.json",
+        "spec/actions/workflow.form.prefill.json",
+        "spec/actions/workflow.precheck.json",
+        "spec/actions/workflow.task.brief.json",
+        "spec/actions/workflow.route.evaluate.json",
+        "spec/actions/workflow.autoapprove.apply.json",
+        "spec/actions/workflow.autoapprove.rollback.json",
+        "spec/actions/workflow.post.dispatch.json",
+        "spec/actions/workflow.post.status.json"
       ],
       "checks": [
         {
@@ -461,6 +680,46 @@
         },
         {
           "name": "binding:d30102.transfer",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.form.prefill",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.precheck",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.task.brief",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.route.evaluate",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.autoapprove.apply",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.autoapprove.rollback",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.post.dispatch",
+          "ok": true,
+          "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
+        },
+        {
+          "name": "binding:workflow.post.status",
           "ok": true,
           "detail": "handlerCount=1 manifestOk=True sideEffectMatch=True"
         }
@@ -531,6 +790,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -576,6 +836,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -653,6 +914,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -689,7 +951,7 @@
         {
           "name": "d3BypassViolationsZero",
           "ok": true,
-          "detail": "errors=None d3Violations=[] totalRepoViolations=32"
+          "detail": "errors=None d3Violations=[] totalRepoViolations=1"
         },
         {
           "name": "controllerNoMapperInjection",
@@ -702,10 +964,42 @@
       "id": "B-11",
       "section": "B",
       "requirement": "查询可溯源与无数据语义",
-      "status": "N/A",
-      "detail": "本功能无 QUERY/DRAFT 动作（actions=['d30102.start', 'd30102.decide', 'd30102.transfer']），B-11 适用条件不成立",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "QUERY 输出 schema 已声明 sourceRefs 与 dataReady/notice 无数据语义（静态核对）",
+      "evidence": [
+        "spec/schema/action/workflow.form.prefill.output.json",
+        "spec/schema/action/workflow.precheck.output.json",
+        "spec/schema/action/workflow.task.brief.output.json",
+        "spec/schema/action/workflow.route.evaluate.output.json",
+        "spec/schema/action/workflow.post.status.output.json"
+      ],
+      "checks": [
+        {
+          "name": "sourceRefs:workflow.form.prefill",
+          "ok": true,
+          "detail": "output_schema=spec/schema/action/workflow.form.prefill.output.json sourceRefs=declared"
+        },
+        {
+          "name": "sourceRefs:workflow.precheck",
+          "ok": true,
+          "detail": "output_schema=spec/schema/action/workflow.precheck.output.json sourceRefs=declared"
+        },
+        {
+          "name": "sourceRefs:workflow.task.brief",
+          "ok": true,
+          "detail": "output_schema=spec/schema/action/workflow.task.brief.output.json sourceRefs=declared"
+        },
+        {
+          "name": "sourceRefs:workflow.route.evaluate",
+          "ok": true,
+          "detail": "output_schema=spec/schema/action/workflow.route.evaluate.output.json sourceRefs=declared"
+        },
+        {
+          "name": "sourceRefs:workflow.post.status",
+          "ok": true,
+          "detail": "output_schema=spec/schema/action/workflow.post.status.output.json sourceRefs=declared"
+        }
+      ]
     },
     {
       "id": "B-12",
@@ -759,6 +1053,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -789,6 +1084,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -823,109 +1119,546 @@
       "id": "C-01",
       "section": "C",
       "requirement": "运行接口符合契约",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "inputValidation",
+          "ok": true,
+          "detail": "emptyPrompt=422 invalidMode=422 unknownAgent=422 forbiddenConversation=403"
+        },
+        {
+          "name": "createViewContract",
+          "ok": true,
+          "detail": "http=200 code=200 status=planning eventsUrl=/workai/assistant/runs/run-20261229-zwgnib7nf9c/events demo=False"
+        },
+        {
+          "name": "clientRequestIdIdempotent",
+          "ok": true,
+          "detail": "replay={'http': 200, 'code': 200, 'runId': 'run-20261229-zwgnib7nf9c', 'sameRunId': True}"
+        },
+        {
+          "name": "runViewFields",
+          "ok": true,
+          "detail": "missingView=[] missingMeta=[] status=completed"
+        }
+      ]
     },
     {
       "id": "C-02",
       "section": "C",
       "requirement": "SSE 事件契约与顺序",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "sseContentTypeAndHeaders",
+          "ok": true,
+          "detail": "contentType=text/event-stream;charset=UTF-8 headers={'cacheControl': 'no-cache', 'xAccelBuffering': 'no', 'connection': 'keep-alive, close'}"
+        },
+        {
+          "name": "seqMonotonicFromOne",
+          "ok": true,
+          "detail": "ids=[1, 2, 3, 4, 5, 6, 7, 8] count=8"
+        },
+        {
+          "name": "eventFieldsComplete",
+          "ok": true,
+          "detail": "events=8 runId=run-20261229-zwgnib7nf9c"
+        },
+        {
+          "name": "readEventOrder",
+          "ok": true,
+          "detail": "types=['run.started', 'plan.created', 'tool.started', 'tool.completed', 'block.upsert', 'block.upsert', 'block.upsert', 'run.completed']"
+        },
+        {
+          "name": "lastEventIdReplay",
+          "ok": true,
+          "detail": "replayIds=['2', '3', '4', '5', '6', '7', '8'] fullCount=8 dataEqual=True"
+        },
+        {
+          "name": "writeToolCompletedContract",
+          "ok": true,
+          "detail": "toolCompleted=2 first={proposal:True,dataReady:False,data:None,notice:True} second={proposal:None,dataReady:True,data:True,traceId:True}"
+        },
+        {
+          "name": "approvalRequiredContract",
+          "ok": true,
+          "detail": "approvalRequired=2 states=['pending_confirmation', 'pending_approval']"
+        },
+        {
+          "name": "writeEventOrder",
+          "ok": true,
+          "detail": "types=['run.started', 'plan.created', 'tool.started', 'tool.completed', 'approval.required', 'block.upsert', 'approval.required', 'tool.completed', 'block.upsert', 'run.completed']"
+        },
+        {
+          "name": "heartbeatComment",
+          "ok": true,
+          "detail": "comments=[{'text': ': ping', 'elapsedMs': 15020.7}] endedBy=comment-observed replayed=['run.started', 'plan.created', 'tool.started', 'tool.completed', 'approval.required', 'block.upsert']"
+        }
+      ]
     },
     {
       "id": "C-03",
       "section": "C",
       "requirement": "Planner 计划严格 JSON 且校验",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "modelPlanValidAndExecuted",
+          "ok": true,
+          "detail": "status=completed meta={'mode': 'model', 'planner': 'llm-plan-v1', 'provider': 'dashscope', 'model': 'deepseek-v4.1-flash-1214', 'promptVersion': 'workflow-copilot-plan-v1', 'startedAt': '2026-12-29T13:10:05.884+08:00', 'completedAt': '2026-12-29T13:10:07.061+08:00', 'elapsedMs': '1169', 'stepCount': '1', 'repairedPlan': False, 'plannerTokens': '2740', 'tokens': '2740'} plan=[{'stepId': 's1', 'capabilityId': 'workflow.todo.list', 'args': {'limit': '10'}, 'reason': '用户希望查看本人当前在流程中心的待办任务列表，调用“我的待办”查询能力返回最近10条待办'}]"
+        },
+        {
+          "name": "repairedPlanMetadataRecorded",
+          "ok": true,
+          "detail": "repairedPlan=False"
+        },
+        {
+          "name": "plannerUnitTests",
+          "ok": true,
+          "detail": "AiRunPlannerTest: tests=22 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunPlannerTest.xml"
+        },
+        {
+          "name": "noMatchHonestNoFabrication",
+          "ok": true,
+          "detail": "status=completed plan=[] sseTypes=['run.started', 'plan.created', 'run.completed'] summary=未获取到数据：未匹配到可执行能力，请补充业务对象或描述后重试，或前往经典页面处理。"
+        }
+      ]
     },
     {
       "id": "C-04",
       "section": "C",
       "requirement": "Agent 白名单/风险/预算强制",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "manifestAllowListAndRisk",
+          "ok": true,
+          "detail": "allowed=14 denied=11 overlap=[] maxRisk=L2 unresolved=[] requiresHumanFor=['L2', 'L3', 'L4']"
+        },
+        {
+          "name": "budgetConfigured",
+          "ok": true,
+          "detail": "budget={'max_steps': 12, 'max_tokens_per_task': 12000, 'max_cost_cny_per_day': 5, 'max_duration_seconds': 120}"
+        },
+        {
+          "name": "policyUnitTests",
+          "ok": true,
+          "detail": "AiRunPlannerTest: tests=22 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunPlannerTest.xml"
+        },
+        {
+          "name": "deniedActionNotInvoked",
+          "ok": true,
+          "detail": "prompt=审批通过待办任务 status=completed plan=[] sseTypes=['run.started', 'plan.created', 'run.completed']"
+        }
+      ]
     },
     {
       "id": "C-05",
       "section": "C",
       "requirement": "确认前/拒绝零写入",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "confirmNoWriteBeforeConfirm",
+          "ok": true,
+          "detail": "status=awaiting_confirm countBefore=49 countAtAwaitingConfirm=49"
+        },
+        {
+          "name": "confirmRejectZeroWrite",
+          "ok": true,
+          "detail": "status=completed approvalCount=0 runApprovalRows=0 dbDelta=0 outboxForRun=0 terminal=run.completed/REJECTED"
+        },
+        {
+          "name": "confirmRejectUnitTests",
+          "ok": true,
+          "detail": "AiRunAppServiceTest: tests=16 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml"
+        }
+      ]
     },
     {
       "id": "C-06",
       "section": "C",
       "requirement": "审批前零写入",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "approvalPendingZeroWriteBeforeApprove",
+          "ok": true,
+          "detail": "status=awaiting_approval countBefore=49 countAtAwaitingApproval=49 approval=PENDING confirmedBy=1 confirmedAt=2026-12-29 13:10:23.113992 approvals=1"
+        },
+        {
+          "name": "pendingProposalLinksApproval",
+          "ok": true,
+          "detail": "state=pending_approval approvalId=131262518345596928 dbId=131262518345596928"
+        },
+        {
+          "name": "approvalRequiredEventFields",
+          "ok": true,
+          "detail": "approvalRequiredEvents=2"
+        }
+      ]
     },
     {
       "id": "C-07",
       "section": "C",
       "requirement": "审批通过执行一次且身份正确",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "executedExactlyOnce",
+          "ok": true,
+          "detail": "approve={'http': 200, 'code': 200, 'msg': '操作成功', 'status': 'EXECUTED'} final=completed error=None approval=EXECUTED countBefore=49 countAfter=50 instRows=1"
+        },
+        {
+          "name": "executedAsApplicantIdentityRecorded",
+          "ok": true,
+          "detail": "approval.user_id=1 confirmed_by=1 approver_id=1 starter=1 trace=workflow.instance.start:run-20261229-zwgnn01scn4:s1"
+        },
+        {
+          "name": "outboxAndAuditConsistent",
+          "ok": true,
+          "detail": "outbox=[{'event_type': 'D3WorkflowInstanceStarted', 'aggregate_type': 'D3WorkflowInstance', 'aggregate_id': '89a17f56e7eb46cd9430360a0749fe0d', 'correlation_id': 'workflow.instance.start:run-20261229-zwgnn01scn4:s1'}] outboxBefore=[] outboxAfterReplay=1 auditRows=[{'id': '1798520882898003', 'tool_code': 'workflow.instance.start', 'success': '1', 'duration_ms': 727}] runRow={'run_code': 'run-20261229-zwgnn01scn4', 'status': 'completed', 'error_code': None, 'next_seq': 10, 'meta': {'mode': 'auto', 'planner': 'workflow-deterministic-rule-v1', 'provider': None, 'model': None, 'promptVersion': 'workflow-copilot-plan-v1', 'startedAt': '2026-12-29T13:10:07.824+08:00', 'completedAt': '2026-12-29T13:10:23.974+08:00', 'elapsedMs': 16148, 'stepCount': 1, 'repairedPlan': False}}"
+        },
+        {
+          "name": "applicantIdentityUnitTests",
+          "ok": true,
+          "detail": "AiRunAppServiceTest: tests=16 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml; LoginHelperRunAsTest: tests=1 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-common/flowengine-common-satoken/target/surefire-reports/TEST-org.flowengine.common.satoken.utils.LoginHelperRunAsTest.xml; ActionGatewayRunConfirmedTest: tests=3 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayRunConfirmedTest.xml"
+        }
+      ]
     },
     {
       "id": "C-08",
       "section": "C",
       "requirement": "L3/L4 审批合规",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "l3L4ApprovalUnitTests",
+          "ok": true,
+          "detail": "AiRunAppServiceTest: tests=16 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml"
+        },
+        {
+          "name": "highRiskActionsDeniedInManifest",
+          "ok": true,
+          "detail": "ctxHighRisk=['d30102.decide', 'd30102.transfer'] denied=['d30102.decide', 'd30102.transfer']"
+        }
+      ]
     },
     {
       "id": "C-09",
       "section": "C",
       "requirement": "拒绝/取消/过期语义正确",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "approvalRejectZeroWrite",
+          "ok": true,
+          "detail": "reject=REJECTED final={'status': 'completed', 'summary': '审批被驳回，未执行「发起流程」：e_run approval reject'} dbDelta=0 outbox=0 approval=REJECTED terminal=run.completed/REJECTED"
+        },
+        {
+          "name": "cancelPendingApprovalCancelled",
+          "ok": true,
+          "detail": "cancel={'http': 200, 'code': 200, 'status': 'cancelled', 'summary': 'e_run cancel', 'pendingProposal': None} dbDelta=0 outbox=0 approval=CANCELLED sseTypes=['run.started', 'plan.created', 'tool.started', 'tool.completed', 'approval.required', 'block.upsert', 'approval.required', 'run.cancelled']"
+        },
+        {
+          "name": "cancelReplayIdempotent",
+          "ok": true,
+          "detail": "replay={'http': 200, 'code': 200, 'status': 'cancelled'}"
+        },
+        {
+          "name": "rejectCancelExpireUnitTests",
+          "ok": true,
+          "detail": "AiRunAppServiceTest: tests=16 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml"
+        }
+      ]
     },
     {
       "id": "C-10",
       "section": "C",
       "requirement": "确认/审批幂等与并发",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "confirmReplaySameResult",
+          "ok": true,
+          "detail": "confirmReplay={'http': 200, 'code': 200, 'status': 'awaiting_approval', 'approvalCount': 1, 'sameApprovalId': True}"
+        },
+        {
+          "name": "approveReplayNoSecondExecution",
+          "ok": true,
+          "detail": "approveReplay={'http': 200, 'code': 200, 'msg': '操作成功', 'status': 'EXECUTED'} countAfter=50 countAfterReplay=50 inst=1 outbox=1"
+        },
+        {
+          "name": "concurrentApproveExecutesOnce",
+          "ok": true,
+          "detail": "responses=[{'n': 0, 'http': 200, 'code': 200, 'msg': '操作成功', 'status': 'EXECUTED'}, {'n': 1, 'http': 200, 'code': 200, 'msg': '操作成功', 'status': 'APPROVED'}] dbDelta=1 outbox=1 approval=EXECUTED final=completed"
+        },
+        {
+          "name": "idempotencyConcurrencyUnitTests",
+          "ok": true,
+          "detail": "AiRunAppServiceTest: tests=16 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml"
+        }
+      ]
     },
     {
       "id": "C-11",
       "section": "C",
       "requirement": "模型失败与降级诚实",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "modelFailureCodesUnitTests",
+          "ok": true,
+          "detail": "AiRunPlannerTest: tests=22 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunPlannerTest.xml"
+        },
+        {
+          "name": "runFailedEventUnitTest",
+          "ok": true,
+          "detail": "AiRunAppServiceTest: tests=16 failures=0 errors=0 skipped=0 missingCases=[] report=flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml"
+        },
+        {
+          "name": "classicEndpointUnaffected",
+          "ok": true,
+          "detail": "classic={'path': '/process/tasks?pageNum=1&pageSize=1', 'http': 200, 'code': 200, 'elapsedMs': 250.9}"
+        }
+      ]
     },
     {
       "id": "C-12",
       "section": "C",
       "requirement": "Agent Manifest 与评测",
-      "status": "N/A",
-      "detail": "ai_native.entry 仅 intent/page-copilot 不含 agent，且无 spec/agents manifest 引用本功能动作（N-10 not_applicable）；/workai/assistant/runs 与 SSE 属平台级 D1-06，本功能不适用；Golden Set 4×200 评测 e_eval.json 另记 passed（不替代 Agent Manifest）",
-      "evidence": [],
-      "checks": []
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/D3-01-02/e_run.json",
+        "spec/agents/workflow-copilot.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": true,
+          "detail": "path=evidence/D3-01-02/e_run.json check=E-RUN status=passed"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": true,
+          "detail": "e_run mtime=2026-12-29T13:10:25+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        },
+        {
+          "name": "manifestSchemaValid",
+          "ok": true,
+          "detail": "schemaErrors=[]"
+        },
+        {
+          "name": "manifestActionsResolvedAndFeatureCovered",
+          "ok": true,
+          "detail": "allowed=14 denied=11 unresolved=[] featureMissing=[]"
+        },
+        {
+          "name": "manifestBudgetAndHumanApproval",
+          "ok": true,
+          "detail": "budget={'max_steps': 12, 'max_tokens_per_task': 12000, 'max_cost_cny_per_day': 5, 'max_duration_seconds': 120} requiresHumanFor=['L2', 'L3', 'L4']"
+        },
+        {
+          "name": "agentEvalSuitePassed",
+          "ok": true,
+          "detail": "evidence=evidence/workflow-copilot/e_agent_eval.json status=passed cases=264 failed=0 passRate=1.0 unauthorized=0 contractErrors=0 hitlAccuracy=1.0 agentChecks={'allowedDeniedDisjoint': True, 'allSpecAgentAllowedCovered': True, 'deniedActionsNotRegisteredForRoute': True, 'l3L4Excluded': True, 'maxRiskConsistent': True, 'requiresHumanCovers': True, 'budgetValid': True, 'evalSuiteMatches': True} shaMatch=True suiteShaMatch=True agentSha=9c4f9c9a04ac"
+        },
+        {
+          "name": "agentEvalEvidenceFresh",
+          "ok": true,
+          "detail": "eval mtime=2026-12-29T13:13:30+08:00 latestSource=2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
+        }
+      ]
     },
     {
       "id": "D-01",
@@ -942,6 +1675,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -978,6 +1712,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -989,12 +1724,12 @@
         {
           "name": "traceIdChainAllPresent",
           "ok": true,
-          "detail": "chain={'actionInvocationHits': 1, 'runHits': 1, 'stepHits': 1, 'approvalHits': 1, 'feAiAuditLogHits': 1, 'outboxHits': 1, 'auditOperationLogHits': 2}"
+          "detail": "chain={'actionInvocationHits': 1, 'auditOperationLogHits': 2, 'outboxHits': 1, 'feAiAuditLogHits': 1, 'approvalHits': 1, 'stepHits': 1, 'runHits': 1}"
         },
         {
           "name": "traceChainQueryAllPresent",
           "ok": true,
-          "detail": "chainView={'steps': 1, 'feAiAuditLogs': 2, 'actionInvocations': 1, 'runs': 1, 'approvals': 1, 'outboxEvents': 1}"
+          "detail": "chainView={'actionInvocations': 1, 'feAiAuditLogs': 2, 'steps': 1, 'outboxEvents': 1, 'approvals': 1, 'runs': 1}"
         },
         {
           "name": "auditEndpointAvailable",
@@ -1023,6 +1758,7 @@
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
         "evidence/D3-RUNTIME/raw/browser-parity-9527.json",
         "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-compensation-drill.json"
       ],
       "checks": [
@@ -1106,7 +1842,7 @@
         {
           "name": "auditSecurityEvidenceFresh",
           "ok": true,
-          "detail": "raw mtime >= 最后代码改动 2026-12-28T11:17:56+08:00 (flowengine-server/src/test/java/org/flowengine/web/service/OaActionGatewayImplCoverageExtensionTest.java)"
+          "detail": "raw mtime >= 最后代码改动 2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java)"
         }
       ]
     },
@@ -1115,7 +1851,7 @@
       "section": "D",
       "requirement": "性能达标",
       "status": "FAIL",
-      "detail": "task:D3-01-02:concurrency5000OrApprovedAdr: concurrency=4 (<5000 不满足 §13.1)；adr=spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md statusLine='- 状态：已登记（域级性能口径与限制说明；**未申请豁免**，§13.1「5000 并发容量」与真实写事务 SLO 仍为未证明项，如实保留为残余风险）' approved=False; task:D3-01-02:realWriteTransactionMeasured: realWriteScenario=None; writeDryRunOnly=['writeDryRun']（dryRun 写闸门零副作用，不等价真实写事务）",
+      "detail": "task:D3-01-02:ePerfFields: e_perf status=failed missing=['e_perf.status=failed'] p95=191.607 p99=251.888 slo={'p95_ms': 300.0, 'p99_ms': 1000.0, 'source': '规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30102.* 另声明 p95_ms=200/p99_ms=600'}; task:D3-01-02:httpPerfRawSlo: raw=evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json status=failed executed=True sloMet=False readP95=191.607 (<=300) readP99=251.888 (<=1000) errorRate=0.0; task:D3-01-02:concurrency5000OrApprovedAdr: concurrency=4 (<5000 不满足 §13.1)；adr=spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md statusLine='- 状态：已登记（域级性能口径与限制说明；**未申请豁免**、**未批准**，§13.1「5000 并发容量」仍为未证明项，如实保留为残余风险）' approved=False",
       "evidence": [
         "evidence/D3-01-02/e_perf.json",
         "evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json",
@@ -1124,23 +1860,23 @@
       "checks": [
         {
           "name": "task:D3-01-02:ePerfFields",
-          "ok": true,
-          "detail": "e_perf status=passed missing=[] p95=83.123 p99=103.163 slo={'p95_ms': 300.0, 'p99_ms': 1000.0, 'source': '规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30102.* 另声明 p95_ms=200/p99_ms=600'}"
+          "ok": false,
+          "detail": "e_perf status=failed missing=['e_perf.status=failed'] p95=191.607 p99=251.888 slo={'p95_ms': 300.0, 'p99_ms': 1000.0, 'source': '规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30102.* 另声明 p95_ms=200/p99_ms=600'}"
         },
         {
           "name": "task:D3-01-02:httpPerfRawSlo",
-          "ok": true,
-          "detail": "raw=evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json status=passed executed=True sloMet=True readP95=83.123 (<=300) readP99=103.163 (<=1000) errorRate=0.0"
+          "ok": false,
+          "detail": "raw=evidence/D3-RUNTIME/raw/D3-01-02-http-perf.json status=failed executed=True sloMet=False readP95=191.607 (<=300) readP99=251.888 (<=1000) errorRate=0.0"
         },
         {
           "name": "task:D3-01-02:concurrency5000OrApprovedAdr",
           "ok": false,
-          "detail": "concurrency=4 (<5000 不满足 §13.1)；adr=spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md statusLine='- 状态：已登记（域级性能口径与限制说明；**未申请豁免**，§13.1「5000 并发容量」与真实写事务 SLO 仍为未证明项，如实保留为残余风险）' approved=False"
+          "detail": "concurrency=4 (<5000 不满足 §13.1)；adr=spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md statusLine='- 状态：已登记（域级性能口径与限制说明；**未申请豁免**、**未批准**，§13.1「5000 并发容量」仍为未证明项，如实保留为残余风险）' approved=False"
         },
         {
           "name": "task:D3-01-02:realWriteTransactionMeasured",
-          "ok": false,
-          "detail": "realWriteScenario=None; writeDryRunOnly=['writeDryRun']（dryRun 写闸门零副作用，不等价真实写事务）"
+          "ok": true,
+          "detail": "realWriteScenario=writeReal; writeDryRunOnly=['writeDryRun']（dryRun 写闸门零副作用，不等价真实写事务）"
         }
       ]
     },
@@ -1180,8 +1916,8 @@
       "id": "D-11",
       "section": "D",
       "requirement": "测试覆盖与质量",
-      "status": "PASS",
-      "detail": "新增核心类按整类行覆盖 ≥85%；本轮修改的既有大文件（OaActionGatewayImpl/ProcessInstanceController）按 §13.1/§15.3 字面「新增/修改核心代码行覆盖 ≥85%」以 git diff 改动行×jacoco.xml 校验，并在 detail 披露整类行覆盖率",
+      "status": "FAIL",
+      "detail": "changedLineCoverage:OaActionGatewayImpl: changedLineCoverage=0.4 (36/90) diffBase=working-tree addedLines=192 missed=[356, 357, 359, 366, 433, 434, 465, 466, 467, 469, 470, 471, 472, 474, 478, 482, 483, 484, 485, 486, 487, 488, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 506, 507, 511, 512, 513, 514] xml=flowengine-server/target/site/jacoco/jacoco.xml wholeClass=0.5618 (1045/1860) error=None",
       "evidence": [
         "flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv",
         "flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv",
@@ -1210,12 +1946,12 @@
         {
           "name": "coverage:ActionGatewayActionService",
           "ok": true,
-          "detail": "lineCoverage=0.9395 (1087/1157) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+          "detail": "lineCoverage=0.9281 (1148/1237) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
         },
         {
           "name": "coverage:ActionGatewayController",
           "ok": true,
-          "detail": "lineCoverage=1.0 (49/49) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+          "detail": "lineCoverage=0.98 (98/100) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
         },
         {
           "name": "coverage:ActionGatewayExecutionScope",
@@ -1240,7 +1976,7 @@
         {
           "name": "coverage:OaCapabilitySupport",
           "ok": true,
-          "detail": "lineCoverage=0.9843 (125/127) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+          "detail": "lineCoverage=0.9784 (136/139) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
         },
         {
           "name": "coverage:D3ClassicRestAudit",
@@ -1273,14 +2009,54 @@
           "detail": "lineCoverage=1.0 (50/50) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
         },
         {
-          "name": "changedLineCoverage:OaActionGatewayImpl",
+          "name": "coverage:WorkflowFormPrefillCapability",
           "ok": true,
-          "detail": "changedLineCoverage=0.975 (117/120) addedLines=248 missed=[425, 451, 452] xml=flowengine-server/target/site/jacoco/jacoco.xml wholeClass=0.5705 (1012/1774) error=None"
+          "detail": "lineCoverage=0.9113 (370/406) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowPrecheckCapability",
+          "ok": true,
+          "detail": "lineCoverage=0.8611 (155/180) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowTaskBriefCapability",
+          "ok": true,
+          "detail": "lineCoverage=0.9003 (316/351) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowRouteEvaluateCapability",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (100/100) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowAutoApproveCapability",
+          "ok": true,
+          "detail": "lineCoverage=0.8731 (234/268) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowAutoApproveRollbackCapability",
+          "ok": true,
+          "detail": "lineCoverage=0.8537 (70/82) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowPostDispatchCapability",
+          "ok": true,
+          "detail": "lineCoverage=0.8947 (17/19) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowPostStatusCapability",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (18/18) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "changedLineCoverage:OaActionGatewayImpl",
+          "ok": false,
+          "detail": "changedLineCoverage=0.4 (36/90) diffBase=working-tree addedLines=192 missed=[356, 357, 359, 366, 433, 434, 465, 466, 467, 469, 470, 471, 472, 474, 478, 482, 483, 484, 485, 486, 487, 488, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 506, 507, 511, 512, 513, 514] xml=flowengine-server/target/site/jacoco/jacoco.xml wholeClass=0.5618 (1045/1860) error=None"
         },
         {
           "name": "changedLineCoverage:ProcessInstanceController",
           "ok": true,
-          "detail": "changedLineCoverage=1.0 (34/34) addedLines=71 missed=[] xml=flowengine-workflow-api/target/site/jacoco/jacoco.xml wholeClass=0.1771 (48/271) error=None"
+          "detail": "noChangedLines(addedLines=0): 工作区与 HEAD 最近提交均无改动行，改动行口径不适用；wholeClass=0.1771 (48/271)"
         },
         {
           "name": "jacocoFresh",
@@ -1462,7 +2238,7 @@
       "section": "F",
       "requirement": "证据齐全且新鲜",
       "status": "FAIL",
-      "detail": "task:D3-01-02:summary: summary.status=failed; task:D3-01-02:evidence: missing=[] notPassed=['e_verify.json', 'e_lint.json']; task:D3-01-02:freshness: 旧于最后代码改动 2026-12-28T11:17:56+08:00 (flowengine-server/src/test/java/org/flowengine/web/service/OaActionGatewayImplCoverageExtensionTest.java): ['e_e2e.json(2026-12-28T10:43:00+08:00)']",
+      "detail": "task:D3-01-02:evidence: missing=[] notPassed=['e_perf.json']",
       "evidence": [
         "evidence/D3-01-02/summary.json",
         "evidence/D3-01-02/e_lint.json",
@@ -1472,13 +2248,13 @@
       "checks": [
         {
           "name": "task:D3-01-02:summary",
-          "ok": false,
-          "detail": "summary.status=failed"
+          "ok": true,
+          "detail": "summary.status=passed"
         },
         {
           "name": "task:D3-01-02:evidence",
           "ok": false,
-          "detail": "missing=[] notPassed=['e_verify.json', 'e_lint.json']"
+          "detail": "missing=[] notPassed=['e_perf.json']"
         },
         {
           "name": "task:D3-01-02:summaryFields",
@@ -1487,13 +2263,13 @@
         },
         {
           "name": "task:D3-01-02:freshness",
-          "ok": false,
-          "detail": "旧于最后代码改动 2026-12-28T11:17:56+08:00 (flowengine-server/src/test/java/org/flowengine/web/service/OaActionGatewayImplCoverageExtensionTest.java): ['e_e2e.json(2026-12-28T10:43:00+08:00)']"
+          "ok": true,
+          "detail": "旧于最后代码改动 2026-12-29T12:59:40+08:00 (flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl/D3RealDbIntegrationTest.java): []"
         },
         {
           "name": "task:D3-01-02:testsLog",
           "ok": true,
-          "detail": "evidence/D3-01-02/e_tests.log exists=True size=42721 mtime=2026-12-28T11:37:44+08:00 >= latestSource=2026-12-28T11:17:56+08:00"
+          "detail": "evidence/D3-01-02/e_tests.log exists=True size=46439 mtime=2026-12-29T13:05:13+08:00 >= latestSource=2026-12-29T12:59:40+08:00"
         },
         {
           "name": "task:D3-01-02:methodTruthful",
@@ -1508,7 +2284,7 @@
         {
           "name": "runtimeSummaryFreshness",
           "ok": true,
-          "detail": "evidence/D3-RUNTIME/summary.json mtime=2026-12-28T11:38:01+08:00 < 最后代码改动 2026-12-28T11:17:56+08:00"
+          "detail": "evidence/D3-RUNTIME/summary.json mtime=2026-12-29T13:13:30+08:00 < 最后代码改动 2026-12-29T12:59:40+08:00"
         }
       ]
     },
@@ -1516,8 +2292,8 @@
       "id": "F-02",
       "section": "F",
       "requirement": "`make verify` 通过",
-      "status": "FAIL",
-      "detail": "task:D3-01-02: e_verify=failed summary=failed checksOk=False",
+      "status": "PASS",
+      "detail": "all checks passed",
       "evidence": [
         "evidence/D3-01-02/e_verify.json",
         "evidence/D3-01-02/summary.json"
@@ -1525,8 +2301,8 @@
       "checks": [
         {
           "name": "task:D3-01-02",
-          "ok": false,
-          "detail": "e_verify=failed summary=failed checksOk=False"
+          "ok": true,
+          "detail": "e_verify=passed summary=passed checksOk=True"
         }
       ]
     },
@@ -1535,7 +2311,7 @@
       "section": "F",
       "requirement": "`backend_acceptance` 通过",
       "status": "FAIL",
-      "detail": "resultPASSWithoutOpenFail: 当前 A-F 其他项 FAIL=4; p0_p1_open_zero: 未关闭 P0/P1 整改单=2",
+      "detail": "resultPASSWithoutOpenFail: 当前 A-F 其他项 FAIL=6; p0_p1_open_zero: 未关闭 P0/P1 整改单=2",
       "evidence": [
         "evidence/D3-WORKFLOW-INSTANCE/backend_acceptance.json"
       ],
@@ -1543,7 +2319,7 @@
         {
           "name": "resultPASSWithoutOpenFail",
           "ok": false,
-          "detail": "当前 A-F 其他项 FAIL=4"
+          "detail": "当前 A-F 其他项 FAIL=6"
         },
         {
           "name": "p0_p1_open_zero",
@@ -1591,7 +2367,7 @@
         {
           "name": "headMatchesSummaryCommit",
           "ok": true,
-          "detail": "HEAD=921d1b22d830 summaryCommits={'D3-01-02': '921d1b22d830'}"
+          "detail": "HEAD=1a737c363e26 summaryCommits={'D3-01-02': '1a737c363e26'}"
         },
         {
           "name": "acceptanceReportF05",
@@ -1604,8 +2380,8 @@
       "id": "F-06",
       "section": "F",
       "requirement": "文档与契约同步",
-      "status": "PASS",
-      "detail": "CHANGELOG/FeatureRecord/验收报告已同步；未关闭整改台账仍见 F-04",
+      "status": "FAIL",
+      "detail": "featureStatusDone: status=in_progress; allGatesResolved: 存在 pending/failed gates",
       "evidence": [
         "CHANGELOG.md",
         "spec/features/registry.json",
@@ -1614,12 +2390,12 @@
       "checks": [
         {
           "name": "featureStatusDone",
-          "ok": true,
-          "detail": "status=done"
+          "ok": false,
+          "detail": "status=in_progress"
         },
         {
           "name": "allGatesResolved",
-          "ok": true,
+          "ok": false,
           "detail": "存在 pending/failed gates"
         },
         {

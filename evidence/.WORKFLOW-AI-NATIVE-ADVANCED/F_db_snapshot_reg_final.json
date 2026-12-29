@@ -1,0 +1,307 @@
+{
+  "label": "regfinal",
+  "takenAt": "2026-12-29T11:24:59+08:00",
+  "readOnly": true,
+  "note": null,
+  "pgVersion": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "dbNow": "2026-12-29T11:24:59.646541+08:00",
+  "rowCounts": {
+    "fe_wf_inst_info": 65,
+    "fe_wf_task": 86,
+    "fe_wf_auto_approve_record": 0,
+    "fe_wf_auto_approve_policy": 0,
+    "fe_wf_post_action": 0,
+    "fe_wf_inst_step": 80,
+    "fe_wf_step_sign_user": 143,
+    "fe_wf_submit_snapshot": 19
+  },
+  "flywayRecent": [
+    {
+      "installed_rank": 476,
+      "version": "20270217.01",
+      "description": "workflow risk autoapprove",
+      "type": "SQL",
+      "script": "V20270217_01__workflow_risk_autoapprove.sql",
+      "success": true,
+      "installed_on": "2026-12-29 02:50:35.900057",
+      "installed_by": "postgres"
+    },
+    {
+      "installed_rank": 477,
+      "version": "20270217.02",
+      "description": "workflow post approval",
+      "type": "SQL",
+      "script": "V20270217_02__workflow_post_approval.sql",
+      "success": true,
+      "installed_on": "2026-12-29 02:50:36.251699",
+      "installed_by": "postgres"
+    },
+    {
+      "installed_rank": 478,
+      "version": "20270218.01",
+      "description": "workflow ai native governance",
+      "type": "SQL",
+      "script": "V20270218_01__workflow_ai_native_governance.sql",
+      "success": true,
+      "installed_on": "2026-12-29 08:58:33.541485",
+      "installed_by": "postgres"
+    }
+  ],
+  "flywayMaxVersion": "20270218.01",
+  "recordColumns": [
+    {
+      "column_name": "bypass_nonce",
+      "data_type": "character varying",
+      "len": 64,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "confirmed_by",
+      "data_type": "character varying",
+      "len": 64,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "created_by",
+      "data_type": "character varying",
+      "len": 64,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "status",
+      "data_type": "character varying",
+      "len": 24,
+      "is_nullable": "NO",
+      "column_default": "'PENDING'::character varying"
+    }
+  ],
+  "newIndexes": [
+    {
+      "schemaname": "public",
+      "tablename": "fe_wf_auto_approve_policy",
+      "indexname": "idx_wf_auto_approve_policy_tenant_enabled",
+      "indexdef": "CREATE INDEX idx_wf_auto_approve_policy_tenant_enabled ON public.fe_wf_auto_approve_policy USING btree (tenant_id, enabled)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "fe_wf_post_action",
+      "indexname": "idx_wf_post_action_tenant_update",
+      "indexdef": "CREATE INDEX idx_wf_post_action_tenant_update ON public.fe_wf_post_action USING btree (tenant_id, update_time DESC)"
+    }
+  ],
+  "allGovernanceIndexes": [
+    {
+      "tablename": "fe_wf_auto_approve_policy",
+      "indexname": "fe_wf_auto_approve_policy_pkey",
+      "indexdef": "CREATE UNIQUE INDEX fe_wf_auto_approve_policy_pkey ON public.fe_wf_auto_approve_policy USING btree (id)"
+    },
+    {
+      "tablename": "fe_wf_auto_approve_policy",
+      "indexname": "idx_wf_auto_approve_policy_tenant_enabled",
+      "indexdef": "CREATE INDEX idx_wf_auto_approve_policy_tenant_enabled ON public.fe_wf_auto_approve_policy USING btree (tenant_id, enabled)"
+    },
+    {
+      "tablename": "fe_wf_auto_approve_policy",
+      "indexname": "uk_wf_auto_approve_policy",
+      "indexdef": "CREATE UNIQUE INDEX uk_wf_auto_approve_policy ON public.fe_wf_auto_approve_policy USING btree (tenant_id, form_key)"
+    },
+    {
+      "tablename": "fe_wf_auto_approve_record",
+      "indexname": "fe_wf_auto_approve_record_pkey",
+      "indexdef": "CREATE UNIQUE INDEX fe_wf_auto_approve_record_pkey ON public.fe_wf_auto_approve_record USING btree (id)"
+    },
+    {
+      "tablename": "fe_wf_auto_approve_record",
+      "indexname": "idx_wf_auto_approve_record_tenant_status",
+      "indexdef": "CREATE INDEX idx_wf_auto_approve_record_tenant_status ON public.fe_wf_auto_approve_record USING btree (tenant_id, status)"
+    },
+    {
+      "tablename": "fe_wf_auto_approve_record",
+      "indexname": "uk_wf_auto_approve_task",
+      "indexdef": "CREATE UNIQUE INDEX uk_wf_auto_approve_task ON public.fe_wf_auto_approve_record USING btree (tenant_id, task_id)"
+    },
+    {
+      "tablename": "fe_wf_post_action",
+      "indexname": "fe_wf_post_action_pkey",
+      "indexdef": "CREATE UNIQUE INDEX fe_wf_post_action_pkey ON public.fe_wf_post_action USING btree (id)"
+    },
+    {
+      "tablename": "fe_wf_post_action",
+      "indexname": "idx_wf_post_action_tenant_instance",
+      "indexdef": "CREATE INDEX idx_wf_post_action_tenant_instance ON public.fe_wf_post_action USING btree (tenant_id, instance_id)"
+    },
+    {
+      "tablename": "fe_wf_post_action",
+      "indexname": "idx_wf_post_action_tenant_update",
+      "indexdef": "CREATE INDEX idx_wf_post_action_tenant_update ON public.fe_wf_post_action USING btree (tenant_id, update_time DESC)"
+    },
+    {
+      "tablename": "fe_wf_post_action",
+      "indexname": "uk_wf_post_action_idem",
+      "indexdef": "CREATE UNIQUE INDEX uk_wf_post_action_idem ON public.fe_wf_post_action USING btree (tenant_id, idempotency_key)"
+    }
+  ],
+  "tableComments": [
+    {
+      "table_name": "fe_wf_auto_approve_policy",
+      "comment": "流程低风险自动直通策略表（按租户+表单键配置阈值/抽样率/回滚窗口/版本，缺省由应用层兜底）"
+    },
+    {
+      "table_name": "fe_wf_auto_approve_record",
+      "comment": "低风险自动直通审批记录表（先 PENDING 落库，审批成功且任务二次核验已办后才置 AUTO_APPROVED；回滚登记为 ROLLED_BACK_RECORDED，旧值 ROLLED_BACK 兼容读）"
+    },
+    {
+      "table_name": "fe_wf_post_action",
+      "comment": "审批后动作消费者账本（幂等键 tenant_id+idempotency_key，记录 PENDING/成功/失败与重试次数，不直接改流程状态）"
+    }
+  ],
+  "columnCommentCounts": [
+    {
+      "table_name": "fe_wf_auto_approve_policy",
+      "commented_columns": 10
+    },
+    {
+      "table_name": "fe_wf_auto_approve_record",
+      "commented_columns": 21
+    },
+    {
+      "table_name": "fe_wf_post_action",
+      "commented_columns": 12
+    }
+  ],
+  "todoSample": [
+    {
+      "task_id": "115056",
+      "proc_inst_id": "115049",
+      "process_instance_id": "115049",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "474a9f6dc4134d7180868d2da9ecc482",
+      "inst_pk": 2137744374728998913,
+      "inst_status": 1,
+      "inst_taskid": "115056",
+      "inst_name": "请假申请行政管理WF20261229-474a9f6dc4134d7180868d2da9ecc48220261229管理员"
+    },
+    {
+      "task_id": "115048",
+      "proc_inst_id": "115041",
+      "process_instance_id": "115041",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "294cfaad42ae4cbd8caea6e8d832df91",
+      "inst_pk": 2137744354957049858,
+      "inst_status": 1,
+      "inst_taskid": "115048",
+      "inst_name": "请假申请行政管理WF20261229-294cfaad42ae4cbd8caea6e8d832df9120261229管理员"
+    },
+    {
+      "task_id": "115040",
+      "proc_inst_id": "115033",
+      "process_instance_id": "115033",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "fc7a38c67ee342cf83e8dcb31521491f",
+      "inst_pk": 2137743130367082498,
+      "inst_status": 1,
+      "inst_taskid": "115040",
+      "inst_name": "请假申请行政管理WF20261229-fc7a38c67ee342cf83e8dcb31521491f20261229管理员"
+    },
+    {
+      "task_id": "115032",
+      "proc_inst_id": "115025",
+      "process_instance_id": "115025",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "b472f7f4436c4926a538a81dd8e94354",
+      "inst_pk": 2137742926746206210,
+      "inst_status": 1,
+      "inst_taskid": "115032",
+      "inst_name": "请假申请行政管理WF20261229-b472f7f4436c4926a538a81dd8e9435420261229管理员"
+    },
+    {
+      "task_id": "115024",
+      "proc_inst_id": "115017",
+      "process_instance_id": "115017",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "c81996d93cf14a4da79f07d4260d90d5",
+      "inst_pk": 2137735068767993857,
+      "inst_status": 1,
+      "inst_taskid": "115024",
+      "inst_name": "请假申请行政管理WF20261229-c81996d93cf14a4da79f07d4260d90d520261229管理员"
+    },
+    {
+      "task_id": "115016",
+      "proc_inst_id": "115009",
+      "process_instance_id": "115009",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "7a08e29086bb48a89ca8bd17f8f2c6ad",
+      "inst_pk": 2137735059192397825,
+      "inst_status": 1,
+      "inst_taskid": "115016",
+      "inst_name": "请假申请行政管理WF20261229-7a08e29086bb48a89ca8bd17f8f2c6ad20261229管理员"
+    },
+    {
+      "task_id": "115008",
+      "proc_inst_id": "115001",
+      "process_instance_id": "115001",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "58ac48c765394c5bb884b16d4dcc0dcd",
+      "inst_pk": 2137733933315375106,
+      "inst_status": 1,
+      "inst_taskid": "115008",
+      "inst_name": "请假申请行政管理WF20261229-58ac48c765394c5bb884b16d4dcc0dcd20261229管理员"
+    },
+    {
+      "task_id": "112532",
+      "proc_inst_id": "112525",
+      "process_instance_id": "112525",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "bbfb021915f3426395fbd58dd55cbde8",
+      "inst_pk": 2137726911849132034,
+      "inst_status": 1,
+      "inst_taskid": "112532",
+      "inst_name": "请假申请行政管理WF20261229-bbfb021915f3426395fbd58dd55cbde820261229管理员"
+    },
+    {
+      "task_id": "112524",
+      "proc_inst_id": "112517",
+      "process_instance_id": "112517",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "74c199ad345b447584c4a5e0cd5a2278",
+      "inst_pk": 2137726904504905729,
+      "inst_status": 1,
+      "inst_taskid": "112524",
+      "inst_name": "请假申请行政管理WF20261229-74c199ad345b447584c4a5e0cd5a227820261229管理员"
+    },
+    {
+      "task_id": "112516",
+      "proc_inst_id": "112509",
+      "process_instance_id": "112509",
+      "task_status": 0,
+      "assignee": null,
+      "tenant_id": 0,
+      "inst_id": "5ad293c7a32e46c6a7b0b442e556df07",
+      "inst_pk": 2137723654850441218,
+      "inst_status": 1,
+      "inst_taskid": "112516",
+      "inst_name": "请假申请行政管理WF20261229-5ad293c7a32e46c6a7b0b442e556df0720261229管理员"
+    }
+  ]
+}

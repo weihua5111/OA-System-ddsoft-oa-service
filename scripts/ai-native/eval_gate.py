@@ -21,6 +21,27 @@
    Golden Set 静态校验与真实模型评测报告（evidence/STUDIO-AI-14/e_eval.json）核对
    （suite sha256、模型真实调用记录、阈值未被下调、指标达阈值），不在 CI 内调用真实模型；
    真实模型重跑由 nightly 工作流 `--live` 执行。
+5. STUDIO-AI-23 门禁（`STUDIO_VERIFIERS`）：调用 `eval_studio_ai23.py --verify`，核对
+   视觉保真评测（evidence/STUDIO-AI-23/）与 AI-24 样本集/AI-21/22 真实渲染产物的一致性、
+   阈值未被下调、残留集不得出现已接受基线之外的新失败，并在 numpy/Pillow 可用时重算
+   存档渲染 PNG 的 SSIM/像素差；不在 CI 内调用模型或浏览器。
+6. STUDIO-AI-16 门禁（`STUDIO_VERIFIERS`）：调用 `eval_studio_ai16.py --verify`，核对
+   性能与规模专项（evidence/STUDIO-AI-16/）原始压测产物与代码文件 sha256 未变化、
+   §3.2 锚点阈值与工程护栏未被下调、从原始产物独立复算聚合值与阈值检查一致、
+   残留集不得出现已接受基线之外的新失败；不在 CI 内调用模型、浏览器或数据库。
+7. STUDIO-AI-15 门禁（`STUDIO_VERIFIERS`）：调用 `eval_studio_ai15.py --verify`，核对
+   安全与合规专项复核（evidence/STUDIO-AI-15/）原始安全测试产物（surefire 摘要/前端
+   vitest 日志/AI-14 负例结果/AI-22 安全负例日志）与代码文件 sha256 未变化、复核基线与
+   补漏必需回归用例未被降低、从原始产物独立复算聚合值与 18 项安全检查一致、安全用例
+   100% 通过、提示词不可信边界模板一致、检查项名称不误声明其它维度且证据不含明文密钥；
+   不在 CI 内调用模型、网络、数据库或前端仓库。
+8. STUDIO-AI-17 门禁（`STUDIO_VERIFIERS`）：调用 `eval_studio_ai17.py --verify`，核对
+   可观测性、故障演练与运维手册（evidence/STUDIO-AI-17/）原始观测/故障演练测试产物
+   （surefire 摘要/后端测试日志/7 类故障注入演练记录/4 类告警演练记录）与代码、配置、
+   运维文档 sha256 未变化、演练场景/告警规则/字段与阈值基线未被降低、从原始产物独立
+   复算聚合与看板数据及 18 项检查一致、7 类故障演练终态/错误码/不落草稿/trace 符合预期、
+   告警规则可触发且阈值可配置、检查项名称不误声明其它维度且证据不含明文密钥/令牌/口令；
+   不在 CI 内调用模型、网络、数据库或前端仓库。
 
 退出码
 ------
@@ -80,6 +101,30 @@ STUDIO_VERIFIERS = [
         "script": "eval_studio_ai14.py",
         "args": ["--verify"],
         "coverage": "STUDIO-AI-14 Golden Set（studio-design-assistant 273 条）静态校验 + 真实模型评测报告核对",
+    },
+    {
+        "name": "studio-ai23",
+        "script": "eval_studio_ai23.py",
+        "args": ["--verify"],
+        "coverage": "STUDIO-AI-23 视觉保真评测（E-EVAL 视觉部分）：AI-24 样本集 26 条复用 + AI-21/22 真实渲染产物聚合 + 存档渲染 PNG 独立像素复算 + §3.1.1/协议阈值未降 + 残留/基线一致性",
+    },
+    {
+        "name": "studio-ai16",
+        "script": "eval_studio_ai16.py",
+        "args": ["--verify"],
+        "coverage": "STUDIO-AI-16 性能与规模专项（E-PERF）：真实模型流式压测 20 次 + PostgreSQL 热路径 SQL + 1000 节点真浏览器基线 + FE-08 门禁复跑 + 视觉复刻 26 样本聚合；原始产物与代码 sha256 未变 + §3.2 锚点/工程护栏未降 + 独立复算聚合与阈值一致 + 残留白名单校验",
+    },
+    {
+        "name": "studio-ai15",
+        "script": "eval_studio_ai15.py",
+        "args": ["--verify"],
+        "coverage": "STUDIO-AI-15 安全与合规专项（E-SEC）：后端 36 类安全/回归用例 + 前端 6 spec 安全负例 + AI-14 负例 25 条 + AI-22 安全负例 66 条 + 提示词不可信边界模板 + 证据脱敏；原始产物与代码 sha256 未变 + 复核基线/必需修复回归用例未降 + 独立复算 18 项安全检查一致 + 安全用例 100% 通过 + 名称不误声明其它维度",
+    },
+    {
+        "name": "studio-ai17",
+        "script": "eval_studio_ai17.py",
+        "args": ["--verify"],
+        "coverage": "STUDIO-AI-17 可观测性、故障演练与运维手册（E-TRACE）：逐步 trace 字段 + 4 类配置化告警规则 + 7 类隔离故障注入演练 + 运维手册/发布检查单 + 指标看板；原始产物/代码/配置/文档 sha256 未变 + 场景/规则/阈值基线未降 + 独立复算 18 项检查与看板一致 + 证据脱敏",
     },
 ]
 

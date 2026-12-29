@@ -15,7 +15,15 @@
     "workflow.task.reject",
     "workflow.task.transfer",
     "workflow.instance.withdraw",
-    "workflow.ai.step"
+    "workflow.ai.step",
+    "workflow.form.prefill",
+    "workflow.precheck",
+    "workflow.task.brief",
+    "workflow.route.evaluate",
+    "workflow.autoapprove.apply",
+    "workflow.autoapprove.rollback",
+    "workflow.post.dispatch",
+    "workflow.post.status"
   ],
   "readCapabilities": [
     "workflow.initiated.list",
@@ -58,7 +66,7 @@
       "crossTenantInitiatedHidden": true,
       "crossTenantTodoHidden": true,
       "crossTenantDoneHidden": true,
-      "crossTenantDetailRejected": "流程实例不存在：IT-WF-284a22cc-FX",
+      "crossTenantDetailRejected": "流程实例不存在：IT-WF-f649bbf5-FX",
       "crossTenantStepHidden": true,
       "crossTenantOpinionHidden": true
     },
@@ -98,13 +106,13 @@
       "approvalBranches": true,
       "limitBranches": true,
       "emptyNoticeOk": true,
-      "detailMissingRejected": "流程实例不存在：IT-WF-3b37b4b9-NOPE",
+      "detailMissingRejected": "流程实例不存在：IT-WF-3ae68d53-NOPE",
       "transactionRolledBack": true
     },
     "workflowAiStep": {
       "action": "workflow.ai.step",
       "status": "SUCCESS",
-      "taskId": 218,
+      "taskId": 965,
       "taskCountInTx": 1,
       "declaredEvents": []
     }
@@ -218,5 +226,5 @@
   "task": "D3-01-04",
   "check": "E_CONTRACT",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:54+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

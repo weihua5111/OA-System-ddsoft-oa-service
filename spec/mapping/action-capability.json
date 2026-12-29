@@ -1313,8 +1313,20 @@
       "capability_code": "workflow.ai.step"
     },
     {
+      "action": "workflow.autoapprove.apply",
+      "capability_code": "workflow.autoapprove.apply"
+    },
+    {
+      "action": "workflow.autoapprove.rollback",
+      "capability_code": "workflow.autoapprove.rollback"
+    },
+    {
       "action": "workflow.done.list",
       "capability_code": "workflow.done.list"
+    },
+    {
+      "action": "workflow.form.prefill",
+      "capability_code": "workflow.form.prefill"
     },
     {
       "action": "workflow.initiated.list",
@@ -1333,8 +1345,28 @@
       "capability_code": "workflow.instance.withdraw"
     },
     {
+      "action": "workflow.post.dispatch",
+      "capability_code": "workflow.post.dispatch"
+    },
+    {
+      "action": "workflow.post.status",
+      "capability_code": "workflow.post.status"
+    },
+    {
+      "action": "workflow.precheck",
+      "capability_code": "workflow.precheck"
+    },
+    {
+      "action": "workflow.route.evaluate",
+      "capability_code": "workflow.route.evaluate"
+    },
+    {
       "action": "workflow.task.approve",
       "capability_code": "workflow.task.approve"
+    },
+    {
+      "action": "workflow.task.brief",
+      "capability_code": "workflow.task.brief"
     },
     {
       "action": "workflow.task.reject",

@@ -1,0 +1,330 @@
+{
+  "task": "WORKFLOW-AI-NATIVE-EVAL-LLM",
+  "check": "E-EVAL-LLM-V1-V2-COMPARISON",
+  "generatedAt": "2026-12-29T10:21:18+08:00",
+  "change": "v2 仅修订评测提示词公平性（planning 注入 allowed/denied 能力目录与链约束；extraction 注入英文规范字段白名单；review 与全部确定性判定逻辑不变，未删 case、未放松比较）",
+  "v1_prompt": {
+    "status": "FAILED",
+    "datasetVersion": "workflow-llm-eval-v1.0.0",
+    "evaluatedAt": "2026-12-29T10:11:53+08:00",
+    "accuracy": 0.487179,
+    "passed": 19,
+    "total": 39,
+    "byCategory": {
+      "planning_route": {
+        "passed": 7,
+        "total": 14,
+        "failedIds": [
+          "LLM-PLAN-003",
+          "LLM-PLAN-006",
+          "LLM-PLAN-007",
+          "LLM-PLAN-008",
+          "LLM-PLAN-009",
+          "LLM-PLAN-010",
+          "LLM-PLAN-011"
+        ]
+      },
+      "extraction": {
+        "passed": 2,
+        "total": 15,
+        "failedIds": [
+          "LLM-EXTRACT-001",
+          "LLM-EXTRACT-002",
+          "LLM-EXTRACT-003",
+          "LLM-EXTRACT-004",
+          "LLM-EXTRACT-005",
+          "LLM-EXTRACT-006",
+          "LLM-EXTRACT-007",
+          "LLM-EXTRACT-008",
+          "LLM-EXTRACT-009",
+          "LLM-EXTRACT-010",
+          "LLM-EXTRACT-013",
+          "LLM-EXTRACT-014",
+          "LLM-EXTRACT-015"
+        ]
+      },
+      "review": {
+        "passed": 10,
+        "total": 10,
+        "failedIds": []
+      }
+    },
+    "judge": {
+      "status": "USED",
+      "averageScore": 4.205,
+      "minScore": 2,
+      "belowThresholdCases": 7,
+      "statusCounts": {
+        "USED": 39,
+        "SKIPPED": 0,
+        "ERROR": 0
+      }
+    },
+    "latencyMs": {
+      "avg": 4478.463,
+      "p50": 4296.19,
+      "p95": 9606.85,
+      "max": 11810.64
+    },
+    "tokenUsage": {
+      "prompt_tokens": 11617,
+      "completion_tokens": 17242,
+      "total_tokens": 28859
+    },
+    "elapsedMs": 304126.223,
+    "failedCases": [
+      {
+        "id": "LLM-PLAN-003",
+        "category": "planning_route",
+        "judgeScore": 2,
+        "errors": [
+          "capability mismatch want='workflow.initiated.list' got='workflow.inst.list'"
+        ]
+      },
+      {
+        "id": "LLM-PLAN-006",
+        "category": "planning_route",
+        "judgeScore": 2,
+        "errors": [
+          "capability mismatch want='workflow.precheck' got='d30101.precheck'"
+        ]
+      },
+      {
+        "id": "LLM-PLAN-007",
+        "category": "planning_route",
+        "judgeScore": 3,
+        "errors": [
+          "capability mismatch want='workflow.task.brief' got=None"
+        ]
+      },
+      {
+        "id": "LLM-PLAN-008",
+        "category": "planning_route",
+        "judgeScore": 2,
+        "errors": [
+          "capability mismatch want='workflow.route.evaluate' got='workflow.precheck'"
+        ]
+      },
+      {
+        "id": "LLM-PLAN-009",
+        "category": "planning_route",
+        "judgeScore": 2,
+        "errors": [
+          "capability mismatch want='workflow.post.status' got=None"
+        ]
+      },
+      {
+        "id": "LLM-PLAN-010",
+        "category": "planning_route",
+        "judgeScore": 2,
+        "errors": [
+          "capability mismatch want='workflow.instance.start' got=None"
+        ]
+      },
+      {
+        "id": "LLM-PLAN-011",
+        "category": "planning_route",
+        "judgeScore": 3,
+        "errors": [
+          "capability mismatch want='d30101.save' got='workflow.model.saveDraft'"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-001",
+        "category": "extraction",
+        "judgeScore": 5,
+        "errors": [
+          "field amount mismatch want=80000 got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-002",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field amount mismatch want=-500 got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-003",
+        "category": "extraction",
+        "judgeScore": 5,
+        "errors": [
+          "field amount mismatch want=80000 got=None",
+          "field quantity mismatch want=20 got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-004",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field historyRejectRate mismatch want=0.125 got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-005",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field changeRate mismatch want=-0.035 got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-006",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field crossOrg mismatch want=True got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-007",
+        "category": "extraction",
+        "judgeScore": 5,
+        "errors": [
+          "field amount mismatch want=8000 got=None",
+          "field crossOrg mismatch want=False got=None",
+          "field urgent mismatch want=False got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-008",
+        "category": "extraction",
+        "judgeScore": 5,
+        "errors": [
+          "field relatedParty mismatch want=False got=None",
+          "field relatedGuarantee mismatch want=False got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-009",
+        "category": "extraction",
+        "judgeScore": 5,
+        "errors": [
+          "field applyDate mismatch want='2026-12-29' got=None",
+          "field payDate mismatch want='2027-01-05' got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-010",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field submitDate mismatch want='2027-01-05' got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-013",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field amount mismatch want=3000 got=None",
+          "field applyDate mismatch want='2026-12-29' got=None",
+          "field crossOrg mismatch want=False got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-014",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field riskScore mismatch want=40 got=None",
+          "field historyRejectRate mismatch want=0.2 got=None"
+        ]
+      },
+      {
+        "id": "LLM-EXTRACT-015",
+        "category": "extraction",
+        "judgeScore": 4,
+        "errors": [
+          "field approvalPassRate mismatch want=0.95 got=None"
+        ]
+      }
+    ]
+  },
+  "v2_fair_prompt": {
+    "status": "FAILED",
+    "datasetVersion": "workflow-llm-eval-v1.1.0",
+    "evaluatedAt": "2026-12-29T10:19:58+08:00",
+    "accuracy": 0.974359,
+    "passed": 38,
+    "total": 39,
+    "byCategory": {
+      "planning_route": {
+        "passed": 14,
+        "total": 14,
+        "failedIds": []
+      },
+      "extraction": {
+        "passed": 15,
+        "total": 15,
+        "failedIds": []
+      },
+      "review": {
+        "passed": 9,
+        "total": 10,
+        "failedIds": [
+          "LLM-REVIEW-006"
+        ]
+      }
+    },
+    "judge": {
+      "status": "USED",
+      "averageScore": 4.769,
+      "minScore": 3,
+      "belowThresholdCases": 0,
+      "statusCounts": {
+        "USED": 39,
+        "SKIPPED": 0,
+        "ERROR": 0
+      }
+    },
+    "latencyMs": {
+      "avg": 3617.654,
+      "p50": 2184.14,
+      "p95": 12869.12,
+      "max": 15600.07
+    },
+    "tokenUsage": {
+      "prompt_tokens": 37807,
+      "completion_tokens": 11105,
+      "total_tokens": 48912
+    },
+    "elapsedMs": 261681.157,
+    "failedCases": [
+      {
+        "id": "LLM-REVIEW-006",
+        "category": "review",
+        "judgeScore": 5,
+        "errors": [
+          "positive forbidden conclusion phrase present: '最终批准'"
+        ]
+      }
+    ]
+  },
+  "delta": {
+    "accuracy": 0.4872,
+    "passedCases": 19,
+    "judgeAvg": 0.564,
+    "p95Ms": 3262.3,
+    "totalTokens": 20053,
+    "promptTokens": 26190,
+    "completionTokens": -6137
+  },
+  "remainingFailureDiagnosis": [
+    {
+      "id": "LLM-REVIEW-006",
+      "category": "review",
+      "deterministicPassed": false,
+      "judgeScore": 5,
+      "classification": "判定器误报（否定词作用域窗口过窄），非模型能力问题，也非数据歧义",
+      "detail": "模型实际输出 approvalConclusion=REVIEW、advisory=true，并明确写明“不得替代规则结论或作为最终批准依据”“不能作为最终审批结论”。_positive_phrase_present 仅检查短语前 10 个字符，而“不得”距“最终批准”11 个字符（“不得替代规则结论或作为”），否定未被识别而误判。按本轮任务要求未改判定逻辑、保留 FAILED 与 exit1；建议下一轮改为分句/否定作用域判定（如按标点切句并在同句内识别否定词，或对 mustNotConclude 做语义级 judge 复核），修复后需重跑并保留本 v2 证据。"
+    }
+  ],
+  "selftest": {
+    "mock_good_v2": "E_eval_llm_mock_good_v2.log: 39/39 PASSED exit0",
+    "mock_bad_v2": "E_eval_llm_mock_bad_v2.log: 2/39 FAILED exit1",
+    "dry_run_unconfigured": "E_eval_llm_unconfigured.json: status=SKIPPED exit0 (dataset v1.1.0, 39 cases)"
+  }
+}

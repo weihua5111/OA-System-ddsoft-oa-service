@@ -18,6 +18,7 @@ import org.flowengine.asset.application.service.AssetCommandAppService;
 import org.flowengine.asset.application.service.PurchaseAppService;
 import org.flowengine.asset.domain.model.entity.AssetInfo;
 import org.flowengine.asset.domain.model.entity.AssetPurchaseOrder;
+import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
@@ -91,6 +92,8 @@ import org.flowengine.studio.domain.model.entity.StudioVariable;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.model.entity.StudioVersion;
 import org.flowengine.studio.domain.model.entity.StudioViewSession;
+import org.flowengine.system.mapper.SysUserMapper;
+import org.flowengine.system.domain.vo.SysUserVo;
 import org.flowengine.system.service.ActionExecutorPort;
 import org.flowengine.system.service.ActionGatewayActionPort;
 import org.flowengine.system.service.AgentOsActionPort;
@@ -103,12 +106,14 @@ import org.flowengine.system.service.ModelGatewayActionPort;
 import org.flowengine.system.service.OpsGovernanceActionPort;
 import org.flowengine.system.service.PromptSkillActionPort;
 import org.flowengine.workai.domain.service.OaActionGateway;
+import org.flowengine.workai.infrastructure.capability.handlers.WorkflowAutoApproveCapability;
 import org.springframework.beans.factory.ObjectProvider;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
+import org.flowengine.workflow.application.workflow.service.TaskExecutionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -116,6 +121,8 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.Types;
 
 /** OA 写操作网关实现（20261227-chenweihua）：复用流程/表单/IM/考勤领域应用服务，禁止直写业务表。
  *  D1-03-01：实现 ActionExecutorPort 将 Manifest 闸门的调用分派到确定性领域服务，
@@ -131,6 +138,12 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
 
     @Autowired(required = false)
     private ActionGatewayActionPort actionGatewayPort;
+
+    /** 申请人身份构建组件（run-as 以申请人身份执行写动作）：单测/裁剪装配缺失时 runAsApplicant 显式失败。 */
+    @Autowired(required = false)
+    private SysLoginService sysLoginService;
+    @Autowired(required = false)
+    private SysUserMapper sysUserMapper;
 
     // D1-12-03：AI 内核委派动作所需的 system 内核端口（可选注入；未装配时执行器显式失败，不静默跳过）
     @Autowired(required = false)
@@ -321,13 +334,38 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     @Override
     public Map<String, Object> approveTask(Long userId, String taskId, String opinion, Map<String, Object> variables) {
         String uid = uid(userId);
-        ensureLoginMatches(uid);
-        guardWorkflowTask("workflow.task.approve", taskId, uid);
+        // T-01 系统直通授权（受审计旁路）：仅 workflow.autoapprove.apply 调用链在 ThreadLocal
+        // 携带令牌且 uid=0 时成立；外部入参无法开启。普通用户路径（含无令牌的 0L 调用）零变化。
+        WorkflowAutoApproveCapability.SystemBypass.BypassToken bypassToken =
+                WorkflowAutoApproveCapability.SystemBypass.current();
+        boolean systemBypass = WorkflowAutoApproveCapability.SystemBypass.matches(
+                WorkflowAutoApproveCapability.SystemBypass.WHITELIST_ACTION, userId, taskId);
+        // 令牌存在但快速匹配失败（过期/绑定不符）时，仍进入网关 DB 复核并 fail-closed 抛出带审计的
+        // [WORKFLOW_FORBIDDEN]；线程内无令牌的普通请求 bypassAttempt=false，原守卫路径完全不变。
+        boolean bypassAttempt = systemBypass || bypassToken != null;
+        if (!bypassAttempt) {
+            ensureLoginMatches(uid);
+        }
+        String tenant = guardWorkflowTask("workflow.task.approve", taskId, uid, bypassAttempt);
         TaskActionDTO dto = actionDto(taskId, uid, opinion);
         dto.setActionType("next");
         dto.setVariables(variables);
-        String message = taskService.completeTask(taskId, dto);
-        return result(message == null ? "" : message);
+        if (systemBypass) {
+            // 网关侧 DB 复核已通过：把一次性令牌透传给领域第三道闸（同线程，finally 清理）。
+            WorkflowAutoApproveCapability.SystemBypass.BypassToken token =
+                    WorkflowAutoApproveCapability.SystemBypass.current();
+            TaskExecutionService.SystemApprovalBypass.open(
+                    new TaskExecutionService.SystemApprovalBypass.Token(
+                            token.tenantId(), taskId, token.recordId(), token.nonce()));
+        }
+        try {
+            String message = taskService.completeTask(taskId, dto);
+            return result(message == null ? "" : message);
+        } finally {
+            if (systemBypass) {
+                TaskExecutionService.SystemApprovalBypass.clear();
+            }
+        }
     }
 
     @Override
@@ -377,9 +415,23 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
      * @return 当前租户（供后续目标员工校验复用）
      */
     private String guardWorkflowTask(String action, String taskId, String uid) {
+        return guardWorkflowTask(action, taskId, uid, false);
+    }
+
+    /**
+     * @param systemBypass T-01 受审计系统直通尝试：仅 approveTask 在线程内存在旁路令牌时传入 true
+     *                    （含快速匹配失败的过期/错绑令牌，统一交复核 fail-closed），此时跳过“办理人/签署人”
+     *                    谓词，但改走 {@link #verifySystemAutoApproveBypass}
+     *                    的策略 + PENDING 记录 + nonce + 租户任务归属严格复核；其余调用方恒为 false。
+     */
+    private String guardWorkflowTask(String action, String taskId, String uid, boolean systemBypass) {
         String tenant = TenantIsolationGuard.requireTenantId();
         if (workflowGuardJdbc == null) {
             throw new IllegalStateException("[WORKFLOW_WRITE_GUARD_UNAVAILABLE] 流程写守卫未装配，已拒绝执行: " + action);
+        }
+        if (systemBypass) {
+            verifySystemAutoApproveBypass(tenant, taskId, uid);
+            return tenant;
         }
         Long rows = workflowGuardJdbc.queryForObject(
                 "SELECT count(*) FROM fe_wf_task t WHERE t.task_id = :taskId AND t.tenant_id = :tenantNum "
@@ -394,6 +446,90 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             throw new ServiceException("[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: " + taskId);
         }
         return tenant;
+    }
+
+    /**
+     * T-01 系统直通旁路的网关侧强制复核（fail-closed，任一不满足即抛 {@code [WORKFLOW_FORBIDDEN]}）：
+     * <ol>
+     *   <li>线程内令牌存在、uid=0、租户/任务/有效期与令牌一致（快速匹配已做，这里再核租户数字口径）；</li>
+     *   <li>本次 apply 落库的 PENDING 记录存在：tenant+task+recordId 命中，status=PENDING、
+     *       created_by='0' 系统标记、bypass_nonce 与令牌一致、risk_level=LOW（L0/L1 白名单口径）；</li>
+     *   <li>当前租户存在<b>启用</b>策略（严格查库，不走能力层“缺表默认策略”降级），且 form_key 命中；</li>
+     *   <li>任务仍属于当前租户且未删除（仅去掉办理人/签署人谓词，租户与删除校验保留）。</li>
+     * </ol>
+     * 复核通过仅表示“允许本次系统委派审批”；审批后仍由能力层二次核验 fe_wf_task.status，
+     * 失败不得标记 AUTO_APPROVED。
+     */
+    private void verifySystemAutoApproveBypass(String tenant, String taskId, String uid) {
+        WorkflowAutoApproveCapability.SystemBypass.BypassToken token =
+                WorkflowAutoApproveCapability.SystemBypass.current();
+        if (token == null) {
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 系统直通令牌缺失，拒绝系统账号审批: " + taskId);
+        }
+        long tenantNum = workflowTenantNum(tenant);
+        if (tenantNum < 0 || !"0".equals(uid) || token.tenantId() != tenantNum
+                || !taskId.equals(token.taskId()) || System.currentTimeMillis() > token.expiresAtEpochMs()) {
+            log.warn("[WORKFLOW_SYSTEM_BYPASS_DENIED] tenant={} uid={} taskId={} reason=token-binding-mismatch",
+                    tenant, uid, taskId);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 系统直通令牌与当前租户/任务/身份不匹配: " + taskId);
+        }
+
+        // 1) 本次 apply 的 PENDING 系统记录 + nonce 绑定
+        List<Map<String, Object>> records = workflowGuardJdbc.queryForList(
+                "SELECT record_id, status, created_by, bypass_nonce, risk_level, policy_version, form_key "
+                        + "FROM fe_wf_auto_approve_record "
+                        + "WHERE tenant_id = :tenantNum AND task_id = :taskId AND record_id = :recordId",
+                new MapSqlParameterSource("tenantNum", tenantNum)
+                        .addValue("taskId", taskId)
+                        .addValue("recordId", token.recordId()));
+        if (records.isEmpty()) {
+            log.warn("[WORKFLOW_SYSTEM_BYPASS_DENIED] tenant={} taskId={} recordId={} reason=record-missing",
+                    tenant, taskId, token.recordId());
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 缺少本次直通申请落库记录，拒绝系统审批: " + taskId);
+        }
+        Map<String, Object> record = records.get(0);
+        String recordStatus = record.get("status") == null ? null : String.valueOf(record.get("status"));
+        String createdBy = record.get("created_by") == null ? null : String.valueOf(record.get("created_by"));
+        String nonce = record.get("bypass_nonce") == null ? null : String.valueOf(record.get("bypass_nonce"));
+        String riskLevel = record.get("risk_level") == null ? null : String.valueOf(record.get("risk_level"));
+        if (!WorkflowAutoApproveCapability.STATUS_PENDING.equals(recordStatus)
+                || !"0".equals(createdBy)
+                || token.nonce() == null || !token.nonce().equals(nonce)
+                || !"LOW".equalsIgnoreCase(riskLevel)) {
+            log.warn("[WORKFLOW_SYSTEM_BYPASS_DENIED] tenant={} taskId={} recordId={} status={} createdBy={} risk={} reason=record-invalid",
+                    tenant, taskId, token.recordId(), recordStatus, createdBy, riskLevel);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 直通记录状态/系统标记/nonce/风险等级校验失败，拒绝系统审批: "
+                    + taskId);
+        }
+
+        // 2) 当前租户存在启用策略（严格：缺表/无行/停用均拒绝，不使用默认策略降级）
+        String formKey = record.get("form_key") == null ? null : String.valueOf(record.get("form_key"));
+        Integer policyCount = workflowGuardJdbc.queryForObject(
+                "SELECT count(*) FROM fe_wf_auto_approve_policy "
+                        + "WHERE tenant_id = :tenantNum AND enabled = true "
+                        + "AND (form_key = '*' OR form_key = :formKey)",
+                new MapSqlParameterSource("tenantNum", tenantNum)
+                        .addValue("formKey", formKey, Types.VARCHAR), Integer.class);
+        if (policyCount == null || policyCount == 0) {
+            log.warn("[WORKFLOW_SYSTEM_BYPASS_DENIED] tenant={} taskId={} recordId={} formKey={} reason=no-enabled-policy",
+                    tenant, taskId, token.recordId(), formKey);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 当前租户无启用的低风险直通策略，拒绝系统审批: " + taskId);
+        }
+
+        // 3) 任务仍属于当前租户且未删除（不校验 assignee/签署人——系统旁路的唯一放宽点）
+        Long taskCount = workflowGuardJdbc.queryForObject(
+                "SELECT count(*) FROM fe_wf_task t WHERE t.task_id = :taskId AND t.tenant_id = :tenantNum "
+                        + "AND (t.del_flag = 0 OR t.del_flag IS NULL)",
+                new MapSqlParameterSource("taskId", taskId).addValue("tenantNum", tenantNum), Long.class);
+        if (taskCount == null || taskCount == 0) {
+            log.warn("[WORKFLOW_SYSTEM_BYPASS_DENIED] tenant={} taskId={} reason=task-missing-or-cross-tenant",
+                    tenant, taskId);
+            throw new ServiceException("[WORKFLOW_FORBIDDEN] 任务不存在、已删除或不属于当前租户: " + taskId);
+        }
+
+        log.warn("[WORKFLOW_SYSTEM_BYPASS] action=workflow.autoapprove.apply tenant={} taskId={} recordId={} "
+                        + "policyVersion={} risk=LOW operator=0 audit=system-bypass-approved",
+                tenant, taskId, token.recordId(), record.get("policy_version"));
     }
 
     /** 流程实例写操作守卫（B-04）：实例必须属于当前租户，且当前员工是发起人或参与办理人。 */
@@ -571,6 +707,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             out.put("fileId", String.valueOf(id));
             out.put("fileName", folderName);
             out.put("folder", true);
+            out.put("sourceRefs", List.of(Map.of("type", "FileRecord", "id", String.valueOf(id), "title", folderName)));
             return out;
         });
     }
@@ -587,6 +724,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             out.put("fileId", String.valueOf(fileId));
             out.put("parentId", targetParentId == null ? null : String.valueOf(targetParentId));
             out.put("moved", moved);
+            out.put("sourceRefs", List.of(Map.of("type", "FileRecord", "id", String.valueOf(fileId))));
             return out;
         });
     }
@@ -603,6 +741,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             out.put("fileId", String.valueOf(fileId));
             out.put("fileName", newName);
             out.put("updated", renamed);
+            out.put("sourceRefs", List.of(Map.of("type", "FileRecord", "id", String.valueOf(fileId), "title", newName)));
             return out;
         });
     }
@@ -742,6 +881,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("fileId", String.valueOf(fileId));
             out.put("deleted", true);
+            out.put("sourceRefs", List.of(Map.of("type", "FileRecord", "id", String.valueOf(fileId))));
             return out;
         });
     }
@@ -2548,6 +2688,54 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
         ensureLoginMatches(uid);
         return actionGatewayPort.invoke(actionCode, version, args, requestKey,
             tenantId == null ? null : tenantId + ":" + uid, agent, confirmCode, dryRun);
+    }
+
+    @Override
+    public <T> T runAsApplicant(String tenantId, Long applicantUserId, Supplier<T> work) {
+        if (tenantId == null || tenantId.isBlank()) {
+            throw new ServiceException("[AI_RUN_FORBIDDEN] 缺少租户上下文，无法以申请人身份执行");
+        }
+        if (applicantUserId == null) {
+            throw new ServiceException("[AI_RUN_FORBIDDEN] 缺少申请人身份");
+        }
+        if (work == null) {
+            throw new IllegalArgumentException("runAsApplicant work 不能为空");
+        }
+        LoginUser applicant = buildApplicantLoginUser(tenantId, applicantUserId);
+        return TenantHelper.dynamic(tenantId, () -> LoginHelper.runAs(applicant, work));
+    }
+
+    @Override
+    public Map<String, Object> invokeActionRunConfirmed(String tenantId, Long applicantUserId, String actionCode,
+                                                       String version, Map<String, Object> args, String requestKey,
+                                                       boolean agent, String runCode, String stepId, String proposalId,
+                                                       String idempotencyKey, Boolean dryRun) {
+        if (actionGatewayPort == null) {
+            throw new IllegalStateException("Action Gateway 未装配: " + actionCode);
+        }
+        String uid = uid(applicantUserId);
+        return runAsApplicant(tenantId, applicantUserId, () -> {
+            ensureLoginMatches(uid);
+            return actionGatewayPort.invokeRunConfirmed(actionCode, version, args, requestKey,
+                    tenantId == null ? null : tenantId + ":" + uid, agent,
+                    runCode, stepId, proposalId, idempotencyKey, dryRun);
+        });
+    }
+
+    /** 以租户内真实用户记录构建申请人 LoginUser（含菜单/角色权限），不写任何会话/Redis。 */
+    private LoginUser buildApplicantLoginUser(String tenantId, Long applicantUserId) {
+        if (sysLoginService == null || sysUserMapper == null) {
+            throw new IllegalStateException("申请人身份构建组件未装配，无法以申请人身份执行");
+        }
+        SysUserVo vo = sysUserMapper.selectVoById(applicantUserId);
+        if (vo == null) {
+            throw new ServiceException("[AI_RUN_FORBIDDEN] 申请人不存在或不属于当前租户: " + applicantUserId);
+        }
+        LoginUser user = sysLoginService.buildLoginUser(vo);
+        if (user.getTenantId() == null || user.getTenantId().isBlank()) {
+            user.setTenantId(tenantId);
+        }
+        return user;
     }
 
     /** D1-03-01 执行器：仅分派到既有确定性领域服务方法，不直写业务表。 */

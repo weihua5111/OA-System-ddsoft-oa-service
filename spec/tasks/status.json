@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "scripts/ai-native/status_source.py",
-  "generatedAt": "2026-12-28T14:58:22+08:00",
+  "generatedAt": "2026-12-29T01:16:11+08:00",
   "sources": {
     "evidence": "evidence/",
     "summaries": "evidence/*/summary.json",
@@ -10,15 +10,15 @@
     "taskCards": "spec/tasks/declared-evidence.json"
   },
   "summary": {
-    "total": 180,
-    "passed": 149,
+    "total": 185,
+    "passed": 154,
     "pending": 0,
-    "missingSummary": 13,
+    "missingSummary": 14,
     "byGrade": {
-      "E-A": 146,
+      "E-A": 150,
       "E-B": 0,
       "E-C": 0,
-      "unset": 34
+      "unset": 35
     },
     "unsetTasks": [
       "BE-APPADMIN",
@@ -33,6 +33,7 @@
       "D3-WORKFLOW-INSTANCE",
       "D3-WORKFLOW-MODEL",
       "IM-AI-NATIVE-4.0",
+      "MENU-ADMIN",
       "P0-ACCEPTANCE",
       "P1-ACCEPTANCE",
       "P2-ACCEPTANCE",
@@ -53,17 +54,17 @@
       "STUDIO-BE-02",
       "STUDIO-BE-03",
       "STUDIO-BE-05",
-      "VERIFY-AUDIT",
-      "WORKFLOW-RUNTIME"
+      "WORKFLOW-RUNTIME",
+      "workflow-copilot"
     ],
     "evidenceRegistered": 150,
-    "acceptanceMet": 141,
-    "acceptanceNotMet": 39,
+    "acceptanceMet": 144,
+    "acceptanceNotMet": 41,
     "acceptanceNotMetReasons": {
-      "claim_check_FAIL": 26,
-      "claim_check_WARN": 13,
-      "grade_not_E-A": 34,
-      "no_summary": 13
+      "claim_check_FAIL": 27,
+      "claim_check_WARN": 14,
+      "grade_not_E-A": 35,
+      "no_summary": 14
     },
     "registryTasksWithoutEvidence": []
   },
@@ -1347,52 +1348,46 @@
     },
     {
       "id": "D3-01-01",
-      "status": "failed",
+      "status": "passed",
       "evidenceDir": "evidence/D3-01-01",
       "evidenceGrade": "E-A",
       "evidenceRegistered": true,
-      "acceptanceMet": false,
-      "acceptanceReasons": [
-        "claim_check_FAIL"
-      ],
-      "claimCheckVerdict": "FAIL",
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
       "overclaim": false,
       "feature": "D3-WORKFLOW-MODEL",
-      "updatedAt": "2026-12-28T11:38:04+08:00"
+      "updatedAt": "2026-12-29T00:42:43+08:00"
     },
     {
       "id": "D3-01-02",
-      "status": "failed",
+      "status": "passed",
       "evidenceDir": "evidence/D3-01-02",
       "evidenceGrade": "E-A",
       "evidenceRegistered": true,
-      "acceptanceMet": false,
-      "acceptanceReasons": [
-        "claim_check_FAIL"
-      ],
-      "claimCheckVerdict": "FAIL",
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
       "overclaim": false,
       "feature": "D3-WORKFLOW-INSTANCE",
-      "updatedAt": "2026-12-28T11:38:06+08:00"
+      "updatedAt": "2026-12-29T00:42:44+08:00"
     },
     {
       "id": "D3-01-03",
-      "status": "failed",
+      "status": "passed",
       "evidenceDir": "evidence/D3-01-03",
       "evidenceGrade": "E-A",
       "evidenceRegistered": true,
-      "acceptanceMet": false,
-      "acceptanceReasons": [
-        "claim_check_FAIL"
-      ],
-      "claimCheckVerdict": "FAIL",
+      "acceptanceMet": true,
+      "acceptanceReasons": [],
+      "claimCheckVerdict": "PASS",
       "overclaim": false,
       "feature": "D3-WF-AI-ORCH",
-      "updatedAt": "2026-12-28T11:38:09+08:00"
+      "updatedAt": "2026-12-29T00:42:44+08:00"
     },
     {
       "id": "D3-01-04",
-      "status": "failed",
+      "status": "passed",
       "evidenceDir": "evidence/D3-01-04",
       "evidenceGrade": null,
       "evidenceRegistered": true,
@@ -1404,7 +1399,7 @@
       "claimCheckVerdict": "FAIL",
       "overclaim": false,
       "feature": "WORKFLOW-RUNTIME",
-      "updatedAt": "2026-12-28T11:38:12+08:00"
+      "updatedAt": "2026-12-29T00:42:44+08:00"
     },
     {
       "id": "D3-02-01",
@@ -2072,7 +2067,7 @@
     },
     {
       "id": "IM-AI-NATIVE-4.0",
-      "status": "failed",
+      "status": "passed",
       "evidenceDir": "evidence/IM-AI-NATIVE-4.0",
       "evidenceGrade": null,
       "evidenceRegistered": true,
@@ -2084,7 +2079,24 @@
       "claimCheckVerdict": "FAIL",
       "overclaim": false,
       "feature": "D2-IM-AI-WORKSPACE",
-      "updatedAt": "2026-12-28T14:26:17+08:00"
+      "updatedAt": "2026-12-28T15:12:41+08:00"
+    },
+    {
+      "id": "MENU-ADMIN",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/MENU-ADMIN",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
     },
     {
       "id": "MENU-ADMIN-01",
@@ -2336,6 +2348,51 @@
       "updatedAt": "2026-12-28T14:55:49+08:00"
     },
     {
+      "id": "STUDIO-AI-15",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-15",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-29T00:42:05+08:00"
+    },
+    {
+      "id": "STUDIO-AI-16",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-16",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-29T00:22:53+08:00"
+    },
+    {
+      "id": "STUDIO-AI-17",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-17",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-29T01:15:53+08:00"
+    },
+    {
       "id": "STUDIO-AI-21",
       "status": "PASS_WITH_LIMITATIONS",
       "evidenceDir": "evidence/STUDIO-AI-21",
@@ -2366,6 +2423,21 @@
       "overclaim": false,
       "feature": null,
       "updatedAt": "2026-12-28T00:23:41+08:00"
+    },
+    {
+      "id": "STUDIO-AI-23",
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceDir": "evidence/STUDIO-AI-23",
+      "evidenceGrade": "E-A",
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "claim_check_FAIL"
+      ],
+      "claimCheckVerdict": "FAIL",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": "2026-12-28T23:21:30+08:00"
     },
     {
       "id": "STUDIO-AI-24",
@@ -2461,23 +2533,6 @@
       "updatedAt": null
     },
     {
-      "id": "VERIFY-AUDIT",
-      "status": "missing_summary",
-      "evidenceDir": "evidence/VERIFY-AUDIT",
-      "evidenceGrade": null,
-      "evidenceRegistered": false,
-      "acceptanceMet": false,
-      "acceptanceReasons": [
-        "no_summary",
-        "grade_not_E-A",
-        "claim_check_WARN"
-      ],
-      "claimCheckVerdict": "WARN",
-      "overclaim": false,
-      "feature": null,
-      "updatedAt": null
-    },
-    {
       "id": "W0-02",
       "status": "passed",
       "evidenceDir": "evidence/W0-02",
@@ -2520,6 +2575,23 @@
       "id": "WORKFLOW-RUNTIME",
       "status": "missing_summary",
       "evidenceDir": "evidence/WORKFLOW-RUNTIME",
+      "evidenceGrade": null,
+      "evidenceRegistered": false,
+      "acceptanceMet": false,
+      "acceptanceReasons": [
+        "no_summary",
+        "grade_not_E-A",
+        "claim_check_WARN"
+      ],
+      "claimCheckVerdict": "WARN",
+      "overclaim": false,
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "workflow-copilot",
+      "status": "missing_summary",
+      "evidenceDir": "evidence/workflow-copilot",
       "evidenceGrade": null,
       "evidenceRegistered": false,
       "acceptanceMet": false,
@@ -2611,7 +2683,7 @@
     },
     {
       "feature_id": "D2-IM-AI-WORKSPACE",
-      "status": "pending",
+      "status": "done",
       "registryStatus": "done",
       "tasks": [
         "IM-AI-NATIVE-4.0"
@@ -2763,7 +2835,7 @@
     },
     {
       "feature_id": "D3-WF-AI-ORCH",
-      "status": "pending",
+      "status": "done",
       "registryStatus": "done",
       "tasks": [
         "D3-01-03"
@@ -2771,7 +2843,7 @@
     },
     {
       "feature_id": "D3-WORKFLOW-INSTANCE",
-      "status": "pending",
+      "status": "done",
       "registryStatus": "done",
       "tasks": [
         "D3-01-02"
@@ -2779,7 +2851,7 @@
     },
     {
       "feature_id": "D3-WORKFLOW-MODEL",
-      "status": "pending",
+      "status": "done",
       "registryStatus": "done",
       "tasks": [
         "D3-01-01"
@@ -3064,7 +3136,7 @@
     },
     {
       "feature_id": "WORKFLOW-RUNTIME",
-      "status": "pending",
+      "status": "done",
       "registryStatus": "done",
       "tasks": [
         "D3-01-04"

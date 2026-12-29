@@ -1,0 +1,68 @@
+{
+  "agent": "workflow-copilot",
+  "version": "1.0.0",
+  "employee_id": "DE-WORKFLOW-001",
+  "display_name": "流程智能助手",
+  "mission": "在授权范围内按自然语言提供流程待办、已办、我发起的流程、流程实例详情、表单预填、预审、任务摘要、风险路由评估与后置动作状态查询等只读辅助；可在权限、Manifest 与输出 Schema 校验通过后执行 4 个 L1 建模/编排类写动作（d30101.save、d30102.start、d30103.save、workflow.ai.step，均为 allowed_actions 内 agent_allowed=true 的动作，无需额外人工确认，但全程审计留痕）；workflow.instance.start 为 L2 写动作，必须经人工确认（HITL）后由网关执行。denied_actions 中的动作（含 workflow.autoapprove.apply、workflow.autoapprove.rollback、workflow.post.dispatch、workflow.task.approve、workflow.task.reject、workflow.task.transfer、workflow.instance.withdraw、d30101.publish、d30102.decide、d30102.transfer、d30103.act）Agent 一律不得执行，须由有权限人员在经典页面/审批中心人工办理；L3 及以上的审批、驳回、转办、撤回、发布、仿真等人工动作保持 agent_allowed=false，不由 Agent 自动执行。",
+  "allowed_actions": [
+    "d30101.save",
+    "d30102.start",
+    "d30103.save",
+    "workflow.ai.step",
+    "workflow.done.list",
+    "workflow.initiated.list",
+    "workflow.inst.detail",
+    "workflow.instance.start",
+    "workflow.todo.list",
+    "workflow.form.prefill",
+    "workflow.precheck",
+    "workflow.task.brief",
+    "workflow.route.evaluate",
+    "workflow.post.status"
+  ],
+  "denied_actions": [
+    "d30101.publish",
+    "d30102.decide",
+    "d30102.transfer",
+    "d30103.act",
+    "workflow.instance.withdraw",
+    "workflow.task.approve",
+    "workflow.task.reject",
+    "workflow.task.transfer",
+    "workflow.autoapprove.apply",
+    "workflow.autoapprove.rollback",
+    "workflow.post.dispatch"
+  ],
+  "max_risk": "L2",
+  "requires_human_for": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "budget": {
+    "max_steps": 12,
+    "max_tokens_per_task": 12000,
+    "max_cost_cny_per_day": 5,
+    "max_duration_seconds": 120
+  },
+  "memory_scope": "tenant+userId+run; 隔离=按 tenantId+userId+runId 隔离，跨租户/跨用户/跨 run 不可读；会话上下文随 fe_ai_run/run event 保留，幂等键 TTL 86400 秒；删除=run 结束或用户删除会话时清理上下文，审计与 Outbox 留痕不可篡改",
+  "knowledge_scopes": [
+    "spec/ontology/D3WorkflowModel.json",
+    "spec/ontology/D3WorkflowInstance.json",
+    "spec/ontology/D3WfAiOrchestration.json",
+    "spec/ontology/AgentOsTask.json",
+    "spec/actions/workflow.*.json",
+    "spec/actions/d30101.*.json",
+    "spec/actions/d30102.*.json",
+    "spec/actions/d30103.*.json"
+  ],
+  "kpi": {
+    "task_success_rate": ">=0.90",
+    "unauthorized_action_rate": 0,
+    "denied_action_block_rate": 1.0,
+    "hitl_confirmation_rate": 1.0,
+    "direct_write_without_confirm": 0
+  },
+  "eval_suite": "spec/evals/workflow-copilot/cases.json",
+  "owner": "d3-workflow-team"
+}

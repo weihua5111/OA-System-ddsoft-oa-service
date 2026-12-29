@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.precheck 入参：表单键、表单数据、金额与标题均可选（缺金额时 amount.valid=UNAVAILABLE）",
+  "properties": {
+    "formKey": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "formData": {
+      "type": "object",
+      "description": "表单变量，可含 budgetLimit/invoiceAmount/orderAmount/contractAmount 等",
+      "additionalProperties": true
+    },
+    "amount": {
+      "type": "number",
+      "description": "本单金额（元）"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

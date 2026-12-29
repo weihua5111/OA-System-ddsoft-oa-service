@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.autoapprove.apply 输出：执行决策、记录ID、风险与抽检信息；BLOCKED/DRY_RUN/ALREADY_APPLIED 均不伪造成功",
+  "required": [
+    "dataReady",
+    "sourceRefs",
+    "applied",
+    "dryRun",
+    "decision",
+    "taskId",
+    "riskLevel",
+    "riskScore",
+    "autoApproveEligible",
+    "blockReasons",
+    "sampled",
+    "policyVersion"
+  ],
+  "properties": {
+    "dataReady": {
+      "type": "boolean",
+      "description": "是否拿到有效业务数据；false 时必须提供非空 notice，不得伪造数据"
+    },
+    "notice": {
+      "type": "string",
+      "description": "数据缺失/受限/失败原因提示；dataReady=false 时必须非空"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "可追溯来源引用（至少 1 条；route 指向经典页深链）",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "metricKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "dryRun": {
+      "type": "boolean"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "AUTO_APPROVED",
+        "BLOCKED",
+        "DRY_RUN",
+        "ALREADY_APPLIED"
+      ]
+    },
+    "recordId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "riskLevel": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH"
+      ]
+    },
+    "riskScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "autoApproveEligible": {
+      "type": "boolean"
+    },
+    "blockReasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sampled": {
+      "type": "boolean"
+    },
+    "policyVersion": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

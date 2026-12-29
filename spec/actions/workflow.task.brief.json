@@ -1,0 +1,48 @@
+{
+  "action": "workflow.task.brief",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "审批任务决策摘要",
+  "business_definition": "聚合 fe_wf_task 与 fe_wf_process_instance 生成一页式审批摘要（一句话结论、金额、风险点、预审结果、历史相似单、建议与证据链）；仅任务办理人、发起人或管理员可查看，任务不存在时返回空壳 dataReady=false 而不抛异常；建议由确定性规则与历史统计计算",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:query",
+    "caller is assignee or start_user_id or workflow admin"
+  ],
+  "effects": [
+    "read-only, no state mutation",
+    "只读查询任务、流程实例与预审/历史数据；不改变任务状态"
+  ],
+  "dry_run": false,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:query"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.task.brief.input.json",
+  "output_schema": "spec/schema/action/workflow.task.brief.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读摘要查询无副作用，无需预演"
+}

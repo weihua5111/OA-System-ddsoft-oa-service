@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "studio.ai16-unit-tests/v1",
+  "generatedAt": "2026-12-28T23:55:05+08:00",
+  "command": "mvnw.cmd -o -q -pl flowengine-studio-application -Dtest=ModelGatewayStudioGenerationModelAdapterTest,GenerationDeltaCoalescerTest,StudioAiGenerationApplicationServiceTest,StudioAiGenerationContextWiringTest,StudioAiGenerationMultiTurnTest,StudioAiGenerationTargetTest,GenerationProtocolOrchestrationTest,GenerationProtocolContractTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "source": "flowengine-studio-application/target/surefire-reports/*.txt",
+  "classes": [
+    {
+      "class": "ModelGatewayStudioGenerationModelAdapterTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.555,
+      "reportSha256": "5b688ee604e38522fb7d87abaa50c51bc543ee211b071ed95def923f7c174e3e"
+    },
+    {
+      "class": "GenerationDeltaCoalescerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.182,
+      "reportSha256": "1e57d4784fbd36214f9da16a3e2ee3063437bd8d0457fd4ae900e8368a77ed00"
+    },
+    {
+      "class": "StudioAiGenerationApplicationServiceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.295,
+      "reportSha256": "a59e36773d74feef8ffab2c10daa5eb6cf960d069fb770d8a0206545cd399233"
+    },
+    {
+      "class": "StudioAiGenerationContextWiringTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.523,
+      "reportSha256": "7fff1178904ce08cc4053d429a27eb70dcea30e053b413058bcb3593f9c324b8"
+    },
+    {
+      "class": "StudioAiGenerationMultiTurnTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.378,
+      "reportSha256": "be32616dfcf4ec805d8775e60c658ef1811e0f53850668bc119581db203676a1"
+    },
+    {
+      "class": "StudioAiGenerationTargetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.148,
+      "reportSha256": "67a2a04507c6ea90f011300300de41d35c3c6ad7b0264e4d63237d5af48c4312"
+    },
+    {
+      "class": "GenerationProtocolOrchestrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.224,
+      "reportSha256": "7a34244a144da317c4b494a05434a2cd04387ddda6e145c2af1ae4f4a4861beb"
+    },
+    {
+      "class": "GenerationProtocolContractTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 3.829,
+      "reportSha256": "efa0f61f7c7cb63f80e33d31e08a8bc3410eba3f28362d4a0d1c4f2b7b38e97d"
+    }
+  ],
+  "totalTests": 63,
+  "totalFailures": 0,
+  "totalErrors": 0,
+  "status": "passed"
+}

@@ -1,0 +1,50 @@
+{
+  "action": "workflow.post.dispatch",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "审批后执行消费者",
+  "business_definition": "幂等消费已审批通过/已办结实例，按确定性规则派生 LEDGER_ENTRY/CONTRACT_DRAFT/NOTIFICATION/RETURN_NOTE 下游执行项并写入 fe_wf_post_action（租户+idempotency_key 唯一，冲突跳过）；不修改 fe_wf_process_instance/fe_wf_task；未真实投递的消息在 detail 注明待投递，不谎称送达",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:step:edit",
+    "system consumer or workflow admin trigger"
+  ],
+  "effects": [
+    "向 fe_wf_post_action 幂等写入下游执行项（ON CONFLICT (tenant_id, idempotency_key) DO NOTHING）",
+    "不修改 fe_wf_process_instance 与 fe_wf_task 任何行",
+    "每条执行项落 status=DONE/FAILED 与 retries，并写审计"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作：幂等写入 fe_wf_post_action 执行台账并写审计，需真实落库（租户+idempotency_key 唯一约束）；能力未提供 dryRun 预演分支",
+  "audience": [
+    "workflow_admin",
+    "system_consumer"
+  ],
+  "permissions": [
+    "workflow:step:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workflow.post.dispatch.input.json",
+  "output_schema": "spec/schema/action/workflow.post.dispatch.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 1000,
+    "p99_ms": 3000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

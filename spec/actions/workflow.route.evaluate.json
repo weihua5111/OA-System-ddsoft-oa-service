@@ -1,0 +1,47 @@
+{
+  "action": "workflow.route.evaluate",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "风险动态路由评估",
+  "business_definition": "按 smart-route-v1 确定性打分（金额分+预审风险分+历史驳回率分）计算风险等级，派生部门负责人/财务/法务风控等串行或会签路径、SLA 与低风险直通资格及阻断原因；只读评估，不写策略表与任务",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:query"
+  ],
+  "effects": [
+    "read-only, no state mutation",
+    "只读策略表 fe_wf_auto_approve_policy（无记录用默认值）与流程数据"
+  ],
+  "dry_run": false,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workflow.route.evaluate.input.json",
+  "output_schema": "spec/schema/action/workflow.route.evaluate.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读路由评估无副作用，无需预演"
+}

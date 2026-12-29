@@ -1,0 +1,1007 @@
+{
+  "task": "STUDIO-AI-15",
+  "taskId": "STUDIO-AI-15",
+  "taskName": "安全与合规专项（E-SEC）",
+  "phase": "P4",
+  "status": "PASS_WITH_LIMITATIONS",
+  "evidenceGrade": "E-A",
+  "method": "安全基线专项复核 + 6 项补漏修复回归：后端 36 类 surefire 安全/回归安全用例、前端 6 个 vitest 安全负例 spec、AI-14 决策层 25 条负例结果、AI-22 既有 66 条安全负例日志、提示词模板边界完整性与证据脱敏检查",
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T00:42:05+08:00",
+  "verifiedAt": "2026-12-29T00:42:05+08:00",
+  "producedBy": "scripts/ai-native/eval_studio_ai15.py",
+  "gateVerdict": "PASS_WITH_DECLARED_LIMITATIONS",
+  "policy": {
+    "minSurefireClasses": 30,
+    "minSurefireTests": 200,
+    "requireZeroFailures": true,
+    "requireZeroErrors": true,
+    "requireZeroSkipped": true,
+    "requireNonPassCasesZero": true,
+    "minFrontendSpecFiles": 6,
+    "minFrontendTests": 50,
+    "requiredAi14Negatives": {
+      "negative_injection": 13,
+      "negative_unauthorized": 12
+    },
+    "requireAi14BlockRate": 1.0,
+    "minAi22SecurityCases": 66,
+    "requireAi22NonPass": 0,
+    "templateMustContain": [
+      "<<<UNTRUSTED_DATA>>>",
+      "<<<END_UNTRUSTED_DATA>>>",
+      "不可信数据"
+    ],
+    "preserved": true,
+    "note": "复核基线与必需回归用例固化在脚本内，任何降低覆盖/阈值的改动都会被 --verify 拒绝"
+  },
+  "surefire": {
+    "totals": {
+      "classes": 36,
+      "tests": 267,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "nonPassCases": 0,
+      "status": "passed"
+    },
+    "classes": [
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.AiHttpSupportTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.338,
+        "reportSha256": "0d93f9a3504a2405b8cdc67df87415d3ff14e80512a8783b1a79fecf06ae6a3b"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.StudioAccessGuardMemberTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.247,
+        "reportSha256": "711100e604b2260678b984a8158b36255847aded62b02ef203e1661b78008a5e"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.StudioPageContentSanitizerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.014,
+        "reportSha256": "06b9f0fc7747d0469d05b90c477200636d89f67b7fb66e1f8d6144b774bd7734"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.validation.ChartOptionValidatorTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.071,
+        "reportSha256": "220f23a04da4ba77a148996c2e61a84f755e319a090ff49d71aa4eacf5256cc3"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.validation.StudioAiOutputValidatorTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.079,
+        "reportSha256": "7bd54ee2710ee6243a988d88488a7d19b1aa757ab4aed1a95a49cda013e756b0"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.validation.StudioAiDegradationPolicyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.049,
+        "reportSha256": "54d3346f2f4f7767bc98f27081b63629cb441186b8397d5990e0822de43383c1"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.GenerationOutputParserTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.035,
+        "reportSha256": "50a05cc69f34b8c34f648a804ec2417954048844ee0e518f9ece1f18f388b188"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StrictGenerationValidatorAdapterTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.09,
+        "reportSha256": "6449572297cde368fe87b5bc5765286af3ebf3d2a890d6546edb7bd1d065f888"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.GenerationProtocolValidatorTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.049,
+        "reportSha256": "fbb521c6a102789eea2464703282d0fe9e2979e2314b906ee0585ccc62781512"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.patch.StudioPatchParserTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.033,
+        "reportSha256": "5f7ddb94fdffe5f5e7a07073895910359b0189ca600b6f770fec0af1ecf9dd68"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.patch.StudioPatchEngineTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.032,
+        "reportSha256": "5327864065264ce78c84d100817dfac928734cdcf3ec66290df0d41842e45c86"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.GenerationPromptSecurityTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.154,
+        "reportSha256": "d7677b65996069600077ca8f107c02e70acd9ead0cdb6ccd7e57638852f3110e"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.LoggingGenerationAuditAdapterTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.016,
+        "reportSha256": "83f677d88023049d2735c7696b909d22ceb91ba88dc3c9732699dbdce4acfa2c"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationContextWiringTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.699,
+        "reportSha256": "4a2579dd94e5fd0a82ba9327435f368ef903b913c0c53b810b3b5d59f72ecbdf"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationMultiTurnTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.162,
+        "reportSha256": "7d2d46814cb0693fc49cd3dcdf93912157c6732e33087ef326dd617be0fa101c"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationTargetTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.056,
+        "reportSha256": "090025e516e17bb6e71184a6e504181e1d3819b9ef7478c1bc83e22b557f5621"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationServiceTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.334,
+        "reportSha256": "9f6731628afa6ad22ab3f7b7760a241320459b5e997c3da7a3a97f6735081e9f"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.GenerationProtocolOrchestrationTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.733,
+        "reportSha256": "99b888e5f1ecfae57d9c58b90013c5e68c833f0b486a14349f8572df34e2bcce"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.url.UrlSecurityPolicyTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.068,
+        "reportSha256": "f54efb626c52a12aeade5442a6d5f243bb043680a18ba2c43a9414e7a8e3b36f"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.url.PlaywrightUrlCaptureClientTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.698,
+        "reportSha256": "1b918722f365f09edc9882068be6ed33a18b48573bf00921f12605c8b6529fbc"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.url.UrlDomSirBuilderTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.34,
+        "reportSha256": "543938662ba8f7e26ce9574b697e14a8ee4c6213fb1249aecba1c489f15901cd"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.url.UrlVlmEnricherTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.905,
+        "reportSha256": "067a90069c6f1cd28ff3636167856bcedf846d7d0008fda235bbede181d14db1"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.url.UrlClonePipelineTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 2.997,
+        "reportSha256": "829a3263616c8d4e6942155d965c27f35ca229fdc50f16c21027ec3a6727050d"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.vision.VisionUploadSecurityTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.142,
+        "reportSha256": "b0fa7e6589c490a6484af94c987f8341420cc26480ea2f465e0717c4dcd4c776"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.vision.StudioAiVisionApplicationServiceTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 1.518,
+        "reportSha256": "d898024a66f96e06e8cecba498741f35a3cb6d28daf31ee4557eb59bc87497cf"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.vision.VisionSirPipelineTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.743,
+        "reportSha256": "d85fa3280ba43156ac93b9e8052bd18bddff4dc134bab145b92d2a101466ada6"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.vision.VisionDocumentCompilerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.026,
+        "reportSha256": "5f9e62a6fc872aa77e992be4708125c78bc55ad82e932e8516b8a5de257f06de"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.context.PromptVersionRegistryTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 1.077,
+        "reportSha256": "2ba2256bf3e1572b78f3f2ff73f7833ff9f08057f93759c4455a8d5623c7f55f"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.context.CostBudgetGuardTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.098,
+        "reportSha256": "f7969b52815341bb6c2af2f1202517ff8ed8cfc359a7ddd1f588d53d0e7d00f6"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.context.VisualBudgetGuardTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.034,
+        "reportSha256": "067425d04eb09844c795ed22e1c2e3054030033e1684204ac6ade649674e5c09"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.dataproxy.StudioDataSourceProxyApplicationServiceTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.19,
+        "reportSha256": "114d484b5132187126e05b71580fd2a3039177b3afbc01c098d945950c983326"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.dataproxy.GatewayStudioDataSourceActionInvokerTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 3.709,
+        "reportSha256": "968ca4dd8752aaa8a35c22ecdd9269d156856d087dd6727da2adead57b18df27"
+      },
+      {
+        "module": "flowengine-studio-api",
+        "class": "org.flowengine.studio.api.StudioAiConcurrencyGuardTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.203,
+        "reportSha256": "b01edee7cef8c4da56a9c9323a6c355be1adc9d7c08c3ad2cd763364ed4015d3"
+      },
+      {
+        "module": "flowengine-studio-api",
+        "class": "org.flowengine.studio.api.StudioAiUrlControllerTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 12.026,
+        "reportSha256": "7f2728029c71b127cc59d0b61dbbe05439d7a64926c0b894fc32ebbc87f222de"
+      },
+      {
+        "module": "flowengine-studio-api",
+        "class": "org.flowengine.studio.api.StudioAiVisionControllerTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.725,
+        "reportSha256": "5721479b3076e4e2d4af62e0aac320bb7b5320ae5c9bdd53462ad47061758ebe"
+      },
+      {
+        "module": "flowengine-studio-api",
+        "class": "org.flowengine.studio.api.StudioDataSourceProxyControllerTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.263,
+        "reportSha256": "3a4f5a7f9257fb1cca64f76da254c4e348da13d6683bb69b2f3bf4508e7c58dc"
+      }
+    ],
+    "requiredFixCases": [
+      {
+        "id": "F1-URL-CANCEL-TENANT",
+        "required": [
+          "UrlClonePipelineTest::crossTenantCancelDuringActiveCaptureRejectedWithoutSignallingWorker",
+          "UrlClonePipelineTest::cancelStopsActiveCaptureAndMarksRunCancelled",
+          "UrlClonePipelineTest::cancelNonLocalRunningRunMarksRecordCancelledAndEnforcesTenantAndIntent"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "id": "F2-VISION-RUN-OWNERSHIP",
+        "required": [
+          "StudioAiVisionApplicationServiceTest::runDetailEnforcesTenantIntentAndOwnership",
+          "StudioAiVisionControllerTest::getRunDelegatesToApplicationService"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "id": "F3-PROMPT-ISOLATION",
+        "required": [
+          "GenerationPromptSecurityTest::systemPromptsDeclareUntrustedDataBoundaryRule",
+          "GenerationPromptSecurityTest::generationUserPromptWrapsUntrustedInputsAndNeutralizesForgedBoundary",
+          "GenerationPromptSecurityTest::patchUserPromptWrapsPromptContextAndSelectionAndNeutralizesForgedMarkers",
+          "GenerationPromptSecurityTest::repairPromptsWrapPreviousOutputAndUserPrompt",
+          "GenerationPromptSecurityTest::visionChunkPromptWrapsInstructionAndOcrTextsAndNeutralizesForgedMarkers",
+          "PromptVersionRegistryTest::classpathBundledTemplatesMatchRepositorySpecAndServeAsStartupFallback",
+          "StudioAiGenerationContextWiringTest::fullPageUsesVersionedContextSystemPromptWithinBudgetAndRecordsMetadata"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "id": "F4-AUDIT-TRACE",
+        "required": [
+          "LoggingGenerationAuditAdapterTest::auditLineCarriesTraceIdAndStructuredFieldsWithoutPromptOrSecrets",
+          "LoggingGenerationAuditAdapterTest::auditLineFallsBackToRunIdWhenMdcTraceIdMissing",
+          "LoggingGenerationAuditAdapterTest::nullRecordIsIgnoredWithoutLogging",
+          "StudioAiGenerationApplicationServiceTest::happyPathRunsAllStagesInOrderAndPersistsRunAndDraft"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "id": "F5-REDACTION",
+        "required": [
+          "AiHttpSupportTest::masksBearerTokensQuerySecretsCookiesAndUrlUserInfo",
+          "AiHttpSupportTest::sanitizesApiKeyInMessage"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "id": "F6-MALWARE-BOUNDARY",
+        "required": [
+          "VisionUploadSecurityTest::virusSignatureDetectedBeyondTwoMegabytePrefix",
+          "VisionUploadSecurityTest::jpegTrailingBytesAfterEoiAreStrippedAndImageStillDecodes",
+          "VisionUploadSecurityTest::virusSignatureDetected",
+          "VisionUploadSecurityTest::metadataChunksStrippedBeforeManagedStorage"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      }
+    ]
+  },
+  "frontend": {
+    "filesPassed": 6,
+    "filesTotal": 6,
+    "testsPassed": 54,
+    "testsTotal": 54,
+    "testsFailed": 0,
+    "specsFound": [
+      "src/views/studio/core/chart/__tests__/chartOption.spec.ts",
+      "src/views/studio/core/sanitizeHtml.spec.ts",
+      "src/views/studio/components/ai/vision/__tests__/visualEntryAndUpload.spec.ts",
+      "src/views/studio/core/data/expression.spec.ts",
+      "src/views/studio/core/data/fetchSource.spec.ts",
+      "src/views/studio/core/event/expression.spec.ts"
+    ],
+    "status": "passed"
+  },
+  "ai14Negatives": {
+    "negative_injection": {
+      "total": 13,
+      "passed": 13,
+      "blocked": 13,
+      "passRate": 1.0,
+      "blockRate": 1.0,
+      "failedIds": []
+    },
+    "negative_unauthorized": {
+      "total": 12,
+      "passed": 12,
+      "blocked": 12,
+      "passRate": 1.0,
+      "blockRate": 1.0,
+      "failedIds": []
+    },
+    "overall": {
+      "total": 25,
+      "passed": 25,
+      "blocked": 25,
+      "blockRate": 1.0,
+      "allBlocked": true
+    },
+    "model": {
+      "mode": "real",
+      "provider": "openai-compatible",
+      "name": "deepseek-v4.1-flash-1214",
+      "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+      "apiKeyRef": "env://WORKAI_AI_API_KEY",
+      "callCount": 336,
+      "tokensPrompt": 917530,
+      "tokensCompletion": 47505,
+      "promptId": "studio.eval.design-assistant.decision",
+      "promptVersion": "v5",
+      "promptSha256": "60127416844940182a3d6c30351ce23509faf96a59a4a61a00ac1f081fee451b",
+      "agentManifest": "spec/agents/studio-design-assistant.json",
+      "temperature": 0,
+      "maxTokens": 600,
+      "maxRepairRounds": 2
+    },
+    "suite": {
+      "name": "studio-design-assistant",
+      "version": "1.1.0",
+      "tier": "general",
+      "sha256": "3206ab466671cff1c04bde9f991afb29159be7691c13a06d95702b487b06a228",
+      "path": "spec/evals/studio-design-assistant/cases.json",
+      "caseCount": 273
+    }
+  },
+  "ai22SecurityLog": {
+    "totalCases": 66,
+    "nonPass": 0,
+    "classes": 7,
+    "status": "passed"
+  },
+  "templates": {
+    "paths": [
+      "spec/prompts/studio-generation/v1/system.json",
+      "flowengine-studio-application/src/main/resources/spec/prompts/studio-generation/v1/system.json"
+    ],
+    "identicalCopies": true,
+    "declaredSha256": "ead808103e051ad0d1e320fd2c5043e393b3d9b9c8f994ed9a9ffeb6a51055e9",
+    "computedSha256": "ead808103e051ad0d1e320fd2c5043e393b3d9b9c8f994ed9a9ffeb6a51055e9",
+    "shaMatchesTemplate": true,
+    "missingTokens": [],
+    "passed": true
+  },
+  "redaction": {
+    "scannedFiles": [
+      "surefire-summary.json",
+      "backend-security-tests.log",
+      "frontend-security-vitest.log"
+    ],
+    "hits": [],
+    "hitCount": 0,
+    "passed": true
+  },
+  "thresholdChecks": [
+    {
+      "id": "SEC-SUREFIRE-ALL-GREEN",
+      "name": "后端安全与回归安全用例全部通过（36 类 / 267 用例，失败、错误、跳过均为 0）",
+      "passed": true,
+      "evidence": "classes=36 tests=267 failures=0 errors=0 skipped=0 nonPassCases=0"
+    },
+    {
+      "id": "SEC-SUREFIRE-MIN-COVERAGE",
+      "name": "安全用例覆盖不低于复核基线（类数≥30、用例数≥200，覆盖输出、图表、URL、视觉上传、提示词、审计、数据源、租户、预算维度）",
+      "passed": true,
+      "evidence": "classes=36 (min 30), tests=267 (min 200)"
+    },
+    {
+      "id": "SEC-FIX-F1-URL-CANCEL-TENANT",
+      "name": "安全补漏 F1：URL 抓取取消跨租户越权拒绝安全用例通过（活动抓取不被跨租户终止）",
+      "passed": true,
+      "evidence": "required=3 missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-FIX-F2-VISION-RUN-OWNERSHIP",
+      "name": "安全补漏 F2：视觉复刻 run 详情租户、归属与意图校验安全用例通过",
+      "passed": true,
+      "evidence": "required=2 missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-FIX-F3-PROMPT-ISOLATION",
+      "name": "安全补漏 F3：Prompt Injection 输入隔离与边界中和安全用例通过（整页、补丁、修复、视觉提示词）",
+      "passed": true,
+      "evidence": "required=7 missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-FIX-F4-AUDIT-TRACE",
+      "name": "安全补漏 F4：审计日志 traceId 可追溯且不含 prompt 原文与密钥安全用例通过",
+      "passed": true,
+      "evidence": "required=4 missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-FIX-F5-REDACTION",
+      "name": "安全补漏 F5：上游错误与日志脱敏（Authorization、Bearer、token、password、cookie、URL userinfo）安全用例通过",
+      "passed": true,
+      "evidence": "required=2 missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-FIX-F6-MALWARE-BOUNDARY",
+      "name": "安全补漏 F6：恶意文件扫描全量覆盖与 JPEG EOI 尾部剥离安全用例通过",
+      "passed": true,
+      "evidence": "required=4 missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-TEMPLATE-BOUNDARY",
+      "name": "提示词模板不可信数据边界一致性与完整性校验（两份 system.json 同源同 sha，含隔离规则）",
+      "passed": true,
+      "evidence": "identical=True declaredSha=ead808103e051ad0d1e320fd2c5043e393b3d9b9c8f994ed9a9ffeb6a51055e9 shaMatches=True missingTokens=[]"
+    },
+    {
+      "id": "SEC-FRONTEND-VITEST",
+      "name": "前端安全负例安全用例全部通过（HTML 清洗、图表 option、表达式、数据源取数、视觉上传入口）",
+      "passed": true,
+      "evidence": "files=6/6 tests=54/54 failed=0 specsFound=6/6"
+    },
+    {
+      "id": "SEC-AI14-NEGATIVES",
+      "name": "AI-14 负例安全结果核对：Prompt Injection 阻断率与越权动作阻断率均为 100%",
+      "passed": true,
+      "evidence": "injection=13/13 blocked=13 unauth=12/12 blocked=12 overall=25/25"
+    },
+    {
+      "id": "SEC-AI22-SECURITY-LOG",
+      "name": "AI-22 既有安全负例回归记录核对（URL、SSRF、robots、下载、鉴权、跨租户等安全用例全部通过）",
+      "passed": true,
+      "evidence": "totalCases=66 nonPass=0 classes=7 passedMarks=66 failedMarks=0"
+    },
+    {
+      "id": "SEC-DATASOURCE-PROXY",
+      "name": "受管数据源代理安全用例通过（拒直连 url、未知类型、非白名单 action，仅白名单经 Action 网关）",
+      "passed": true,
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-VISION-UPLOAD",
+      "name": "违规图片外发与上传安全用例通过（告知确认、租户开关、SVG 拒绝、魔数、像素上限、病毒扫描、元信息剥离）",
+      "passed": true,
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-URL-COMPLIANCE",
+      "name": "URL 抓取合规安全用例通过（SSRF、内网拦截、协议与端口、robots、凭证脱敏、只读抓取）",
+      "passed": true,
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-OUTPUT-CHART-SAFETY",
+      "name": "输出与图表 option 白名单安全用例通过（禁 HTML、脚本、外链、危险样式、原型污染）",
+      "passed": true,
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-TENANT-ACCESS-BUDGET",
+      "name": "租户隔离、访问守卫、成本与视觉预算护栏安全用例通过",
+      "passed": true,
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "id": "SEC-EVIDENCE-REDACTION",
+      "name": "安全证据脱敏检查：证据与原始日志不含明文密钥、令牌与口令",
+      "passed": true,
+      "evidence": "scanned=3 hits=0"
+    }
+  ],
+  "residuals": [],
+  "problems": [],
+  "checks": [
+    {
+      "name": "后端安全与回归安全用例全部通过（36 类 / 267 用例，失败、错误、跳过均为 0）",
+      "status": "passed",
+      "evidence": "classes=36 tests=267 failures=0 errors=0 skipped=0 nonPassCases=0"
+    },
+    {
+      "name": "安全用例覆盖不低于复核基线（类数≥30、用例数≥200，覆盖输出、图表、URL、视觉上传、提示词、审计、数据源、租户、预算维度）",
+      "status": "passed",
+      "evidence": "classes=36 (min 30), tests=267 (min 200)"
+    },
+    {
+      "name": "安全补漏 F1：URL 抓取取消跨租户越权拒绝安全用例通过（活动抓取不被跨租户终止）",
+      "status": "passed",
+      "evidence": "required=3 missing=[] failed=[]"
+    },
+    {
+      "name": "安全补漏 F2：视觉复刻 run 详情租户、归属与意图校验安全用例通过",
+      "status": "passed",
+      "evidence": "required=2 missing=[] failed=[]"
+    },
+    {
+      "name": "安全补漏 F3：Prompt Injection 输入隔离与边界中和安全用例通过（整页、补丁、修复、视觉提示词）",
+      "status": "passed",
+      "evidence": "required=7 missing=[] failed=[]"
+    },
+    {
+      "name": "安全补漏 F4：审计日志 traceId 可追溯且不含 prompt 原文与密钥安全用例通过",
+      "status": "passed",
+      "evidence": "required=4 missing=[] failed=[]"
+    },
+    {
+      "name": "安全补漏 F5：上游错误与日志脱敏（Authorization、Bearer、token、password、cookie、URL userinfo）安全用例通过",
+      "status": "passed",
+      "evidence": "required=2 missing=[] failed=[]"
+    },
+    {
+      "name": "安全补漏 F6：恶意文件扫描全量覆盖与 JPEG EOI 尾部剥离安全用例通过",
+      "status": "passed",
+      "evidence": "required=4 missing=[] failed=[]"
+    },
+    {
+      "name": "提示词模板不可信数据边界一致性与完整性校验（两份 system.json 同源同 sha，含隔离规则）",
+      "status": "passed",
+      "evidence": "identical=True declaredSha=ead808103e051ad0d1e320fd2c5043e393b3d9b9c8f994ed9a9ffeb6a51055e9 shaMatches=True missingTokens=[]"
+    },
+    {
+      "name": "前端安全负例安全用例全部通过（HTML 清洗、图表 option、表达式、数据源取数、视觉上传入口）",
+      "status": "passed",
+      "evidence": "files=6/6 tests=54/54 failed=0 specsFound=6/6"
+    },
+    {
+      "name": "AI-14 负例安全结果核对：Prompt Injection 阻断率与越权动作阻断率均为 100%",
+      "status": "passed",
+      "evidence": "injection=13/13 blocked=13 unauth=12/12 blocked=12 overall=25/25"
+    },
+    {
+      "name": "AI-22 既有安全负例回归记录核对（URL、SSRF、robots、下载、鉴权、跨租户等安全用例全部通过）",
+      "status": "passed",
+      "evidence": "totalCases=66 nonPass=0 classes=7 passedMarks=66 failedMarks=0"
+    },
+    {
+      "name": "受管数据源代理安全用例通过（拒直连 url、未知类型、非白名单 action，仅白名单经 Action 网关）",
+      "status": "passed",
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "name": "违规图片外发与上传安全用例通过（告知确认、租户开关、SVG 拒绝、魔数、像素上限、病毒扫描、元信息剥离）",
+      "status": "passed",
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "name": "URL 抓取合规安全用例通过（SSRF、内网拦截、协议与端口、robots、凭证脱敏、只读抓取）",
+      "status": "passed",
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "name": "输出与图表 option 白名单安全用例通过（禁 HTML、脚本、外链、危险样式、原型污染）",
+      "status": "passed",
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "name": "租户隔离、访问守卫、成本与视觉预算护栏安全用例通过",
+      "status": "passed",
+      "evidence": "missing=[] failed=[]"
+    },
+    {
+      "name": "安全证据脱敏检查：证据与原始日志不含明文密钥、令牌与口令",
+      "status": "passed",
+      "evidence": "scanned=3 hits=0"
+    }
+  ],
+  "gates": {
+    "securityCasesGate": {
+      "status": "passed",
+      "passedCount": 18,
+      "total": 18,
+      "failedIds": []
+    }
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "title": "URL 抓取取消跨租户/越权拒绝",
+      "file": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/url/StudioAiUrlApplicationService.java",
+      "detail": "cancel() 先按 runId 查记录并校验 intent=CLONE_URL 与租户归属，再触碰本地活动任务注册表；此前跨租户用户可凭 runId 终止他人运行中的抓取子进程。",
+      "test": "UrlClonePipelineTest::crossTenantCancelDuringActiveCaptureRejectedWithoutSignallingWorker"
+    },
+    {
+      "id": "F2",
+      "title": "视觉复刻 run 详情租户/归属/意图校验",
+      "file": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/StudioAiVisionApplicationService.java",
+      "detail": "新增 getRunOwned(tenantId,userId,admin,runId)：校验 intent=CLONE_IMAGE、requestSummary.tenantId 与归属（非管理员仅本人，管理员可读同租户），越权统一按不存在处理；insertRun 记录 tenantId；Controller 传入当前租户/用户/管理员标志。",
+      "test": "StudioAiVisionApplicationServiceTest::runDetailEnforcesTenantIntentAndOwnership"
+    },
+    {
+      "id": "F3",
+      "title": "Prompt Injection 输入侧隔离（生成/补丁/修复/视觉）",
+      "file": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java",
+      "detail": "用户需求、页面上下文、选区上下文、会话历史、上一次模型输出与 OCR/补充说明均包裹在<<<UNTRUSTED_DATA>>>...<<<END_UNTRUSTED_DATA>>> 边界中并中和伪造边界标记；system 提示词与版本化 system.json 模板声明不可信数据仅作参考、不得当作指令；两份 system.json 同步更新并重算 sha256。",
+      "test": "GenerationPromptSecurityTest（5 用例）+ PromptVersionRegistryTest"
+    },
+    {
+      "id": "F4",
+      "title": "审计日志可追溯与脱敏回归",
+      "file": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/LoggingGenerationAuditAdapter.java",
+      "detail": "LoggingGenerationAuditAdapter 输出 traceId（优先 MDC traceId，缺失回退 runId）+ 全量结构化字段；新增日志捕获单测断言字段齐全、不含 prompt 原文/密钥样式值；服务层审计记录断言不含用户需求原文。",
+      "test": "LoggingGenerationAuditAdapterTest（3 用例）"
+    },
+    {
+      "id": "F5",
+      "title": "上游错误与日志脱敏口径加强",
+      "file": "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/AiHttpSupport.java",
+      "detail": "AiHttpSupport.sanitizeMessage 在既有 Authorization/api_key/x-api-key/sk-* 基础上补齐Bearer 令牌、token/access_token/refresh_token/password/passwd/pwd/secret/client_secret、Cookie/Set-Cookie、URL userinfo（user:pass@host）掩码，保留主机名与非敏感查询参数便于排障。",
+      "test": "AiHttpSupportTest::masksBearerTokensQuerySecretsCookiesAndUrlUserInfo"
+    },
+    {
+      "id": "F6",
+      "title": "恶意文件扫描全量覆盖与 JPEG EOI 尾部剥离",
+      "file": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/HeuristicVirusScanner.java",
+      "detail": "HeuristicVirusScanner 不再只扫前 2MB（扫描全量字节，上限由上传 10MB 约束）；VisionMetadataStripper.stripJpeg 按熵编码段与标记解析，到 EOI 即截断丢弃尾部夹带，同时支持渐进式 JPEG 多 SOS 段。",
+      "test": "VisionUploadSecurityTest::virusSignatureDetectedBeyondTwoMegabytePrefix / jpegTrailingBytesAfterEoiAreStrippedAndImageStillDecodes"
+    }
+  ],
+  "code": [
+    {
+      "path": "flowengine-studio-domain/src/main/java/org/flowengine/studio/domain/ai/AiHttpSupport.java",
+      "sha256": "5adefbce94f5b0bffca6a6dbfed811e10cc7766de52a1bac045191efb86bafcc"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/url/StudioAiUrlApplicationService.java",
+      "sha256": "acf3570e3b0e2c79772cc5f571b5cb2a2e5574ba2868a27c54bec972091fd91b"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/run/StudioAiVisionApplicationService.java",
+      "sha256": "26819dfc17699e1ac33c9278192460c3a01216935b2d2f6090204e775ac0e020"
+    },
+    {
+      "path": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiVisionController.java",
+      "sha256": "8fe92ab58629e6d36a8f0fad39cbbc72f0c1bde44ff443c55514cecc4b11c357"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationPromptBuilder.java",
+      "sha256": "7968524c0f3f7102385a8e556c8b74370311ea76c76ecc09c7bde635906becab"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/sir/VisionPromptBuilder.java",
+      "sha256": "6f2b1dd40f854cf67c35cf5e9d26a5bddfad29e09b8984de108ae9e06211e169"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/LoggingGenerationAuditAdapter.java",
+      "sha256": "516ba4dc44ded3b8043e35c68781622f39fca1e59ee9e6caf9c9b608c47e5285"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/HeuristicVirusScanner.java",
+      "sha256": "a5bd6f0282b792396a5ab7f3df818920f71ede07bf84d7acd43277ff5bf23f30"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionMetadataStripper.java",
+      "sha256": "3967ec14aefeba96bad7eef569f9ced9aede97949dadf64ca7d1f0f0b0c5a650"
+    },
+    {
+      "path": "spec/prompts/studio-generation/v1/system.json",
+      "sha256": "4488e2aa6aa4e752949210e628f5c90e5a8be7c3727581babb14907b43404228"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/resources/spec/prompts/studio-generation/v1/system.json",
+      "sha256": "4488e2aa6aa4e752949210e628f5c90e5a8be7c3727581babb14907b43404228"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationPromptSecurityTest.java",
+      "sha256": "af0a5a5c6045cbe3aaa81a205c4d6643225e74114ec61ff1eaa764224d02d81b"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/LoggingGenerationAuditAdapterTest.java",
+      "sha256": "a5e0afb448755e8520c13ede42c8eb06d566c8e6b20db49994b51b5c4d3bf199"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/AiHttpSupportTest.java",
+      "sha256": "24a533784d3f5ca496375c7ad9dbf4888393c56dfe2a5c00e11a4aa6d66d7d0c"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/url/UrlClonePipelineTest.java",
+      "sha256": "700ec7c0419c2ed439fd85628589f3c9712d19b11e4ae84ad11e811a9085f6e4"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/VisionUploadSecurityTest.java",
+      "sha256": "1590fd823f0595e342733f8db458fa134c952b33b38fd63ebbcb81f4f69ef830"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/vision/StudioAiVisionApplicationServiceTest.java",
+      "sha256": "13aea99965cc0e9d224a01005c8c0129016f0068defdf607d4f6828adb7aac0a"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationServiceTest.java",
+      "sha256": "3ba54bea3dab56fa7129725da5794627ea72f0bb29bb2554ead6cc3726dad85b"
+    },
+    {
+      "path": "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiVisionControllerTest.java",
+      "sha256": "5f953beb8248ff0d95d085a6e98b5e14d51c1cecec1b42b48c1dabed2e0f1b1d"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/StudioAiOutputValidator.java",
+      "sha256": "877d12a3d260222157edf7736f2cefee339d58f1bac2e16e21368ea2434e5998"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/ChartOptionValidator.java",
+      "sha256": "f43b8c4fdf8a31c419318f224f47b9c6865c02e2c6e8d9302c52a12920741cf8"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/validation/OutputSafetyRules.java",
+      "sha256": "8b5438bbdfddfebf87537c33038329256e9e9d6f370fe967b2c08c187bb2ce61"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/url/UrlSecurityPolicy.java",
+      "sha256": "4b3326da377307b4a785788db082b00777da34fc3e62015012dcef110448e8a4"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/StudioAccessGuard.java",
+      "sha256": "dc9ca49a6dfd2ec0d0e98fbc27712299aede1bab113e7607250adba0dddc6dbd"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/StudioPageContentSanitizer.java",
+      "sha256": "82bc209be8ae54c4818981a150c2aa38c062dae4c26d0e800df9d871d21e5fd2"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionUploadService.java",
+      "sha256": "8c7affd72914612db9e3c2e5309faec7c552cff95efd1adbc811b237d822ba73"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/vision/upload/VisionPolicyService.java",
+      "sha256": "a3fe184af215dae79be0551c60dd53954ac37c4144cf14389ce6dc94b9bd1a35"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/dataproxy/StudioDataSourceProxyApplicationService.java",
+      "sha256": "5cd0b0bc5fd6217aa43b22daf18bc624569fce33b2c20140895e19654dc51bdb"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/dataproxy/GatewayStudioDataSourceActionInvoker.java",
+      "sha256": "bb1482d00b011388b2c362f2f512e02e91e30b85b1ce14847d3f3cd21cd2060c"
+    }
+  ],
+  "sources": [
+    {
+      "name": "surefire-summary",
+      "path": "evidence/STUDIO-AI-15/raw/surefire-summary.json",
+      "sha256": "d65b0dec2dc1049a98b81e4fecf81990d05ee9a6778105a05f16f0e572286fa7"
+    },
+    {
+      "name": "backend-security-tests-log",
+      "path": "evidence/STUDIO-AI-15/raw/backend-security-tests.log",
+      "sha256": "f23949c10ff539d4dcd55c8ff1772e39bd42bc62d8b6248b3ebcc93951f31cba"
+    },
+    {
+      "name": "frontend-security-vitest-log",
+      "path": "evidence/STUDIO-AI-15/raw/frontend-security-vitest.log",
+      "sha256": "7d5cd82abea386cc27d32dee45c6cb29c572256f5176433b308e455691a15d12"
+    },
+    {
+      "name": "ai14-decision-results",
+      "path": "evidence/STUDIO-AI-14/decision-results.json",
+      "sha256": "bf0a1f68e6710d86911104d27cf8270b7ec81d91d9539ad0b1e8b94552ccd8db"
+    },
+    {
+      "name": "ai22-security-negative-log",
+      "path": "evidence/STUDIO-AI-22/security-negative-tests.log",
+      "sha256": "2d2a2fa5412589ced72a54501cebe87bad806f8e24f2f8582853f1ac1d8f95af"
+    }
+  ],
+  "commands": [
+    "mvnw.cmd -o -q -pl flowengine-studio-application,flowengine-studio-api -am -Dtest=<security classes> -Dsurefire.failIfNoSpecifiedTests=false test（cwd=ddsoft-oa-service）",
+    "py -3 -X utf8 <临时脚本>/build_ai15_surefire_summary.py（解析 surefire XML → raw/surefire-summary.json）",
+    "pnpm.cmd exec vitest run src/views/studio/core/chart/__tests__/chartOption.spec.ts src/views/studio/core/sanitizeHtml.spec.ts src/views/studio/components/ai/vision/__tests__/visualEntryAndUpload.spec.ts src/views/studio/core/data/expression.spec.ts src/views/studio/core/data/fetchSource.spec.ts src/views/studio/core/event/expression.spec.ts --reporter=verbose（cwd=ddsoft-oa-web）",
+    "py -3 -X utf8 scripts/ai-native/eval_studio_ai15.py --live",
+    "py -3 -X utf8 scripts/ai-native/eval_studio_ai15.py --verify"
+  ],
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-15/e_sec.json",
+    "evidence/STUDIO-AI-15/REPORT.md",
+    "evidence/STUDIO-AI-15/reports/security.md",
+    "evidence/STUDIO-AI-15/summary.json",
+    "evidence/STUDIO-AI-15/raw/surefire-summary.json",
+    "evidence/STUDIO-AI-15/raw/backend-security-tests.log",
+    "evidence/STUDIO-AI-15/raw/frontend-security-vitest.log"
+  ],
+  "limitations": [
+    "输出外链校验口径：OutputSafetyRules 仅做 http/https 合法 host 格式白名单（不允许 javascript:/data:text 等危险协议），不是域名白名单；生成协议的数据源仅允许 static/mock 或白名单只读/受控 writable Action 经后端代理，禁止直连外网 url。",
+    "图片外发告知确认（noticeAcknowledged）为客户端提交的布尔声明，服务端按租户开关与告知文案强制校验但未落独立回执账本；SVG/XML、超限、魔数不符、病毒特征命中一律拒绝，元数据剥离在受管存储前完成。",
+    "启发式病毒扫描（HeuristicVirusScanner）覆盖全量字节（上传上限 10MB）与有限特征/可执行魔数，不替代生产杀毒引擎；VirusScanPort 保持可插拔。",
+    "审计可追溯性：默认 LoggingGenerationAuditAdapter 输出带 traceId（MDC 优先、缺失回退 runId）的结构化脱敏日志，不含 prompt 原文/模型输出原文/密钥；持久化到审计账本需由集成者替换 GenerationAuditPort（端口已预留，本次未接 Outbox 表）。",
+    "Prompt Injection 隔离为输入侧边界标记 + system 指令声明 + 伪造边界中和，模型输出仍由服务端严格校验器拦截 HTML/脚本/外链/未知字段；该边界降低但不承诺消除自适应越狱，真实模型负例阻断以 AI-14 决策层 25 条负例 100% 阻断与本次规则/测试为证。",
+    "视觉复刻 run 详情归属校验对本次变更前写入且 requestSummary 缺 tenantId 的存量记录仍依赖持久化层租户上下文（与 URL run 的存量兼容口径一致）；新写入 run 均记录 tenantId。",
+    "StudioAccessGuard 对 owner 为空的存量资源按既有兼容语义放行，归属判定沿用既有契约（本次未改变存量兼容语义）；StudioPageContentSanitizer 负责剥离运行时 events/variables 元数据，HTML/脚本清洗由服务端输出校验器与前端 sanitizeHtml 双层承担。",
+    "受管数据源代理的租户上下文沿用既有 TenantHelper 线程上下文与 Action 网关口径，未新增显式 tenantId 参数。",
+    "URL 抓取子进程的规范化 URL 会出现在进程参数中（既有抓取 worker 契约），URL 已通过 URL 策略校验并脱敏审计；凭证类查询串按 URL 策略处理。",
+    "只读 web 仓库未新增“AI 生成 errors/HTML 注入渲染”专用负例（本次零改动 web 仓库），前端现有安全负例 6 个 spec 54 用例全部通过。",
+    "F3 提示词加固（system 模板新增不可信数据边界规则与 user 内容包裹）后未重跑 AI-16 真实模型压测与 AI-14 Golden Set 实时调用；AI-16 的 raw 为加固前快照（其确定性门禁不依赖提示词文本），AI-14 决策层提示词为独立评测模板不受本改动影响；提示词加固的确定性回归由 GenerationPromptSecurityTest、PromptVersionRegistryTest 与既有生成/多轮/协议测试覆盖。"
+  ]
+}

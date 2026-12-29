@@ -1,0 +1,2024 @@
+{
+  "port": 8096,
+  "startedAt": "2026-12-29 12:44:53",
+  "checks": [
+    {
+      "name": "admin.todo10.count==DB",
+      "pass": true,
+      "detail": "api=43 db=43"
+    },
+    {
+      "name": "admin.todo10.returned==min(limit,DB)",
+      "pass": true,
+      "detail": "api returned=10 itemsLen=10 expect=10"
+    },
+    {
+      "name": "admin.todo10.itemsLen==returned",
+      "pass": true,
+      "detail": "items=10 returned=10"
+    },
+    {
+      "name": "admin.todo10.instIdHexOrNull",
+      "pass": true,
+      "detail": "bad=0 first=228cb0f96dc44128b27d5d317db9a703"
+    },
+    {
+      "name": "admin.todo10.allHaveTaskId",
+      "pass": true,
+      "detail": "n=10"
+    },
+    {
+      "name": "admin.todo30.count==DB",
+      "pass": true,
+      "detail": "api=43 db=43"
+    },
+    {
+      "name": "admin.todo30.returned==min(limit,DB)",
+      "pass": true,
+      "detail": "api returned=30 itemsLen=30 expect=30"
+    },
+    {
+      "name": "admin.todo30.itemsLen==returned",
+      "pass": true,
+      "detail": "items=30 returned=30"
+    },
+    {
+      "name": "admin.todo30.instIdHexOrNull",
+      "pass": true,
+      "detail": "bad=0 first=228cb0f96dc44128b27d5d317db9a703"
+    },
+    {
+      "name": "admin.todo30.allHaveTaskId",
+      "pass": true,
+      "detail": "n=30"
+    },
+    {
+      "name": "admin.done10.count==DB",
+      "pass": true,
+      "detail": "api=70 db=70"
+    },
+    {
+      "name": "admin.done10.returned==min(limit,DB)",
+      "pass": true,
+      "detail": "api returned=10 itemsLen=10 expect=10"
+    },
+    {
+      "name": "admin.done10.itemsLen==returned",
+      "pass": true,
+      "detail": "items=10 returned=10"
+    },
+    {
+      "name": "admin.done10.instIdHexOrNull",
+      "pass": true,
+      "detail": "bad=0 first=228cb0f96dc44128b27d5d317db9a703"
+    },
+    {
+      "name": "admin.done10.allHaveTaskId",
+      "pass": true,
+      "detail": "n=10"
+    },
+    {
+      "name": "admin.done30.count==DB",
+      "pass": true,
+      "detail": "api=70 db=70"
+    },
+    {
+      "name": "admin.done30.returned==min(limit,DB)",
+      "pass": true,
+      "detail": "api returned=30 itemsLen=30 expect=30"
+    },
+    {
+      "name": "admin.done30.itemsLen==returned",
+      "pass": true,
+      "detail": "items=30 returned=30"
+    },
+    {
+      "name": "admin.done30.instIdHexOrNull",
+      "pass": true,
+      "detail": "bad=0 first=228cb0f96dc44128b27d5d317db9a703"
+    },
+    {
+      "name": "admin.done30.allHaveTaskId",
+      "pass": true,
+      "detail": "n=30"
+    },
+    {
+      "name": "admin.init10.count==DB",
+      "pass": true,
+      "detail": "api=67 db=67"
+    },
+    {
+      "name": "admin.init10.returned==min(limit,DB)",
+      "pass": true,
+      "detail": "api returned=10 itemsLen=10 expect=10"
+    },
+    {
+      "name": "admin.init10.itemsLen==returned",
+      "pass": true,
+      "detail": "items=10 returned=10"
+    },
+    {
+      "name": "admin.init30.count==DB",
+      "pass": true,
+      "detail": "api=67 db=67"
+    },
+    {
+      "name": "admin.init30.returned==min(limit,DB)",
+      "pass": true,
+      "detail": "api returned=30 itemsLen=30 expect=30"
+    },
+    {
+      "name": "admin.init30.itemsLen==returned",
+      "pass": true,
+      "detail": "items=30 returned=30"
+    },
+    {
+      "name": "admin.inst.detail.hexInstId",
+      "pass": true,
+      "detail": "status=SUCCESS dataReady=True steps=1"
+    },
+    {
+      "name": "admin.task.brief",
+      "pass": true,
+      "detail": "status=SUCCESS msg="
+    },
+    {
+      "name": "nonAdmin.todo10.gatewayRBACDenied",
+      "pass": true,
+      "detail": "outerCode=403 msg=权限不足：无此权限：system:action:invoke"
+    },
+    {
+      "name": "nonAdmin.done10.gatewayRBACDenied",
+      "pass": true,
+      "detail": "outerCode=403 msg=权限不足：无此权限：system:action:invoke"
+    },
+    {
+      "name": "nonAdmin.init10.gatewayRBACDenied",
+      "pass": true,
+      "detail": "outerCode=403 msg=权限不足：无此权限：system:action:invoke"
+    },
+    {
+      "name": "nonAdmin.inst.detail.foreignDenied",
+      "pass": true,
+      "detail": "http=403 outerCode=403 actionStatus=None msg=权限不足：无此权限：system:action:invoke None"
+    },
+    {
+      "name": "run.admin.completed",
+      "pass": true,
+      "detail": "status=completed err=None"
+    },
+    {
+      "name": "run.admin.user_id==1",
+      "pass": true,
+      "detail": "fe_ai_run.user_id=1"
+    },
+    {
+      "name": "run.admin.summary.has_total",
+      "pass": true,
+      "detail": "summary=我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list"
+    },
+    {
+      "name": "run.admin.summary.not_zero",
+      "pass": true,
+      "detail": "summary=我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list"
+    },
+    {
+      "name": "run.admin.block.kpi==DB",
+      "pass": true,
+      "detail": "kpi=43 db=43"
+    },
+    {
+      "name": "run.admin.block.tableRows==min(10,DB)",
+      "pass": true,
+      "detail": "rows=10 expect=10"
+    },
+    {
+      "name": "run.admin.block.columnsHaveInstId",
+      "pass": true,
+      "detail": "columns=['taskId', 'taskName', 'instId', 'processInstanceId', 'currentStepName', 'businessType', 'businessKey', 'createTime']"
+    },
+    {
+      "name": "run.admin.block.row0.instIdHex",
+      "pass": true,
+      "detail": "row0.instId=228cb0f96dc44128b27d5d317db9a703"
+    },
+    {
+      "name": "run.admin.block.pagination.total==DB",
+      "pass": true,
+      "detail": "pagination.total=43 db=43"
+    },
+    {
+      "name": "run.admin.sse.toolCompleted.seen",
+      "pass": true,
+      "detail": "seq=['run.started', 'plan.created', 'tool.started', 'tool.completed', 'block.upsert', 'block.upsert', 'run.completed']"
+    },
+    {
+      "name": "run.nonAdmin.completedOrRbacDenied",
+      "pass": true,
+      "detail": "status=failed err={\"code\": \"ACTION_FORBIDDEN\", \"message\": \"无权调用 Action: workflow.todo.list（Policy: legacy_rbac_deny）\", \"retryable\": false}"
+    },
+    {
+      "name": "run.nonAdmin.summaryNotFabricated",
+      "pass": true,
+      "detail": "summary=None"
+    },
+    {
+      "name": "run.nonAdmin.user_id",
+      "pass": true,
+      "detail": "fe_ai_run.user_id=1798343101894000"
+    }
+  ],
+  "sections": {
+    "admin.expected": {
+      "todo": 43,
+      "doneDealt": 13,
+      "doneInitiated": 57,
+      "initiated": 67,
+      "done": 70
+    },
+    "admin.todo10": {
+      "rec": {
+        "tag": "admin-todo10",
+        "action": "workflow.todo.list",
+        "args": {
+          "limit": 10
+        },
+        "requestKey": "r3-admin-todo10-124454-49726",
+        "http": 200,
+        "elapsedMs": 38.7,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "returned",
+          "sourceRefs",
+          "todos"
+        ]
+      },
+      "count": 43,
+      "returned": 10,
+      "itemsLen": 10,
+      "dataReady": true,
+      "notice": "",
+      "firstItem": {
+        "taskId": "115072",
+        "taskName": "申请填单",
+        "processInstanceId": "115065",
+        "businessType": null,
+        "businessKey": null,
+        "createTime": "2026-12-29 12:06",
+        "processName": "AI运行并发审批-120632",
+        "currentStepName": "申请填单",
+        "instId": "228cb0f96dc44128b27d5d317db9a703"
+      }
+    },
+    "admin.todo10.extra": {
+      "first": {
+        "taskId": "115072",
+        "taskName": "申请填单",
+        "processInstanceId": "115065",
+        "businessType": null,
+        "businessKey": null,
+        "createTime": "2026-12-29 12:06",
+        "processName": "AI运行并发审批-120632",
+        "currentStepName": "申请填单",
+        "instId": "228cb0f96dc44128b27d5d317db9a703"
+      },
+      "notice": null
+    },
+    "admin.todo30": {
+      "rec": {
+        "tag": "admin-todo30",
+        "action": "workflow.todo.list",
+        "args": {
+          "limit": 30
+        },
+        "requestKey": "r3-admin-todo30-124454-90623",
+        "http": 200,
+        "elapsedMs": 42.5,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "returned",
+          "sourceRefs",
+          "todos"
+        ]
+      },
+      "count": 43,
+      "returned": 30,
+      "itemsLen": 30,
+      "dataReady": true,
+      "notice": "",
+      "firstItem": {
+        "taskId": "115072",
+        "taskName": "申请填单",
+        "processInstanceId": "115065",
+        "businessType": null,
+        "businessKey": null,
+        "createTime": "2026-12-29 12:06",
+        "processName": "AI运行并发审批-120632",
+        "currentStepName": "申请填单",
+        "instId": "228cb0f96dc44128b27d5d317db9a703"
+      }
+    },
+    "admin.done10": {
+      "rec": {
+        "tag": "admin-done10",
+        "action": "workflow.done.list",
+        "args": {
+          "limit": 10
+        },
+        "requestKey": "r3-admin-done10-124454-4498",
+        "http": 200,
+        "elapsedMs": 35.9,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "returned",
+          "sourceRefs"
+        ]
+      },
+      "count": 70,
+      "returned": 10,
+      "itemsLen": 10,
+      "dataReady": true,
+      "notice": "",
+      "firstItem": {
+        "taskId": "115072",
+        "taskName": "申请填单",
+        "processInstanceId": "115065",
+        "status": "申请中",
+        "source": "INITIATED",
+        "businessType": null,
+        "businessKey": null,
+        "endTime": "2026-12-29 12:06",
+        "instId": "228cb0f96dc44128b27d5d317db9a703"
+      }
+    },
+    "admin.done10.extra": {
+      "first": {
+        "taskId": "115072",
+        "taskName": "申请填单",
+        "processInstanceId": "115065",
+        "status": "申请中",
+        "source": "INITIATED",
+        "businessType": null,
+        "businessKey": null,
+        "endTime": "2026-12-29 12:06",
+        "instId": "228cb0f96dc44128b27d5d317db9a703"
+      },
+      "sources": [
+        "INITIATED"
+      ],
+      "statuses": [
+        "申请中"
+      ]
+    },
+    "admin.done30": {
+      "rec": {
+        "tag": "admin-done30",
+        "action": "workflow.done.list",
+        "args": {
+          "limit": 30
+        },
+        "requestKey": "r3-admin-done30-124454-84080",
+        "http": 200,
+        "elapsedMs": 56.7,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "returned",
+          "sourceRefs"
+        ]
+      },
+      "count": 70,
+      "returned": 30,
+      "itemsLen": 30,
+      "dataReady": true,
+      "notice": "",
+      "firstItem": {
+        "taskId": "115072",
+        "taskName": "申请填单",
+        "processInstanceId": "115065",
+        "status": "申请中",
+        "source": "INITIATED",
+        "businessType": null,
+        "businessKey": null,
+        "endTime": "2026-12-29 12:06",
+        "instId": "228cb0f96dc44128b27d5d317db9a703"
+      }
+    },
+    "admin.init10": {
+      "rec": {
+        "tag": "admin-init10",
+        "action": "workflow.initiated.list",
+        "args": {
+          "limit": 10
+        },
+        "requestKey": "r3-admin-init10-124454-72560",
+        "http": 200,
+        "elapsedMs": 30.4,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "returned",
+          "sourceRefs"
+        ]
+      },
+      "count": 67,
+      "returned": 10,
+      "itemsLen": 10,
+      "dataReady": true,
+      "notice": "",
+      "firstItem": {
+        "instId": "228cb0f96dc44128b27d5d317db9a703",
+        "name": "请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员",
+        "processName": "AI运行并发审批-120632",
+        "sn": "WF20261229-228cb0f96dc44128b27d5d317db9a703",
+        "status": "申请中",
+        "currentStepName": "申请填单",
+        "businessType": null,
+        "businessKey": null,
+        "startTime": "2026-12-29 12:06"
+      }
+    },
+    "admin.init30": {
+      "rec": {
+        "tag": "admin-init30",
+        "action": "workflow.initiated.list",
+        "args": {
+          "limit": 30
+        },
+        "requestKey": "r3-admin-init30-124454-57568",
+        "http": 200,
+        "elapsedMs": 35.6,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "count",
+          "dataReady",
+          "items",
+          "returned",
+          "sourceRefs"
+        ]
+      },
+      "count": 67,
+      "returned": 30,
+      "itemsLen": 30,
+      "dataReady": true,
+      "notice": "",
+      "firstItem": {
+        "instId": "228cb0f96dc44128b27d5d317db9a703",
+        "name": "请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员",
+        "processName": "AI运行并发审批-120632",
+        "sn": "WF20261229-228cb0f96dc44128b27d5d317db9a703",
+        "status": "申请中",
+        "currentStepName": "申请填单",
+        "businessType": null,
+        "businessKey": null,
+        "startTime": "2026-12-29 12:06"
+      }
+    },
+    "admin.instDetail": {
+      "rec": {
+        "tag": "admin-inst",
+        "action": "workflow.inst.detail",
+        "args": {
+          "instId": "228cb0f96dc44128b27d5d317db9a703"
+        },
+        "requestKey": "r3-admin-inst-124454-15583",
+        "http": 200,
+        "elapsedMs": 31.2,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "dataReady",
+          "instance",
+          "opinions",
+          "sourceRefs",
+          "steps"
+        ]
+      },
+      "instance": {
+        "instId": "228cb0f96dc44128b27d5d317db9a703",
+        "name": "请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员",
+        "processName": "AI运行并发审批-120632",
+        "sn": "WF20261229-228cb0f96dc44128b27d5d317db9a703",
+        "starter": "1",
+        "status": "申请中",
+        "currentStepName": "申请填单",
+        "businessType": null,
+        "businessKey": null,
+        "startTime": "2026-12-29 12:06"
+      },
+      "steps": 1,
+      "opinions": 0
+    },
+    "admin.taskBrief": {
+      "rec": {
+        "tag": "admin-brief",
+        "action": "workflow.task.brief",
+        "args": {
+          "taskId": "115072"
+        },
+        "requestKey": "r3-admin-brief-124454-40739",
+        "http": 200,
+        "elapsedMs": 63.8,
+        "outerCode": 200,
+        "outerMsg": "操作成功",
+        "actionStatus": "SUCCESS",
+        "actionCode": null,
+        "actionMessage": "",
+        "resultKeys": [
+          "brief",
+          "dataReady",
+          "notice",
+          "sourceRefs",
+          "task"
+        ]
+      },
+      "data": {
+        "dataReady": false,
+        "task": {
+          "taskId": "115072",
+          "taskName": "申请填单",
+          "processInstanceId": "228cb0f96dc44128b27d5d317db9a703",
+          "instanceName": "请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员",
+          "businessType": "model_7fcc0acc336e4fbd",
+          "applicant": "1",
+          "createTime": "2026-12-29 12:06"
+        },
+        "brief": {
+          "oneLine": "任务「申请填单」金额缺失；预审 INCOMPLETE（风险分 0/UNKNOWN）；近 30 天相似实例 38 条；建议 REVIEW。",
+          "what": "任务 115072（申请填单），关联实例 228cb0f96dc44128b27d5d317db9a703「请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员」；业务类型：model_7fcc0acc336e4fbd；发起人：1；实例状态：申请中(APPLY/1)；金额：变量中未解析到金额。预审摘要：预审结论：INCOMPLETE（风险分 0/100，等级 UNKNOWN）。共 8 项检查：FAIL 0、WARN 0、PASS 0、UNAVAILABLE 8。预审未完成：已执行且通过的检查为 0 项（其中 UNAVAILABLE 8 项），结论不得作为通过依据，请补齐金额/表单数据后复审。；另有 8 项因数据未接入或缺失未执行（UNAVAILABLE），未参与评分，需人工补充核实。",
+          "amount": null,
+          "riskPoints": [
+            {
+              "level": "MEDIUM",
+              "title": "预审未完成：核心检查数据缺失（已执行通过 0 项，UNAVAILABLE 8 项），结论不得作为通过依据，请补齐金额/表单数据后复审",
+              "evidenceRef": "rule:precheck.aggregate.v1"
+            }
+          ],
+          "precheck": {
+            "verdict": "INCOMPLETE",
+            "riskScore": "0",
+            "riskLevel": "UNKNOWN",
+            "summary": "预审结论：INCOMPLETE（风险分 0/100，等级 UNKNOWN）。共 8 项检查：FAIL 0、WARN 0、PASS 0、UNAVAILABLE 8。预审未完成：已执行且通过的检查为 0 项（其中 UNAVAILABLE 8 项），结论不得作为通过依据，请补齐金额/表单数据后复审。；另有 8 项因数据未接入或缺失未执行（UNAVAILABLE），未参与评分，需人工补充核实。"
+          },
+          "historySimilar": {
+            "count": "38",
+            "approximate": true,
+            "notice": "基于真实实例表 fe_wf_inst_info 状态（取消/退回/终止视为异常）近似统计，非审批通过率/驳回率结论",
+            "samples": [
+              {
+                "title": "请假申请行政管理WF20261229-027e4aefb2c247c5854f5c4409ac0ce120261229管理员",
+                "amount": null,
+                "result": "申请中(APPLY/1)"
+              },
+              {
+                "title": "请假申请行政管理WF20261229-474a9f6dc4134d7180868d2da9ecc48220261229管理员",
+                "amount": null,
+                "result": "申请中(APPLY/1)"
+              },
+              {
+                "title": "请假申请行政管理WF20261229-294cfaad42ae4cbd8caea6e8d832df9120261229管理员",
+                "amount": null,
+                "result": "申请中(APPLY/1)"
+              }
+            ]
+          },
+          "recommendation": {
+            "suggest": "REVIEW",
+            "reason": "预审未完成（已执行通过 0 项，UNAVAILABLE 8 项），不得据此给出 APPROVE 建议；请补齐金额/表单数据后复审；最终审批决定须在经典流程页人工作出。",
+            "confidence": "0.6"
+          },
+          "evidenceRefs": [
+            {
+              "type": "field",
+              "ref": "fe_wf_task.task_id",
+              "label": "任务ID",
+              "value": "115072"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_task.task_name",
+              "label": "任务名称",
+              "value": "申请填单"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_task.assignee",
+              "label": "办理人",
+              "value": ""
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_task.proc_inst_id",
+              "label": "任务实例候选号(孤儿号风险)",
+              "value": "115065"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_task.status",
+              "label": "任务状态码",
+              "value": "0"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_task.business_type",
+              "label": "业务类型",
+              "value": ""
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_task.create_time",
+              "label": "任务到达时间",
+              "value": "2026-12-29 12:06"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_inst_info.inst_id",
+              "label": "实例ID",
+              "value": "228cb0f96dc44128b27d5d317db9a703"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_inst_info.name",
+              "label": "实例标题",
+              "value": "请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_inst_info.starter",
+              "label": "发起人",
+              "value": "1"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_inst_info.status",
+              "label": "实例状态",
+              "value": "申请中(APPLY/1)"
+            },
+            {
+              "type": "field",
+              "ref": "fe_wf_inst_info.taskid",
+              "label": "当前任务指针",
+              "value": "115072"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.amount.valid.v1",
+              "label": "金额有效性",
+              "value": "UNAVAILABLE：未提供金额（amount 或 formData.amount 缺失），核心金额检查未完成"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.amount.threshold.v1",
+              "label": "金额审批阈值",
+              "value": "UNAVAILABLE：金额缺失或无效，审批阈值规则未执行"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.budget.limit.v1",
+              "label": "预算额度校验",
+              "value": "UNAVAILABLE：未接入预算科目数据（formData.budgetLimit 或预算科目额度缺失），无法校验预算占用"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.threeway.match.v1",
+              "label": "三单匹配（发票/订单/合同）",
+              "value": "UNAVAILABLE：发票/订单/合同金额仅提供 0 个，不足两个，无法交叉核对"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.split.suspicion.v1",
+              "label": "拆分规避嫌疑",
+              "value": "UNAVAILABLE：历史累计 0.00 元已取得，但本单金额缺失，无法判定拆分条件"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.duplicate.recent.v1",
+              "label": "近期重复申请",
+              "value": "UNAVAILABLE：未取得近 30 天同申请人同标题同金额的历史实例数据，无法判断重复申请"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.supplier.blacklist.v1",
+              "label": "供应商黑名单校验",
+              "value": "UNAVAILABLE：当前未接入供应商黑名单数据源，未执行黑名单校验，不得视为已通过"
+            },
+            {
+              "type": "rule",
+              "ref": "precheck.relatedParty.v1",
+              "label": "关联方交易校验",
+              "value": "UNAVAILABLE：当前未接入关联方/利益冲突数据源，未执行关联方校验，不得视为已通过"
+            },
+            {
+              "type": "history",
+              "ref": "fe_wf_inst_info:027e4aefb2c247c5854f5c4409ac0ce1",
+              "label": "请假申请行政管理WF20261229-027e4aefb2c247c5854f5c4409ac0ce120261229管理员",
+              "value": "申请中(APPLY/1)"
+            },
+            {
+              "type": "history",
+              "ref": "fe_wf_inst_info:474a9f6dc4134d7180868d2da9ecc482",
+              "label": "请假申请行政管理WF20261229-474a9f6dc4134d7180868d2da9ecc48220261229管理员",
+              "value": "申请中(APPLY/1)"
+            },
+            {
+              "type": "history",
+              "ref": "fe_wf_inst_info:294cfaad42ae4cbd8caea6e8d832df91",
+              "label": "请假申请行政管理WF20261229-294cfaad42ae4cbd8caea6e8d832df9120261229管理员",
+              "value": "申请中(APPLY/1)"
+            },
+            {
+              "type": "policy",
+              "ref": "precheck.amount.threshold.v1",
+              "label": "金额审批阈值策略",
+              "value": "≤5,000 PASS；(5,000,50,000] WARN 部门负责人；(50,000,500,000] WARN+加签；>500,000 FAIL"
+            }
+          ]
+        },
+        "notice": "实例 228cb0f96dc44128b27d5d317db9a703 无可用表单变量（variables 为空，step_form_info/fe_frm_fd_* 动态分表均无数据），金额等表单字段缺失，dataReady=false；本次摘要不得作为审批通过依据。",
+        "sourceRefs": [
+          {
+            "type": "task",
+            "id": "115072",
+            "title": "申请填单",
+            "route": "/workflow/workflow/task"
+          },
+          {
+            "type": "instance",
+            "id": "228cb0f96dc44128b27d5d317db9a703",
+            "title": "请假申请行政管理WF20261229-228cb0f96dc44128b27d5d317db9a70320261229管理员",
+            "route": "/workflow/workflow/task"
+          }
+        ]
+      }
+    },
+    "nonAdmin.expected": {
+      "todo": 0,
+      "doneDealt": 0,
+      "doneInitiated": 0,
+      "initiated": 0,
+      "done": 0
+    },
+    "nonAdmin.todo10": {
+      "rec": {
+        "tag": "nonAdmin-todo10",
+        "action": "workflow.todo.list",
+        "args": {
+          "limit": 10
+        },
+        "requestKey": "r3-nonAdmin-todo10-124454-7247",
+        "http": 403,
+        "elapsedMs": 13.1,
+        "outerCode": 403,
+        "outerMsg": "权限不足：无此权限：system:action:invoke",
+        "resultKeys": null
+      },
+      "count": null,
+      "returned": null,
+      "itemsLen": 0,
+      "dataReady": null,
+      "notice": "",
+      "firstItem": null
+    },
+    "nonAdmin.done10": {
+      "rec": {
+        "tag": "nonAdmin-done10",
+        "action": "workflow.done.list",
+        "args": {
+          "limit": 10
+        },
+        "requestKey": "r3-nonAdmin-done10-124454-78588",
+        "http": 403,
+        "elapsedMs": 11.2,
+        "outerCode": 403,
+        "outerMsg": "权限不足：无此权限：system:action:invoke",
+        "resultKeys": null
+      },
+      "count": null,
+      "returned": null,
+      "itemsLen": 0,
+      "dataReady": null,
+      "notice": "",
+      "firstItem": null
+    },
+    "nonAdmin.init10": {
+      "rec": {
+        "tag": "nonAdmin-init10",
+        "action": "workflow.initiated.list",
+        "args": {
+          "limit": 10
+        },
+        "requestKey": "r3-nonAdmin-init10-124454-80018",
+        "http": 403,
+        "elapsedMs": 23.2,
+        "outerCode": 403,
+        "outerMsg": "权限不足：无此权限：system:action:invoke",
+        "resultKeys": null
+      },
+      "count": null,
+      "returned": null,
+      "itemsLen": 0,
+      "dataReady": null,
+      "notice": "",
+      "firstItem": null
+    },
+    "nonAdmin.instDetailDenied": {
+      "rec": {
+        "tag": "na-inst",
+        "action": "workflow.inst.detail",
+        "args": {
+          "instId": "228cb0f96dc44128b27d5d317db9a703"
+        },
+        "requestKey": "r3-na-inst-124454-69645",
+        "http": 403,
+        "elapsedMs": 11.9,
+        "outerCode": 403,
+        "outerMsg": "权限不足：无此权限：system:action:invoke",
+        "resultKeys": null
+      },
+      "data": null
+    },
+    "runAdmin.create": {
+      "tag": "r3-admin-todo",
+      "prompt": "查看我的待办",
+      "mode": "auto",
+      "http": 200,
+      "elapsedMs": 22.3,
+      "transportError": null,
+      "outerCode": 200,
+      "outerMsg": "操作成功",
+      "runCode": "run-20261229-zween7npslc",
+      "statusAtCreate": "planning",
+      "data": {
+        "runId": "run-20261229-zween7npslc",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "planning",
+        "eventsUrl": "/workai/assistant/runs/run-20261229-zween7npslc/events",
+        "createdAt": "2026-12-29T12:44:54.572+08:00",
+        "demo": false
+      }
+    },
+    "runAdmin": {
+      "runCode": "run-20261229-zween7npslc",
+      "finalHttp": 200,
+      "view": {
+        "runId": "run-20261229-zween7npslc",
+        "runCode": null,
+        "status": "completed",
+        "summary": "我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list",
+        "errorCode": null,
+        "error": null,
+        "meta": {
+          "planner": "workflow-deterministic-rule-v1"
+        },
+        "plan": {
+          "stepCount": 1,
+          "steps": [
+            {
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "args": {},
+              "reason": "确定性规则匹配：用户请求「查看我的待办」命中已登记能力 workflow.todo.list（我的待办）"
+            }
+          ]
+        }
+      },
+      "summary": "我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list",
+      "sseSeq": [
+        "run.started",
+        "plan.created",
+        "tool.started",
+        "tool.completed",
+        "block.upsert",
+        "block.upsert",
+        "run.completed"
+      ],
+      "sse": {
+        "http": 200,
+        "contentType": "text/event-stream;charset=UTF-8",
+        "terminalSeen": true,
+        "eventSequence": [
+          "run.started",
+          "plan.created",
+          "tool.started",
+          "tool.completed",
+          "block.upsert",
+          "block.upsert",
+          "run.completed"
+        ],
+        "events": [
+          {
+            "event": "run.started",
+            "seq": null,
+            "stepId": null,
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "run.started",
+              "runId": "run-20261229-zween7npslc",
+              "prompt": "查看我的待办",
+              "demo": false,
+              "at": "2026-12-29T12:44:54.574+08:00"
+            }
+          },
+          {
+            "event": "plan.created",
+            "seq": null,
+            "stepId": null,
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "plan.created",
+              "runId": "run-20261229-zween7npslc",
+              "plan": [
+                {
+                  "stepId": "s1",
+                  "capabilityId": "workflow.todo.list",
+                  "args": {},
+                  "reason": "确定性规则匹配：用户请求「查看我的待办」命中已登记能力 workflow.todo.list（我的待办）"
+                }
+              ],
+              "demo": false,
+              "at": "2026-12-29T12:44:54.585+08:00"
+            }
+          },
+          {
+            "event": "tool.started",
+            "seq": null,
+            "stepId": "s1",
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "tool.started",
+              "runId": "run-20261229-zween7npslc",
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "demo": false,
+              "at": "2026-12-29T12:44:54.589+08:00"
+            }
+          },
+          {
+            "event": "tool.completed",
+            "seq": null,
+            "stepId": "s1",
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "tool.completed",
+              "runId": "run-20261229-zween7npslc",
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "result": {
+                "blocks": [
+                  {
+                    "id": "blk-wf-list-kpi",
+                    "type": "kpiGrid",
+                    "version": "1",
+                    "title": "数据概览",
+                    "dataReady": true,
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "items": [
+                        {
+                          "key": "count",
+                          "label": "待办任务数",
+                          "value": 43,
+                          "unit": "条",
+                          "tone": "warn"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "blk-wf-list-table",
+                    "type": "dataTable",
+                    "version": "1",
+                    "title": "我的待办任务",
+                    "dataReady": true,
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "columns": [
+                        {
+                          "key": "taskId",
+                          "label": "任务 ID"
+                        },
+                        {
+                          "key": "taskName",
+                          "label": "任务名称"
+                        },
+                        {
+                          "key": "instId",
+                          "label": "实例 ID"
+                        },
+                        {
+                          "key": "processInstanceId",
+                          "label": "流程实例号"
+                        },
+                        {
+                          "key": "currentStepName",
+                          "label": "当前步骤"
+                        },
+                        {
+                          "key": "businessType",
+                          "label": "业务类型"
+                        },
+                        {
+                          "key": "businessKey",
+                          "label": "业务编号"
+                        },
+                        {
+                          "key": "createTime",
+                          "label": "到达时间"
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "taskId": "115072",
+                          "taskName": "申请填单",
+                          "instId": "228cb0f96dc44128b27d5d317db9a703",
+                          "processInstanceId": "115065",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 12:06"
+                        },
+                        {
+                          "taskId": "115064",
+                          "taskName": "申请填单",
+                          "instId": "027e4aefb2c247c5854f5c4409ac0ce1",
+                          "processInstanceId": "115057",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 12:06"
+                        },
+                        {
+                          "taskId": "115056",
+                          "taskName": "申请填单",
+                          "instId": "474a9f6dc4134d7180868d2da9ecc482",
+                          "processInstanceId": "115049",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:55"
+                        },
+                        {
+                          "taskId": "115048",
+                          "taskName": "申请填单",
+                          "instId": "294cfaad42ae4cbd8caea6e8d832df91",
+                          "processInstanceId": "115041",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:55"
+                        },
+                        {
+                          "taskId": "115040",
+                          "taskName": "申请填单",
+                          "instId": "fc7a38c67ee342cf83e8dcb31521491f",
+                          "processInstanceId": "115033",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:50"
+                        },
+                        {
+                          "taskId": "115032",
+                          "taskName": "申请填单",
+                          "instId": "b472f7f4436c4926a538a81dd8e94354",
+                          "processInstanceId": "115025",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:50"
+                        },
+                        {
+                          "taskId": "115024",
+                          "taskName": "申请填单",
+                          "instId": "c81996d93cf14a4da79f07d4260d90d5",
+                          "processInstanceId": "115017",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:18"
+                        },
+                        {
+                          "taskId": "115016",
+                          "taskName": "申请填单",
+                          "instId": "7a08e29086bb48a89ca8bd17f8f2c6ad",
+                          "processInstanceId": "115009",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:18"
+                        },
+                        {
+                          "taskId": "115008",
+                          "taskName": "申请填单",
+                          "instId": "58ac48c765394c5bb884b16d4dcc0dcd",
+                          "processInstanceId": "115001",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 10:14"
+                        },
+                        {
+                          "taskId": "112532",
+                          "taskName": "申请填单",
+                          "instId": "bbfb021915f3426395fbd58dd55cbde8",
+                          "processInstanceId": "112525",
+                          "currentStepName": "申请填单",
+                          "businessType": null,
+                          "businessKey": null,
+                          "createTime": "2026-12-29 09:46"
+                        }
+                      ],
+                      "pagination": {
+                        "page": 1,
+                        "pageSize": 10,
+                        "total": 43
+                      },
+                      "drillRoute": "/workflow/workflow/task"
+                    },
+                    "actions": [
+                      {
+                        "id": "blk-wf-list-classic",
+                        "label": "打开经典页面",
+                        "kind": "ROUTE",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ]
+                  }
+                ],
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "dataReady": true,
+                "notice": null,
+                "data": {
+                  "count": 43,
+                  "todos": [
+                    {
+                      "taskId": "115072",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115065",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 12:06",
+                      "processName": "AI运行并发审批-120632",
+                      "currentStepName": "申请填单",
+                      "instId": "228cb0f96dc44128b27d5d317db9a703"
+                    },
+                    {
+                      "taskId": "115064",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115057",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 12:06",
+                      "processName": "AI运行验证-120632",
+                      "currentStepName": "申请填单",
+                      "instId": "027e4aefb2c247c5854f5c4409ac0ce1"
+                    },
+                    {
+                      "taskId": "115056",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115049",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:55",
+                      "processName": "AI运行并发审批-105518",
+                      "currentStepName": "申请填单",
+                      "instId": "474a9f6dc4134d7180868d2da9ecc482"
+                    },
+                    {
+                      "taskId": "115048",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115041",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:55",
+                      "processName": "AI运行验证-105518",
+                      "currentStepName": "申请填单",
+                      "instId": "294cfaad42ae4cbd8caea6e8d832df91"
+                    },
+                    {
+                      "taskId": "115040",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115033",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:50",
+                      "processName": "AI运行并发审批-104937",
+                      "currentStepName": "申请填单",
+                      "instId": "fc7a38c67ee342cf83e8dcb31521491f"
+                    },
+                    {
+                      "taskId": "115032",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115025",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:50",
+                      "processName": "AI运行验证-104937",
+                      "currentStepName": "申请填单",
+                      "instId": "b472f7f4436c4926a538a81dd8e94354"
+                    },
+                    {
+                      "taskId": "115024",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115017",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:18",
+                      "processName": "AI运行并发审批-101830",
+                      "currentStepName": "申请填单",
+                      "instId": "c81996d93cf14a4da79f07d4260d90d5"
+                    },
+                    {
+                      "taskId": "115016",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115009",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:18",
+                      "processName": "AI运行验证-101830",
+                      "currentStepName": "申请填单",
+                      "instId": "7a08e29086bb48a89ca8bd17f8f2c6ad"
+                    },
+                    {
+                      "taskId": "115008",
+                      "taskName": "申请填单",
+                      "processInstanceId": "115001",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:14",
+                      "processName": "AI运行验证-101343",
+                      "currentStepName": "申请填单",
+                      "instId": "58ac48c765394c5bb884b16d4dcc0dcd"
+                    },
+                    {
+                      "taskId": "112532",
+                      "taskName": "申请填单",
+                      "processInstanceId": "112525",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 09:46",
+                      "processName": "AI运行并发审批-094607",
+                      "currentStepName": "申请填单",
+                      "instId": "bbfb021915f3426395fbd58dd55cbde8"
+                    }
+                  ],
+                  "dataReady": true,
+                  "sourceRefs": [
+                    {
+                      "type": "query",
+                      "id": "workflow.todo.list",
+                      "title": "我的待办",
+                      "route": "/workflow/workflow/task"
+                    }
+                  ],
+                  "returned": 10
+                },
+                "actionProposal": null,
+                "traceId": "run-20261229-zween7npslc:s1:read",
+                "demo": false
+              },
+              "demo": false,
+              "at": "2026-12-29T12:44:54.639+08:00"
+            }
+          },
+          {
+            "event": "block.upsert",
+            "seq": null,
+            "stepId": null,
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zween7npslc",
+              "block": {
+                "id": "blk-wf-list-kpi",
+                "type": "kpiGrid",
+                "version": "1",
+                "title": "数据概览",
+                "dataReady": true,
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "items": [
+                    {
+                      "key": "count",
+                      "label": "待办任务数",
+                      "value": 43,
+                      "unit": "条",
+                      "tone": "warn"
+                    }
+                  ]
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T12:44:54.642+08:00"
+            }
+          },
+          {
+            "event": "block.upsert",
+            "seq": null,
+            "stepId": null,
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zween7npslc",
+              "block": {
+                "id": "blk-wf-list-table",
+                "type": "dataTable",
+                "version": "1",
+                "title": "我的待办任务",
+                "dataReady": true,
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "columns": [
+                    {
+                      "key": "taskId",
+                      "label": "任务 ID"
+                    },
+                    {
+                      "key": "taskName",
+                      "label": "任务名称"
+                    },
+                    {
+                      "key": "instId",
+                      "label": "实例 ID"
+                    },
+                    {
+                      "key": "processInstanceId",
+                      "label": "流程实例号"
+                    },
+                    {
+                      "key": "currentStepName",
+                      "label": "当前步骤"
+                    },
+                    {
+                      "key": "businessType",
+                      "label": "业务类型"
+                    },
+                    {
+                      "key": "businessKey",
+                      "label": "业务编号"
+                    },
+                    {
+                      "key": "createTime",
+                      "label": "到达时间"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "taskId": "115072",
+                      "taskName": "申请填单",
+                      "instId": "228cb0f96dc44128b27d5d317db9a703",
+                      "processInstanceId": "115065",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 12:06"
+                    },
+                    {
+                      "taskId": "115064",
+                      "taskName": "申请填单",
+                      "instId": "027e4aefb2c247c5854f5c4409ac0ce1",
+                      "processInstanceId": "115057",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 12:06"
+                    },
+                    {
+                      "taskId": "115056",
+                      "taskName": "申请填单",
+                      "instId": "474a9f6dc4134d7180868d2da9ecc482",
+                      "processInstanceId": "115049",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:55"
+                    },
+                    {
+                      "taskId": "115048",
+                      "taskName": "申请填单",
+                      "instId": "294cfaad42ae4cbd8caea6e8d832df91",
+                      "processInstanceId": "115041",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:55"
+                    },
+                    {
+                      "taskId": "115040",
+                      "taskName": "申请填单",
+                      "instId": "fc7a38c67ee342cf83e8dcb31521491f",
+                      "processInstanceId": "115033",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:50"
+                    },
+                    {
+                      "taskId": "115032",
+                      "taskName": "申请填单",
+                      "instId": "b472f7f4436c4926a538a81dd8e94354",
+                      "processInstanceId": "115025",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:50"
+                    },
+                    {
+                      "taskId": "115024",
+                      "taskName": "申请填单",
+                      "instId": "c81996d93cf14a4da79f07d4260d90d5",
+                      "processInstanceId": "115017",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:18"
+                    },
+                    {
+                      "taskId": "115016",
+                      "taskName": "申请填单",
+                      "instId": "7a08e29086bb48a89ca8bd17f8f2c6ad",
+                      "processInstanceId": "115009",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:18"
+                    },
+                    {
+                      "taskId": "115008",
+                      "taskName": "申请填单",
+                      "instId": "58ac48c765394c5bb884b16d4dcc0dcd",
+                      "processInstanceId": "115001",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 10:14"
+                    },
+                    {
+                      "taskId": "112532",
+                      "taskName": "申请填单",
+                      "instId": "bbfb021915f3426395fbd58dd55cbde8",
+                      "processInstanceId": "112525",
+                      "currentStepName": "申请填单",
+                      "businessType": null,
+                      "businessKey": null,
+                      "createTime": "2026-12-29 09:46"
+                    }
+                  ],
+                  "pagination": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 43
+                  },
+                  "drillRoute": "/workflow/workflow/task"
+                },
+                "actions": [
+                  {
+                    "id": "blk-wf-list-classic",
+                    "label": "打开经典页面",
+                    "kind": "ROUTE",
+                    "route": "/workflow/workflow/task"
+                  }
+                ]
+              },
+              "demo": false,
+              "at": "2026-12-29T12:44:54.647+08:00"
+            }
+          },
+          {
+            "event": "run.completed",
+            "seq": null,
+            "stepId": null,
+            "tool": null,
+            "status": null,
+            "code": null,
+            "detail": {
+              "type": "run.completed",
+              "runId": "run-20261229-zween7npslc",
+              "summary": "我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list",
+              "demo": false,
+              "at": "2026-12-29T12:44:54.657+08:00"
+            }
+          }
+        ]
+      },
+      "db": {
+        "run": {
+          "id": 131256107181686784,
+          "user_id": 1,
+          "status": "completed",
+          "run_mode": "auto",
+          "summary": "我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list",
+          "output_text": "我的待办：共 43 条，本次返回 10 条。来源：query:workflow.todo.list",
+          "create_time": "2026-12-29 12:44:54.572342"
+        },
+        "steps": []
+      }
+    },
+    "runAdmin.toolCompleted": {
+      "type": "tool.completed",
+      "runId": "run-20261229-zween7npslc",
+      "stepId": "s1",
+      "capabilityId": "workflow.todo.list",
+      "result": {
+        "blocks": [
+          {
+            "id": "blk-wf-list-kpi",
+            "type": "kpiGrid",
+            "version": "1",
+            "title": "数据概览",
+            "dataReady": true,
+            "sourceRefs": [
+              {
+                "type": "query",
+                "id": "workflow.todo.list",
+                "title": "我的待办",
+                "route": "/workflow/workflow/task"
+              }
+            ],
+            "fallbackRoute": "/workflow/workflow/task",
+            "data": {
+              "items": [
+                {
+                  "key": "count",
+                  "label": "待办任务数",
+                  "value": 43,
+                  "unit": "条",
+                  "tone": "warn"
+                }
+              ]
+            }
+          },
+          {
+            "id": "blk-wf-list-table",
+            "type": "dataTable",
+            "version": "1",
+            "title": "我的待办任务",
+            "dataReady": true,
+            "sourceRefs": [
+              {
+                "type": "query",
+                "id": "workflow.todo.list",
+                "title": "我的待办",
+                "route": "/workflow/workflow/task"
+              }
+            ],
+            "fallbackRoute": "/workflow/workflow/task",
+            "data": {
+              "columns": [
+                {
+                  "key": "taskId",
+                  "label": "任务 ID"
+                },
+                {
+                  "key": "taskName",
+                  "label": "任务名称"
+                },
+                {
+                  "key": "instId",
+                  "label": "实例 ID"
+                },
+                {
+                  "key": "processInstanceId",
+                  "label": "流程实例号"
+                },
+                {
+                  "key": "currentStepName",
+                  "label": "当前步骤"
+                },
+                {
+                  "key": "businessType",
+                  "label": "业务类型"
+                },
+                {
+                  "key": "businessKey",
+                  "label": "业务编号"
+                },
+                {
+                  "key": "createTime",
+                  "label": "到达时间"
+                }
+              ],
+              "rows": [
+                {
+                  "taskId": "115072",
+                  "taskName": "申请填单",
+                  "instId": "228cb0f96dc44128b27d5d317db9a703",
+                  "processInstanceId": "115065",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 12:06"
+                },
+                {
+                  "taskId": "115064",
+                  "taskName": "申请填单",
+                  "instId": "027e4aefb2c247c5854f5c4409ac0ce1",
+                  "processInstanceId": "115057",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 12:06"
+                },
+                {
+                  "taskId": "115056",
+                  "taskName": "申请填单",
+                  "instId": "474a9f6dc4134d7180868d2da9ecc482",
+                  "processInstanceId": "115049",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:55"
+                },
+                {
+                  "taskId": "115048",
+                  "taskName": "申请填单",
+                  "instId": "294cfaad42ae4cbd8caea6e8d832df91",
+                  "processInstanceId": "115041",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:55"
+                },
+                {
+                  "taskId": "115040",
+                  "taskName": "申请填单",
+                  "instId": "fc7a38c67ee342cf83e8dcb31521491f",
+                  "processInstanceId": "115033",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:50"
+                },
+                {
+                  "taskId": "115032",
+                  "taskName": "申请填单",
+                  "instId": "b472f7f4436c4926a538a81dd8e94354",
+                  "processInstanceId": "115025",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:50"
+                },
+                {
+                  "taskId": "115024",
+                  "taskName": "申请填单",
+                  "instId": "c81996d93cf14a4da79f07d4260d90d5",
+                  "processInstanceId": "115017",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:18"
+                },
+                {
+                  "taskId": "115016",
+                  "taskName": "申请填单",
+                  "instId": "7a08e29086bb48a89ca8bd17f8f2c6ad",
+                  "processInstanceId": "115009",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:18"
+                },
+                {
+                  "taskId": "115008",
+                  "taskName": "申请填单",
+                  "instId": "58ac48c765394c5bb884b16d4dcc0dcd",
+                  "processInstanceId": "115001",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 10:14"
+                },
+                {
+                  "taskId": "112532",
+                  "taskName": "申请填单",
+                  "instId": "bbfb021915f3426395fbd58dd55cbde8",
+                  "processInstanceId": "112525",
+                  "currentStepName": "申请填单",
+                  "businessType": null,
+                  "businessKey": null,
+                  "createTime": "2026-12-29 09:46"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "pageSize": 10,
+                "total": 43
+              },
+              "drillRoute": "/workflow/workflow/task"
+            },
+            "actions": [
+              {
+                "id": "blk-wf-list-classic",
+                "label": "打开经典页面",
+                "kind": "ROUTE",
+                "route": "/workflow/workflow/task"
+              }
+            ]
+          }
+        ],
+        "sourceRefs": [
+          {
+            "type": "query",
+            "id": "workflow.todo.list",
+            "title": "我的待办",
+            "route": "/workflow/workflow/task"
+          }
+        ],
+        "dataReady": true,
+        "notice": null,
+        "data": {
+          "count": 43,
+          "todos": [
+            {
+              "taskId": "115072",
+              "taskName": "申请填单",
+              "processInstanceId": "115065",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 12:06",
+              "processName": "AI运行并发审批-120632",
+              "currentStepName": "申请填单",
+              "instId": "228cb0f96dc44128b27d5d317db9a703"
+            },
+            {
+              "taskId": "115064",
+              "taskName": "申请填单",
+              "processInstanceId": "115057",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 12:06",
+              "processName": "AI运行验证-120632",
+              "currentStepName": "申请填单",
+              "instId": "027e4aefb2c247c5854f5c4409ac0ce1"
+            },
+            {
+              "taskId": "115056",
+              "taskName": "申请填单",
+              "processInstanceId": "115049",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:55",
+              "processName": "AI运行并发审批-105518",
+              "currentStepName": "申请填单",
+              "instId": "474a9f6dc4134d7180868d2da9ecc482"
+            },
+            {
+              "taskId": "115048",
+              "taskName": "申请填单",
+              "processInstanceId": "115041",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:55",
+              "processName": "AI运行验证-105518",
+              "currentStepName": "申请填单",
+              "instId": "294cfaad42ae4cbd8caea6e8d832df91"
+            },
+            {
+              "taskId": "115040",
+              "taskName": "申请填单",
+              "processInstanceId": "115033",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:50",
+              "processName": "AI运行并发审批-104937",
+              "currentStepName": "申请填单",
+              "instId": "fc7a38c67ee342cf83e8dcb31521491f"
+            },
+            {
+              "taskId": "115032",
+              "taskName": "申请填单",
+              "processInstanceId": "115025",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:50",
+              "processName": "AI运行验证-104937",
+              "currentStepName": "申请填单",
+              "instId": "b472f7f4436c4926a538a81dd8e94354"
+            },
+            {
+              "taskId": "115024",
+              "taskName": "申请填单",
+              "processInstanceId": "115017",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:18",
+              "processName": "AI运行并发审批-101830",
+              "currentStepName": "申请填单",
+              "instId": "c81996d93cf14a4da79f07d4260d90d5"
+            },
+            {
+              "taskId": "115016",
+              "taskName": "申请填单",
+              "processInstanceId": "115009",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:18",
+              "processName": "AI运行验证-101830",
+              "currentStepName": "申请填单",
+              "instId": "7a08e29086bb48a89ca8bd17f8f2c6ad"
+            },
+            {
+              "taskId": "115008",
+              "taskName": "申请填单",
+              "processInstanceId": "115001",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 10:14",
+              "processName": "AI运行验证-101343",
+              "currentStepName": "申请填单",
+              "instId": "58ac48c765394c5bb884b16d4dcc0dcd"
+            },
+            {
+              "taskId": "112532",
+              "taskName": "申请填单",
+              "processInstanceId": "112525",
+              "businessType": null,
+              "businessKey": null,
+              "createTime": "2026-12-29 09:46",
+              "processName": "AI运行并发审批-094607",
+              "currentStepName": "申请填单",
+              "instId": "bbfb021915f3426395fbd58dd55cbde8"
+            }
+          ],
+          "dataReady": true,
+          "sourceRefs": [
+            {
+              "type": "query",
+              "id": "workflow.todo.list",
+              "title": "我的待办",
+              "route": "/workflow/workflow/task"
+            }
+          ],
+          "returned": 10
+        },
+        "actionProposal": null,
+        "traceId": "run-20261229-zween7npslc:s1:read",
+        "demo": false
+      },
+      "demo": false,
+      "at": "2026-12-29T12:44:54.639+08:00"
+    },
+    "runAdmin.blocksSummary": {
+      "kpiValue": 43,
+      "tableRows": 10,
+      "columns": [
+        "taskId",
+        "taskName",
+        "instId",
+        "processInstanceId",
+        "currentStepName",
+        "businessType",
+        "businessKey",
+        "createTime"
+      ],
+      "hasInstIdColumn": true,
+      "row0InstId": "228cb0f96dc44128b27d5d317db9a703",
+      "paginationTotal": 43,
+      "blockTypes": [
+        "kpiGrid",
+        "dataTable"
+      ]
+    },
+    "runNonAdmin": {
+      "runCode": "run-20261229-zweeobyktfk",
+      "finalHttp": 200,
+      "view": {
+        "runId": "run-20261229-zweeobyktfk",
+        "runCode": null,
+        "status": "failed",
+        "summary": null,
+        "errorCode": null,
+        "error": {
+          "code": "ACTION_FORBIDDEN",
+          "message": "无权调用 Action: workflow.todo.list（Policy: legacy_rbac_deny）",
+          "retryable": false
+        },
+        "meta": {
+          "planner": "workflow-deterministic-rule-v1"
+        },
+        "plan": {
+          "stepCount": 1,
+          "steps": [
+            {
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "args": {},
+              "reason": "确定性规则匹配：用户请求「查看我的待办」命中已登记能力 workflow.todo.list（我的待办）"
+            }
+          ]
+        }
+      },
+      "summary": null,
+      "db": {
+        "run": {
+          "id": 131256109618577408,
+          "user_id": 1798343101894000,
+          "status": "failed",
+          "run_mode": "auto",
+          "summary": null,
+          "output_text": null,
+          "create_time": "2026-12-29 12:44:55.153783"
+        },
+        "steps": []
+      },
+      "error": "{\"code\": \"ACTION_FORBIDDEN\", \"message\": \"无权调用 Action: workflow.todo.list（Policy: legacy_rbac_deny）\", \"retryable\": false}"
+    }
+  },
+  "totals": {
+    "checks": 45,
+    "passed": 45,
+    "failed": 0
+  },
+  "finishedAt": "2026-12-29 12:44:55"
+}

@@ -1,8 +1,8 @@
 {
   "test" : "D3-01-04-concurrency-same-key",
   "tenant" : "D3WFRM",
-  "recordedAt" : "2026-12-28T11:33:56.138162900",
-  "requestKey" : "rm-concurrent-8613c615",
+  "recordedAt" : "2026-12-29T13:03:46.213823400",
+  "requestKey" : "rm-concurrent-3e120bcd",
   "threads" : 6,
   "executions" : 1,
   "firstSuccessCount" : 1,
@@ -11,48 +11,48 @@
   "invocationRowsForRequestKey" : 1,
   "businessRowsForInstanceKey" : 1,
   "countsBefore" : {
-    "sys_action_invocation" : 0,
-    "sys_d3_workflow_instance" : 0
+    "sys_d3_workflow_instance" : 0,
+    "sys_action_invocation" : 0
   },
   "countsAfter" : {
-    "sys_action_invocation" : 1,
-    "sys_d3_workflow_instance" : 1
+    "sys_d3_workflow_instance" : 1,
+    "sys_action_invocation" : 1
   },
   "results" : [ {
     "status" : "FAILED",
     "code" : "ACTION_IN_PROGRESS",
     "idempotentReplay" : null,
-    "traceId" : "rm-concurrent-8613c615",
-    "auditId" : "b77ca4da-7e13-4e92-8779-f24bdfc2d5fc"
-  }, {
-    "status" : "FAILED",
-    "code" : "ACTION_IN_PROGRESS",
-    "idempotentReplay" : null,
-    "traceId" : "rm-concurrent-8613c615",
-    "auditId" : "007cd53d-ec6c-4ff3-9f31-4bb6b9083f48"
-  }, {
-    "status" : "FAILED",
-    "code" : "ACTION_IN_PROGRESS",
-    "idempotentReplay" : null,
-    "traceId" : "rm-concurrent-8613c615",
-    "auditId" : "5c0aaedc-e890-4b23-bec9-edb386af3835"
+    "traceId" : "rm-concurrent-3e120bcd",
+    "auditId" : "29a12e21-97fa-42fc-85b9-b2ec30a565db"
   }, {
     "status" : "SUCCESS",
     "code" : null,
     "idempotentReplay" : false,
-    "traceId" : "rm-concurrent-8613c615",
-    "auditId" : "f6091e3c-97a0-4744-8ebf-ae61ef845796"
+    "traceId" : "rm-concurrent-3e120bcd",
+    "auditId" : "4e434384-6b3c-43cb-9991-f36362693783"
   }, {
     "status" : "FAILED",
     "code" : "ACTION_IN_PROGRESS",
     "idempotentReplay" : null,
-    "traceId" : "rm-concurrent-8613c615",
-    "auditId" : "cdf32062-d289-408d-aad9-fd4359b53269"
+    "traceId" : "rm-concurrent-3e120bcd",
+    "auditId" : "a1e72102-9496-43d9-80e5-dac889160237"
   }, {
     "status" : "FAILED",
     "code" : "ACTION_IN_PROGRESS",
     "idempotentReplay" : null,
-    "traceId" : "rm-concurrent-8613c615",
-    "auditId" : "1c56ef43-37c9-4352-879a-44b43e189f1a"
+    "traceId" : "rm-concurrent-3e120bcd",
+    "auditId" : "3328e10f-4efc-436d-99b9-abd17142cf0a"
+  }, {
+    "status" : "FAILED",
+    "code" : "ACTION_IN_PROGRESS",
+    "idempotentReplay" : null,
+    "traceId" : "rm-concurrent-3e120bcd",
+    "auditId" : "e505c46b-22d4-47f7-9651-a6553c544c62"
+  }, {
+    "status" : "FAILED",
+    "code" : "ACTION_IN_PROGRESS",
+    "idempotentReplay" : null,
+    "traceId" : "rm-concurrent-3e120bcd",
+    "auditId" : "7ff21620-92d4-4e19-965f-e26bfba53798"
   } ]
 }

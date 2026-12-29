@@ -56,6 +56,7 @@ SYSTEM_TESTS = [
     "ActionGatewayIdempotencyHttpTest",
     "D3WorkflowParityRealDbTest",
     "AiNativeAuditControllerTest",
+    "ActionGatewayRunConfirmedTest",
 ]
 WORKAI_TESTS = [
     "AiKernelCapabilitiesTest",
@@ -64,6 +65,18 @@ WORKAI_TESTS = [
     "WorkflowRuntimePerfSmokeTest",
     "OaD3WorkflowSliceACapabilitiesTest",
     "OaCapabilitySupportTest",
+    "WorkflowFormPrefillCapabilityTest",
+    "WorkflowPrecheckCapabilityTest",
+    "WorkflowPrecheckRulesTest",
+    "WorkflowTaskBriefCapabilityTest",
+    "WorkflowRouteEvaluateCapabilityTest",
+    "WorkflowRiskRoutingEngineTest",
+    "WorkflowAutoApproveCapabilityTest",
+    "WorkflowAutoApproveRollbackCapabilityTest",
+    "WorkflowPostDispatchCapabilityTest",
+    "WorkflowPostStatusCapabilityTest",
+    "WorkflowPostApprovalServiceTest",
+    "WorkflowCapabilityCoverageGapTest",
 ]
 WORKFLOW_API_TESTS = ["ProcessInstanceControllerStartAuditTest"]
 SERVER_TESTS = [
@@ -74,33 +87,59 @@ SERVER_TESTS = [
     "D3WorkflowSliceAActionExtensionTest",
     "StudioActionGatewayTest",
     "OaActionGatewayImplExecuteTest",
+    "OaActionGatewayRunAsTest",
+    "WorkflowFormPrefillActionExtensionTest",
+    "WorkflowPrecheckActionExtensionTest",
+    "WorkflowTaskBriefActionExtensionTest",
+    "WorkflowRiskActionExtensionTest",
+    "WorkflowPostActionExtensionTest",
 ]
 
+# 注意：改动涉及的模块必须放进同一个 -pl reactor，否则 Maven 会解析 ~/.m2 里旧版本的
+# 兄弟模块 jar（例如 flowengine-system 依赖 flowengine-workai-domain 的 WaRunConfirmationPort，
+# 单列 system 时会取到旧 jar 报 cannot find symbol）。这里把本轮改动过的 workai 模块一并纳入。
 PHASES = [
     {
         "name": "system-workflow-tests",
-        "reactor": ["flowengine-modules/flowengine-system"],
+        "reactor": [
+            "flowengine-common/flowengine-common-satoken",
+            "flowengine-workai-domain", "flowengine-modules/flowengine-system",
+        ],
         "report_module": "flowengine-modules/flowengine-system",
         "tests": ",".join(SYSTEM_TESTS),
         "surefire_report_dirs": ["flowengine-modules/flowengine-system/target/surefire-reports"],
     },
     {
         "name": "workai-capability-tests",
-        "reactor": ["flowengine-workai-infrastructure"],
+        "reactor": [
+            "flowengine-common/flowengine-common-satoken",
+            "flowengine-workai-domain", "flowengine-workai-infrastructure",
+        ],
         "report_module": "flowengine-workai-infrastructure",
         "tests": ",".join(WORKAI_TESTS),
         "surefire_report_dirs": ["flowengine-workai-infrastructure/target/surefire-reports"],
     },
     {
         "name": "workflow-api-controller-tests",
-        "reactor": ["flowengine-modules/flowengine-system", "flowengine-workflow-api"],
+        "reactor": [
+            "flowengine-common/flowengine-common-satoken",
+            "flowengine-workai-domain", "flowengine-modules/flowengine-system",
+            "flowengine-workflow-api",
+        ],
+        # workflow-api 仅依赖 system/domain；未改动的 workai 兄弟模块不必进入本阶段 reactor
         "report_module": "flowengine-workflow-api",
         "tests": ",".join(WORKFLOW_API_TESTS),
         "surefire_report_dirs": ["flowengine-workflow-api/target/surefire-reports"],
     },
     {
         "name": "server-gateway-workflow-tests",
-        "reactor": ["flowengine-modules/flowengine-system", "flowengine-workflow-api", "flowengine-server"],
+        "reactor": [
+            "flowengine-common/flowengine-common-satoken",
+            "flowengine-workai-domain", "flowengine-workai-infrastructure",
+            "flowengine-workai-application", "flowengine-workai-api",
+            "flowengine-modules/flowengine-system", "flowengine-workflow-api",
+            "flowengine-server",
+        ],
         "report_module": "flowengine-server",
         "tests": ",".join(SERVER_TESTS),
         "surefire_report_dirs": ["flowengine-server/target/surefire-reports"],
@@ -207,6 +246,12 @@ def main() -> int:
             "-pl", phase["report_module"], "jacoco:report",
         ]
         print(f"[run] {phase['name']} ...", flush=True)
+        # 重置该模块的 jacoco.exec：prepare-agent 默认 append=true，不清空会把历次运行（含其它会话）
+        # 的执行数据累计进来，导致覆盖率口径不可复现。仅清理构建产物，不影响源码/运行中进程。
+        exec_file = root / phase["report_module"] / "target" / "jacoco.exec"
+        if exec_file.is_file():
+            exec_file.unlink()
+            log_blocks.append(f"jacoco.exec reset before phase {phase['name']}: {exec_file.relative_to(root)}")
         phase_start = time.time() - 2.0
         rc_test, block_test, finished_test = _run(test_cmd, root, env)
         log_blocks.append(f"==== phase: {phase['name']} (test) ====\n{block_test}\n")

@@ -51,3 +51,83 @@ jobs:
             evidence/STUDIO-AI-14/failed-samples.json
             evidence/STUDIO-BE-02/e_eval.json
           if-no-files-found: warn
+
+  studio-ai23-visual-fidelity-eval:
+    name: STUDIO-AI-23 visual fidelity eval + pixel recompute (nightly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image-metrics deps (numpy, pillow)
+        run: python3 -m pip install --quiet numpy pillow
+      - name: Run visual fidelity evaluation (AI-24 sample set + AI-21/22 real render artifacts)
+        run: python3 scripts/ai-native/eval_studio_ai23.py --live
+      - name: Verify deterministic gate
+        run: python3 scripts/ai-native/eval_studio_ai23.py --verify
+      - name: Upload visual fidelity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-ai23-visual-fidelity-evidence
+          path: |
+            evidence/STUDIO-AI-23/e_eval.json
+            evidence/STUDIO-AI-23/samples-results.json
+            evidence/STUDIO-AI-23/failure-samples.json
+            evidence/STUDIO-AI-23/baseline.json
+            evidence/STUDIO-AI-23/REPORT.md
+            evidence/STUDIO-AI-23/manual-review-form.md
+          if-no-files-found: warn
+
+  studio-ai16-perf-gate:
+    name: STUDIO-AI-16 perf baseline deterministic gate (nightly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify deterministic perf gate (raw/code sha256, thresholds, recomputed aggregate)
+        run: python3 scripts/ai-native/eval_studio_ai16.py --verify
+      - name: Self-tests of AI-16 evaluation script
+        run: python3 -m unittest discover -s scripts/ai-native/tests -p "test_eval_studio_ai16.py" -v
+      - name: Note live rerun boundary (NOT-RUN in CI)
+        run: |
+          echo "STUDIO-AI-16 live 压测（真实模型流式 20 次 / 真 Chrome 1000 节点基线 / 真实 PostgreSQL 热路径）需要模型凭据、系统 Chrome 与本地数据库，nightly 不重跑（NOT-RUN）；在这里只复核已归档证据的确定性与阈值未降。live 重跑命令见 evidence/STUDIO-AI-16/REPORT.md 第 9 节。"
+
+  studio-ai15-sec-gate:
+    name: STUDIO-AI-15 security review deterministic gate (nightly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify deterministic security gate (raw/code sha256, policy, recomputed checks, redaction)
+        run: python3 scripts/ai-native/eval_studio_ai15.py --verify
+      - name: Self-tests of AI-15 evaluation script
+        run: python3 -m unittest discover -s scripts/ai-native/tests -p "test_eval_studio_ai15.py" -v
+      - name: Note live rerun boundary (NOT-RUN in CI)
+        run: |
+          echo "STUDIO-AI-15 安全测试重跑（Maven surefire 安全/回归用例 + 只读 web 仓库 vitest 安全负例）需要 JDK/Maven 与 web 仓库依赖，nightly 不重跑（NOT-RUN）；在这里只复核已归档安全证据的确定性、复核基线未降与证据脱敏。重跑命令见 evidence/STUDIO-AI-15/REPORT.md 第 6 节。"
+
+  studio-ai17-trace-gate:
+    name: STUDIO-AI-17 observability + fault drill deterministic gate (nightly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify deterministic observability gate (raw/code sha256, drill/alert rules, recomputed checks, redaction)
+        run: python3 scripts/ai-native/eval_studio_ai17.py --verify
+      - name: Self-tests of AI-17 evaluation script
+        run: python3 -m unittest discover -s scripts/ai-native/tests -p "test_eval_studio_ai17.py" -v
+      - name: Note live rerun boundary (NOT-RUN in CI)
+        run: |
+          echo "STUDIO-AI-17 后端观测/故障演练用例重跑（Maven surefire 14 类，隔离夹具不碰生产数据与真实模型）需要 JDK/Maven，nightly 不重跑（NOT-RUN）；在这里只复核已归档观测证据的确定性、演练场景/告警规则基线未降与证据脱敏。重跑命令见 evidence/STUDIO-AI-17/REPORT.md 与 docs/ai-native/studio-ai-17-runbook.md。"

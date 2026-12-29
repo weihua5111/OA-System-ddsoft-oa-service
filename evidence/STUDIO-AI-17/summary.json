@@ -1,0 +1,966 @@
+{
+  "task": "STUDIO-AI-17",
+  "taskId": "STUDIO-AI-17",
+  "taskName": "可观测性、故障演练与运维手册（E-TRACE）",
+  "phase": "P4",
+  "status": "PASS_WITH_LIMITATIONS",
+  "evidenceGrade": "E-A",
+  "method": "生成链路逐步 trace（runId/step/token/耗时/错误码）+ 运行时指标与配置化告警规则（模型超时/失败率/成本突增/队列积压）+ 7 类故障注入演练（隔离夹具：超时/限流/上游 500/部分 chunk 失败/DB 版本冲突/取消/多任务同时运行）+ 运维手册与生产发布检查单核对",
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T01:15:53+08:00",
+  "verifiedAt": "2026-12-29T01:15:53+08:00",
+  "producedBy": "scripts/ai-native/eval_studio_ai17.py",
+  "gateVerdict": "PASS_WITH_DECLARED_LIMITATIONS",
+  "policy": {
+    "minSurefireClasses": 14,
+    "minSurefireTests": 90,
+    "requireZeroFailures": true,
+    "requireZeroErrors": true,
+    "requireZeroSkipped": true,
+    "requireNonPassCasesZero": true,
+    "requiredScenarios": [
+      "MODEL_TIMEOUT",
+      "MODEL_RATE_LIMITED",
+      "MODEL_UPSTREAM_500",
+      "PARTIAL_CHUNK_FAILURE",
+      "DB_REVISION_CONFLICT",
+      "EXPLICIT_CANCEL",
+      "CONCURRENT_RUNS"
+    ],
+    "requiredAlertRules": [
+      "STUDIO-AI-MODEL-TIMEOUT",
+      "STUDIO-AI-FAILURE-RATE",
+      "STUDIO-AI-COST-SPIKE",
+      "STUDIO-AI-QUEUE-BACKLOG"
+    ],
+    "requiredTerminalTraceFields": [
+      "traceId",
+      "runId",
+      "seq",
+      "step",
+      "status",
+      "offsetMs",
+      "durationMs",
+      "promptTokens",
+      "completionTokens",
+      "errorCode"
+    ],
+    "requiredTraceLogFields": [
+      "traceId=",
+      "runId=",
+      "seq=",
+      "step=",
+      "status=",
+      "offsetMs=",
+      "durationMs=",
+      "promptTokens=",
+      "completionTokens=",
+      "errorCode="
+    ],
+    "requiredAlertDefaults": {
+      "enabled": true,
+      "windowSeconds": 300,
+      "modelTimeoutCount": 3,
+      "failureRateThreshold": 0.2,
+      "failureRateMinRuns": 5,
+      "costSpikeMultiplier": 3.0,
+      "costSpikeMinUsd": 0.5,
+      "queueBacklogThreshold": 64,
+      "cooldownSeconds": 60
+    },
+    "requiredAlertRuleSpec": {
+      "STUDIO-AI-MODEL-TIMEOUT": {
+        "op": ">=",
+        "threshold": 3,
+        "property": "model-timeout-count"
+      },
+      "STUDIO-AI-FAILURE-RATE": {
+        "op": ">=",
+        "threshold": 0.2,
+        "minSamples": 5,
+        "property": "failure-rate-threshold"
+      },
+      "STUDIO-AI-COST-SPIKE": {
+        "op": ">=",
+        "threshold": 3.0,
+        "multiplier": true,
+        "minUsd": 0.5,
+        "property": "cost-spike-multiplier"
+      },
+      "STUDIO-AI-QUEUE-BACKLOG": {
+        "op": ">=",
+        "threshold": 64,
+        "property": "queue-backlog-threshold"
+      }
+    },
+    "legacyAlertRuleIds": [
+      "SLO-D8-P95",
+      "SLO-D8-ERROR-RATE",
+      "OUTBOX-PUBLISH-RATE",
+      "AI-COST-RUN-AVERAGE"
+    ],
+    "runbookMustContain": [
+      "[StudioAiGen][trace]",
+      "StudioAiAlert",
+      "降级预案",
+      "回滚",
+      "经典工作台",
+      "故障注入",
+      "flowengine.studio.ai.alerts",
+      "STUDIO-AI-MODEL-TIMEOUT",
+      "STUDIO-AI-FAILURE-RATE",
+      "STUDIO-AI-COST-SPIKE",
+      "STUDIO-AI-QUEUE-BACKLOG"
+    ],
+    "checklistMustContain": [
+      "生产发布检查单",
+      "eval_studio_ai17.py --verify",
+      "经典工作台",
+      "故障注入",
+      "回滚",
+      "告警",
+      "trace"
+    ],
+    "minRunbookChars": 4000,
+    "minChecklistChars": 1500,
+    "preserved": true,
+    "note": "演练场景、告警规则、字段与阈值基线固化在脚本内，任何降低覆盖/阈值的改动都会被 --verify 拒绝"
+  },
+  "surefire": {
+    "totals": {
+      "classes": 14,
+      "tests": 93,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "nonPassCases": 0,
+      "status": "passed"
+    },
+    "classes": [
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.observability.StudioAiObservabilityTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.062,
+        "reportSha256": "a36963ae354042d5839f47d5d84549cc1cf55a2493f59d28373a9b707afdda71"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAi17FaultDrillTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 1.767,
+        "reportSha256": "aa77af5fbebb54bc1306ba02234bebc4e812caac487697696fd7aaf6b0d06fab"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationServiceTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.464,
+        "reportSha256": "b165a826b33a64a7ca37053a2ac35f2016385f2366028bdb08af73b7403b7b81"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationMultiTurnTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.5,
+        "reportSha256": "fbd43889c11235e43c1be5eb702c87babdf2ce5bfacf6c287618d248c62c6796"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationTargetTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.116,
+        "reportSha256": "d135c765f95634298266f4c038eb11135ea3242a6039d8fb6b93c07f651c5d58"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationContextWiringTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 1.116,
+        "reportSha256": "9db5c87457982879f7cddcb650e3391ad1049cc5e283e74250e3f657534a9ef3"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.GenerationProtocolOrchestrationTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 3.856,
+        "reportSha256": "9e4368105c6de11692c4a26cfab367d83a5a0349df8ed30f7f4920c940b620ff"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.LoggingGenerationAuditAdapterTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.025,
+        "reportSha256": "da2ebc452a37f840fc88aec7543aac35e5400b2d5d6658c949d51368cd5f154f"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.generation.GenerationPromptSecurityTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 1.037,
+        "reportSha256": "bd210a2488151404a087db3395d91aef7b13466e6d6e271869b301c9e6e7f283"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.context.CostBudgetGuardTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.531,
+        "reportSha256": "5e8cf5a3442d5a90d4ec23dd70e8da7c41f0abab9bd64439b07334e374f27860"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.context.GenerationCostTrackerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.077,
+        "reportSha256": "48aec4a33aed512786299a805d8a5d883ac4f118809ab8d75c94fcd8fb786c42"
+      },
+      {
+        "module": "flowengine-studio-application",
+        "class": "org.flowengine.studio.application.ai.validation.StudioAiValidationMetricsTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.156,
+        "reportSha256": "ac3b29c27c565127525227695fb39d1a50f04cc58ab280cc2f86002a2541bda9"
+      },
+      {
+        "module": "flowengine-studio-api",
+        "class": "org.flowengine.studio.api.StudioAiConcurrencyGuardTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 0.425,
+        "reportSha256": "e3d07113e6e26dbd450c82d9c119cc910aa44c6458508c1646afe278b64903f6"
+      },
+      {
+        "module": "flowengine-studio-api",
+        "class": "org.flowengine.studio.api.StudioAiGenerationControllerTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeElapsedSec": 10.779,
+        "reportSha256": "34dc358860fe72d0be2f9d74e324cd1b8196004814d2a2b93f06a3c61ceda153"
+      }
+    ],
+    "requiredCases": [
+      {
+        "class": "StudioAiObservabilityTest",
+        "required": [
+          "StudioAiObservabilityTest::traceAdapterLogsCompleteStructuredFieldsWithoutSecrets",
+          "StudioAiObservabilityTest::resolveTraceIdPrefersMdcAndFallsBackToRunId",
+          "StudioAiObservabilityTest::terminalTraceTriggersAlertEvaluatorAndAlertLog",
+          "StudioAiObservabilityTest::modelTimeoutRuleFiresWhenWindowCountReachesThresholdAndIsConfigurable",
+          "StudioAiObservabilityTest::failureRateRuleRespectsMinSamplesAndConfigurableThreshold",
+          "StudioAiObservabilityTest::costSpikeRuleFiresOnConfiguredPriceJumpAndStaysSilentWhenPricesUnset",
+          "StudioAiObservabilityTest::queueBacklogRuleFiresFromQueueMetricsSourceAndIsConfigurable",
+          "StudioAiObservabilityTest::disabledAlertSwitchSuppressesAllRules"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "class": "StudioAi17FaultDrillTest",
+        "required": [
+          "StudioAi17FaultDrillTest::modelTimeoutFailsWithModelTimeoutAndTerminalTrace",
+          "StudioAi17FaultDrillTest::modelRateLimitedFailsWithRateLimitedCodeAndTerminalTrace",
+          "StudioAi17FaultDrillTest::modelUpstream500MapsToUpstreamErrorAndTerminalTrace",
+          "StudioAi17FaultDrillTest::partialChunkFailureFailsWithoutDraftAndTerminalTrace",
+          "StudioAi17FaultDrillTest::revisionConflictDuringGenerationRejectsDraftWithTerminalTrace",
+          "StudioAi17FaultDrillTest::explicitCancelDuringModelCallMarksCancelledWithTerminalTrace",
+          "StudioAi17FaultDrillTest::concurrentRunsAreIsolatedAndAllSucceedWithTraces"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      },
+      {
+        "class": "StudioAiConcurrencyGuardTest",
+        "required": [
+          "StudioAiConcurrencyGuardTest::exposesQueueMetricsSourceForAlertEvaluation"
+        ],
+        "missing": [],
+        "failed": [],
+        "passed": true
+      }
+    ],
+    "regressionClasses": [
+      {
+        "class": "StudioAiGenerationApplicationServiceTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 14
+      },
+      {
+        "class": "StudioAiGenerationMultiTurnTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 10
+      },
+      {
+        "class": "StudioAiGenerationTargetTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 5
+      },
+      {
+        "class": "StudioAiGenerationContextWiringTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 13
+      },
+      {
+        "class": "GenerationProtocolOrchestrationTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 5
+      },
+      {
+        "class": "LoggingGenerationAuditAdapterTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 3
+      },
+      {
+        "class": "GenerationPromptSecurityTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 5
+      },
+      {
+        "class": "CostBudgetGuardTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 3
+      },
+      {
+        "class": "GenerationCostTrackerTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 4
+      },
+      {
+        "class": "StudioAiValidationMetricsTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 5
+      },
+      {
+        "class": "StudioAiGenerationControllerTest",
+        "present": true,
+        "passed": true,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 7
+      }
+    ]
+  },
+  "drill": {
+    "isolation": {
+      "persistence": "in-memory repository + mock draft service (no database writes)",
+      "model": "scripted model port (no external network / real model calls)",
+      "productionDataTouched": false,
+      "tenantDataTouched": false
+    },
+    "scenarios": [
+      {
+        "id": "MODEL_TIMEOUT",
+        "title": "模型超时（整 run 超时阈值 600ms 触发）",
+        "status": "passed",
+        "runStatus": "FAILED",
+        "errorCode": "MODEL_TIMEOUT",
+        "draftCreated": false,
+        "traceStepCount": 4,
+        "durationMs": 1234,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "problems": []
+      },
+      {
+        "id": "MODEL_RATE_LIMITED",
+        "title": "模型限流（HTTP 429 上游异常映射）",
+        "status": "passed",
+        "runStatus": "FAILED",
+        "errorCode": "MODEL_RATE_LIMITED",
+        "draftCreated": false,
+        "traceStepCount": 4,
+        "durationMs": 7,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "problems": []
+      },
+      {
+        "id": "MODEL_UPSTREAM_500",
+        "title": "模型上游 500 异常映射为 MODEL_UPSTREAM_ERROR",
+        "status": "passed",
+        "runStatus": "FAILED",
+        "errorCode": "MODEL_UPSTREAM_ERROR",
+        "draftCreated": false,
+        "traceStepCount": 4,
+        "durationMs": 10,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "problems": []
+      },
+      {
+        "id": "PARTIAL_CHUNK_FAILURE",
+        "title": "模型流部分 chunk 后失败（不补发缓冲、不落草稿）",
+        "status": "passed",
+        "runStatus": "FAILED",
+        "errorCode": "MODEL_UPSTREAM_ERROR",
+        "draftCreated": false,
+        "traceStepCount": 4,
+        "durationMs": 13,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "problems": []
+      },
+      {
+        "id": "DB_REVISION_CONFLICT",
+        "title": "DB 版本冲突（生成期间页面 revision 3→4，落草稿前拒绝）",
+        "status": "passed",
+        "runStatus": "FAILED",
+        "errorCode": "REVISION_CONFLICT",
+        "draftCreated": false,
+        "traceStepCount": 7,
+        "durationMs": 132,
+        "promptTokens": 30,
+        "completionTokens": 40,
+        "problems": []
+      },
+      {
+        "id": "EXPLICIT_CANCEL",
+        "title": "显式取消运行中的 run（传播到等待中的模型调用）",
+        "status": "passed",
+        "runStatus": "CANCELLED",
+        "errorCode": "CANCELLED",
+        "draftCreated": false,
+        "traceStepCount": 4,
+        "durationMs": 10,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "problems": []
+      },
+      {
+        "id": "CONCURRENT_RUNS",
+        "title": "多任务同时运行（8 个 run 并行执行，runId/草稿/trace 相互隔离）",
+        "status": "passed",
+        "runStatus": null,
+        "errorCode": null,
+        "draftCreated": null,
+        "traceStepCount": 8,
+        "durationMs": 0,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "problems": [],
+        "perRunTokens": "prompt=30,completion=40"
+      }
+    ],
+    "metrics": {
+      "scenarioCount": 7,
+      "passedScenarios": 7,
+      "failedScenarios": 0,
+      "traceStepsTotal": 27,
+      "errorCodeDistribution": {
+        "CANCELLED": 1,
+        "MODEL_RATE_LIMITED": 1,
+        "MODEL_TIMEOUT": 1,
+        "MODEL_UPSTREAM_ERROR": 2,
+        "REVISION_CONFLICT": 1
+      },
+      "totalPromptTokens": 30,
+      "totalCompletionTokens": 40,
+      "maxScenarioDurationMs": 1234
+    }
+  },
+  "alertDrill": {
+    "rules": [
+      {
+        "ruleId": "STUDIO-AI-MODEL-TIMEOUT",
+        "metric": "studio.ai.generation.model_timeout.count",
+        "thresholdProperty": "model-timeout-count",
+        "normalValue": 2.0,
+        "normalFired": false,
+        "breachValue": 3.0,
+        "breachFired": true,
+        "thresholdConfigurable": true,
+        "passed": true
+      },
+      {
+        "ruleId": "STUDIO-AI-FAILURE-RATE",
+        "metric": "studio.ai.generation.failure_rate",
+        "thresholdProperty": "failure-rate-threshold",
+        "normalValue": 0.0,
+        "normalFired": false,
+        "breachValue": 0.2,
+        "breachFired": true,
+        "thresholdConfigurable": true,
+        "passed": true
+      },
+      {
+        "ruleId": "STUDIO-AI-COST-SPIKE",
+        "metric": "studio.ai.cost.estimated_usd.window",
+        "thresholdProperty": "cost-spike-multiplier",
+        "normalValue": 2.0,
+        "normalFired": false,
+        "breachValue": 5.0,
+        "breachFired": true,
+        "thresholdConfigurable": true,
+        "passed": true
+      },
+      {
+        "ruleId": "STUDIO-AI-QUEUE-BACKLOG",
+        "metric": "studio.ai.concurrency.queue_size",
+        "thresholdProperty": "queue-backlog-threshold",
+        "normalValue": 63.0,
+        "normalFired": false,
+        "breachValue": 64.0,
+        "breachFired": true,
+        "thresholdConfigurable": true,
+        "passed": true
+      }
+    ],
+    "allRulesTriggerable": true,
+    "allRulesConfigurable": true,
+    "problems": []
+  },
+  "alertSpec": {
+    "present": true,
+    "sha256": "d0debd72a1ee602d60c34e8fa4148bbda1e43bebc9e61b2b1d54c696104b042b",
+    "schema": "studio-ai-alerts/v1",
+    "task": "STUDIO-AI-17",
+    "configPrefix": "flowengine.studio.ai.alerts",
+    "defaults": {
+      "enabled": true,
+      "windowSeconds": 300,
+      "modelTimeoutCount": 3,
+      "failureRateThreshold": 0.2,
+      "failureRateMinRuns": 5,
+      "costSpikeMultiplier": 3.0,
+      "costSpikeMinUsd": 0.5,
+      "queueBacklogThreshold": 64,
+      "cooldownSeconds": 60
+    },
+    "defaultsMatch": true,
+    "ruleIds": [
+      "STUDIO-AI-MODEL-TIMEOUT",
+      "STUDIO-AI-FAILURE-RATE",
+      "STUDIO-AI-COST-SPIKE",
+      "STUDIO-AI-QUEUE-BACKLOG"
+    ],
+    "rulesMatch": true,
+    "legacyAlertsIntact": true,
+    "legacyRuleIds": [
+      "SLO-D8-P95",
+      "SLO-D8-ERROR-RATE",
+      "OUTBOX-PUBLISH-RATE",
+      "AI-COST-RUN-AVERAGE"
+    ],
+    "problems": []
+  },
+  "codeTokens": {
+    "files": [
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/LoggingGenerationTraceAdapter.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/GenerationTracePort.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/GenerationTraceStep.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/StudioAiAlertEvaluator.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/StudioAiAlertProperties.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/StudioAiRuntimeMetrics.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/observability/StudioAiQueueMetricsSource.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioAiConcurrencyGuard.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/observability/StudioAiObservabilityTest.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/StudioAi17FaultDrillTest.java",
+        "present": true,
+        "missingTokens": []
+      },
+      {
+        "path": "flowengine-studio-api/src/test/java/org/flowengine/studio/api/StudioAiConcurrencyGuardTest.java",
+        "present": true,
+        "missingTokens": []
+      }
+    ],
+    "passed": true,
+    "problems": []
+  },
+  "docs": {
+    "runbook": {
+      "path": "docs/ai-native/studio-ai-17-runbook.md",
+      "present": true,
+      "chars": 10378,
+      "missingTokens": [],
+      "minChars": 4000,
+      "passed": true
+    },
+    "checklist": {
+      "path": "docs/ai-native/studio-ai-17-release-checklist.md",
+      "present": true,
+      "chars": 3973,
+      "missingTokens": [],
+      "minChars": 1500,
+      "passed": true
+    },
+    "passed": true,
+    "problems": []
+  },
+  "redaction": {
+    "scannedFiles": [
+      "surefire-summary.json",
+      "backend-observability-tests.log",
+      "fault-drill.json",
+      "alert-drill.json"
+    ],
+    "hits": [],
+    "hitCount": 0,
+    "passed": true
+  },
+  "thresholdChecks": [
+    {
+      "id": "TRACE-SUREFIRE-ALL-GREEN",
+      "name": "可观测性与故障演练后端用例全部通过（14 类 / 93 用例，失败、错误、跳过均为 0）",
+      "passed": true,
+      "evidence": "classes=14 tests=93 failures=0 errors=0 skipped=0 nonPassCases=0"
+    },
+    {
+      "id": "TRACE-SUREFIRE-MIN-COVERAGE",
+      "name": "观测与故障演练用例覆盖不低于归档基线（类数≥14、用例数≥90，含 trace/告警/七类故障场景与生成链路回归）",
+      "passed": true,
+      "evidence": "classes=14 (min 14), tests=93 (min 90)"
+    },
+    {
+      "id": "TRACE-REQUIRED-CASES",
+      "name": "新增观测/告警/故障演练必需用例与生成链路回归类全部存在且通过",
+      "passed": true,
+      "evidence": "requiredOk=True missing=[] failed=[] regressionBad=[]"
+    },
+    {
+      "id": "TRACE-SPAN-FIELDS",
+      "name": "生成链路逐步 trace 字段齐全（runId/step/token/耗时/错误码/seq 连续且终态唯一）",
+      "passed": true,
+      "evidence": "traceProblems=[] codeTokens=True terminalFields=10"
+    },
+    {
+      "id": "TRACE-FAULT-MODEL-TIMEOUT",
+      "name": "故障演练：模型超时收敛为 FAILED/MODEL_TIMEOUT 且不落草稿并留终态 trace",
+      "passed": true,
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_TIMEOUT draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-MODEL-RATE-LIMITED",
+      "name": "故障演练：模型限流收敛为 FAILED/MODEL_RATE_LIMITED 且不落草稿并留终态 trace",
+      "passed": true,
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_RATE_LIMITED draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-MODEL-UPSTREAM-500",
+      "name": "故障演练：上游 500 收敛为 FAILED/MODEL_UPSTREAM_ERROR 且不落草稿并留终态 trace",
+      "passed": true,
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_UPSTREAM_ERROR draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-PARTIAL-CHUNK",
+      "name": "故障演练：流式部分 chunk 后失败不落草稿不进入修复轮并留终态 trace",
+      "passed": true,
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_UPSTREAM_ERROR draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-DB-CONFLICT",
+      "name": "故障演练：页面版本冲突（revision 3→4）落草稿前拒绝且不落草稿并留终态 trace",
+      "passed": true,
+      "evidence": "status=passed runStatus=FAILED errorCode=REVISION_CONFLICT draftCreated=False traceSteps=7 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-CANCEL",
+      "name": "故障演练：显式取消传播到模型等待调用并收敛 CANCELLED 无草稿且留终态 trace",
+      "passed": true,
+      "evidence": "status=passed runStatus=CANCELLED errorCode=CANCELLED draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-PARALLEL",
+      "name": "故障演练：8 个生成任务同时运行相互隔离全部成功且逐 run 终态 trace 完整",
+      "passed": true,
+      "evidence": "status=passed traceTerminalPerRun=8 problems=[]"
+    },
+    {
+      "id": "TRACE-FAULT-ISOLATION",
+      "name": "故障演练隔离边界核对（内存仓储与脚本化模型端口，不写数据库与业务租户数据）",
+      "passed": true,
+      "evidence": "productionDataTouched=False tenantDataTouched=False persistence='in-memory repository + mock draft service (no database writes)' model='scripted model port (no external network / real model calls)' drillProblems=[]"
+    },
+    {
+      "id": "TRACE-ALERT-RULES-CONFIG",
+      "name": "四类告警规则配置与默认阈值一致（模型超时、失败率、成本突增、队列积压；阈值可由配置覆盖）",
+      "passed": true,
+      "evidence": "schema=studio-ai-alerts/v1 configPrefix=flowengine.studio.ai.alerts ruleIds=['STUDIO-AI-MODEL-TIMEOUT', 'STUDIO-AI-FAILURE-RATE', 'STUDIO-AI-COST-SPIKE', 'STUDIO-AI-QUEUE-BACKLOG'] defaultsMatch=True legacyAlertsIntact=True problems=[]"
+    },
+    {
+      "id": "TRACE-ALERT-TRIGGERABLE",
+      "name": "四类告警规则可触发核对（正常值不误报、越界值触发）",
+      "passed": true,
+      "evidence": "rules=4 triggerable=True fired=['STUDIO-AI-MODEL-TIMEOUT', 'STUDIO-AI-FAILURE-RATE', 'STUDIO-AI-COST-SPIKE', 'STUDIO-AI-QUEUE-BACKLOG']"
+    },
+    {
+      "id": "TRACE-ALERT-THRESHOLD-CONFIGURABLE",
+      "name": "告警阈值配置化核对（调整阈值后触发结果随配置变化且默认值开箱即用）",
+      "passed": true,
+      "evidence": "configurableRules=['STUDIO-AI-MODEL-TIMEOUT', 'STUDIO-AI-FAILURE-RATE', 'STUDIO-AI-COST-SPIKE', 'STUDIO-AI-QUEUE-BACKLOG'] defaultsMatch=True"
+    },
+    {
+      "id": "TRACE-DASHBOARD",
+      "name": "指标看板已生成且与原始 trace/告警演练数据一致（场景、耗时、token、告警规则）",
+      "passed": true,
+      "evidence": "diff=[] missingMarkers=[] metrics={'scenarioCount': 7, 'passedScenarios': 7, 'failedScenarios': 0, 'traceStepsTotal': 27, 'errorCodeDistribution': {'CANCELLED': 1, 'MODEL_RATE_LIMITED': 1, 'MODEL_TIMEOUT': 1, 'MODEL_UPSTREAM_ERROR': 2, 'REVISION_CONFLICT': 1}, 'totalPromptTokens': 30, 'totalCompletionTokens': 40, 'maxScenarioDurationMs': 1234}"
+    },
+    {
+      "id": "TRACE-OPS-DOCS",
+      "name": "运维手册与生产发布检查单可执行（trace 检索、降级预案、回滚步骤、发布门禁与配置核对齐全）",
+      "passed": true,
+      "evidence": "runbookChars=10378 runbookMissing=[] checklistChars=3973 checklistMissing=[] problems=[]"
+    },
+    {
+      "id": "TRACE-EVIDENCE-REDACTION",
+      "name": "观测证据脱敏检查：证据与原始日志不含明文密钥、令牌与口令",
+      "passed": true,
+      "evidence": "scanned=4 hits=0"
+    }
+  ],
+  "residuals": [],
+  "problems": [],
+  "checks": [
+    {
+      "name": "可观测性与故障演练后端用例全部通过（14 类 / 93 用例，失败、错误、跳过均为 0）",
+      "status": "passed",
+      "evidence": "classes=14 tests=93 failures=0 errors=0 skipped=0 nonPassCases=0"
+    },
+    {
+      "name": "观测与故障演练用例覆盖不低于归档基线（类数≥14、用例数≥90，含 trace/告警/七类故障场景与生成链路回归）",
+      "status": "passed",
+      "evidence": "classes=14 (min 14), tests=93 (min 90)"
+    },
+    {
+      "name": "新增观测/告警/故障演练必需用例与生成链路回归类全部存在且通过",
+      "status": "passed",
+      "evidence": "requiredOk=True missing=[] failed=[] regressionBad=[]"
+    },
+    {
+      "name": "生成链路逐步 trace 字段齐全（runId/step/token/耗时/错误码/seq 连续且终态唯一）",
+      "status": "passed",
+      "evidence": "traceProblems=[] codeTokens=True terminalFields=10"
+    },
+    {
+      "name": "故障演练：模型超时收敛为 FAILED/MODEL_TIMEOUT 且不落草稿并留终态 trace",
+      "status": "passed",
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_TIMEOUT draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "name": "故障演练：模型限流收敛为 FAILED/MODEL_RATE_LIMITED 且不落草稿并留终态 trace",
+      "status": "passed",
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_RATE_LIMITED draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "name": "故障演练：上游 500 收敛为 FAILED/MODEL_UPSTREAM_ERROR 且不落草稿并留终态 trace",
+      "status": "passed",
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_UPSTREAM_ERROR draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "name": "故障演练：流式部分 chunk 后失败不落草稿不进入修复轮并留终态 trace",
+      "status": "passed",
+      "evidence": "status=passed runStatus=FAILED errorCode=MODEL_UPSTREAM_ERROR draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "name": "故障演练：页面版本冲突（revision 3→4）落草稿前拒绝且不落草稿并留终态 trace",
+      "status": "passed",
+      "evidence": "status=passed runStatus=FAILED errorCode=REVISION_CONFLICT draftCreated=False traceSteps=7 problems=[]"
+    },
+    {
+      "name": "故障演练：显式取消传播到模型等待调用并收敛 CANCELLED 无草稿且留终态 trace",
+      "status": "passed",
+      "evidence": "status=passed runStatus=CANCELLED errorCode=CANCELLED draftCreated=False traceSteps=4 problems=[]"
+    },
+    {
+      "name": "故障演练：8 个生成任务同时运行相互隔离全部成功且逐 run 终态 trace 完整",
+      "status": "passed",
+      "evidence": "status=passed traceTerminalPerRun=8 problems=[]"
+    },
+    {
+      "name": "故障演练隔离边界核对（内存仓储与脚本化模型端口，不写数据库与业务租户数据）",
+      "status": "passed",
+      "evidence": "productionDataTouched=False tenantDataTouched=False persistence='in-memory repository + mock draft service (no database writes)' model='scripted model port (no external network / real model calls)' drillProblems=[]"
+    },
+    {
+      "name": "四类告警规则配置与默认阈值一致（模型超时、失败率、成本突增、队列积压；阈值可由配置覆盖）",
+      "status": "passed",
+      "evidence": "schema=studio-ai-alerts/v1 configPrefix=flowengine.studio.ai.alerts ruleIds=['STUDIO-AI-MODEL-TIMEOUT', 'STUDIO-AI-FAILURE-RATE', 'STUDIO-AI-COST-SPIKE', 'STUDIO-AI-QUEUE-BACKLOG'] defaultsMatch=True legacyAlertsIntact=True problems=[]"
+    },
+    {
+      "name": "四类告警规则可触发核对（正常值不误报、越界值触发）",
+      "status": "passed",
+      "evidence": "rules=4 triggerable=True fired=['STUDIO-AI-MODEL-TIMEOUT', 'STUDIO-AI-FAILURE-RATE', 'STUDIO-AI-COST-SPIKE', 'STUDIO-AI-QUEUE-BACKLOG']"
+    },
+    {
+      "name": "告警阈值配置化核对（调整阈值后触发结果随配置变化且默认值开箱即用）",
+      "status": "passed",
+      "evidence": "configurableRules=['STUDIO-AI-MODEL-TIMEOUT', 'STUDIO-AI-FAILURE-RATE', 'STUDIO-AI-COST-SPIKE', 'STUDIO-AI-QUEUE-BACKLOG'] defaultsMatch=True"
+    },
+    {
+      "name": "指标看板已生成且与原始 trace/告警演练数据一致（场景、耗时、token、告警规则）",
+      "status": "passed",
+      "evidence": "diff=[] missingMarkers=[] metrics={'scenarioCount': 7, 'passedScenarios': 7, 'failedScenarios': 0, 'traceStepsTotal': 27, 'errorCodeDistribution': {'CANCELLED': 1, 'MODEL_RATE_LIMITED': 1, 'MODEL_TIMEOUT': 1, 'MODEL_UPSTREAM_ERROR': 2, 'REVISION_CONFLICT': 1}, 'totalPromptTokens': 30, 'totalCompletionTokens': 40, 'maxScenarioDurationMs': 1234}"
+    },
+    {
+      "name": "运维手册与生产发布检查单可执行（trace 检索、降级预案、回滚步骤、发布门禁与配置核对齐全）",
+      "status": "passed",
+      "evidence": "runbookChars=10378 runbookMissing=[] checklistChars=3973 checklistMissing=[] problems=[]"
+    },
+    {
+      "name": "观测证据脱敏检查：证据与原始日志不含明文密钥、令牌与口令",
+      "status": "passed",
+      "evidence": "scanned=4 hits=0"
+    }
+  ],
+  "gates": {
+    "observabilityGate": {
+      "status": "passed",
+      "passedCount": 18,
+      "total": 18,
+      "failedIds": []
+    }
+  },
+  "commands": [
+    "mvnw.cmd -o -q -pl flowengine-studio-application,flowengine-studio-api -am -Dtest=<AI-17 classes + regression> -Dsurefire.failIfNoSpecifiedTests=false test（cwd=ddsoft-oa-service）",
+    "解析 surefire XML 与 target/ai17-evidence/{fault-drill.json,alert-drill.json} → evidence/STUDIO-AI-17/raw/",
+    "py -3 -X utf8 scripts/ai-native/eval_studio_ai17.py --live",
+    "py -3 -X utf8 scripts/ai-native/eval_studio_ai17.py --verify"
+  ],
+  "evidenceFiles": [
+    "evidence/STUDIO-AI-17/e_trace.json",
+    "evidence/STUDIO-AI-17/REPORT.md",
+    "evidence/STUDIO-AI-17/reports/observability.md",
+    "evidence/STUDIO-AI-17/summary.json",
+    "evidence/STUDIO-AI-17/dashboard.html",
+    "evidence/STUDIO-AI-17/dashboard.md",
+    "evidence/STUDIO-AI-17/dashboard.json",
+    "evidence/STUDIO-AI-17/raw/surefire-summary.json",
+    "evidence/STUDIO-AI-17/raw/backend-observability-tests.log",
+    "evidence/STUDIO-AI-17/raw/fault-drill.json",
+    "evidence/STUDIO-AI-17/raw/alert-drill.json"
+  ],
+  "limitations": [
+    "trace/指标/告警为进程内轻量实现（结构化日志 [StudioAiGen][trace]、有界内存指标 StudioAiRuntimeMetrics、告警日志 [StudioAiAlert]），未接入外部 TSDB/链路系统/值班通道；外部采集需替换 GenerationTracePort 或采集日志。",
+    "告警评估在终态 trace 到达时触发并按 cooldown-seconds 冷却日志，不是外部监控系统的持续评估；evaluate() 返回值可供看板/门禁调用，触发与阈值配置化由 alert-drill 证据核对。",
+    "成本突增告警依赖运营配置模型价格表（flowengine.studio.ai.context.model-prices.* / default-*-price-per-1k）；价格默认 0（不臆造单价）时估算成本恒 0，STUDIO-AI-COST-SPIKE 不触发，与既有 CostBudgetGuard 口径一致；token 预算与调用限制仍生效。",
+    "SSE 生成在异步工作线程执行，不继承 HTTP 请求线程的 MDC；traceId 优先取 MDC，缺失时回退 runId（与审计 traceId 回退口径一致），HTTP 请求日志与逐步 trace 可通过 runId 关联。",
+    "trace 内存存储有界（5000 步 / 2000 条终态），超限丢弃最旧记录；长期统计以 studio_ai_generation 行与成本事件为准；未新增 Prometheus MeterRegistry 埋点（未改动 pom 依赖），指标看板由证据脚本从演练原始产物生成而非在线实时看板。",
+    "故障注入演练使用内存仓储 + 脚本化模型端口 + mock 草稿服务（隔离夹具），不连接数据库、不写业务租户数据、不调用真实模型/外网；未对共享运行中后端实例执行故障注入；真实模型故障行为以上线后告警/日志观测与 AI-16 记录为准。",
+    "本次仅交付后端生成链路可观测性、文档与证据；前端与经典工作台零改动（保留人工操作兜底），未新增前端可观测面板。",
+    "告警默认阈值开箱即用，运营按检查单核对配置覆盖；spec/observability/studio-ai-alerts.json 与 Java 默认值一致性、阈值调整后触发变化由确定性检查核对，运行期 Spring 配置绑定覆盖沿用标准机制。"
+  ]
+}

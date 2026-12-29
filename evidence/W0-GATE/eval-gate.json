@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/ai-native/eval_gate.py",
-  "generatedAt": "2026-12-28T14:56:44",
+  "generatedAt": "2026-12-29T01:17:06",
   "mode": "strict",
   "coverage": "确定性参考路由器的离线 Golden Set 评测（D8 五切片 + GS-02）+ STUDIO-AI-14 Golden Set 静态校验与真实模型评测报告核对",
   "notCovered": [
@@ -32,12 +32,12 @@
         "    \"hitlMet\": 50,",
         "    \"hitlAccuracy\": 1.0,",
         "    \"rounds\": 20,",
-        "    \"elapsedMs\": 49.499,",
+        "    \"elapsedMs\": 28.163,",
         "    \"latencyMs\": {",
-        "      \"avg\": 0.003798,",
-        "      \"p50\": 0.0027,",
-        "      \"p95\": 0.0046,",
-        "      \"p99\": 0.025",
+        "      \"avg\": 0.002177,",
+        "      \"p50\": 0.0019,",
+        "      \"p95\": 0.004,",
+        "      \"p99\": 0.0051",
         "    }",
         "  }",
         "}"
@@ -162,6 +162,66 @@
         "[studio-ai14-eval] mode=verify suiteCases=273 kinds={'base': 73, 'archetype': 120, 'multi_turn': 20, 'repair': 20, 'negative_injection': 13, 'negative_unauthorized': 12, 'failure_degradation': 15}",
         "[studio-ai14-eval] VERIFY PASS cases=273 intent=0.996154 slot=0.994819 tool=1.0 hitl=1.0 deniedBlock=1.0 injectionBlock=1.0 taskSuccess=0.992674",
         "[studio-ai14-eval] note: CI verify 不调用真实模型；真实模型重跑由 nightly（--live）或本地显式执行 --live"
+      ],
+      "ok": true
+    },
+    {
+      "verifier": "studio-ai23",
+      "script": "eval_studio_ai23.py",
+      "args": [
+        "--verify"
+      ],
+      "coverage": "STUDIO-AI-23 视觉保真评测（E-EVAL 视觉部分）：AI-24 样本集 26 条复用 + AI-21/22 真实渲染产物聚合 + 存档渲染 PNG 独立像素复算 + §3.1.1/协议阈值未降 + 残留/基线一致性",
+      "returncode": 0,
+      "tail": [
+        "[studio-ai23-eval] VERIFY PASS status=PASS_WITH_LIMITATIONS samples=26 contractChecks=15/18 section311=12/12 residuals=artifact:url.ssimRecomputed,artifact_mismatch:url-mdn-form-reference,artifact_mismatch:url-mui-text-field,chart.blockStructureConsistency,manual_acceptance,per_sample_below_threshold,prototype.diffConvergence,url.diffConvergence",
+        "[studio-ai23-eval] note: 像素复算 26 样本核对一致；CI 不调用模型/浏览器/网络，真实渲染重跑由 AI-21/22 runner 负责"
+      ],
+      "ok": true
+    },
+    {
+      "verifier": "studio-ai16",
+      "script": "eval_studio_ai16.py",
+      "args": [
+        "--verify"
+      ],
+      "coverage": "STUDIO-AI-16 性能与规模专项（E-PERF）：真实模型流式压测 20 次 + PostgreSQL 热路径 SQL + 1000 节点真浏览器基线 + FE-08 门禁复跑 + 视觉复刻 26 样本聚合；原始产物与代码 sha256 未变 + §3.2 锚点/工程护栏未降 + 独立复算聚合与阈值一致 + 残留白名单校验",
+      "returncode": 0,
+      "tail": [
+        "[studio-ai16-eval] WARN: 代码文件 flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java 为 STUDIO-AI-17 后基线已审计变更（664965c38e22 -> c414efdad34d，任务 STUDIO-AI-17；验证：AI-17 后端 14 类 93 用例全绿（含 11 个生成链路回归类，surefire 失败/错误/跳过均 0）；证据 evidence/STUDIO-AI-17/raw/surefire-summary.json、evidence/STUDIO-AI-17/e_trace.json；AI-16 原始压测产物与阈值基线未改动、本 verify 独立复算仍全部一致）",
+        "[studio-ai16-eval] WARN: 已接受残留 PERF-FRONTEND-BUDGET：只读 web 仓库 studioBudget.spec.ts（2026-10-06 基线）在本机空闲复跑失败：cull10kMs 0.0567ms vs 基线 0.038（+49%）、cullSpatial10kMs 0.1726ms vs 0.148（+16.6%），serialize300/1k 改善；runtimePerf.spec.ts（FE-08 1000 节点运行时门禁含近似堆）通过。基线文件与测试位于只读 web 仓库，本次未修改、未用 STUDIO_UPDATE_BASELINE 刷新，如实登记。",
+        "[studio-ai16-eval] WARN: 已接受残留 PERF-SINGLE-PAGE-P95：单页生成（≤40 节点）全链路 p95=107.97s（p50=66.24s，区间 32.9–116.3s）超 30s；20/20 全成功，每次均含 1 轮校验修复（2 次模型调用，promptTokens 254259 / completionTokens 306550）。耗时构成 = 推理思考段（可见首帧 p95 52.0s）+ 输出流 + 修复轮；30s 阈值未下调，未改生成协议/提示词/单次调用上限（maxOutputTokens=32768 与工作台一致）。",
+        "[studio-ai16-eval] WARN: 已接受残留 PERF-TTFT-VISIBLE-P95：推理模型 deepseek-v4.1-flash-1214 先流式输出 reasoning_content 再输出可见 content，可见内容首分片 p95=52.0s（p50=40.4s，区间 17.3–63.0s）远超 3s；上游流首 token 事件 p95=0.89s 达标，服务边界首内容帧额外延迟 p95=18.8ms 达标。3s 阈值未下调，平台侧可做的流式转发/合并已优化到位，余量取决于模型推理长度（换非推理模型或降 reasoning 预算属模型配置决策，本轮未改）。",
+        "[studio-ai16-eval] VERIFY PASS status=PASS_WITH_LIMITATIONS checks=16/19 residuals=PERF-FRONTEND-BUDGET,PERF-SINGLE-PAGE-P95,PERF-TTFT-VISIBLE-P95",
+        "[studio-ai16-eval] note: CI 不调用模型/浏览器/网络；真实模型重跑由 Java runner + 本脚本 --live 在本地/nightly 执行"
+      ],
+      "ok": true
+    },
+    {
+      "verifier": "studio-ai15",
+      "script": "eval_studio_ai15.py",
+      "args": [
+        "--verify"
+      ],
+      "coverage": "STUDIO-AI-15 安全与合规专项（E-SEC）：后端 36 类安全/回归用例 + 前端 6 spec 安全负例 + AI-14 负例 25 条 + AI-22 安全负例 66 条 + 提示词不可信边界模板 + 证据脱敏；原始产物与代码 sha256 未变 + 复核基线/必需修复回归用例未降 + 独立复算 18 项安全检查一致 + 安全用例 100% 通过 + 名称不误声明其它维度",
+      "returncode": 0,
+      "tail": [
+        "[studio-ai15-sec] VERIFY PASS status=PASS_WITH_LIMITATIONS checks=18/18 surefire=267/267 frontend=54/54",
+        "[studio-ai15-sec] note: CI 确定性门禁不调用模型/网络/数据库；安全测试重跑见 commands"
+      ],
+      "ok": true
+    },
+    {
+      "verifier": "studio-ai17",
+      "script": "eval_studio_ai17.py",
+      "args": [
+        "--verify"
+      ],
+      "coverage": "STUDIO-AI-17 可观测性、故障演练与运维手册（E-TRACE）：逐步 trace 字段 + 4 类配置化告警规则 + 7 类隔离故障注入演练 + 运维手册/发布检查单 + 指标看板；原始产物/代码/配置/文档 sha256 未变 + 场景/规则/阈值基线未降 + 独立复算 18 项检查与看板一致 + 证据脱敏",
+      "returncode": 0,
+      "tail": [
+        "[studio-ai17-trace] VERIFY PASS status=PASS_WITH_LIMITATIONS checks=18/18 surefire=93/93 scenarios=7/7 alerts=4/4",
+        "[studio-ai17-trace] note: CI 确定性门禁不调用模型/网络/数据库；重跑测试见 commands"
       ],
       "ok": true
     }

@@ -423,11 +423,13 @@ def _http_perf_summary(raw: dict[str, Any], rel: str | None) -> dict[str, Any]:
         "writeSloRef": write_ref,
         "scenarios": {
             k: {
-                "concurrency": v.get("concurrency"),
-                "requests": v.get("requests"),
-                "errorCount": v.get("errorCount"),
-                "errorRate": v.get("errorRate"),
+                **{kk: v.get(kk) for kk in ("action", "mode", "dryRun", "expect", "writesExecuted",
+                                             "concurrency", "requests", "errorCount", "errorRate")
+                   if v.get(kk) is not None},
                 "latencyMs": _normalize_latency(v.get("latencyMs") or v.get("latency_ms")),
+                **({"actionSlo": v.get("actionSlo")} if v.get("actionSlo") is not None else {}),
+                **({"cleanup": {ck: (v.get("cleanup") or {}).get(ck) for ck in ("ok", "deleted", "remaining")}}
+                   if isinstance(v.get("cleanup"), dict) else {}),
             }
             for k, v in scenarios.items() if isinstance(v, dict)
         } or None,
@@ -508,6 +510,16 @@ def _perf_evidence_fields(
     }
     fields["writeSloRef"] = summary.get("writeSloRef") or {"p95_ms": WRITE_SLO_P95_REF_MS}
     fields["httpPerf"] = summary
+    wr = (raw.get("scenarios") or {}).get("writeReal") if isinstance(raw.get("scenarios"), dict) else None
+    if isinstance(wr, dict):
+        fields["writeReal"] = {
+            "action": wr.get("action"), "dryRun": wr.get("dryRun"), "concurrency": wr.get("concurrency"),
+            "requests": wr.get("requests"), "errorCount": wr.get("errorCount"), "errorRate": wr.get("errorRate"),
+            "latencyMs": _normalize_latency(wr.get("latencyMs") or wr.get("latency_ms")),
+            "actionSlo": wr.get("actionSlo"),
+            "cleanup": {ck: (wr.get("cleanup") or {}).get(ck) for ck in ("ok", "deleted", "remaining")}
+                       if isinstance(wr.get("cleanup"), dict) else None,
+        }
     if data_scale_ok:
         fields["dataScale"] = data_scale
     if concurrency_ok:

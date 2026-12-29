@@ -1,0 +1,47 @@
+{
+  "action": "workflow.form.prefill",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "智能表单预填",
+  "business_definition": "基于自然语言文本经确定性规则抽取金额/日期/数量/标题/申请人等字段，并按 formKey 或关键词匹配真实存在的流程定义模板，返回草稿字段、置信度与推荐模板；不调用大模型，查不到模板时如实返回 dataReady=false",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:query"
+  ],
+  "effects": [
+    "read-only, no state mutation",
+    "只读查询 fe_wf_process_definition / 既有流程模型表，不写入任何业务数据"
+  ],
+  "dry_run": false,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workflow.form.prefill.input.json",
+  "output_schema": "spec/schema/action/workflow.form.prefill.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询与规则抽取无副作用，无需预演"
+}

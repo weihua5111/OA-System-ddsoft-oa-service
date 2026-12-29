@@ -37,6 +37,9 @@ public final class VisionMetadataStripper {
     }
 
     private static StripResult stripJpeg(byte[] data) {
+        if (data.length < 2) {
+            return new StripResult(data, false, false);
+        }
         ByteArrayOutputStream out = new ByteArrayOutputStream(data.length);
         out.write(data, 0, 2); // SOI
         int pos = 2;
@@ -44,13 +47,14 @@ public final class VisionMetadataStripper {
         boolean metadata = false;
         while (pos + 1 < data.length) {
             if ((data[pos] & 0xFF) != 0xFF) {
-                // 进入熵编码数据后原样复制剩余内容
+                // 结构损坏：原样复制剩余内容，由后续解码校验兜底
                 out.write(data, pos, data.length - pos);
                 break;
             }
             int marker = data[pos + 1] & 0xFF;
             if (marker == 0xD9) {
-                out.write(data, pos, data.length - pos);
+                // EOI：只保留到 EOI 本身，丢弃其后的尾部附加数据（防夹带）
+                out.write(data, pos, 2);
                 break;
             }
             if (marker == 0xD8 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
@@ -59,9 +63,38 @@ public final class VisionMetadataStripper {
                 continue;
             }
             if (marker == 0xDA) {
-                // SOS：复制剩余整段扫描数据（含 EOI）
-                out.write(data, pos, data.length - pos);
-                break;
+                if (pos + 4 > data.length) {
+                    out.write(data, pos, data.length - pos);
+                    break;
+                }
+                int sosLength = ((data[pos + 2] & 0xFF) << 8) | (data[pos + 3] & 0xFF);
+                if (sosLength < 2 || pos + 2 + sosLength > data.length) {
+                    out.write(data, pos, data.length - pos);
+                    break;
+                }
+                out.write(data, pos, 2 + sosLength);
+                pos += 2 + sosLength;
+                // 复制熵编码扫描数据，直到遇到非填充（FF00）、非 RST（FFD0..FFD7）标记；
+                // 命中 EOI 时回到外层标记循环截断尾部，命中后续 SOS/DHT 时继续按段解析（渐进式 JPEG）。
+                int scanStart = pos;
+                while (pos + 1 < data.length) {
+                    if ((data[pos] & 0xFF) != 0xFF) {
+                        pos++;
+                        continue;
+                    }
+                    int next = data[pos + 1] & 0xFF;
+                    if (next == 0x00 || (next >= 0xD0 && next <= 0xD7)) {
+                        pos += 2;
+                        continue;
+                    }
+                    if (next == 0xFF) {
+                        pos++;
+                        continue;
+                    }
+                    break;
+                }
+                out.write(data, scanStart, pos - scanStart);
+                continue;
             }
             if (pos + 4 > data.length) {
                 out.write(data, pos, data.length - pos);

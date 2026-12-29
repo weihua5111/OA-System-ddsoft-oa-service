@@ -42,6 +42,10 @@ public final class AiHttpSupport {
                 .replaceAll("(?i)(authorization\\s*[:=]\\s*)\\S+", "$1***")
                 .replaceAll("(?i)(api[_-]?key\\s*[:=]\\s*)\\S+", "$1***")
                 .replaceAll("(?i)(x-api-key\\s*[:=]\\s*)\\S+", "$1***")
+                .replaceAll("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]{6,}", "$1***")
+                .replaceAll("(?i)((?:access[_-]?token|refresh[_-]?token|token|password|passwd|pwd|secret|client[_-]?secret)\\s*[:=]\\s*)[\"']?[^\\s&\"';,]+", "$1***")
+                .replaceAll("(?i)((?:set-)?cookie\\s*[:=]\\s*)[^\\r\\n]+", "$1***")
+                .replaceAll("(https?://)[^/\\s:@]+:[^/\\s@]+@", "$1***:***@")
                 .replaceAll("sk-[A-Za-z0-9_-]{8,}", "sk-***");
         return truncate(cleaned, 240);
     }

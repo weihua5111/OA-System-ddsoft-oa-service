@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.task.brief 输出：任务信息与一页式决策摘要（含证据链）；任务不存在时 dataReady=false 且 task/brief 可为空壳",
+  "required": [
+    "dataReady",
+    "sourceRefs",
+    "task",
+    "brief"
+  ],
+  "properties": {
+    "dataReady": {
+      "type": "boolean",
+      "description": "是否拿到有效业务数据；false 时必须提供非空 notice，不得伪造数据"
+    },
+    "notice": {
+      "type": "string",
+      "description": "数据缺失/受限/失败原因提示；dataReady=false 时必须非空"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "可追溯来源引用（至少 1 条；route 指向经典页深链）",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "metricKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string"
+        },
+        "taskName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "processInstanceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instanceName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "businessType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "applicant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createTime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "taskId",
+        "taskName",
+        "processInstanceId"
+      ],
+      "additionalProperties": true
+    },
+    "brief": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "任务不存在空壳时为 null；任务存在但实例缺失时仍返回 brief（dataReady=false）",
+      "properties": {
+        "oneLine": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        },
+        "amount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "riskPoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "evidenceRef": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "title",
+              "evidenceRef"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "precheck": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string"
+            },
+            "riskScore": {
+              "type": "number"
+            },
+            "riskLevel": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "historySimilar": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "approximate": {
+              "type": "boolean",
+              "description": "恒为 true：统计基于流程实例状态近似，非审批通过率/驳回率结论"
+            },
+            "notice": {
+              "type": "string",
+              "description": "近似统计口径说明（CANCELLED/REJECTED 视为异常）"
+            },
+            "samples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "result": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": true
+              }
+            }
+          },
+          "required": [
+            "count",
+            "samples"
+          ],
+          "additionalProperties": true
+        },
+        "recommendation": {
+          "type": "object",
+          "properties": {
+            "suggest": {
+              "type": "string",
+              "enum": [
+                "APPROVE",
+                "REJECT",
+                "REVIEW"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "suggest",
+            "reason",
+            "confidence"
+          ],
+          "additionalProperties": true
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "field",
+                  "rule",
+                  "history",
+                  "policy"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "ref",
+              "label",
+              "value"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "oneLine",
+        "what",
+        "riskPoints",
+        "historySimilar",
+        "recommendation",
+        "evidenceRefs"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

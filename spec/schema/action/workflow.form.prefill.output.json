@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.form.prefill 输出：抽取字段、推荐模板与候选（确定性规则，不调用模型）",
+  "required": [
+    "dataReady",
+    "sourceRefs",
+    "intentText",
+    "recommendedTemplate",
+    "candidates",
+    "fields",
+    "missingRequired",
+    "notices"
+  ],
+  "properties": {
+    "dataReady": {
+      "type": "boolean",
+      "description": "是否拿到有效业务数据；false 时必须提供非空 notice，不得伪造数据"
+    },
+    "notice": {
+      "type": "string",
+      "description": "数据缺失/受限/失败原因提示；dataReady=false 时必须非空"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "可追溯来源引用（至少 1 条；route 指向经典页深链）",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "metricKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "intentText": {
+      "type": "string",
+      "description": "归一化后的发起意图文本"
+    },
+    "recommendedTemplate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "按真实流程定义匹配到的最佳模板；查不到为 null 且 dataReady=false",
+      "properties": {
+        "formKey": {
+          "type": "string"
+        },
+        "formName": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "formKey",
+        "formName",
+        "confidence",
+        "reason"
+      ],
+      "additionalProperties": true
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "formKey": {
+            "type": "string"
+          },
+          "formName": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "formKey",
+          "formName",
+          "score",
+          "reason"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "text",
+              "rule",
+              "missing"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "needsConfirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "confidence",
+          "source",
+          "required",
+          "needsConfirm"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "missingRequired": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

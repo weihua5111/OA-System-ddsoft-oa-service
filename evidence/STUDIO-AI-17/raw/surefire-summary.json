@@ -1,0 +1,650 @@
+{
+  "task": "STUDIO-AI-17",
+  "generatedAt": "2026-12-29T01:15:35+08:00",
+  "source": "flowengine-studio-application/target/surefire-reports/TEST-*.xml + flowengine-studio-api/target/surefire-reports/TEST-*.xml",
+  "command": "mvnw.cmd -o -q -pl flowengine-studio-application,flowengine-studio-api -am -Dtest=<observability/drill/regression classes> -Dsurefire.failIfNoSpecifiedTests=false test",
+  "classes": [
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.observability.StudioAiObservabilityTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.062,
+      "reportSha256": "a36963ae354042d5839f47d5d84549cc1cf55a2493f59d28373a9b707afdda71",
+      "cases": [
+        {
+          "name": "disabledAlertSwitchSuppressesAllRules",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "queueBacklogRuleFiresFromQueueMetricsSourceAndIsConfigurable",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "costSpikeRuleFiresOnConfiguredPriceJumpAndStaysSilentWhenPricesUnset",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "terminalTraceTriggersAlertEvaluatorAndAlertLog",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "failureRateRuleRespectsMinSamplesAndConfigurableThreshold",
+          "status": "passed",
+          "timeSec": 0.015
+        },
+        {
+          "name": "traceAdapterLogsCompleteStructuredFieldsWithoutSecrets",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "modelTimeoutRuleFiresWhenWindowCountReachesThresholdAndIsConfigurable",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "resolveTraceIdPrefersMdcAndFallsBackToRunId",
+          "status": "passed",
+          "timeSec": 0.001
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAi17FaultDrillTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 1.767,
+      "reportSha256": "aa77af5fbebb54bc1306ba02234bebc4e812caac487697696fd7aaf6b0d06fab",
+      "cases": [
+        {
+          "name": "modelTimeoutFailsWithModelTimeoutAndTerminalTrace",
+          "status": "passed",
+          "timeSec": 1.253
+        },
+        {
+          "name": "revisionConflictDuringGenerationRejectsDraftWithTerminalTrace",
+          "status": "passed",
+          "timeSec": 0.151
+        },
+        {
+          "name": "modelRateLimitedFailsWithRateLimitedCodeAndTerminalTrace",
+          "status": "passed",
+          "timeSec": 0.032
+        },
+        {
+          "name": "partialChunkFailureFailsWithoutDraftAndTerminalTrace",
+          "status": "passed",
+          "timeSec": 0.032
+        },
+        {
+          "name": "explicitCancelDuringModelCallMarksCancelledWithTerminalTrace",
+          "status": "passed",
+          "timeSec": 0.043
+        },
+        {
+          "name": "concurrentRunsAreIsolatedAndAllSucceedWithTraces",
+          "status": "passed",
+          "timeSec": 0.177
+        },
+        {
+          "name": "modelUpstream500MapsToUpstreamErrorAndTerminalTrace",
+          "status": "passed",
+          "timeSec": 0.023
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationServiceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.464,
+      "reportSha256": "b165a826b33a64a7ca37053a2ac35f2016385f2366028bdb08af73b7403b7b81",
+      "cases": [
+        {
+          "name": "missingPageFailsBeforeModelCallAndNeverCreatesDraft",
+          "status": "passed",
+          "timeSec": 0.016
+        },
+        {
+          "name": "repairExhaustedFailsWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.016
+        },
+        {
+          "name": "runRecordsAreQueryableByRunIdAndConditions",
+          "status": "passed",
+          "timeSec": 0.06
+        },
+        {
+          "name": "validationFailureRepairsOnceThenSucceeds",
+          "status": "passed",
+          "timeSec": 0.029
+        },
+        {
+          "name": "happyPathRunsAllStagesInOrderAndPersistsRunAndDraft",
+          "status": "passed",
+          "timeSec": 0.061
+        },
+        {
+          "name": "unsafeOutputAfterRepairsFailsWithUnsafeOutputCode",
+          "status": "passed",
+          "timeSec": 0.014
+        },
+        {
+          "name": "cancelledDuringModelCallMarksRunCancelledWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "upstreamExceptionMarksFailedWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.014
+        },
+        {
+          "name": "explicitCancelByRunIdPropagatesToWaitingModelCall",
+          "status": "passed",
+          "timeSec": 0.027
+        },
+        {
+          "name": "runRecordIsInsertedAsRunningBeforePipelineCompletes",
+          "status": "passed",
+          "timeSec": 0.016
+        },
+        {
+          "name": "draftCreationFailureMarksFailedWithoutDraftEvent",
+          "status": "passed",
+          "timeSec": 0.021
+        },
+        {
+          "name": "withoutPageIdSucceedsWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.021
+        },
+        {
+          "name": "timeoutMarksFailedModelTimeoutWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.095
+        },
+        {
+          "name": "sinkFailureCancelsAndMarksRunCancelled",
+          "status": "passed",
+          "timeSec": 0.021
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationMultiTurnTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.5,
+      "reportSha256": "fbd43889c11235e43c1be5eb702c87babdf2ce5bfacf6c287618d248c62c6796",
+      "cases": [
+        {
+          "name": "baseRevisionConflictRejectsBeforeModelCallAndPreservesSessionHistory",
+          "status": "passed",
+          "timeSec": 0.299
+        },
+        {
+          "name": "fullPageRewriteIsRejectedAfterRepairRoundsExhausted",
+          "status": "passed",
+          "timeSec": 0.021
+        },
+        {
+          "name": "invalidSessionIdFailsBeforeModelCallWithoutCreatingSession",
+          "status": "passed",
+          "timeSec": 0.013
+        },
+        {
+          "name": "draftCreateRevisionConflictIsReportedAsRevisionConflict",
+          "status": "passed",
+          "timeSec": 0.016
+        },
+        {
+          "name": "repairRoundRecoversFromUnsupportedOp",
+          "status": "passed",
+          "timeSec": 0.018
+        },
+        {
+          "name": "removeOnlyPatchSucceedsWithoutFabricatingResultNodes",
+          "status": "passed",
+          "timeSec": 0.029
+        },
+        {
+          "name": "secondTurnAssemblesPreviousHistoryIntoPrompt",
+          "status": "passed",
+          "timeSec": 0.033
+        },
+        {
+          "name": "patchRunPersistsPatchDraftAndRecordsSessionTurn",
+          "status": "passed",
+          "timeSec": 0.029
+        },
+        {
+          "name": "revisionChangedDuringGenerationRejectsBeforeDraftCreation",
+          "status": "passed",
+          "timeSec": 0.013
+        },
+        {
+          "name": "outOfSelectionOpFailsWithPatchOutOfSelectionAndKeepsSelectionInSession",
+          "status": "passed",
+          "timeSec": 0.009
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationTargetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.116,
+      "reportSha256": "d135c765f95634298266f4c038eb11135ea3242a6039d8fb6b93c07f651c5d58",
+      "cases": [
+        {
+          "name": "newPageRunFromProjectIdUsesSinglePageOutputAndCreatesTargetDraft",
+          "status": "passed",
+          "timeSec": 0.021
+        },
+        {
+          "name": "invalidModulePageFailsValidationWithoutCreatingDraft",
+          "status": "passed",
+          "timeSec": 0.03
+        },
+        {
+          "name": "invalidTargetArgumentsFailBeforeModelCallAndNeverCreateDraft",
+          "status": "passed",
+          "timeSec": 0.017
+        },
+        {
+          "name": "ownedRunQueriesEnforceOwnershipAndOwnedCancelChecksOwnership",
+          "status": "passed",
+          "timeSec": 0.017
+        },
+        {
+          "name": "newProjectRunProducesModuleDraftWithPagesAndEvents",
+          "status": "passed",
+          "timeSec": 0.027
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationContextWiringTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 1.116,
+      "reportSha256": "9db5c87457982879f7cddcb650e3391ad1049cc5e283e74250e3f657534a9ef3",
+      "cases": [
+        {
+          "name": "patchModeKeepsRulesAndDoesNotInjectNodesConstraint",
+          "status": "passed",
+          "timeSec": 0.123
+        },
+        {
+          "name": "cacheHitStillRunsStrictValidationAndRepairsInvalidPayload",
+          "status": "passed",
+          "timeSec": 0.052
+        },
+        {
+          "name": "repairRoundKeepsSameSystemPromptWithContextAndJsonConstraint",
+          "status": "passed",
+          "timeSec": 0.072
+        },
+        {
+          "name": "cacheAndBudgetExceptionsDoNotBreakGeneration",
+          "status": "passed",
+          "timeSec": 0.076
+        },
+        {
+          "name": "successfulRunWritesDegradedBudgetAndRecordsCostEvent",
+          "status": "passed",
+          "timeSec": 0.053
+        },
+        {
+          "name": "cacheEnabledHitSkipsModelButStillValidatesAndIsolatesScopes",
+          "status": "passed",
+          "timeSec": 0.147
+        },
+        {
+          "name": "failedRunAlsoRecordsCostEventBestEffort",
+          "status": "passed",
+          "timeSec": 0.063
+        },
+        {
+          "name": "tightContextBudgetTrimsAndRecordsTrimReasonsInSummary",
+          "status": "passed",
+          "timeSec": 0.152
+        },
+        {
+          "name": "unwiredServiceFallsBackToStaticPromptWithTraceMetadata",
+          "status": "passed",
+          "timeSec": 0.079
+        },
+        {
+          "name": "dailyWarnBudgetIsReportedInSummaryWithoutBlocking",
+          "status": "passed",
+          "timeSec": 0.049
+        },
+        {
+          "name": "budgetPrecheckBlocksModelCallWithCostBudgetExceeded",
+          "status": "passed",
+          "timeSec": 0.034
+        },
+        {
+          "name": "cacheDisabledKeepsBehaviorUnchanged",
+          "status": "passed",
+          "timeSec": 0.04
+        },
+        {
+          "name": "fullPageUsesVersionedContextSystemPromptWithinBudgetAndRecordsMetadata",
+          "status": "passed",
+          "timeSec": 0.114
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.GenerationProtocolOrchestrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 3.856,
+      "reportSha256": "9e4368105c6de11692c4a26cfab367d83a5a0349df8ed30f7f4920c940b620ff",
+      "cases": [
+        {
+          "name": "multiPageProtocolContentKeepsPerPageDataSourcesAndEvents",
+          "status": "passed",
+          "timeSec": 3.638
+        },
+        {
+          "name": "externalUrlViolationIsRejectedAndNeverCreatesDraftWhenRepairExhausted",
+          "status": "passed",
+          "timeSec": 0.03
+        },
+        {
+          "name": "protocolContentFlowsThroughProtocolDraftAndPreview",
+          "status": "passed",
+          "timeSec": 0.061
+        },
+        {
+          "name": "newPageProtocolContentCreatesTargetDraftWithProtocol",
+          "status": "passed",
+          "timeSec": 0.039
+        },
+        {
+          "name": "protocolViolationEntersRepairRoundWithStructuredIssueCodes",
+          "status": "passed",
+          "timeSec": 0.056
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.LoggingGenerationAuditAdapterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.025,
+      "reportSha256": "da2ebc452a37f840fc88aec7543aac35e5400b2d5d6658c949d51368cd5f154f",
+      "cases": [
+        {
+          "name": "nullRecordIsIgnoredWithoutLogging",
+          "status": "passed",
+          "timeSec": 0.008
+        },
+        {
+          "name": "auditLineCarriesTraceIdAndStructuredFieldsWithoutPromptOrSecrets",
+          "status": "passed",
+          "timeSec": 0.008
+        },
+        {
+          "name": "auditLineFallsBackToRunIdWhenMdcTraceIdMissing",
+          "status": "passed",
+          "timeSec": 0.005
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.GenerationPromptSecurityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 1.037,
+      "reportSha256": "bd210a2488151404a087db3395d91aef7b13466e6d6e271869b301c9e6e7f283",
+      "cases": [
+        {
+          "name": "generationUserPromptWrapsUntrustedInputsAndNeutralizesForgedBoundary",
+          "status": "passed",
+          "timeSec": 0.013
+        },
+        {
+          "name": "visionChunkPromptWrapsInstructionAndOcrTextsAndNeutralizesForgedMarkers",
+          "status": "passed",
+          "timeSec": 0.018
+        },
+        {
+          "name": "repairPromptsWrapPreviousOutputAndUserPrompt",
+          "status": "passed",
+          "timeSec": 0.014
+        },
+        {
+          "name": "systemPromptsDeclareUntrustedDataBoundaryRule",
+          "status": "passed",
+          "timeSec": 0.958
+        },
+        {
+          "name": "patchUserPromptWrapsPromptContextAndSelectionAndNeutralizesForgedMarkers",
+          "status": "passed",
+          "timeSec": 0.01
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.context.CostBudgetGuardTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.531,
+      "reportSha256": "5e8cf5a3442d5a90d4ec23dd70e8da7c41f0abab9bd64439b07334e374f27860",
+      "cases": [
+        {
+          "name": "dailyEvaluationReturnsOkWarnAndDegraded",
+          "status": "passed",
+          "timeSec": 0.366
+        },
+        {
+          "name": "runEvaluationUsesRunThresholdsAndMergesCombinedDecision",
+          "status": "passed",
+          "timeSec": 0.022
+        },
+        {
+          "name": "nonPositiveThresholdsDisableTheirChecksAndRatioFallsBackToDefault",
+          "status": "passed",
+          "timeSec": 0.008
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.context.GenerationCostTrackerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.077,
+      "reportSha256": "48aec4a33aed512786299a805d8a5d883ac4f118809ab8d75c94fcd8fb786c42",
+      "cases": [
+        {
+          "name": "aggregatesRecordedEventsByTenantModelAndTime",
+          "status": "passed",
+          "timeSec": 0.039
+        },
+        {
+          "name": "resolvesPricesByExactKeyThenLongestPrefixThenDefault",
+          "status": "passed",
+          "timeSec": 0.014
+        },
+        {
+          "name": "summarizesRepositoryThroughPortAndHandlesMissingRepo",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "summarizesRepositoryRowsByModelAndTimeWindow",
+          "status": "passed",
+          "timeSec": 0.002
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.validation.StudioAiValidationMetricsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.156,
+      "reportSha256": "ac3b29c27c565127525227695fb39d1a50f04cc58ab280cc2f86002a2541bda9",
+      "cases": [
+        {
+          "name": "validatorCountsTotalOkFailedAndIssueCategories",
+          "status": "passed",
+          "timeSec": 0.052
+        },
+        {
+          "name": "repairMetricsRecordRoundsAndOutcome",
+          "status": "passed",
+          "timeSec": 0.03
+        },
+        {
+          "name": "degradationMetricsRecordPartialAndRetryable",
+          "status": "passed",
+          "timeSec": 0.032
+        },
+        {
+          "name": "repairExhaustedMetricsRecordFailureClassification",
+          "status": "passed",
+          "timeSec": 0.015
+        },
+        {
+          "name": "noopMetricsDoNotRecordAnything",
+          "status": "passed",
+          "timeSec": 0.009
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-api",
+      "class": "org.flowengine.studio.api.StudioAiConcurrencyGuardTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.425,
+      "reportSha256": "e3d07113e6e26dbd450c82d9c119cc910aa44c6458508c1646afe278b64903f6",
+      "cases": [
+        {
+          "name": "exposesQueueMetricsSourceForAlertEvaluation",
+          "status": "passed",
+          "timeSec": 0.226
+        },
+        {
+          "name": "releasesAdmissionIdempotently",
+          "status": "passed",
+          "timeSec": 0.027
+        },
+        {
+          "name": "rejectsWhenExecutorIsFullInsteadOfCreatingMoreThreads",
+          "status": "passed",
+          "timeSec": 0.023
+        },
+        {
+          "name": "limitsTenantAndUserAdmissions",
+          "status": "passed",
+          "timeSec": 0.004
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-api",
+      "class": "org.flowengine.studio.api.StudioAiGenerationControllerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 10.779,
+      "reportSha256": "34dc358860fe72d0be2f9d74e324cd1b8196004814d2a2b93f06a3c61ceda153",
+      "cases": [
+        {
+          "name": "invalidProtocolAndIdsFailFast",
+          "status": "passed",
+          "timeSec": 9.274
+        },
+        {
+          "name": "runsListDetailAndCancelDelegateViaActionGatewayAndProjectView",
+          "status": "passed",
+          "timeSec": 0.339
+        },
+        {
+          "name": "runStreamsV2SseFramesAndReleasesAdmission",
+          "status": "passed",
+          "timeSec": 0.788
+        },
+        {
+          "name": "runWithProtocolV1ProjectsEventsIntoLegacyVocabulary",
+          "status": "passed",
+          "timeSec": 0.22
+        },
+        {
+          "name": "listRejectsMalformedProjectIdAndClampsLimit",
+          "status": "passed",
+          "timeSec": 0.031
+        },
+        {
+          "name": "busyGuardEmitsAiBusyErrorWithoutCallingService",
+          "status": "passed",
+          "timeSec": 0.046
+        },
+        {
+          "name": "actionGatewayFailuresProjectedAsFailureWithReceipt",
+          "status": "passed",
+          "timeSec": 0.051
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "classes": 14,
+    "tests": 93,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "nonPassCases": 0,
+    "status": "passed"
+  }
+}

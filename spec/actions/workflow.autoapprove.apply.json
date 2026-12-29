@@ -1,0 +1,51 @@
+{
+  "action": "workflow.autoapprove.apply",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "低风险直通执行",
+  "business_definition": "对满足低风险直通资格的待办任务，在确认后于同一事务内写入 fe_wf_auto_approve_record（租户+任务唯一，冲突不重复审批）并委派现有人工审批同一领域服务以系统账号完成审批、写审计；dryRun=true 仅返回预览且零写入；不满足资格时 BLOCKED 且零写入",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:step:edit",
+    "target task is pending todo and belongs to current tenant",
+    "route evaluation autoApproveEligible=true",
+    "human confirmation required before execution"
+  ],
+  "effects": [
+    "写入 fe_wf_auto_approve_record（ON CONFLICT (tenant_id, task_id) DO NOTHING，已存在则幂等返回原记录）",
+    "委派现有人工审批同一领域服务完成任务审批，审批人身份取系统账号并在意见中写明 policyVersion 与 recordId",
+    "写审计日志；dryRun=true 或 BLOCKED 时零写入"
+  ],
+  "dry_run": true,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:step:edit"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.autoapprove.apply.input.json",
+  "output_schema": "spec/schema/action/workflow.autoapprove.apply.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "dry_run_reason": "支持 dryRun 入参：预览直通决策与抽检结果，不写记录表、不执行审批"
+}

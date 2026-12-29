@@ -416,6 +416,47 @@ class UrlClonePipelineTest {
     }
 
     @Test
+    void crossTenantCancelDuringActiveCaptureRejectedWithoutSignallingWorker() throws Exception {
+        CountDownLatch captureStarted = new CountDownLatch(1);
+        CountDownLatch cancelObserved = new CountDownLatch(1);
+        capturePort.handler((request, handle) -> {
+            handle.onCancel(cancelObserved::countDown);
+            captureStarted.countDown();
+            try {
+                if (!cancelObserved.await(10, TimeUnit.SECONDS)) {
+                    throw new AssertionError("未收到取消信号");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            throw new UrlException(UrlConstants.ERR_CANCELLED, "复刻任务已取消");
+        });
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<UrlRunResult> future = pool.submit(() -> service.run(new UrlRunCommand(
+                    TENANT, USER, false, null, null, SANITIZED_URL, null, false, false, null, null, null)));
+            assertTrue(captureStarted.await(10, TimeUnit.SECONDS), "抓取应已开始");
+            String runId = awaitRunId();
+            assertEquals(1, registry.activeCount());
+
+            // 跨租户凭 runId 取消：必须按不存在拒绝，且不得终止本地运行中的抓取子进程
+            assertEquals(UrlConstants.ERR_RUN_NOT_FOUND,
+                    assertThrows(UrlException.class, () -> service.cancel("tenant-b", runId)).code());
+            assertEquals(1, registry.activeCount(), "跨租户取消不得移除活动任务");
+            assertFalse(cancelObserved.await(300, TimeUnit.MILLISECONDS), "跨租户取消不得向子进程发取消信号");
+
+            // 本租户取消仍正常生效
+            Map<String, Object> cancelView = service.cancel(TENANT, runId);
+            assertEquals(Boolean.TRUE, cancelView.get("cancelled"));
+            ExecutionException failure = assertThrows(ExecutionException.class, () -> future.get(10, TimeUnit.SECONDS));
+            assertEquals(UrlConstants.ERR_CANCELLED, ((UrlException) failure.getCause()).code());
+            assertEquals(0, registry.activeCount(), "取消后注册表应清理活动任务");
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     void cancelNonLocalRunningRunMarksRecordCancelledAndEnforcesTenantAndIntent() {
         StudioAiGeneration remote = new StudioAiGeneration()
                 .setRunId("run-remote-1")

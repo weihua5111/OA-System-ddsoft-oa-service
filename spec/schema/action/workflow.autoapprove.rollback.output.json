@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.autoapprove.rollback 输出：回滚结果；无法真正撤销时为 ROLLED_BACK_RECORDED 并给兜底路由",
+  "required": [
+    "dataReady",
+    "sourceRefs",
+    "rolledBack",
+    "status",
+    "recordId",
+    "taskId",
+    "blockReasons"
+  ],
+  "properties": {
+    "dataReady": {
+      "type": "boolean",
+      "description": "是否拿到有效业务数据；false 时必须提供非空 notice，不得伪造数据"
+    },
+    "notice": {
+      "type": "string",
+      "description": "数据缺失/受限/失败原因提示；dataReady=false 时必须非空"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "可追溯来源引用（至少 1 条；route 指向经典页深链）",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "metricKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "rolledBack": {
+      "type": "boolean",
+      "description": "是否真正撤销已通过任务；仅登记补偿时为 false"
+    },
+    "status": {
+      "type": "string",
+      "description": "回滚登记结果；T-07 起 DB 与 API 统一为 ROLLED_BACK_RECORDED；旧版 ROLLED_BACK 仅作兼容读（历史记录仍可识别为已回滚）",
+      "enum": [
+        "ROLLED_BACK_RECORDED",
+        "ROLLED_BACK",
+        "BLOCKED"
+      ]
+    },
+    "recordId": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "blockReasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fallbackRoute": {
+      "type": "string",
+      "description": "需在经典审批页人工复核时的深链"
+    }
+  },
+  "additionalProperties": true
+}

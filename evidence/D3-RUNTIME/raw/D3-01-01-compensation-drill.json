@@ -1,6 +1,6 @@
 {
   "test" : "D3-01-01-compensation-drill",
-  "recordedAt" : "2026-12-28T11:34:44.375462",
+  "recordedAt" : "2026-12-29T13:04:05.653461100",
   "method" : "真实 PostgreSQL 事务内按 ADR-009 Runbook SQL 补偿演练：执行→补偿→状态/审计/Outbox 核对→回滚（非 HTTP 端到端）",
   "actions" : {
     "workflow.task.approve" : {
@@ -10,13 +10,13 @@
         "afterCompensation" : "inst.status=2, inst.step=部门审批, task.status=0, task.assignee=101, task.end_time=null, opinion.del_flag=1",
         "afterExecution" : "inst.status=3, inst.step=办结, task.status=2, opinion.approval_result=1"
       },
-      "auditId" : "IT-AUD-3eb54828-APP1",
-      "compensationAuditId" : "IT-AUD-3eb54828-APP2",
+      "auditId" : "IT-AUD-3a5180cc-APP1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-APP2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-app-3eb54828",
+      "correlationId" : "corr-app-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "workflow.task.reject" : {
@@ -26,13 +26,13 @@
         "afterCompensation" : "inst.status=2, task.status=0, task.assignee=101, opinion.del_flag=1",
         "afterExecution" : "inst.status=5, task.status=3, opinion.approval_result=2"
       },
-      "auditId" : "IT-AUD-3eb54828-REJ1",
-      "compensationAuditId" : "IT-AUD-3eb54828-REJ2",
+      "auditId" : "IT-AUD-3a5180cc-REJ1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-REJ2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-rej-3eb54828",
+      "correlationId" : "corr-rej-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "workflow.task.transfer" : {
@@ -42,13 +42,13 @@
         "afterCompensation" : "fe_wf_task.assignee=101, fe_wf_step_sign_user.user_id=101",
         "afterExecution" : "fe_wf_task.assignee=202, fe_wf_step_sign_user.user_id=202"
       },
-      "auditId" : "IT-AUD-3eb54828-TRF1",
-      "compensationAuditId" : "IT-AUD-3eb54828-TRF2",
+      "auditId" : "IT-AUD-3a5180cc-TRF1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-TRF2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-trf-3eb54828",
+      "correlationId" : "corr-trf-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "workflow.instance.withdraw" : {
@@ -58,13 +58,13 @@
         "afterCompensation" : "inst.status=2, task.status=0, sign.deal_status=0, opinion.del_flag=1",
         "afterExecution" : "inst.status=5, task.status=3, sign.deal_status=1"
       },
-      "auditId" : "IT-AUD-3eb54828-WDR1",
-      "compensationAuditId" : "IT-AUD-3eb54828-WDR2",
+      "auditId" : "IT-AUD-3a5180cc-WDR1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-WDR2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-wdr-3eb54828",
+      "correlationId" : "corr-wdr-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "d30101.publish" : {
@@ -74,13 +74,13 @@
         "afterCompensation" : "new.status=DRAFT, prev.status=ACTIVE, activeCount=1",
         "afterExecution" : "new.status=ACTIVE, prev.status=DEPRECATED"
       },
-      "auditId" : "IT-AUD-3eb54828-PUB1",
-      "compensationAuditId" : "IT-AUD-3eb54828-PUB2",
+      "auditId" : "IT-AUD-3a5180cc-PUB1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-PUB2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-pub-3eb54828",
+      "correlationId" : "corr-pub-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "d30102.decide" : {
@@ -90,13 +90,13 @@
         "afterCompensation" : "status=RUNNING, current_assignee=101, last_comment=待审批",
         "afterExecution" : "status=APPROVED, current_assignee=null, last_comment=同意"
       },
-      "auditId" : "IT-AUD-3eb54828-D3D1",
-      "compensationAuditId" : "IT-AUD-3eb54828-D3D2",
+      "auditId" : "IT-AUD-3a5180cc-D3D1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-D3D2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-d3d-3eb54828",
+      "correlationId" : "corr-d3d-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "d30102.transfer" : {
@@ -106,13 +106,13 @@
         "afterCompensation" : "status=RUNNING, current_assignee=101",
         "afterExecution" : "status=RUNNING, current_assignee=202"
       },
-      "auditId" : "IT-AUD-3eb54828-D3T1",
-      "compensationAuditId" : "IT-AUD-3eb54828-D3T2",
+      "auditId" : "IT-AUD-3a5180cc-D3T1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-D3T2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-d3t-3eb54828",
+      "correlationId" : "corr-d3t-3a5180cc",
       "crossTenantAffectedRows" : 0
     },
     "d30103.act" : {
@@ -122,13 +122,13 @@
         "afterCompensation" : "status=DRAFT, version=1, snapshot={\"nodes\":[]}",
         "afterExecution" : "status=PUBLISHED, version=2, snapshot={\"nodes\":[\"step1\"]}"
       },
-      "auditId" : "IT-AUD-3eb54828-ACT1",
-      "compensationAuditId" : "IT-AUD-3eb54828-ACT2",
+      "auditId" : "IT-AUD-3a5180cc-ACT1",
+      "compensationAuditId" : "IT-AUD-3a5180cc-ACT2",
       "auditRows" : 2,
       "compensationAuditRows" : 1,
       "outboxRows" : 2,
       "compensationOutboxRows" : 1,
-      "correlationId" : "corr-act-3eb54828",
+      "correlationId" : "corr-act-3a5180cc",
       "crossTenantAffectedRows" : 0
     }
   },

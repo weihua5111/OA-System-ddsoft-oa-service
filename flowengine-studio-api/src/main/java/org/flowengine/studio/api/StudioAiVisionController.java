@@ -155,7 +155,7 @@ public class StudioAiVisionController {
 
     @GetMapping("/runs/{runId}")
     public R<Map<String, Object>> run(@PathVariable("runId") String runId) {
-        return R.ok(visionApplicationService.getRun(runId));
+        return R.ok(visionApplicationService.getRunOwned(currentTenant(), currentUserId(), isAdminQuietly(), runId));
     }
 
     private static Map<String, Object> toUploadResponse(VisionUploadService.UploadOutcome outcome) {

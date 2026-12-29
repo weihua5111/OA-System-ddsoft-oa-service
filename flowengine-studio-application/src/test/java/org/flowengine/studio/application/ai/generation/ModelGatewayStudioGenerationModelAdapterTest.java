@@ -120,6 +120,148 @@ class ModelGatewayStudioGenerationModelAdapterTest {
     }
 
     @Test
+    void streamsDeltasThroughModelGatewayListenerAndKeepsNonStreamingCallersCompatible() {
+        when(endpointMapper.selectList(any())).thenReturn(List.of(endpoint));
+        AtomicReference<ModelGatewayInvocationPort.InvocationRequest> sent = new AtomicReference<>();
+        AtomicReference<Boolean> listenerCancelled = new AtomicReference<>();
+        GenerationCancelToken token = new GenerationCancelToken();
+        ModelGatewayInvocationPort gateway = new ModelGatewayInvocationPort() {
+            @Override
+            public InvocationResult invoke(InvocationRequest request) {
+                throw new AssertionError("流式调用必须走 invoke(request, listener) 重载");
+            }
+
+            @Override
+            public InvocationResult invoke(InvocationRequest request, StreamListener listener) {
+                sent.set(request);
+                listener.onEvent(ModelGatewayInvocationPort.StreamEvent.delta("{\"nodes\":"));
+                listener.onEvent(ModelGatewayInvocationPort.StreamEvent.reasoning("ignored-reasoning"));
+                listener.onEvent(ModelGatewayInvocationPort.StreamEvent.delta("[{\"type\":\"text\"}]}"));
+                listener.onEvent(ModelGatewayInvocationPort.StreamEvent.done("stop", 12, 34));
+                listenerCancelled.set(listener.cancelled());
+                return new InvocationResult("{\"nodes\":[{\"type\":\"text\"}]}", null, 12, 34, true, "stop");
+            }
+        };
+        ModelGatewayStudioGenerationModelAdapter adapter = new ModelGatewayStudioGenerationModelAdapter(gateway, endpointMapper);
+        List<String> deltas = new ArrayList<>();
+
+        StudioGenerationModelPort.GenerateResult result = adapter.generate(new StudioGenerationModelPort.GenerateRequest(
+                "run-stream", "000000", "EDIT_PAGE", null, "SYS", "USER", 1024, 0.2d, deltas::add, token));
+
+        assertTrue(sent.get().stream(), "调用网关时 stream=true 才会启用底层 SSE 增量回调");
+        assertEquals("text", sent.get().responseFormat());
+        assertEquals(List.of("{\"nodes\":", "[{\"type\":\"text\"}]}"), deltas, "delta 事件按顺序转发，reasoning 不透传");
+        assertEquals("{\"nodes\":[{\"type\":\"text\"}]}", result.content());
+        assertEquals(12, result.promptTokens());
+        assertEquals(34, result.completionTokens());
+        assertEquals("stop", result.finishReason());
+        assertEquals(false, listenerCancelled.get());
+    }
+
+    @Test
+    void doesNotFailoverOrReplayAfterDeltasWereEmitted() {
+        SysModelEndpoint backup = new SysModelEndpoint();
+        backup.setEndpointId(2L);
+        backup.setTenantId("000000");
+        backup.setCode("ep-b");
+        backup.setProvider("openai");
+        backup.setModel("gpt-y");
+        backup.setCapabilities("[\"chat\"]");
+        backup.setPriority(1);
+        backup.setWeight(100);
+        backup.setStatus("ACTIVE");
+        backup.setApiKeyRef("secret://studioaitest");
+        backup.setBaseUrl("https://model.example.com/v1");
+        when(endpointMapper.selectList(any())).thenReturn(List.of(endpoint, backup));
+        List<String> calledCodes = new ArrayList<>();
+        List<String> deltas = new ArrayList<>();
+        ModelGatewayInvocationPort gateway = new ModelGatewayInvocationPort() {
+            @Override
+            public InvocationResult invoke(InvocationRequest request) {
+                return invoke(request, null);
+            }
+
+            @Override
+            public InvocationResult invoke(InvocationRequest request, StreamListener listener) {
+                calledCodes.add(request.endpointCode());
+                listener.onEvent(ModelGatewayInvocationPort.StreamEvent.delta("partial-json"));
+                throw new IllegalStateException("upstream reset");
+            }
+        };
+        ModelGatewayStudioGenerationModelAdapter adapter = new ModelGatewayStudioGenerationModelAdapter(gateway, endpointMapper);
+
+        GenerationException.Upstream upstream = assertThrows(GenerationException.Upstream.class,
+                () -> adapter.generate(new StudioGenerationModelPort.GenerateRequest(
+                        "run-failover", "000000", "EDIT_PAGE", null, "SYS", "USER", 1024, 0.2d,
+                        deltas::add, new GenerationCancelToken())));
+
+        assertEquals(List.of("ep-a"), calledCodes, "已下发增量后不得切到下一端点重放");
+        assertEquals(List.of("partial-json"), deltas);
+        assertEquals("MODEL_UPSTREAM_ERROR", upstream.code());
+        assertEquals(false, upstream.retryable(), "已下发部分内容后不允许自动重试");
+    }
+
+    @Test
+    void streamListenerReflectsCancelToken() {
+        when(endpointMapper.selectList(any())).thenReturn(List.of(endpoint));
+        GenerationCancelToken token = new GenerationCancelToken();
+        AtomicReference<ModelGatewayInvocationPort.StreamListener> captured = new AtomicReference<>();
+        ModelGatewayInvocationPort gateway = new ModelGatewayInvocationPort() {
+            @Override
+            public InvocationResult invoke(InvocationRequest request) {
+                return invoke(request, null);
+            }
+
+            @Override
+            public InvocationResult invoke(InvocationRequest request, StreamListener listener) {
+                captured.set(listener);
+                token.cancel();
+                // 取消后 listener.cancelled() 立即为 true，底层 SSE 读取据此提前停止
+                if (!listener.cancelled()) {
+                    throw new AssertionError("cancel token 未反映到 StreamListener.cancelled()");
+                }
+                throw new GenerationException.Cancelled("生成已取消");
+            }
+        };
+        ModelGatewayStudioGenerationModelAdapter adapter = new ModelGatewayStudioGenerationModelAdapter(gateway, endpointMapper);
+
+        assertThrows(GenerationException.Cancelled.class, () -> adapter.generate(new StudioGenerationModelPort.GenerateRequest(
+                "run-cancel", "000000", "EDIT_PAGE", null, "SYS", "USER", 1024, 0.2d, null, token)));
+        assertTrue(captured.get() != null);
+    }
+
+    @Test
+    void mapsCancelledStreamAbortToCancelledNotUpstreamError() {
+        when(endpointMapper.selectList(any())).thenReturn(List.of(endpoint));
+        GenerationCancelToken token = new GenerationCancelToken();
+        List<String> deltas = new ArrayList<>();
+        ModelGatewayInvocationPort gateway = new ModelGatewayInvocationPort() {
+            @Override
+            public InvocationResult invoke(InvocationRequest request) {
+                return invoke(request, null);
+            }
+
+            @Override
+            public InvocationResult invoke(InvocationRequest request, StreamListener listener) {
+                listener.onEvent(ModelGatewayInvocationPort.StreamEvent.delta("partial"));
+                token.cancel();
+                // 模拟真实网关 consumeSse：读取下一行前发现 listener.cancelled() → WaChatException.aborted()
+                if (!listener.cancelled()) {
+                    throw new AssertionError("cancel token 未反映到 StreamListener.cancelled()");
+                }
+                throw new IllegalStateException("[AI_ABORTED] 调用已取消");
+            }
+        };
+        ModelGatewayStudioGenerationModelAdapter adapter =
+                new ModelGatewayStudioGenerationModelAdapter(gateway, endpointMapper);
+
+        assertThrows(GenerationException.Cancelled.class, () -> adapter.generate(
+                new StudioGenerationModelPort.GenerateRequest("run-cancel-mid-stream", "000000", "EDIT_PAGE",
+                        null, "SYS", "USER", 1024, 0.2d, deltas::add, token)));
+        assertEquals(List.of("partial"), deltas, "取消前已下发的增量保留；取消后不得再归类为上游错误或重放");
+    }
+
+    @Test
     void cancelledTokenNeverInvokesGateway() {
         when(endpointMapper.selectList(any())).thenReturn(List.of(endpoint));
         ModelGatewayInvocationPort gateway = mock(ModelGatewayInvocationPort.class);

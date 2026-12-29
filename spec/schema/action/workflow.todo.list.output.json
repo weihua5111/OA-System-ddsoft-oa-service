@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "workflow.todo.list output schema（B-11：dataReady/notice/sourceRefs）",
+  "description": "R3 口径与经典页对齐：count=满足条件的业务总数（不受 limit 截断），returned=本次返回条数",
   "required": [
     "count",
     "todos",
@@ -10,7 +10,8 @@
   ],
   "properties": {
     "count": {
-      "type": "integer"
+      "type": "integer",
+      "description": "满足条件的业务总条数（与经典页角标同口径，不受 limit 截断）；如 admin 真实库待办=41"
     },
     "todos": {
       "type": "array",
@@ -24,7 +25,15 @@
             "type": "string"
           },
           "processInstanceId": {
-            "type": "string"
+            "type": "string",
+            "description": "流程引擎侧数字实例号（来源 fe_wf_task.proc_inst_id，如 112525；语义保持不变）。注意：它不等同 instId（fe_wf_inst_info.inst_id 的 32 位十六进制主键），不可直接作为 workflow.inst.detail 的 instId 入参；调用 inst.detail 请使用同条目的 instId 字段。"
+          },
+          "instId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "流程实例业务主键 fe_wf_inst_info.inst_id（32 位十六进制，如 a1b2c3d4e5f6...），经 fe_wf_inst_info.taskid = fe_wf_task.task_id 当前任务指针、fe_wf_step_sign_user(task_id, inst_id) 签批桥及任务自带候选号统一解析，供 workflow.inst.detail 的 instId 入参使用。关联不到实例时为 null（不得编造）；此时该任务仍可用于 workflow.task.brief，但不能直接调用 workflow.inst.detail，顶层 notice 会提示未关联条数。"
           },
           "businessType": {
             "type": "string"
@@ -34,6 +43,14 @@
           },
           "createTime": {
             "type": "string"
+          },
+          "processName": {
+            "type": "string",
+            "description": "流程名称（fe_wf_inst_info.process_name；与经典待办页同源）"
+          },
+          "currentStepName": {
+            "type": "string",
+            "description": "流程实例当前步骤名（fe_wf_inst_info.current_step_name）"
           }
         }
       }
@@ -48,6 +65,7 @@
     },
     "sourceRefs": {
       "type": "array",
+      "minItems": 1,
       "description": "可追溯来源引用（§6.4）",
       "items": {
         "type": "object",
@@ -74,6 +92,10 @@
         },
         "additionalProperties": true
       }
+    },
+    "returned": {
+      "type": "integer",
+      "description": "本次实际返回的列表条数（<= limit）；total>returned 时表示有分页"
     }
   },
   "additionalProperties": true

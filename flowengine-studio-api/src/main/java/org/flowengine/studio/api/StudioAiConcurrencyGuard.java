@@ -1,5 +1,6 @@
 package org.flowengine.studio.api;
 
+import org.flowengine.studio.application.ai.observability.StudioAiQueueMetricsSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +30,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   3. Admission 的 release 必须幂等，因为正常完成、超时、断开连接可能同时触发多个清理回调。
  */
 @Component
-public class StudioAiConcurrencyGuard {
+public class StudioAiConcurrencyGuard implements StudioAiQueueMetricsSource {
 
     @Value("${flowengine.studio.ai.global-max-concurrency:32}")
     private int globalMaxConcurrency = 32;
@@ -114,12 +115,19 @@ public class StudioAiConcurrencyGuard {
         return executor.submit(task);
     }
 
+    @Override
     public int activeCount() {
         return executor.getActiveCount();
     }
 
+    @Override
     public int queueSize() {
         return executor.getQueue().size();
+    }
+
+    @Override
+    public int queueCapacity() {
+        return queueCapacity;
     }
 
     public int poolSize() {

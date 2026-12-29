@@ -1,0 +1,220 @@
+{
+  "schemaVersion" : "studio.ai16-live-perf/v1",
+  "generatedAt" : "2026-12-28T23:46:39.833705700+08:00",
+  "runner" : "scripts/ai-native/studio_ai16/StudioAi16PerfRunner.java",
+  "model" : "deepseek-v4.1-flash-1214",
+  "baseUrl" : "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "keyPresent" : true,
+  "pagePrompt" : "生成一个订单管理列表页：顶部标题栏「订单管理」；查询区包含订单号输入框、状态下拉框、查询按钮、重置按钮；下方是订单表格（订单号、客户名称、金额、状态、创建时间列），带状态标签与查看/编辑操作列；表格下方是分页；页面右上角有「新建订单」「批量导出」按钮。节点总数控制在 40 个以内。",
+  "localPerf" : {
+    "contextAssembly" : {
+      "iterations" : 100,
+      "query" : "创建一个销售数据仪表盘，包含 KPI 指标卡、折线图、筛选栏和数据表格",
+      "p50Ms" : 2.894,
+      "p95Ms" : 6.649,
+      "p99Ms" : 10.201,
+      "maxMs" : 10.295,
+      "promptFragmentChars" : 8411,
+      "totalChars" : 8411,
+      "totalBudgetChars" : 12000,
+      "withinBudget" : true,
+      "trimCount" : 2
+    },
+    "pageSummary1000" : {
+      "pageNodes" : 1000,
+      "iterations" : 50,
+      "p50Ms" : 2.47,
+      "p95Ms" : 6.333,
+      "p99Ms" : 8.984,
+      "maxMs" : 8.984,
+      "summaryNodeCount" : 500,
+      "summaryTruncated" : true,
+      "summaryMaxNodes" : 500,
+      "renderedChars" : 1800
+    },
+    "contextAssemblyWith1000NodePage" : {
+      "iterations" : 50,
+      "pageNodes" : 1000,
+      "p50Ms" : 5.622,
+      "p95Ms" : 8.417,
+      "p99Ms" : 9.063,
+      "maxMs" : 9.063,
+      "promptFragmentChars" : 10173,
+      "withinBudget" : true,
+      "trimCount" : 3
+    },
+    "generationCache" : {
+      "enabled" : true,
+      "iterations" : 500,
+      "size" : 64,
+      "putp50Ms" : 20.8,
+      "putp95Ms" : 50.2,
+      "putp99Ms" : 97.6,
+      "putmaxMs" : 15202.6,
+      "getp50Ms" : 11.0,
+      "getp95Ms" : 38.5,
+      "getp99Ms" : 114.5,
+      "getmaxMs" : 2106.2
+    }
+  },
+  "live" : {
+    "status" : "COMPLETED",
+    "pagePrompt" : "生成一个订单管理列表页：顶部标题栏「订单管理」；查询区包含订单号输入框、状态下拉框、查询按钮、重置按钮；下方是订单表格（订单号、客户名称、金额、状态、创建时间列），带状态标签与查看/编辑操作列；表格下方是分页；页面右上角有「新建订单」「批量导出」按钮。节点总数控制在 40 个以内。",
+    "runs" : [ {
+      "index" : 1,
+      "status" : "FAILED",
+      "errorCode" : "DRAFT_CREATE_FAILED",
+      "totalMs" : 25131.481,
+      "serviceLatencyMs" : 25126,
+      "repairCount" : 1,
+      "promptTokens" : 10468,
+      "completionTokens" : 5586,
+      "draftId" : null,
+      "nodeCount" : 0,
+      "sseDeltaEvents" : 86,
+      "sseDeltaChars" : 10906,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "error", "done" ],
+      "errorEvents" : [ {
+        "code" : "DRAFT_CREATE_FAILED",
+        "message" : "class java.lang.String cannot be cast to class [C (java.lang.String and [C are in module java.base of loader 'bootstrap')",
+        "retryable" : false
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 9413.451,
+        "lastDeltaMs" : 15616.117,
+        "totalMs" : 15624.314,
+        "rawFragments" : 366,
+        "rawChars" : 5400,
+        "promptTokens" : 4114,
+        "completionTokens" : 3187,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 3716.84,
+        "lastDeltaMs" : 9231.878,
+        "totalMs" : 9309.402,
+        "rawFragments" : 318,
+        "rawChars" : 5483,
+        "promptTokens" : 6354,
+        "completionTokens" : 2399,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 9413.451,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 952.736,
+        "firstReasoningMs" : 952.736,
+        "firstContentDeltaMs" : 9370.905,
+        "reasoningEvents" : 474,
+        "deltaEvents" : 366,
+        "totalMs" : 15581.247,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 387.645,
+        "firstReasoningMs" : 387.645,
+        "firstContentDeltaMs" : 3716.529,
+        "reasoningEvents" : 181,
+        "deltaEvents" : 318,
+        "totalMs" : 9309.08,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 9471.846
+    } ],
+    "runCount" : 1,
+    "slowConsumer" : {
+      "index" : 9901,
+      "status" : "FAILED",
+      "errorCode" : "MODEL_TRUNCATED",
+      "totalMs" : 39246.909,
+      "serviceLatencyMs" : 39242,
+      "repairCount" : 0,
+      "promptTokens" : 0,
+      "completionTokens" : 0,
+      "draftId" : null,
+      "nodeCount" : 0,
+      "sseDeltaEvents" : 62,
+      "sseDeltaChars" : 11084,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "error", "done" ],
+      "errorEvents" : [ {
+        "code" : "MODEL_TRUNCATED",
+        "message" : "模型输出达到长度上限被截断（已下发流式增量，不重放到下一端点）",
+        "retryable" : false
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 29601.745,
+        "lastDeltaMs" : 39148.016,
+        "totalMs" : 39150.23,
+        "rawFragments" : 508,
+        "rawChars" : 11246,
+        "promptTokens" : 0,
+        "completionTokens" : 0,
+        "finishReason" : null,
+        "error" : "Upstream:模型输出达到长度上限被截断（已下发流式增量，不重放到下一端点）"
+      } ],
+      "firstTokenMs" : 29601.745,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 341.299,
+        "firstReasoningMs" : 341.299,
+        "firstContentDeltaMs" : 29601.56,
+        "reasoningEvents" : 1680,
+        "deltaEvents" : 508,
+        "totalMs" : 39148.682,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 1,
+      "firstDeltaEventMs" : 29694.147,
+      "sinkSleepMsPerDelta" : 80,
+      "sinkDelayMs" : 4960
+    },
+    "slowConsumerStatus" : "FAILED",
+    "cancelProbe" : {
+      "index" : 9902,
+      "status" : "CANCELLED",
+      "errorCode" : "CANCELLED",
+      "totalMs" : 40530.005,
+      "serviceLatencyMs" : 40529,
+      "repairCount" : 0,
+      "promptTokens" : 0,
+      "completionTokens" : 0,
+      "draftId" : null,
+      "nodeCount" : 0,
+      "sseDeltaEvents" : 2,
+      "sseDeltaChars" : 10,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "error", "done" ],
+      "errorEvents" : [ {
+        "code" : "CANCELLED",
+        "message" : "生成已取消",
+        "retryable" : false
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 40522.522,
+        "lastDeltaMs" : 40522.522,
+        "totalMs" : 40524.615,
+        "rawFragments" : 1,
+        "rawChars" : 2,
+        "promptTokens" : 0,
+        "completionTokens" : 0,
+        "finishReason" : null,
+        "error" : "Cancelled:生成已取消"
+      } ],
+      "firstTokenMs" : 40522.522,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 323.146,
+        "firstReasoningMs" : 323.146,
+        "firstContentDeltaMs" : 40521.915,
+        "reasoningEvents" : 2307,
+        "deltaEvents" : 1,
+        "totalMs" : 40523.957,
+        "error" : "WaChatException:已停止生成"
+      } ],
+      "hintDeltaEvents" : 1,
+      "firstDeltaEventMs" : 40527.596,
+      "cancelAtMs" : 40527.538,
+      "cancelToEndMs" : 2.467,
+      "emittedAfterCancel" : 1,
+      "draftCreated" : false
+    },
+    "cancelProbeStatus" : "CANCELLED"
+  }
+}

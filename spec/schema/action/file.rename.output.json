@@ -19,6 +19,17 @@
     },
     "updated": {
       "type": "boolean"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "id": { "type": "string" },
+          "title": { "type": "string" }
+        }
+      }
     }
   },
   "additionalProperties": true

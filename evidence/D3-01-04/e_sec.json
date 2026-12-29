@@ -16,12 +16,12 @@
       "crossTenantInitiatedHidden": true,
       "crossTenantTodoHidden": true,
       "crossTenantDoneHidden": true,
-      "crossTenantDetailRejected": "流程实例不存在：IT-WF-284a22cc-FX",
+      "crossTenantDetailRejected": "流程实例不存在：IT-WF-f649bbf5-FX",
       "crossTenantStepHidden": true,
       "crossTenantOpinionHidden": true
     },
     "denied": {
-      "detailNonParticipantRejected": "无权查看该流程实例：IT-WF-284a22cc-I1",
+      "detailNonParticipantRejected": "无权查看该流程实例：IT-WF-f649bbf5-I1",
       "detailMissingRequiredRejected": "instId 不能为空"
     },
     "writeGuards": {
@@ -56,17 +56,17 @@
     },
     "crossTenantWriteDenied": {
       "deniedActions": {
-        "approveTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-        "rejectTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-        "transferTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-        "withdrawProcess(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-155dd913-I999",
+        "approveTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+        "rejectTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+        "transferTask(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+        "withdrawProcess(foreign)": "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-951934cf-I999",
         "execute(approve, tenant=999)": "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
         "execute(withdraw, tenant=999)": "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
         "execute(start, tenant=999)": "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
-        "execute(approve, tenant=000000, foreignTask)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-        "nonParticipant.approve": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-TO",
-        "nonParticipant.withdraw": "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-155dd913-I3",
-        "crossTenantTransferTarget": "[WORKFLOW_FORBIDDEN] 转办目标员工不存在或不属于当前租户: 999904147882"
+        "execute(approve, tenant=000000, foreignTask)": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+        "nonParticipant.approve": "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-TO",
+        "nonParticipant.withdraw": "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-951934cf-I3",
+        "crossTenantTransferTarget": "[WORKFLOW_FORBIDDEN] 转办目标员工不存在或不属于当前租户: 999806037704"
       },
       "crossTenantRowsUnchanged": true,
       "missingTenantDenied": true,
@@ -96,7 +96,15 @@
       "workflow.task.reject": "tenant_and_participant",
       "workflow.task.transfer": "tenant_and_participant",
       "workflow.instance.withdraw": "tenant_and_participant",
-      "workflow.ai.step": "tenant"
+      "workflow.ai.step": "tenant",
+      "workflow.form.prefill": "tenant",
+      "workflow.precheck": "tenant",
+      "workflow.task.brief": "tenant_and_participant",
+      "workflow.route.evaluate": "tenant",
+      "workflow.autoapprove.apply": "tenant_and_participant",
+      "workflow.autoapprove.rollback": "tenant",
+      "workflow.post.dispatch": "tenant",
+      "workflow.post.status": "tenant"
     },
     "semantics": "Action Manifest data_scope=tenant_and_participant（workflow.ai.step=tenant）；真实 PG 断言读能力按用户范围（starter/assignee/参与人，本人可见/他人不可见）与跨租户隔离（tenant_id=999/'999' 探针对当前租户不可见，inst.detail 跨租户不存在）；写能力跨租户由 OaActionGatewayImpl 真实 SQL 守卫拒绝（write-cross-tenant raw）。"
   },
@@ -114,7 +122,7 @@
   "http403": {
     "proven": false,
     "live403Proven": false,
-    "live403Blocker": "未持有 8083 有效登录凭据，无法在 live 上构造「已登录但缺权限」请求；不猜密码、不绕过登录",
+    "live403Blocker": "本地仅有具备管理员权限的自动登录凭据（e_e2e/压测已在 liveBase=http://127.0.0.1:8084 登录成功），无法构造「已登录但缺权限」的受限账号请求；不猜密码、不绕过登录，live 403 改由 @SaCheckPermission 注解核对 + GlobalExceptionHandler MockMvc 映射证明",
     "mapped403HttpStatus": 403,
     "mapped403Proof": "真实控制器 @SaCheckPermission 注解核对(urge=workflow:step:edit, print=workflow:task:query) + GlobalExceptionHandler NotPermissionException→HTTP 403 MockMvc",
     "mockMvc401HttpStatus": 401,
@@ -142,5 +150,5 @@
   "task": "D3-01-04",
   "check": "E_SEC",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:54+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

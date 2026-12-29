@@ -1,7 +1,7 @@
 {
   "test" : "D3-01-04-action-mesh-outbox-actions",
   "tenant" : "D3WFGW",
-  "recordedAt" : "2026-12-28T11:33:39.175961300",
+  "recordedAt" : "2026-12-29T13:03:44.113695400",
   "method" : "真实 PostgreSQL 事务内执行 ActionGatewayActionService 完整链路（确认单→审批→执行→事件发布）+ 回滚后独立连接核对零污染；执行器为确定性桩（真实 OaActionGatewayImpl 位于 server 模块）",
   "actions" : [ {
     "action" : "workflow.task.approve",
@@ -9,10 +9,10 @@
     "dualReviewEnforced" : true,
     "expectedEvent" : "D3WorkflowInstanceApproved",
     "outboxEventType" : "D3WorkflowInstanceApproved",
-    "outboxId" : 2162,
-    "eventId" : "d5b5f5e7-6c64-4ed9-bcd9-860b1358d2e5",
-    "aggregateId" : "IT-WF-workflow-task-approve-766ebc75",
-    "correlationId" : "it-wf-gw-766ebc75-workflow.task.approve",
+    "outboxId" : 5935,
+    "eventId" : "dedfc864-da17-41d4-9752-429c3e057d8f",
+    "aggregateId" : "IT-WF-workflow-task-approve-a8355e4e",
+    "correlationId" : "it-wf-gw-a8355e4e-workflow.task.approve",
     "envelopeComplete" : true
   }, {
     "action" : "workflow.task.reject",
@@ -20,10 +20,10 @@
     "dualReviewEnforced" : true,
     "expectedEvent" : "D3WorkflowInstanceRejected",
     "outboxEventType" : "D3WorkflowInstanceRejected",
-    "outboxId" : 2163,
-    "eventId" : "4b535db0-2835-4b31-809d-4b42a9dd5fff",
-    "aggregateId" : "IT-WF-workflow-task-reject-766ebc75",
-    "correlationId" : "it-wf-gw-766ebc75-workflow.task.reject",
+    "outboxId" : 5936,
+    "eventId" : "9040fb8e-3e2a-400c-b5fd-31dd0c4a9d65",
+    "aggregateId" : "IT-WF-workflow-task-reject-a8355e4e",
+    "correlationId" : "it-wf-gw-a8355e4e-workflow.task.reject",
     "envelopeComplete" : true
   }, {
     "action" : "workflow.task.transfer",
@@ -31,10 +31,10 @@
     "dualReviewEnforced" : true,
     "expectedEvent" : "D3WorkflowInstanceTransferred",
     "outboxEventType" : "D3WorkflowInstanceTransferred",
-    "outboxId" : 2164,
-    "eventId" : "3787e62b-0578-4577-a1e1-60717532a7ad",
-    "aggregateId" : "IT-WF-workflow-task-transfer-766ebc75",
-    "correlationId" : "it-wf-gw-766ebc75-workflow.task.transfer",
+    "outboxId" : 5937,
+    "eventId" : "245cd4be-5697-4cc8-9952-1a5a3e047b0f",
+    "aggregateId" : "IT-WF-workflow-task-transfer-a8355e4e",
+    "correlationId" : "it-wf-gw-a8355e4e-workflow.task.transfer",
     "envelopeComplete" : true
   }, {
     "action" : "workflow.instance.withdraw",
@@ -42,10 +42,10 @@
     "dualReviewEnforced" : true,
     "expectedEvent" : "D3WorkflowInstanceWithdrawn",
     "outboxEventType" : "D3WorkflowInstanceWithdrawn",
-    "outboxId" : 2165,
-    "eventId" : "b22a876c-407b-40f7-9035-eafb88ea28cb",
-    "aggregateId" : "IT-WF-workflow-instance-withdraw-766ebc75",
-    "correlationId" : "it-wf-gw-766ebc75-workflow.instance.withdraw",
+    "outboxId" : 5938,
+    "eventId" : "4dd7d501-7b5a-4ba3-abd8-9322f73b4da9",
+    "aggregateId" : "IT-WF-workflow-instance-withdraw-a8355e4e",
+    "correlationId" : "it-wf-gw-a8355e4e-workflow.instance.withdraw",
     "envelopeComplete" : true
   } ],
   "countsBefore" : {

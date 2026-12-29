@@ -411,12 +411,24 @@ class WorkflowRuntimeRealDbCapabilityTest {
                 WaCapabilityHandler todo = new WorkflowTodoCapability(jdbc);
                 WaCapabilityHandler done = new WorkflowDoneCapability(jdbc);
 
-                // statusText 四个分支（1/3/5/其他）
+                // statusText 四个分支（1=申请中 / 3=已办结 / 5=退回中 / 99=孤儿标记）
+                // 口径来源：OaCapabilitySupport.workflowStatusText 权威映射（ProcessInstanceStatusEnum）
                 Map<String, Object> init = initiated.execute(ctx(starterId), Map.of("limit", "30"));
                 List<Map<String, Object>> initItems = (List<Map<String, Object>>) init.get("items");
                 List<String> initStatuses = initItems.stream().map(x -> String.valueOf(x.get("status"))).toList();
-                boolean statusBranches = initStatuses.containsAll(List.of("申请中", "已办结", "退回中", "其他(99)"));
-                assertTrue(statusBranches, "statusText 应覆盖 1/3/5/其他: " + initStatuses);
+                boolean statusBranches = initStatuses.containsAll(List.of("申请中", "已办结", "退回中", "孤儿标记"));
+                assertTrue(statusBranches, "statusText 应覆盖 1/3/5/99: " + initStatuses);
+                // 权威映射的其余分支（0=已撤回 / 4=已取消 / 9=已终止 / 其他(n)）逐项断言，防映射回退
+                assertEquals("已撤回", OaCapabilitySupport.workflowStatusText(0));
+                assertEquals("申请中", OaCapabilitySupport.workflowStatusText(1));
+                assertEquals("执行中", OaCapabilitySupport.workflowStatusText(2));
+                assertEquals("已办结", OaCapabilitySupport.workflowStatusText(3));
+                assertEquals("已取消", OaCapabilitySupport.workflowStatusText(4));
+                assertEquals("退回中", OaCapabilitySupport.workflowStatusText(5));
+                assertEquals("已终止", OaCapabilitySupport.workflowStatusText(9));
+                assertEquals("孤儿标记", OaCapabilitySupport.workflowStatusText(99));
+                assertEquals("其他(7)", OaCapabilitySupport.workflowStatusText(7));
+                assertEquals("其他(8)", OaCapabilitySupport.workflowStatusText(8));
 
                 // resultText 四个分支（null/1/2/其他） + admin 分支放行非参与实例
                 CapabilityContext adminCtx = new CapabilityContext("000000", 123456L, null, true,
@@ -447,10 +459,17 @@ class WorkflowRuntimeRealDbCapabilityTest {
                 assertEquals(todoDefault.get("count"), todoBad.get("count"));
                 Map<String, Object> todoNullArgs = todo.execute(ctx(starterId), null);
                 assertEquals(todoDefault.get("count"), todoNullArgs.get("count"));
-                Map<String, Object> doneRows = done.execute(ctx(starterId), Map.of("limit", "-5"));
+                // 已办列表：limit 需足够大才能覆盖到历史兼容口径（fe_wf_task.assignee + status=3）的那一行，
+                // 否则负数 limit 被钳制后只返回首行，兼容分支永远取不到（2026-12-29 断言更新）。
+                Map<String, Object> doneRows = done.execute(ctx(starterId), Map.of("limit", "30"));
                 List<Map<String, Object>> doneItems = (List<Map<String, Object>>) doneRows.get("items");
                 assertTrue(doneItems.stream().anyMatch(x -> "已驳回".equals(x.get("status"))
                         && x.get("endTime") == null), "已办应覆盖 status=3 与 endTime=null");
+                // limit 钳制：负数与越界均被钳到合法区间，且不影响上述分支覆盖
+                Map<String, Object> doneClamp = done.execute(ctx(starterId), Map.of("limit", "-5"));
+                assertTrue(((List<?>) doneClamp.get("items")).size()
+                        <= ((List<?>) done.execute(ctx(starterId), Map.of("limit", "30")).get("items")).size(),
+                        "负数 limit 钳制后返回行数不应多于正常 limit");
 
                 // B-11：空列表 dataReady=false + 非空 notice + sourceRefs；detail 不存在实例
                 long emptyUid = 800_000_000L + Math.abs((long) tag.hashCode()) % 90_000_000L;

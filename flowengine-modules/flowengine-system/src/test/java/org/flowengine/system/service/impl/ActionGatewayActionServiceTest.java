@@ -909,6 +909,56 @@ class ActionGatewayActionServiceTest {
     }
 
     @Test
+    void forbiddenDomainFailureIsWrappedAsActionForbiddenNotExecutionFailed() throws Exception {
+        // G-03：领域守卫抛 [WORKFLOW_FORBIDDEN]（权限不足/越权）时，网关必须保留 403 语义，
+        // 由控制器映射 HTTP 403，而不是统一包成 [ACTION_EXECUTION_FAILED]→422。
+        Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
+        activeDefinition("collab.task.create", m);
+        allowPolicy();
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", Map.of()));
+        when(executorProvider.getIfAvailable()).thenReturn(executor);
+        when(executor.execute(any(), any(), any(), any()))
+            .thenThrow(new ServiceException("[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: T1"));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            ServiceException ex = assertThrows(ServiceException.class, () -> service().invoke(
+                "collab.task.create", "1.0.0", Map.of("title", "季度复盘"), "req-forbidden",
+                "agent", true, null, false));
+            assertTrue(ex.getMessage().contains("ACTION_FORBIDDEN"), ex.getMessage());
+            assertTrue(ex.getMessage().contains("WORKFLOW_FORBIDDEN"), ex.getMessage());
+            assertFalse(ex.getMessage().contains("ACTION_EXECUTION_FAILED"), ex.getMessage());
+        }
+    }
+
+    @Test
+    void ordinaryDomainFailureStillWrappedAsActionExecutionFailed() throws Exception {
+        // 回归：非权限类执行失败仍为 [ACTION_EXECUTION_FAILED]（422），分类不得扩大化。
+        Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
+        activeDefinition("collab.task.create", m);
+        allowPolicy();
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", Map.of()));
+        when(executorProvider.getIfAvailable()).thenReturn(executor);
+        when(executor.execute(any(), any(), any(), any()))
+            .thenThrow(new ServiceException("[EVENT_NOT_FOUND] 事件不存在: ghost"));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            ServiceException ex = assertThrows(ServiceException.class, () -> service().invoke(
+                "collab.task.create", "1.0.0", Map.of("title", "季度复盘"), "req-exec-fail-2",
+                "agent", true, null, false));
+            assertTrue(ex.getMessage().contains("ACTION_EXECUTION_FAILED"), ex.getMessage());
+            assertTrue(ex.getMessage().contains("EVENT_NOT_FOUND"), ex.getMessage());
+        }
+    }
+
+    @Test
     void writeActionWithoutEventBackboneIsRejectedBeforeExecution() throws Exception {
         Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
         activeDefinition("collab.task.create", m);

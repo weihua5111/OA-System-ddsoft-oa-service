@@ -3,7 +3,7 @@
   "check": "E-EVAL",
   "status": "passed",
   "scope": "executed deterministic reference router over D8 Action Mesh contracts",
-  "evaluatedAt": "2026-12-28T14:56:42+08:00",
+  "evaluatedAt": "2026-12-29T01:16:59+08:00",
   "suite": {
     "name": "d8-exam-learning",
     "version": "1.1.0",
@@ -22,12 +22,12 @@
     "hitlAccuracy": 1.0,
     "contractErrors": 0,
     "rounds": 20,
-    "elapsedMs": 87.211,
+    "elapsedMs": 14.416,
     "latencyMs": {
-      "avg": 0.064051,
-      "p50": 0.0118,
-      "p95": 0.0174,
-      "p99": 0.1348
+      "avg": 0.008904,
+      "p50": 0.0081,
+      "p95": 0.0138,
+      "p99": 0.0286
     }
   },
   "categories": {

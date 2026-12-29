@@ -443,4 +443,21 @@ public interface OaActionGateway {
     Map<String, Object> invokeAction(String tenantId, Long userId, String actionCode, String version,
                                      Map<String, Object> args, String requestKey, boolean agent,
                                      String confirmCode, Boolean dryRun);
+
+    /**
+     * 在指定租户内以申请人身份执行（run-as）：绑定申请人 LoginUser 覆盖 LoginHelper 的当前身份，
+     * 供 Agent Run 后台线程与「审批通过后由审批人触发、以申请人身份执行」的场景使用；退出即恢复原身份。
+     */
+    <T> T runAsApplicant(String tenantId, Long applicantUserId, java.util.function.Supplier<T> work);
+
+    /**
+     * Agent Run 服务端确认/审批通过后的写动作执行入口：仍走 Action Gateway 的登录/权限/Policy/
+     * agent_allowed/Schema/幂等/执行/Outbox/审计全部闸门，但跳过网关自身 sys_action_hitl 闸门，
+     * 改由服务端确认台帐（fe_ai_approval，见 WaRunConfirmationPort）校验；
+     * 确认记录缺失或不一致返回 ACTION_APPROVAL_REQUIRED。原有 invokeAction 行为保持不变。
+     */
+    Map<String, Object> invokeActionRunConfirmed(String tenantId, Long applicantUserId, String actionCode,
+                                                 String version, Map<String, Object> args, String requestKey,
+                                                 boolean agent, String runCode, String stepId, String proposalId,
+                                                 String idempotencyKey, Boolean dryRun);
 }

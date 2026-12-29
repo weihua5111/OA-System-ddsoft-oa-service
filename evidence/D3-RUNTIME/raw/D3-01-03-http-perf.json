@@ -2,18 +2,18 @@
   "task": "D3-01-03",
   "feature": "D3-WF-AI-ORCH",
   "check": "D08_HTTP_PERF",
-  "status": "passed",
+  "status": "failed",
   "executed": true,
   "executionKind": "real-http-measurement",
-  "generatedAt": "2026-12-28T15:00:15+08:00",
-  "startedAt": "2026-12-28T14:59:51+08:00",
+  "generatedAt": "2026-12-29T10:20:10+08:00",
+  "startedAt": "2026-12-29T10:19:43+08:00",
   "target": {
-    "baseUrl": "http://127.0.0.1:8083",
+    "baseUrl": "http://127.0.0.1:8095",
     "host": "127.0.0.1",
-    "port": 8083,
-    "pid": 3624,
+    "port": 8095,
+    "pid": 22784,
     "serviceRestartedOrStopped": false,
-    "note": "仅对运行中的 8083 发起 HTTP 请求与只读进程采样；未重启/停止/杀进程"
+    "note": "仅对运行中的目标实例（http://127.0.0.1:8095，pid=22784）发起 HTTP 请求与进程采样；未重启/停止/杀进程"
   },
   "auth": {
     "loginEndpoint": "/auth/login",
@@ -23,7 +23,7 @@
     "tenantId": "000000",
     "clientId": "e5cd7e4891bf95d1d19206ce24a7b32e",
     "httpStatus": 200,
-    "durationMs": 124.274,
+    "durationMs": 229.682,
     "businessCode": 200,
     "success": true,
     "responseKeys": [
@@ -39,14 +39,14 @@
     "tokenLength": 533,
     "ok": true
   },
-  "method": "真实 HTTP 并发压测（线程内持久连接 + Bearer 鉴权，客户端匀速节流保证不超过平台 tier0 单用户配额 20 req/s）：读路径走 GET /d3/wf-ai-orch/list；写路径走 POST /action/invoke dryRun=true 写闸门（d30103.save，expect=ACTION_DRY_RUN_UNSUPPORTED）；资源由 win32 ctypes 周期采样进程 CPU/内存 + jcmd GC.heap_info",
+  "method": "真实 HTTP 并发压测（线程内持久连接 + Bearer 鉴权，客户端匀速节流保证不超过平台 tier0 单用户配额 20 req/s）：读路径走 GET /d3/wf-ai-orch/list；写路径包含 POST /action/invoke dryRun=true 写闸门（d30103.save，expect=ACTION_DRY_RUN_UNSUPPORTED）与真实写事务 dryRun=false（d30103.save，唯一前缀 d3-d3-01-03-d84517-wr，压测后按前缀清理并复核读接口条数恢复基线）；资源由 win32 ctypes 周期采样进程 CPU/内存 + jcmd GC.heap_info",
   "preflight": {
     "readEndpoints": [
       {
         "method": "GET",
         "path": "/d3/wf-ai-orch/list",
         "httpStatus": 200,
-        "latencyMs": 11.873,
+        "latencyMs": 28.023,
         "ok": true,
         "businessCode": 200,
         "success": true,
@@ -60,15 +60,24 @@
     "writeDryRunProbe": {
       "path": "/action/invoke:d30103.save",
       "httpStatus": 422,
-      "latencyMs": 23.288,
+      "latencyMs": 22.918,
       "ok": true,
       "businessCode": 422,
       "status": "FAILED",
       "code": "ACTION_DRY_RUN_UNSUPPORTED",
       "sideEffects": null,
       "idempotencyRecorded": null,
-      "traceId": "d3-perf-wprobe-5307d1-w-0",
-      "auditId": "1a0c8700-b2b4-4eef-91d4-3e2016837ff1"
+      "traceId": "d3-perf-wprobe-3baace-w-0",
+      "auditId": "643ac328-42fa-44f7-9a70-bb68dac1c2b8"
+    },
+    "writeRealProbe": {
+      "path": "/action/invoke:d30103.save",
+      "httpStatus": 200,
+      "latencyMs": 48.186,
+      "ok": true,
+      "businessCode": 200,
+      "status": "SUCCESS",
+      "code": null
     },
     "countsBefore": {
       "/d3/wf-ai-orch/list": {
@@ -89,7 +98,7 @@
       "method": "GET",
       "path": "/action/audit?actionCode=d30103.save&limit=1",
       "httpStatus": 200,
-      "latencyMs": 12.784,
+      "latencyMs": 14.175,
       "ok": true,
       "businessCode": 200,
       "success": true,
@@ -106,7 +115,7 @@
       "method": "GET",
       "path": "/action/audit?actionCode=d30103.save&limit=1",
       "httpStatus": 200,
-      "latencyMs": 617.068,
+      "latencyMs": 60.806,
       "ok": true,
       "businessCode": 200,
       "success": true,
@@ -123,7 +132,7 @@
       "method": "GET",
       "path": "/actuator/metrics",
       "httpStatus": 401,
-      "latencyMs": 0.712,
+      "latencyMs": 1.18,
       "ok": false,
       "businessCode": 401,
       "success": null,
@@ -140,17 +149,24 @@
       "/d3/wf-ai-orch/list": null
     },
     "writeRequests": 60,
+    "writeRealRequests": 60,
     "dbTableRows": {
       "sys_d3_wf_ai_orch": 0
     },
     "dbRowCountError": null,
+    "realWriteCreatedRows": {
+      "sys_d3_wf_ai_orch": 65,
+      "sys_action_invocation": 65,
+      "sys_event_outbox": 65,
+      "audit_operation_log": 65
+    },
     "dataset": {
       "dbTables": {
         "sys_d3_wf_ai_orch": 0
       },
-      "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；未向业务库注入压测数据"
+      "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；真实写压测数据按唯一前缀创建并在结束前清理，未向业务库保留压测数据"
     },
-    "note": "dataScale 为压测时数据库与接口真实数据规模快照，未向业务库注入压测数据"
+    "note": "dataScale 为压测时数据库与接口真实数据规模快照；真实写事务按唯一前缀创建并在压测结束后清理"
   },
   "concurrency": 4,
   "requests": 180,
@@ -159,13 +175,13 @@
   "successRate": 1.0,
   "latencyMs": {
     "count": 180,
-    "min": 7.718,
-    "p50": 14.36,
-    "p90": 67.42,
-    "p95": 154.931,
-    "p99": 493.823,
-    "max": 559.295,
-    "mean": 37.404,
+    "min": 9.36,
+    "p50": 36.417,
+    "p90": 135.324,
+    "p95": 187.136,
+    "p99": 306.894,
+    "max": 344.013,
+    "mean": 59.719,
     "unit": "ms",
     "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
   },
@@ -182,8 +198,8 @@
       "pacingRatePerSecond": 18.0,
       "warmupRequests": 16,
       "requests": 180,
-      "durationSeconds": 10.3676,
-      "throughputRps": 17.362,
+      "durationSeconds": 10.1138,
+      "throughputRps": 17.797,
       "successCount": 180,
       "errorCount": 0,
       "errorRate": 0.0,
@@ -196,25 +212,25 @@
       },
       "latencyMs": {
         "count": 180,
-        "min": 7.718,
-        "p50": 14.36,
-        "p90": 67.42,
-        "p95": 154.931,
-        "p99": 493.823,
-        "max": 559.295,
-        "mean": 37.404,
+        "min": 9.36,
+        "p50": 36.417,
+        "p90": 135.324,
+        "p95": 187.136,
+        "p99": 306.894,
+        "max": 344.013,
+        "mean": 59.719,
         "unit": "ms",
         "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
       },
       "successLatencyMs": {
         "count": 180,
-        "min": 7.718,
-        "p50": 14.36,
-        "p90": 67.42,
-        "p95": 154.931,
-        "p99": 493.823,
-        "max": 559.295,
-        "mean": 37.404,
+        "min": 9.36,
+        "p50": 36.417,
+        "p90": 135.324,
+        "p95": 187.136,
+        "p99": 306.894,
+        "max": 344.013,
+        "mean": 59.719,
         "unit": "ms",
         "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
       },
@@ -224,13 +240,13 @@
           "errorCount": 0,
           "latencyMs": {
             "count": 180,
-            "min": 7.718,
-            "p50": 14.36,
-            "p90": 67.42,
-            "p95": 154.931,
-            "p99": 493.823,
-            "max": 559.295,
-            "mean": 37.404,
+            "min": 9.36,
+            "p50": 36.417,
+            "p90": 135.324,
+            "p95": 187.136,
+            "p99": 306.894,
+            "max": 344.013,
+            "mean": 59.719,
             "unit": "ms",
             "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
           }
@@ -245,7 +261,7 @@
       "dryRun": true,
       "expect": "ACTION_DRY_RUN_UNSUPPORTED",
       "writesExecuted": 0,
-      "requestKeyPrefix": "d3-perf-dry-d3-d3-01-03-7fc7f6",
+      "requestKeyPrefix": "d3-perf-dry-d3-d3-01-03-d84517",
       "concurrency": 4,
       "threads": 4,
       "pacingRatePerSecond": 15.0,
@@ -253,8 +269,8 @@
       "cleanupRequired": false,
       "cleanupNote": "dryRun 写闸门不落业务/幂等记录；写后已通过读接口条数前后比对验证零副作用",
       "requests": 60,
-      "durationSeconds": 4.091,
-      "throughputRps": 14.666,
+      "durationSeconds": 4.1013,
+      "throughputRps": 14.629,
       "successCount": 60,
       "errorCount": 0,
       "errorRate": 0.0,
@@ -267,25 +283,25 @@
       },
       "latencyMs": {
         "count": 60,
-        "min": 22.868,
-        "p50": 38.435,
-        "p90": 138.399,
-        "p95": 284.181,
-        "p99": 377.194,
-        "max": 398.174,
-        "mean": 70.585,
+        "min": 27.481,
+        "p50": 94.403,
+        "p90": 201.607,
+        "p95": 259.64,
+        "p99": 332.063,
+        "max": 335.991,
+        "mean": 110.267,
         "unit": "ms",
         "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
       },
       "successLatencyMs": {
         "count": 60,
-        "min": 22.868,
-        "p50": 38.435,
-        "p90": 138.399,
-        "p95": 284.181,
-        "p99": 377.194,
-        "max": 398.174,
-        "mean": 70.585,
+        "min": 27.481,
+        "p50": 94.403,
+        "p90": 201.607,
+        "p95": 259.64,
+        "p99": 332.063,
+        "max": 335.991,
+        "mean": 110.267,
         "unit": "ms",
         "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
       },
@@ -295,13 +311,13 @@
           "errorCount": 0,
           "latencyMs": {
             "count": 60,
-            "min": 22.868,
-            "p50": 38.435,
-            "p90": 138.399,
-            "p95": 284.181,
-            "p99": 377.194,
-            "max": 398.174,
-            "mean": 70.585,
+            "min": 27.481,
+            "p50": 94.403,
+            "p90": 201.607,
+            "p95": 259.64,
+            "p99": 332.063,
+            "max": 335.991,
+            "mean": 110.267,
             "unit": "ms",
             "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
           }
@@ -310,6 +326,112 @@
       "errorSamples": [],
       "responseStatusCounts": {
         "FAILED": 60
+      },
+      "sideEffectsFalseCount": 0,
+      "idempotencyRecordedFalseCount": 0
+    },
+    "writeReal": {
+      "endpoint": "POST /action/invoke",
+      "action": "d30103.save",
+      "mode": "real-write-transaction",
+      "dryRun": false,
+      "expect": "SUCCESS",
+      "writesExecuted": 60,
+      "writePrefix": "d3-d3-01-03-d84517-wr",
+      "actionSlo": {
+        "p95_ms": 200.0,
+        "p99_ms": 600.0,
+        "source": "spec/actions/d30103.save.json slo 声明"
+      },
+      "createdRowsBeforeCleanup": {
+        "sys_d3_wf_ai_orch": 65,
+        "sys_action_invocation": 65,
+        "sys_event_outbox": 65,
+        "audit_operation_log": 65
+      },
+      "createdCountError": null,
+      "cleanupRequired": true,
+      "cleanup": {
+        "prefix": "d3-d3-01-03-d84517-wr",
+        "deleted": {
+          "sys_d3_wf_ai_orch": 65,
+          "sys_event_outbox": 65,
+          "audit_operation_log": 65,
+          "fe_ai_audit_log": 65,
+          "sys_action_invocation": 65
+        },
+        "remaining": {
+          "sys_d3_wf_ai_orch": 0,
+          "sys_action_invocation": 0,
+          "sys_event_outbox": 0,
+          "audit_operation_log": 0
+        },
+        "ok": true
+      },
+      "cleanupNote": "真实写事务按本次运行唯一前缀落库，压测结束后删除业务行/调用单/Outbox/审计行，并复核该前缀剩余行数=0",
+      "concurrency": 4,
+      "threads": 4,
+      "pacingRatePerSecond": 15.0,
+      "warmupRequests": 4,
+      "note": "真实写事务：sys_d3_wf_ai_orch + D3WfAiDrafted Outbox + 调用单/审计",
+      "requests": 60,
+      "durationSeconds": 4.3002,
+      "throughputRps": 13.953,
+      "successCount": 60,
+      "errorCount": 0,
+      "errorRate": 0.0,
+      "businessErrorCount": 0,
+      "businessErrorRate": 0.0,
+      "capacityGuard429Count": 0,
+      "capacityGuard429Rate": 0.0,
+      "statusCodeCounts": {
+        "200": 60
+      },
+      "latencyMs": {
+        "count": 60,
+        "min": 72.165,
+        "p50": 186.079,
+        "p90": 264.674,
+        "p95": 283.631,
+        "p99": 307.924,
+        "max": 311.348,
+        "mean": 190.874,
+        "unit": "ms",
+        "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
+      },
+      "successLatencyMs": {
+        "count": 60,
+        "min": 72.165,
+        "p50": 186.079,
+        "p90": 264.674,
+        "p95": 283.631,
+        "p99": 307.924,
+        "max": 311.348,
+        "mean": 190.874,
+        "unit": "ms",
+        "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
+      },
+      "perPath": {
+        "/action/invoke:d30103.save": {
+          "count": 60,
+          "errorCount": 0,
+          "latencyMs": {
+            "count": 60,
+            "min": 72.165,
+            "p50": 186.079,
+            "p90": 264.674,
+            "p95": 283.631,
+            "p99": 307.924,
+            "max": 311.348,
+            "mean": 190.874,
+            "unit": "ms",
+            "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
+          }
+        }
+      },
+      "errorSamples": [],
+      "responseStatusCounts": {
+        "SUCCESS": 60
       },
       "sideEffectsFalseCount": 0,
       "idempotencyRecordedFalseCount": 0
@@ -326,8 +448,8 @@
       "threads": 4,
       "warmupRequests": 4,
       "requests": 60,
-      "durationSeconds": 5.7177,
-      "throughputRps": 10.494,
+      "durationSeconds": 4.3719,
+      "throughputRps": 13.724,
       "successCount": 60,
       "errorCount": 0,
       "errorRate": 0.0,
@@ -340,25 +462,25 @@
       },
       "latencyMs": {
         "count": 60,
-        "min": 25.205,
-        "p50": 182.313,
-        "p90": 503.199,
-        "p95": 765.239,
-        "p99": 1009.741,
-        "max": 1022.257,
-        "mean": 250.859,
+        "min": 29.721,
+        "p50": 88.397,
+        "p90": 198.862,
+        "p95": 410.562,
+        "p99": 496.173,
+        "max": 505.244,
+        "mean": 122.529,
         "unit": "ms",
         "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
       },
       "successLatencyMs": {
         "count": 60,
-        "min": 25.205,
-        "p50": 182.313,
-        "p90": 503.199,
-        "p95": 765.239,
-        "p99": 1009.741,
-        "max": 1022.257,
-        "mean": 250.859,
+        "min": 29.721,
+        "p50": 88.397,
+        "p90": 198.862,
+        "p95": 410.562,
+        "p99": 496.173,
+        "max": 505.244,
+        "mean": 122.529,
         "unit": "ms",
         "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
       },
@@ -368,13 +490,13 @@
           "errorCount": 0,
           "latencyMs": {
             "count": 60,
-            "min": 25.205,
-            "p50": 182.313,
-            "p90": 503.199,
-            "p95": 765.239,
-            "p99": 1009.741,
-            "max": 1022.257,
-            "mean": 250.859,
+            "min": 29.721,
+            "p50": 88.397,
+            "p90": 198.862,
+            "p95": 410.562,
+            "p99": 496.173,
+            "max": 505.244,
+            "mean": 122.529,
             "unit": "ms",
             "method": "nearest linear interpolation over sorted samples (pos=(n-1)*p)"
           }
@@ -389,48 +511,48 @@
     }
   },
   "resource": {
-    "pid": 3624,
+    "pid": 22784,
     "samplingMethod": "ctypes GetProcessTimes + GetProcessMemoryInfo",
-    "sampleCount": 79,
+    "sampleCount": 97,
     "sampleIntervalMs": 250,
-    "processCpuSecondsDelta": 3.2656,
-    "processCpuPercentAvg": 16.185,
-    "processCpuPercentMaxSample": 70.106,
+    "processCpuSecondsDelta": 5.6406,
+    "processCpuPercentAvg": 24.645,
+    "processCpuPercentMaxSample": 65.35,
     "logicalCpuCount": 8,
     "cpuPercentNote": "processCpuPercentAvg = 进程 CPU 时间增量 / 墙钟时间 * 100（100 表示占满 1 个逻辑核，可超过 100）",
     "workingSetMB": {
-      "start": 1421.641,
-      "end": 1421.48,
-      "min": 1419.855,
-      "max": 1421.641,
-      "avg": 1421.154
+      "start": 1432.492,
+      "end": 1394.914,
+      "min": 1392.211,
+      "max": 1432.5,
+      "avg": 1397.891
     },
-    "peakWorkingSetMB": 1515.809,
+    "peakWorkingSetMB": 1532.246,
     "privateMB": {
-      "start": 1600.152,
-      "end": 1600.273,
-      "max": 1600.352
+      "start": 1589.422,
+      "end": 1589.203,
+      "max": 1589.422
     },
-    "wallSeconds": 20.176,
+    "wallSeconds": 22.887,
     "source": "ctypes win32 GetProcessTimes/GetProcessMemoryInfo + 后台周期采样；无 psutil 依赖",
     "jvm": {
       "jcmdAvailable": true,
       "heapInfoBefore": {
-        "command": "jcmd 3624 GC.heap_info",
+        "command": "jcmd 22784 GC.heap_info",
         "exitCode": 0,
         "output": [
-          "3624:",
-          "garbage-first heap   total reserved 1572864K, committed 1069056K, used 764958K [0x00000000a0000000, 0x0000000100000000)",
-          " region size 1024K, 176 young (180224K), 17 survivors (17408K)"
+          "22784:",
+          "garbage-first heap   total reserved 1572864K, committed 1067008K, used 869045K [0x00000000a0000000, 0x0000000100000000)",
+          " region size 1024K, 259 young (265216K), 26 survivors (26624K)"
         ]
       },
       "heapInfoAfter": {
-        "command": "jcmd 3624 GC.heap_info",
+        "command": "jcmd 22784 GC.heap_info",
         "exitCode": 0,
         "output": [
-          "3624:",
-          "garbage-first heap   total reserved 1572864K, committed 1069056K, used 606261K [0x00000000a0000000, 0x0000000100000000)",
-          " region size 1024K, 18 young (18432K), 15 survivors (15360K)"
+          "22784:",
+          "garbage-first heap   total reserved 1572864K, committed 1067008K, used 860912K [0x00000000a0000000, 0x0000000100000000)",
+          " region size 1024K, 252 young (258048K), 27 survivors (27648K)"
         ]
       }
     },
@@ -451,27 +573,43 @@
       },
       "writeDryRun": {
         "p95_ms": 1500.0,
-        "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；本测量为 dryRun 写闸门响应，不等价真实写事务",
+        "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；dryRun 写闸门响应不等价真实写事务",
+        "sampleRequests": 60
+      },
+      "writeReal": {
+        "action": "d30103.save",
+        "p95_ms": 200.0,
+        "p99_ms": 600.0,
+        "section131P95_ms": 1500.0,
+        "source": "spec/actions/d30103.save.json slo 声明；§13.1 写 Action P95<=1500ms",
         "sampleRequests": 60
       }
     },
     "observed": {
-      "readP95ms": 154.931,
-      "readP99ms": 493.823,
+      "readP95ms": 187.136,
+      "readP99ms": 306.894,
       "readErrorRate": 0.0,
-      "writeDryRunP95ms": 284.181,
-      "writeDryRunP99ms": 377.194,
-      "writeDryRunErrorRate": 0.0
+      "writeDryRunP95ms": 259.64,
+      "writeDryRunP99ms": 332.063,
+      "writeDryRunErrorRate": 0.0,
+      "writeRealAction": "d30103.save",
+      "writeRealP95ms": 283.631,
+      "writeRealP99ms": 307.924,
+      "writeRealErrorRate": 0.0
     },
     "checks": {
       "readP95": true,
       "readP99": true,
       "readErrorRateZero": true,
       "writeDryRunP95_1500ms": true,
-      "writeDryRunErrorRateZero": true
+      "writeDryRunErrorRateZero": true,
+      "writeRealP95_1500ms": true,
+      "writeRealP95_actionSlo": false,
+      "writeRealErrorRateZero": true,
+      "writeRealP99_actionSlo": true
     },
-    "sloMet": true,
-    "note": "真实 HTTP 局部并发压测；未做 5000 并发/长稳；写路径为 dryRun 写闸门（零副作用），不等价真实写事务"
+    "sloMet": false,
+    "note": "真实 HTTP 局部并发压测（读路径 + dryRun 写闸门 + 真实写事务 dryRun=false 且执行后清理）；未做 5000 并发/长稳（见 ADR-010 与 k6 脚本）"
   },
   "environment": {
     "os": "nt",
@@ -482,12 +620,13 @@
   },
   "unverifiedScopes": [
     "未做 §13.1 要求的 5000 并发/长稳容量压测；本测量为局部并发（读 4 线程 @ 18 req/s / 写 4 线程 @ 15 req/s）真实 HTTP 压测；平台 L1/L2 容量保护按在线阶梯限制单用户 20 req/s 与 16 在途（tier0），超过会返回 429（已在 run 中如实计入 errorCount）",
-    "写路径仅覆盖 dryRun=true 写闸门（鉴权/策略/参数校验/风险判定/DRY_RUN 或 UNSUPPORTED 拒绝响应），未执行真实业务写入、HITL 确认与写后落库，不等价真实写事务 SLO",
+    "真实写事务（dryRun=false，action=d30103.save）使用本次运行唯一前缀执行并清理；覆盖真实落库/Outbox/调用单/审计，但不等价生产数据量/多租户并发下的写事务延迟；5000 并发方案见 ADR-010 与 scripts/ai-native/k6-d3-workflow-5000.js（需可控压测环境）",
     "未采集数据库连接池/慢 SQL/缓存命中率；/actuator/metrics 鉴权不可用，JVM 仅采集 jcmd GC.heap_info 摘要",
-    "数据规模快照见 dataScale.dbTableRows；未向业务库注入压测数据，若目标表为空则延迟反映空结果路径"
+    "数据规模快照见 dataScale.dbTableRows（真实写数据已清理）；若目标表为空则读延迟反映空结果路径"
   ],
   "notes": [
     "凭据仅在内存中读取使用，未写入脚本/日志/证据；证据仅记录 tokenLength 与登录状态",
-    "写路径 dryRun 使用唯一 requestKey 前缀 d3-d3-01-03-7fc7f6，未创建业务/幂等记录；写前后读接口条数已比对"
+    "写路径 dryRun 使用唯一 requestKey 前缀 d3-d3-01-03-d84517，未创建业务/幂等记录",
+    "真实写事务使用唯一前缀 d3-d3-01-03-d84517-wr（probe/warmup/measured 均带此前缀），压测后清理 deleted={'sys_d3_wf_ai_orch': 65, 'sys_event_outbox': 65, 'audit_operation_log': 65, 'fe_ai_audit_log': 65, 'sys_action_invocation': 65}，清理后 remaining={'sys_d3_wf_ai_orch': 0, 'sys_action_invocation': 0, 'sys_event_outbox': 0, 'audit_operation_log': 0}，读接口条数恢复基线=True"
   ]
 }

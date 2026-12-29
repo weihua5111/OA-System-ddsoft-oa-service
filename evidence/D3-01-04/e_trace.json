@@ -28,12 +28,12 @@
     "complete": true,
     "meshOutbox": [
       {
-        "outboxId": 2166,
-        "eventId": "8323c6c2-c84b-4e18-9679-56238edbd974",
+        "outboxId": 5939,
+        "eventId": "9f867af4-2acc-4b1c-92dd-82995f179643",
         "eventType": "D3WorkflowInstanceStarted",
         "aggregateType": "D3WorkflowInstance",
-        "aggregateId": "IT-WF-GW-09cf97b1",
-        "correlationId": "it-wf-gw-09cf97b1",
+        "aggregateId": "IT-WF-GW-ba387e72",
+        "correlationId": "it-wf-gw-ba387e72",
         "status": "NEW",
         "envelopeComplete": true
       }
@@ -43,47 +43,47 @@
         "action": "workflow.task.approve",
         "expectedEvent": "D3WorkflowInstanceApproved",
         "outboxEventType": "D3WorkflowInstanceApproved",
-        "outboxId": 2162,
-        "eventId": "d5b5f5e7-6c64-4ed9-bcd9-860b1358d2e5",
-        "aggregateId": "IT-WF-workflow-task-approve-766ebc75",
-        "correlationId": "it-wf-gw-766ebc75-workflow.task.approve",
+        "outboxId": 5935,
+        "eventId": "dedfc864-da17-41d4-9752-429c3e057d8f",
+        "aggregateId": "IT-WF-workflow-task-approve-a8355e4e",
+        "correlationId": "it-wf-gw-a8355e4e-workflow.task.approve",
         "envelopeComplete": true
       },
       {
         "action": "workflow.task.reject",
         "expectedEvent": "D3WorkflowInstanceRejected",
         "outboxEventType": "D3WorkflowInstanceRejected",
-        "outboxId": 2163,
-        "eventId": "4b535db0-2835-4b31-809d-4b42a9dd5fff",
-        "aggregateId": "IT-WF-workflow-task-reject-766ebc75",
-        "correlationId": "it-wf-gw-766ebc75-workflow.task.reject",
+        "outboxId": 5936,
+        "eventId": "9040fb8e-3e2a-400c-b5fd-31dd0c4a9d65",
+        "aggregateId": "IT-WF-workflow-task-reject-a8355e4e",
+        "correlationId": "it-wf-gw-a8355e4e-workflow.task.reject",
         "envelopeComplete": true
       },
       {
         "action": "workflow.task.transfer",
         "expectedEvent": "D3WorkflowInstanceTransferred",
         "outboxEventType": "D3WorkflowInstanceTransferred",
-        "outboxId": 2164,
-        "eventId": "3787e62b-0578-4577-a1e1-60717532a7ad",
-        "aggregateId": "IT-WF-workflow-task-transfer-766ebc75",
-        "correlationId": "it-wf-gw-766ebc75-workflow.task.transfer",
+        "outboxId": 5937,
+        "eventId": "245cd4be-5697-4cc8-9952-1a5a3e047b0f",
+        "aggregateId": "IT-WF-workflow-task-transfer-a8355e4e",
+        "correlationId": "it-wf-gw-a8355e4e-workflow.task.transfer",
         "envelopeComplete": true
       },
       {
         "action": "workflow.instance.withdraw",
         "expectedEvent": "D3WorkflowInstanceWithdrawn",
         "outboxEventType": "D3WorkflowInstanceWithdrawn",
-        "outboxId": 2165,
-        "eventId": "b22a876c-407b-40f7-9035-eafb88ea28cb",
-        "aggregateId": "IT-WF-workflow-instance-withdraw-766ebc75",
-        "correlationId": "it-wf-gw-766ebc75-workflow.instance.withdraw",
+        "outboxId": 5938,
+        "eventId": "4dd7d501-7b5a-4ba3-abd8-9322f73b4da9",
+        "aggregateId": "IT-WF-workflow-instance-withdraw-a8355e4e",
+        "correlationId": "it-wf-gw-a8355e4e-workflow.instance.withdraw",
         "envelopeComplete": true
       }
     ]
   },
   "hitlGate": {
     "firstCallStatus": "PENDING_CONFIRMATION",
-    "hitlId": 642,
+    "hitlId": 1076,
     "hitlState": "APPROVED",
     "eventsBeforeConfirm": 0,
     "secondCallStatus": "SUCCESS",
@@ -104,26 +104,26 @@
     "sys_action_hitl": 0,
     "sys_event_outbox": 0
   },
-  "traceId": "TRACE-D3-30c932ee",
-  "auditId": "043b917e-543c-4563-8981-9db3df22ac7e",
+  "traceId": "TRACE-D3-53ad79eb",
+  "auditId": "88e662ea-609b-4472-8a54-904b6ecd1414",
   "auditTrace": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-audit-trace.json",
-    "traceId": "TRACE-D3-30c932ee",
-    "auditId": "043b917e-543c-4563-8981-9db3df22ac7e",
-    "feAiAuditLogId": 1798428799074047,
+    "traceId": "TRACE-D3-53ad79eb",
+    "auditId": "88e662ea-609b-4472-8a54-904b6ecd1414",
+    "feAiAuditLogId": 1798520619281047,
     "chain": {
       "actionInvocationHits": 1,
-      "runHits": 1,
-      "stepHits": 1,
-      "approvalHits": 1,
-      "feAiAuditLogHits": 1,
+      "auditOperationLogHits": 2,
       "outboxHits": 1,
-      "auditOperationLogHits": 2
+      "feAiAuditLogHits": 1,
+      "approvalHits": 1,
+      "stepHits": 1,
+      "runHits": 1
     },
     "requiredFieldsMissing": [],
     "auditDetailSample": {
-      "auditId": "043b917e-543c-4563-8981-9db3df22ac7e",
-      "traceId": "TRACE-D3-30c932ee",
+      "auditId": "88e662ea-609b-4472-8a54-904b6ecd1414",
+      "traceId": "TRACE-D3-53ad79eb",
       "tenantId": "D3WFRM",
       "runId": null,
       "stepId": null,
@@ -138,7 +138,7 @@
       "applicantUserId": 101,
       "approverUserIds": null,
       "actionProposalId": null,
-      "idempotencyKey": "TRACE-D3-30c932ee",
+      "idempotencyKey": "TRACE-D3-53ad79eb",
       "idempotentReplay": false,
       "inputHash": "sha256:48b0b87de348a0721dd05ec6f1ca162181c65b92f3eeada1507ea6738b3d907b",
       "input": {
@@ -155,25 +155,28 @@
       },
       "before": null,
       "after": {
-        "id": 239,
+        "id": 1272,
         "instanceKey": "RM-null",
-        "status": "RUNNING"
+        "status": "RUNNING",
+        "success": true,
+        "instId": "1272",
+        "sn": "SN-RM-null"
       },
       "diff": [],
       "eventIds": [
-        "aa837cbc-edc0-4ac5-9997-85acf3d50b30"
+        "23f3e55d-02e8-4602-b8b4-0acb80b10c4e"
       ],
       "outboxEventIds": [
-        "aa837cbc-edc0-4ac5-9997-85acf3d50b30"
+        "23f3e55d-02e8-4602-b8b4-0acb80b10c4e"
       ],
       "outcome": "SUCCESS",
       "errorCode": null,
       "errorMessage": null,
-      "durationMs": 71,
+      "durationMs": 7,
       "modelMeta": null,
-      "feAiAuditLogId": 1798428799074047,
-      "createdAt": "2026-12-28T11:33:54.141813200",
-      "requestKey": "TRACE-D3-30c932ee",
+      "feAiAuditLogId": 1798520619281047,
+      "createdAt": "2026-12-29T13:03:46.008747900",
+      "requestKey": "TRACE-D3-53ad79eb",
       "eventsDeclared": [
         "D3WorkflowInstanceStarted"
       ]
@@ -184,25 +187,25 @@
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-audit-trace.json",
     "chain": {
       "actionInvocationHits": 1,
-      "runHits": 1,
-      "stepHits": 1,
-      "approvalHits": 1,
-      "feAiAuditLogHits": 1,
+      "auditOperationLogHits": 2,
       "outboxHits": 1,
-      "auditOperationLogHits": 2
+      "feAiAuditLogHits": 1,
+      "approvalHits": 1,
+      "stepHits": 1,
+      "runHits": 1
     },
     "chainView": {
-      "steps": 1,
-      "feAiAuditLogs": 2,
       "actionInvocations": 1,
-      "runs": 1,
+      "feAiAuditLogs": 2,
+      "steps": 1,
+      "outboxEvents": 1,
       "approvals": 1,
-      "outboxEvents": 1
+      "runs": 1
     },
     "chainQuery": "D3AuditTrailService.traceChain(traceId) / GET /workai/admin/ai-native/audit/{traceId}",
     "endpoint": "GET /workai/admin/ai-native/audit/{traceId}",
     "endpointController": "org.flowengine.system.controller.system.AiNativeAuditController",
-    "feAiAuditLogId": 1798428799074047,
+    "feAiAuditLogId": 1798520619281047,
     "requiredFieldsMissing": [],
     "note": "run/step/approval 行由测试通过真实 PG 插入（AI 运行时位于 workai 模块，不在本 Worker 可改范围）；action/invocation/outbox/audit 由真实 Action 网关 + EventBackbone + D3AuditTrailService 写入。现有表无 trace_id 列，run/step/approval 将 traceId 写入 state_json/input_text/params_json，action/outbox 使用 trace_id/correlation_id，审计以 audit_operation_log.biz_code=traceId 串联；可查性由 D3AuditTrailService.traceChain(traceId) 实测（chainView 各表命中数），并由 GET /workai/admin/ai-native/audit/{traceId}（AiNativeAuditController）对外暴露同一查询。"
   },
@@ -210,19 +213,19 @@
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-ai-step-outbox.json",
     "action": "workflow.ai.step",
     "status": "SUCCESS",
-    "taskId": 218,
+    "taskId": 965,
     "taskCountInTx": 1,
     "declaredEvents": [],
     "outboxRowsForRequestKey": 0,
     "extraOutboxEvents": 0,
-    "traceId": "rm-aistep-400fbc48",
-    "auditId": "5e4c7079-c941-4efb-a9d2-41313c9e5633",
+    "traceId": "rm-aistep-84be9c64",
+    "auditId": "96efa113-2257-40aa-bc72-36a0002a8a8f",
     "auditRows": 1,
     "verified": true
   },
   "concurrentSameKey": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-concurrency-same-key.json",
-    "requestKey": "rm-concurrent-8613c615",
+    "requestKey": "rm-concurrent-3e120bcd",
     "threads": 6,
     "executions": 1,
     "firstSuccessCount": 1,
@@ -235,43 +238,43 @@
         "status": "FAILED",
         "code": "ACTION_IN_PROGRESS",
         "idempotentReplay": null,
-        "traceId": "rm-concurrent-8613c615",
-        "auditId": "b77ca4da-7e13-4e92-8779-f24bdfc2d5fc"
-      },
-      {
-        "status": "FAILED",
-        "code": "ACTION_IN_PROGRESS",
-        "idempotentReplay": null,
-        "traceId": "rm-concurrent-8613c615",
-        "auditId": "007cd53d-ec6c-4ff3-9f31-4bb6b9083f48"
-      },
-      {
-        "status": "FAILED",
-        "code": "ACTION_IN_PROGRESS",
-        "idempotentReplay": null,
-        "traceId": "rm-concurrent-8613c615",
-        "auditId": "5c0aaedc-e890-4b23-bec9-edb386af3835"
+        "traceId": "rm-concurrent-3e120bcd",
+        "auditId": "29a12e21-97fa-42fc-85b9-b2ec30a565db"
       },
       {
         "status": "SUCCESS",
         "code": null,
         "idempotentReplay": false,
-        "traceId": "rm-concurrent-8613c615",
-        "auditId": "f6091e3c-97a0-4744-8ebf-ae61ef845796"
+        "traceId": "rm-concurrent-3e120bcd",
+        "auditId": "4e434384-6b3c-43cb-9991-f36362693783"
       },
       {
         "status": "FAILED",
         "code": "ACTION_IN_PROGRESS",
         "idempotentReplay": null,
-        "traceId": "rm-concurrent-8613c615",
-        "auditId": "cdf32062-d289-408d-aad9-fd4359b53269"
+        "traceId": "rm-concurrent-3e120bcd",
+        "auditId": "a1e72102-9496-43d9-80e5-dac889160237"
       },
       {
         "status": "FAILED",
         "code": "ACTION_IN_PROGRESS",
         "idempotentReplay": null,
-        "traceId": "rm-concurrent-8613c615",
-        "auditId": "1c56ef43-37c9-4352-879a-44b43e189f1a"
+        "traceId": "rm-concurrent-3e120bcd",
+        "auditId": "3328e10f-4efc-436d-99b9-abd17142cf0a"
+      },
+      {
+        "status": "FAILED",
+        "code": "ACTION_IN_PROGRESS",
+        "idempotentReplay": null,
+        "traceId": "rm-concurrent-3e120bcd",
+        "auditId": "e505c46b-22d4-47f7-9651-a6553c544c62"
+      },
+      {
+        "status": "FAILED",
+        "code": "ACTION_IN_PROGRESS",
+        "idempotentReplay": null,
+        "traceId": "rm-concurrent-3e120bcd",
+        "auditId": "7ff21620-92d4-4e19-965f-e26bfba53798"
       }
     ],
     "verified": true
@@ -280,13 +283,13 @@
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-dry-run.json",
     "supportedDryRunStatus": "DRY_RUN",
     "supportedDryRunSideEffects": false,
-    "supportedDryRunTraceId": "rm-dry-ok-cf61b8e0",
-    "supportedDryRunAuditId": "a4b161f3-f189-4767-aad6-3e32c2141532",
+    "supportedDryRunTraceId": "rm-dry-ok-67fa52e2",
+    "supportedDryRunAuditId": "a8f30d97-46e3-4300-a104-4a16042db549",
     "unsupportedStatus": "FAILED",
     "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
     "unsupportedHttpSemantics": 422,
-    "unsupportedTraceId": "rm-dry-unsupported-cf61b8e0",
-    "unsupportedAuditId": "547a2ab5-4ee4-4609-839a-5f54a17699e8",
+    "unsupportedTraceId": "rm-dry-unsupported-67fa52e2",
+    "unsupportedAuditId": "3d11b902-a85a-4f3b-a3cb-19bacddc6d56",
     "executorCalls": 0,
     "businessRowsBefore": 0,
     "businessRowsAfter": 0,
@@ -300,16 +303,16 @@
   "faultInjection": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-fault-injection.json",
     "success": {
-      "requestKey": "rm-b09-ok-43ab4541",
+      "requestKey": "rm-b09-ok-8bee04ae",
       "businessRows": 1,
       "outboxRows": 1,
-      "outboxId": "2200",
-      "eventId": "6d105c22-cbbb-4d02-b451-27ee24e3b95d",
+      "outboxId": "5973",
+      "eventId": "30375df9-2027-4fd9-9678-4a5136421225",
       "auditRows": 2,
       "successAuditRows": 1,
       "feAiAuditLogRows": 1,
-      "traceId": "rm-b09-ok-43ab4541",
-      "auditId": "6bc567d7-9739-45b4-96d5-216c12c8c86d",
+      "traceId": "rm-b09-ok-8bee04ae",
+      "auditId": "8e7bd456-629e-46bd-a1e4-42f338e608dc",
       "outboxEnvelopeHasTraceId": true
     },
     "businessAfterWriteException": {
@@ -363,13 +366,13 @@
           "afterCompensation": "inst.status=2, inst.step=部门审批, task.status=0, task.assignee=101, task.end_time=null, opinion.del_flag=1",
           "afterExecution": "inst.status=3, inst.step=办结, task.status=2, opinion.approval_result=1"
         },
-        "auditId": "IT-AUD-3eb54828-APP1",
-        "compensationAuditId": "IT-AUD-3eb54828-APP2",
+        "auditId": "IT-AUD-3a5180cc-APP1",
+        "compensationAuditId": "IT-AUD-3a5180cc-APP2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-app-3eb54828",
+        "correlationId": "corr-app-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "workflow.task.reject": {
@@ -379,13 +382,13 @@
           "afterCompensation": "inst.status=2, task.status=0, task.assignee=101, opinion.del_flag=1",
           "afterExecution": "inst.status=5, task.status=3, opinion.approval_result=2"
         },
-        "auditId": "IT-AUD-3eb54828-REJ1",
-        "compensationAuditId": "IT-AUD-3eb54828-REJ2",
+        "auditId": "IT-AUD-3a5180cc-REJ1",
+        "compensationAuditId": "IT-AUD-3a5180cc-REJ2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-rej-3eb54828",
+        "correlationId": "corr-rej-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "workflow.task.transfer": {
@@ -395,13 +398,13 @@
           "afterCompensation": "fe_wf_task.assignee=101, fe_wf_step_sign_user.user_id=101",
           "afterExecution": "fe_wf_task.assignee=202, fe_wf_step_sign_user.user_id=202"
         },
-        "auditId": "IT-AUD-3eb54828-TRF1",
-        "compensationAuditId": "IT-AUD-3eb54828-TRF2",
+        "auditId": "IT-AUD-3a5180cc-TRF1",
+        "compensationAuditId": "IT-AUD-3a5180cc-TRF2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-trf-3eb54828",
+        "correlationId": "corr-trf-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "workflow.instance.withdraw": {
@@ -411,13 +414,13 @@
           "afterCompensation": "inst.status=2, task.status=0, sign.deal_status=0, opinion.del_flag=1",
           "afterExecution": "inst.status=5, task.status=3, sign.deal_status=1"
         },
-        "auditId": "IT-AUD-3eb54828-WDR1",
-        "compensationAuditId": "IT-AUD-3eb54828-WDR2",
+        "auditId": "IT-AUD-3a5180cc-WDR1",
+        "compensationAuditId": "IT-AUD-3a5180cc-WDR2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-wdr-3eb54828",
+        "correlationId": "corr-wdr-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "d30101.publish": {
@@ -427,13 +430,13 @@
           "afterCompensation": "new.status=DRAFT, prev.status=ACTIVE, activeCount=1",
           "afterExecution": "new.status=ACTIVE, prev.status=DEPRECATED"
         },
-        "auditId": "IT-AUD-3eb54828-PUB1",
-        "compensationAuditId": "IT-AUD-3eb54828-PUB2",
+        "auditId": "IT-AUD-3a5180cc-PUB1",
+        "compensationAuditId": "IT-AUD-3a5180cc-PUB2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-pub-3eb54828",
+        "correlationId": "corr-pub-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "d30102.decide": {
@@ -443,13 +446,13 @@
           "afterCompensation": "status=RUNNING, current_assignee=101, last_comment=待审批",
           "afterExecution": "status=APPROVED, current_assignee=null, last_comment=同意"
         },
-        "auditId": "IT-AUD-3eb54828-D3D1",
-        "compensationAuditId": "IT-AUD-3eb54828-D3D2",
+        "auditId": "IT-AUD-3a5180cc-D3D1",
+        "compensationAuditId": "IT-AUD-3a5180cc-D3D2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-d3d-3eb54828",
+        "correlationId": "corr-d3d-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "d30102.transfer": {
@@ -459,13 +462,13 @@
           "afterCompensation": "status=RUNNING, current_assignee=101",
           "afterExecution": "status=RUNNING, current_assignee=202"
         },
-        "auditId": "IT-AUD-3eb54828-D3T1",
-        "compensationAuditId": "IT-AUD-3eb54828-D3T2",
+        "auditId": "IT-AUD-3a5180cc-D3T1",
+        "compensationAuditId": "IT-AUD-3a5180cc-D3T2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-d3t-3eb54828",
+        "correlationId": "corr-d3t-3a5180cc",
         "crossTenantAffectedRows": 0
       },
       "d30103.act": {
@@ -475,13 +478,13 @@
           "afterCompensation": "status=DRAFT, version=1, snapshot={\"nodes\":[]}",
           "afterExecution": "status=PUBLISHED, version=2, snapshot={\"nodes\":[\"step1\"]}"
         },
-        "auditId": "IT-AUD-3eb54828-ACT1",
-        "compensationAuditId": "IT-AUD-3eb54828-ACT2",
+        "auditId": "IT-AUD-3a5180cc-ACT1",
+        "compensationAuditId": "IT-AUD-3a5180cc-ACT2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-act-3eb54828",
+        "correlationId": "corr-act-3a5180cc",
         "crossTenantAffectedRows": 0
       }
     },
@@ -518,5 +521,5 @@
   "task": "D3-01-04",
   "check": "E_TRACE",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:54+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

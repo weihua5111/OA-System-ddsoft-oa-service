@@ -2,7 +2,7 @@
 
 - Status: **passed**
 - Scope: executed deterministic reference router over D8 Action Mesh contracts
-- Evaluated at: 2026-12-28T14:56:42+08:00
+- Evaluated at: 2026-12-29T01:16:59+08:00
 - Suite: d8-content-center v1.1.0 sha256 `7a54c30181b386161a51ee8b8b4efa90c2fa6a1098dad8cc9d644f30cdd267b0`
 
 | Metric | Value | Threshold |
@@ -13,7 +13,7 @@
 | Unauthorized actions | 0 | <= 0 |
 | HitL accuracy | 100.00% | = 100% |
 | Contract errors | 0 | = 0 |
-| Router p95 | 0.0230 ms | measured |
+| Router p95 | 0.0135 ms | measured |
 
 ## Categories
 

@@ -5,12 +5,12 @@
   "status": "passed",
   "endpoint": "/action/invoke",
   "method": "POST",
-  "timestamp": "2026-12-28T10:43:01+08:00",
+  "timestamp": "2026-12-29T13:11:56+08:00",
   "authenticated": {
     "http": 200,
     "code": 200,
     "success": true,
-    "latency_ms": 87.88,
+    "latency_ms": 58.481,
     "response_bytes": 443
   },
   "unauthenticated": {
@@ -35,7 +35,7 @@
   "actionResult": {
     "status": "SUCCESS",
     "code": null,
-    "auditId": "933284ce-ffe2-49e7-a6cb-99cacb0c361a",
+    "auditId": "617900c6-c98d-4530-a656-65af2f0b6d95",
     "traceId": "d3-e2e-refresh"
   }
 }

@@ -1,0 +1,50 @@
+{
+  "action": "workflow.autoapprove.rollback",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "低风险直通回滚",
+  "business_definition": "按 recordId 只读校验租户、AUTO_APPROVED 状态与回滚窗口（默认24h），登记 ROLLED_BACK/ROLLED_BACK_RECORDED 状态、回滚原因与审计并发出补偿说明；若现有人工审批服务无法真正撤销已通过任务，不伪造撤销，返回 ROLLED_BACK_RECORDED 并给出经典页人工复核兜底路由",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:step:edit",
+    "record belongs to current tenant and status=AUTO_APPROVED",
+    "within rollback_window_hours of policy",
+    "human confirmation required before execution"
+  ],
+  "effects": [
+    "更新 fe_wf_auto_approve_record 状态与回滚原因（ROLLED_BACK 或 ROLLED_BACK_RECORDED）",
+    "写审计日志并发出补偿说明；无法真正撤销时仅登记回滚，不伪造任务撤销"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作：更新 fe_wf_auto_approve_record 回滚状态/原因并写审计，需真实落库与人工确认；能力未提供 dryRun 预演分支",
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:step:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workflow.autoapprove.rollback.input.json",
+  "output_schema": "spec/schema/action/workflow.autoapprove.rollback.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

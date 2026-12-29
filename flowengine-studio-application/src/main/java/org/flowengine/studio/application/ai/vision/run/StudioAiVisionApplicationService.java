@@ -306,16 +306,30 @@ public class StudioAiVisionApplicationService {
         }
     }
 
-    /** 按 runId 查询视觉复刻 run 记录（只读摘要；租户隔离由持久化层与调用上下文保证）。 */
-    public Map<String, Object> getRun(String runId) {
+    /**
+     * 20261228-chenweihua STUDIO-AI-15：按 runId 查询视觉复刻 run 记录（只读摘要）。
+     * 必须显式校验租户、intent=CLONE_IMAGE 与归属（非管理员仅可读本人发起的 run），
+     * 越权/跨租户/非本 intent 一律按不存在处理（不泄露记录是否存在）。
+     */
+    public Map<String, Object> getRunOwned(String tenantId, Long userId, boolean admin, String runId) {
         if (runId == null || runId.isBlank()) {
             throw new VisionException(VisionConstants.ERR_BAD_REQUEST, "runId 不能为空");
+        }
+        if (userId == null) {
+            throw new VisionException(VisionConstants.ERR_BAD_REQUEST, "缺少当前用户身份");
         }
         if (generationRepository == null) {
             throw new VisionException(VisionConstants.ERR_RUN_NOT_FOUND, "运行记录服务不可用");
         }
         StudioAiGeneration run = generationRepository.selectByRunId(runId.trim());
-        if (run == null) {
+        if (run == null || !GenerationIntent.CLONE_IMAGE.name().equals(run.getIntent())) {
+            throw new VisionException(VisionConstants.ERR_RUN_NOT_FOUND, "运行记录不存在或无权访问");
+        }
+        String runTenant = extractTenant(run.getRequestSummaryJson());
+        if (tenantId != null && !tenantId.isBlank() && runTenant != null && !tenantId.trim().equals(runTenant)) {
+            throw new VisionException(VisionConstants.ERR_RUN_NOT_FOUND, "运行记录不存在或无权访问");
+        }
+        if (!admin && !isRunOwner(run, userId)) {
             throw new VisionException(VisionConstants.ERR_RUN_NOT_FOUND, "运行记录不存在或无权访问");
         }
         Map<String, Object> out = new LinkedHashMap<>();
@@ -339,6 +353,28 @@ public class StudioAiVisionApplicationService {
         out.put("createTime", run.getCreateTime() == null ? null : run.getCreateTime().toString());
         out.put("updateTime", run.getUpdateTime() == null ? null : run.getUpdateTime().toString());
         return out;
+    }
+
+    private static boolean isRunOwner(StudioAiGeneration run, Long userId) {
+        String uid = String.valueOf(userId);
+        return uid.equals(run.getCreatedBy()) || uid.equals(run.getUserId());
+    }
+
+    private static String extractTenant(String requestSummaryJson) {
+        if (requestSummaryJson == null || requestSummaryJson.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode node = MAPPER.readTree(requestSummaryJson);
+            JsonNode tenant = node == null ? null : node.get("tenantId");
+            if (tenant == null || tenant.isNull()) {
+                return null;
+            }
+            String value = tenant.asText("");
+            return value.isBlank() ? null : value.trim();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static Object parseJsonOrNull(String raw) {
@@ -400,6 +436,7 @@ public class StudioAiVisionApplicationService {
             return null;
         }
         Map<String, Object> requestSummary = new LinkedHashMap<>();
+        requestSummary.put("tenantId", tenantId);
         requestSummary.put("source", "image");
         requestSummary.put("assetId", String.valueOf(asset.getId()));
         requestSummary.put("format", asset.getFormat());

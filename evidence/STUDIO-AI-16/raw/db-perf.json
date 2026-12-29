@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "studio.ai16-db-perf/v1",
+  "generatedAt": "2026-12-28T23:42:27+08:00",
+  "runner": "scripts/ai-native/perf_studio_ai16_db.py",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "postgres",
+    "user": "postgres",
+    "serverVersion": "18.7 (Debian 18.7-1.pgdg13+5)"
+  },
+  "table": "studio_ai_generation",
+  "testTenant": "ai16-9308-472545",
+  "projectId": 7,
+  "iterations": 100,
+  "slowThresholdMs": 100.0,
+  "slowCount": 0,
+  "ops": {
+    "insert": {
+      "count": 100,
+      "minMs": 0.847,
+      "p50Ms": 1.413,
+      "p95Ms": 2.722,
+      "p99Ms": 4.426,
+      "maxMs": 6.158,
+      "meanMs": 1.591,
+      "slowCount": 0
+    },
+    "insertCommit": {
+      "count": 100,
+      "minMs": 1.032,
+      "p50Ms": 1.431,
+      "p95Ms": 3.476,
+      "p99Ms": 9.422,
+      "maxMs": 20.046,
+      "meanMs": 1.897,
+      "slowCount": 0
+    },
+    "selectByRunId": {
+      "count": 100,
+      "minMs": 0.899,
+      "p50Ms": 1.408,
+      "p95Ms": 3.941,
+      "p99Ms": 7.912,
+      "maxMs": 16.364,
+      "meanMs": 1.838,
+      "slowCount": 0
+    },
+    "updateRun": {
+      "count": 100,
+      "minMs": 0.561,
+      "p50Ms": 0.876,
+      "p95Ms": 1.702,
+      "p99Ms": 2.863,
+      "maxMs": 3.904,
+      "meanMs": 1.028,
+      "slowCount": 0
+    },
+    "updateCommit": {
+      "count": 100,
+      "minMs": 0.962,
+      "p50Ms": 1.454,
+      "p95Ms": 3.02,
+      "p99Ms": 3.592,
+      "maxMs": 5.525,
+      "meanMs": 1.673,
+      "slowCount": 0
+    },
+    "selectById": {
+      "count": 100,
+      "minMs": 0.862,
+      "p50Ms": 1.494,
+      "p95Ms": 3.883,
+      "p99Ms": 7.041,
+      "maxMs": 7.369,
+      "meanMs": 1.821,
+      "slowCount": 0
+    },
+    "selectListByCondition": {
+      "count": 100,
+      "minMs": 0.623,
+      "p50Ms": 1.092,
+      "p95Ms": 2.573,
+      "p99Ms": 4.997,
+      "maxMs": 5.327,
+      "meanMs": 1.355,
+      "slowCount": 0
+    },
+    "selectListWithoutStatus": {
+      "count": 100,
+      "minMs": 0.607,
+      "p50Ms": 1.247,
+      "p95Ms": 2.345,
+      "p99Ms": 3.646,
+      "maxMs": 3.905,
+      "meanMs": 1.369,
+      "slowCount": 0
+    }
+  },
+  "explain": {
+    "sql": "SELECT * FROM studio_ai_generation WHERE del_flag=0 AND tenant_id=? AND project_id=? AND status=? ORDER BY create_time DESC, id DESC LIMIT ?",
+    "planNodeType": "Limit",
+    "indexName": null,
+    "planRows": 2,
+    "actualRows": 20.0,
+    "executionTimeMs": 0.049,
+    "planningTimeMs": 0.089
+  },
+  "instanceSettings": {
+    "logMinDurationStatement": "-1",
+    "sharedPreloadLibraries": "",
+    "pgStatStatementsInstalled": false
+  },
+  "rowsBefore": 0,
+  "rowsAfter": 0,
+  "cleanup": {
+    "deletedTenantRows": 100,
+    "remainingTenantRows": 0
+  },
+  "limitations": [
+    "数据库实例未安装 pg_stat_statements 扩展、log_min_duration_statement=-1，实例级慢查询日志未启用；本结果仅覆盖脚本实测的 studio_ai_generation 热路径 SQL。",
+    "测量客户端与数据库同机（127.0.0.1），不含跨机网络 RTT。",
+    "测试数据量固定为单测试租户 100 行，未覆盖表数据增长后的长时间漂移。"
+  ]
+}

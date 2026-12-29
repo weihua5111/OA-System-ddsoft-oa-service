@@ -1,18 +1,18 @@
 {
   "test" : "D3-01-04-fault-injection",
   "tenant" : "D3WFRM",
-  "recordedAt" : "2026-12-28T11:33:53.443709600",
+  "recordedAt" : "2026-12-29T13:03:45.901374100",
   "success" : {
-    "requestKey" : "rm-b09-ok-43ab4541",
+    "requestKey" : "rm-b09-ok-8bee04ae",
     "businessRows" : 1,
     "outboxRows" : 1,
-    "outboxId" : "2200",
-    "eventId" : "6d105c22-cbbb-4d02-b451-27ee24e3b95d",
+    "outboxId" : "5973",
+    "eventId" : "30375df9-2027-4fd9-9678-4a5136421225",
     "auditRows" : 2,
     "successAuditRows" : 1,
     "feAiAuditLogRows" : 1,
-    "traceId" : "rm-b09-ok-43ab4541",
-    "auditId" : "6bc567d7-9739-45b4-96d5-216c12c8c86d",
+    "traceId" : "rm-b09-ok-8bee04ae",
+    "auditId" : "8e7bd456-629e-46bd-a1e4-42f338e608dc",
     "outboxEnvelopeHasTraceId" : true
   },
   "businessAfterWriteException" : {

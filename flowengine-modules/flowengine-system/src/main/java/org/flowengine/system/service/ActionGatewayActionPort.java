@@ -29,6 +29,17 @@ public interface ActionGatewayActionPort {
                                String requestKey, String caller, boolean agent,
                                String confirmCode, Boolean dryRun);
 
+    /**
+     * Agent Run 已获服务端确认/审批记录后的统一调用入口：与 {@link #invoke} 相同的身份/权限/Policy/
+     * agent_allowed/Schema/幂等/执行/Outbox/审计闸门，但以服务端确认记录
+     * （{@code WaRunConfirmationPort}）取代网关自身 sys_action_hitl 确认单；
+     * 端口未装配或记录不匹配一律返回 ACTION_APPROVAL_REQUIRED（fail-closed）。
+     */
+    Map<String, Object> invokeRunConfirmed(String actionCode, String version, Map<String, Object> args,
+                                           String requestKey, String caller, boolean agent,
+                                           String runCode, String stepId, String proposalId,
+                                           String idempotencyKey, Boolean dryRun);
+
     /** HITL 确认 / 人工审批 / 双人复核状态推进。 */
     Map<String, Object> confirm(Long hitlId, String decision, Long approverId, boolean dualReview);
 

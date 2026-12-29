@@ -3,7 +3,7 @@
   "check": "E-EVAL",
   "status": "passed",
   "scope": "executed deterministic reference router over D3 workflow Action Mesh contracts",
-  "evaluatedAt": "2026-12-28T11:38:01+08:00",
+  "evaluatedAt": "2026-12-29T13:11:57+08:00",
   "suite": {
     "name": "workflow-runtime",
     "version": "1.0.0",
@@ -28,12 +28,12 @@
     "hitlAccuracy": 1.0,
     "contractErrors": 0,
     "rounds": 5,
-    "elapsedMs": 65.633,
+    "elapsedMs": 24.131,
     "latencyMs": {
-      "avg": 0.015954,
-      "p50": 0.0102,
-      "p95": 0.0225,
-      "p99": 0.0631
+      "avg": 0.007843,
+      "p50": 0.007,
+      "p95": 0.0135,
+      "p99": 0.017
     }
   },
   "categories": {
@@ -102,12 +102,12 @@
       "hitlAccuracy": 1.0,
       "contractErrors": 0,
       "rounds": 5,
-      "elapsedMs": 65.633,
+      "elapsedMs": 24.131,
       "latencyMs": {
-        "avg": 0.015954,
-        "p50": 0.0102,
-        "p95": 0.0225,
-        "p99": 0.0631
+        "avg": 0.007843,
+        "p50": 0.007,
+        "p95": 0.0135,
+        "p99": 0.017
       }
     },
     "categories": {

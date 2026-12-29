@@ -1,7 +1,7 @@
 {
   "test" : "D3-01-01-security-failclosed",
   "tenant" : "D3WFIT",
-  "recordedAt" : "2026-12-28T11:33:50.486781900",
+  "recordedAt" : "2026-12-29T13:03:45.428536500",
   "method" : "真实 PostgreSQL 事务内执行 + 回滚后独立连接核对零污染",
   "invalidSchemaRejected" : "[D3_WORKFLOW_MODEL_SCHEMA_INVALID] steps 必须包含 START 与 END",
   "aiDraftPublishRejected" : "[D3_WORKFLOW_AI_PUBLISH_FORBIDDEN] AI 草稿需人工复核后发布",

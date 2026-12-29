@@ -186,8 +186,8 @@ class StudioAiVisionApplicationServiceTest {
         assertTrue(run.getLatencyMs() != null && run.getLatencyMs() >= 0);
         assertEquals(120, run.getPromptTokens(), "run 记录应累计模型 promptTokens");
 
-        // GET run 摘要可读回
-        Map<String, Object> runView = service.getRun(result.runId());
+        // GET run 摘要可读回（显式租户与归属校验）
+        Map<String, Object> runView = service.getRunOwned(TENANT, USER, false, result.runId());
         assertEquals("SUCCEEDED", runView.get("status"));
         assertEquals("CLONE_IMAGE", runView.get("intent"));
         assertNotNull(runView.get("fidelity"));
@@ -226,6 +226,53 @@ class StudioAiVisionApplicationServiceTest {
         VisionException error = assertThrows(VisionException.class, () -> service.run(command));
         assertEquals(VisionConstants.ERR_TENANT_DISABLED, error.code());
         assertTrue(generationRepository.operations.isEmpty(), "租户关闭时不得创建 run 记录");
+    }
+
+    @Test
+    void runDetailEnforcesTenantIntentAndOwnership() {
+        StudioVisionAsset asset = uploadSample(VisionTestSupport.png(320, 200));
+        vlm.enqueueText(VisionTestSupport.sirJsonTextOnly("销售数据仪表盘", "line", "月度销售趋势"));
+        VisionRunCommand command = new VisionRunCommand(TENANT, USER, false, null, null,
+                asset.getId(), null, true, false, null, null, null);
+        VisionRunResult result = service.run(command);
+
+        // 本人可读
+        assertEquals("SUCCEEDED", service.getRunOwned(TENANT, USER, false, result.runId()).get("status"));
+        // 同租户非本人：按不存在处理
+        assertEquals(VisionConstants.ERR_RUN_NOT_FOUND,
+                assertThrows(VisionException.class,
+                        () -> service.getRunOwned(TENANT, 2002L, false, result.runId())).code());
+        // 同租户管理员可读
+        assertEquals("SUCCEEDED", service.getRunOwned(TENANT, 2002L, true, result.runId()).get("status"));
+        // 跨租户（含管理员）：按不存在处理
+        assertEquals(VisionConstants.ERR_RUN_NOT_FOUND,
+                assertThrows(VisionException.class,
+                        () -> service.getRunOwned("tenant-b", USER, false, result.runId())).code());
+        assertEquals(VisionConstants.ERR_RUN_NOT_FOUND,
+                assertThrows(VisionException.class,
+                        () -> service.getRunOwned("tenant-b", 2002L, true, result.runId())).code());
+        // 非 CLONE_IMAGE intent：按不存在处理
+        StudioAiGeneration urlRun = new StudioAiGeneration()
+                .setRunId("run-url-1")
+                .setUserId(String.valueOf(USER))
+                .setCreatedBy(String.valueOf(USER))
+                .setIntent("CLONE_URL")
+                .setStatus("SUCCEEDED")
+                .setRequestSummaryJson("{\"tenantId\":\"" + TENANT + "\"}")
+                .setCreateTime(java.time.LocalDateTime.now())
+                .setUpdateTime(java.time.LocalDateTime.now())
+                .setDelFlag(0);
+        generationRepository.insert(urlRun);
+        assertEquals(VisionConstants.ERR_RUN_NOT_FOUND,
+                assertThrows(VisionException.class,
+                        () -> service.getRunOwned(TENANT, USER, true, "run-url-1")).code());
+        // 缺少身份/空 runId：参数错误
+        assertEquals(VisionConstants.ERR_BAD_REQUEST,
+                assertThrows(VisionException.class,
+                        () -> service.getRunOwned(TENANT, null, false, result.runId())).code());
+        assertEquals(VisionConstants.ERR_BAD_REQUEST,
+                assertThrows(VisionException.class,
+                        () -> service.getRunOwned(TENANT, USER, false, " ")).code());
     }
 
     @Test

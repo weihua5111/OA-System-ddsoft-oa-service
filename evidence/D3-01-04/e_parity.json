@@ -7,8 +7,8 @@
     "file": "evidence/D3-01-04/e_binding.json",
     "status": "passed",
     "counts": {
-      "actions": 10,
-      "bound": 10,
+      "actions": 18,
+      "bound": 18,
       "orphans": 0,
       "duplicates": 0
     }
@@ -34,7 +34,7 @@
   },
   "dualChannelParity": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
-    "recordedAt": "2026-12-28T11:37:36.043200100",
+    "recordedAt": "2026-12-29T13:05:06.436671200",
     "test": "WorkflowRuntimeParityRealDbTest#workflowInstanceStartClassicVsGatewayParity",
     "action": "workflow.instance.start",
     "entryFound": true,
@@ -43,9 +43,9 @@
     "risk": "L2",
     "capabilityType": "COMMAND",
     "classicChannel": "CLASSIC_REST",
-    "classicRequestKey": "D3PARITY-RT-classic-6c8a116f",
+    "classicRequestKey": "D3PARITY-RT-classic-81013dc8",
     "gatewayChannel": "AGENT",
-    "gatewayRequestKey": "D3PARITY-RT-agent-6c8a116f",
+    "gatewayRequestKey": "D3PARITY-RT-agent-81013dc8",
     "tableEqual": {
       "businessTable": true,
       "eventTable": true,
@@ -109,45 +109,45 @@
             "gateway": true
           },
           "requestKey": {
-            "classic": "D3PARITY-RT-classic-6c8a116f",
-            "gateway": "D3PARITY-RT-agent-6c8a116f"
+            "classic": "D3PARITY-RT-classic-81013dc8",
+            "gateway": "D3PARITY-RT-agent-81013dc8"
           },
           "traceId": {
-            "classic": "D3PARITY-RT-classic-6c8a116f",
-            "gateway": "D3PARITY-RT-agent-6c8a116f"
+            "classic": "D3PARITY-RT-classic-81013dc8",
+            "gateway": "D3PARITY-RT-agent-81013dc8"
           },
           "paramsDigest": {
-            "classic": "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba",
-            "gateway": "b701a8cdc58b6ec636badff47b38f8f217248b766a463da93acf97a93008a5ba"
+            "classic": "abb67dd9c5a6e4818d38b6ffcb210fc3b3b6f69a810d69cfad575540a0826fc3",
+            "gateway": "abb67dd9c5a6e4818d38b6ffcb210fc3b3b6f69a810d69cfad575540a0826fc3"
           },
           "resultDigest": {
-            "classic": "d4a2f6893a7cb329176881990ae7acc7a36131faf9aafcfd2e3fe8a1c07d92d2",
-            "gateway": "5e6a0092b33a2d264f122c67eb0aad355cafe4af285261e6bb7ed184c7470d7e"
+            "classic": "4a893ddb6d4ab0651e2b2270c0f611d128e294bbcde22f468d5c857c2f62277e",
+            "gateway": "7889403ed23180fcfe50ba36c491393b3ab18dc92a7d150c78d0e28123b311a6"
           },
           "eventId": {
-            "classic": "e6dc0472-184b-4bef-877a-19fdd06482df",
-            "gateway": "a8579491-f67e-473d-a590-cd82c940651c"
+            "classic": "5fb4e177-b49e-476f-979c-a61025fcb47c",
+            "gateway": "332e2e98-1005-4e30-9505-7b8296ab776c"
           },
           "occurredAt": {
-            "classic": "2026-12-28T11:37:35.383026500",
-            "gateway": "2026-12-28T11:37:35.845603800"
+            "classic": "2026-12-29T13:05:05.995318700",
+            "gateway": "2026-12-29T13:05:06.357430500"
           },
           "aggregateId": {
-            "classic": "9ba4dd1949fc4912ba6bd644beee42c8",
-            "gateway": "86b2a8882f384e4096bb34832a562ba8"
+            "classic": "2a2a099a6d7d4207a7c45e140542e333",
+            "gateway": "2417e57b6d4a408b98a770c9525370ae"
           },
           "correlationId": {
-            "classic": "D3PARITY-RT-classic-6c8a116f",
-            "gateway": "D3PARITY-RT-agent-6c8a116f"
+            "classic": "D3PARITY-RT-classic-81013dc8",
+            "gateway": "D3PARITY-RT-agent-81013dc8"
           }
         },
         "gatewayOnlyEnvelopeBodyFields": [],
         "aggregateIdBinding": {
-          "classicExpectedInstId": "9ba4dd1949fc4912ba6bd644beee42c8",
-          "classicAggregateId": "9ba4dd1949fc4912ba6bd644beee42c8",
+          "classicExpectedInstId": "2a2a099a6d7d4207a7c45e140542e333",
+          "classicAggregateId": "2a2a099a6d7d4207a7c45e140542e333",
           "classicMatchesBusinessInstId": true,
-          "gatewayExpectedInstId": "86b2a8882f384e4096bb34832a562ba8",
-          "gatewayAggregateId": "86b2a8882f384e4096bb34832a562ba8",
+          "gatewayExpectedInstId": "2417e57b6d4a408b98a770c9525370ae",
+          "gatewayAggregateId": "2417e57b6d4a408b98a770c9525370ae",
           "gatewayMatchesBusinessInstId": true
         }
       },
@@ -203,5 +203,5 @@
   "task": "D3-01-04",
   "check": "E_PARITY",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:54+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

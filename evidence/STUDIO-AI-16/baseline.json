@@ -1,0 +1,255 @@
+{
+  "task": "STUDIO-AI-16",
+  "schemaVersion": "studio.ai16-e-perf/v1",
+  "scriptVersion": "1.0.0",
+  "generatedAt": "2026-12-29T00:22:53+08:00",
+  "sources": [
+    {
+      "name": "backend-live",
+      "path": "evidence/STUDIO-AI-16/raw/backend-live.json",
+      "sha256": "44a4fa4ea1ac26aa6da2b2c256d3cc758302445e47c04128bdb66b8395592f3e"
+    },
+    {
+      "name": "db-perf",
+      "path": "evidence/STUDIO-AI-16/raw/db-perf.json",
+      "sha256": "d6edbc68d30db6595e5a4e57cb6c45faa08a539303eecde4849a5e36eb0a431d"
+    },
+    {
+      "name": "browser-1000",
+      "path": "evidence/STUDIO-AI-16/raw/frontend-browser-1000.json",
+      "sha256": "fcdbd1744a87534f0ed804c546f10695422817bf0ebe2aae016dcba0a8424f22"
+    },
+    {
+      "name": "browser-1000-log",
+      "path": "evidence/STUDIO-AI-16/raw/frontend-browser-1000.log",
+      "sha256": "5d0798915dd43a80cefa856194f659920b8ae80ff80c8735c8e6b91f932dfedf"
+    },
+    {
+      "name": "vitest-perf-log",
+      "path": "evidence/STUDIO-AI-16/raw/vitest-perf.log",
+      "sha256": "17816ef5f6566360fed3a4207413bb4d4d52e7519ee2e46d7ecf641a4e51b91c"
+    },
+    {
+      "name": "unit-tests-summary",
+      "path": "evidence/STUDIO-AI-16/raw/unit-tests-summary.json",
+      "sha256": "7362c0459c3670a5e23efa5c7917b10d01f48202235f6539603bff7a1cedc054"
+    },
+    {
+      "name": "ai21-p2-regression",
+      "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval-results-p2r.json",
+      "sha256": "62d54e224079a66ec5cf2d2b06b5fbd26ae11ed7fb78838cb2053af0fa75bac6"
+    },
+    {
+      "name": "ai22-r3",
+      "path": "evidence/STUDIO-AI-22/r3/eval-results-r3.json",
+      "sha256": "69ffce373db750a7d05501309cf27950ef2b31bbed5399803b5b59fa6741c949"
+    }
+  ],
+  "thresholds": {
+    "planAnchors": {
+      "ttftMs": 3000.0,
+      "singlePageMs": 30000.0,
+      "visionMs": 120000.0,
+      "slowQueryCount": 0,
+      "browserMinFps": 30.0,
+      "browserLoadReadyMs": 8000.0,
+      "browserInteractionP95Ms": 33.4,
+      "browserDragP95Ms": 50.0,
+      "browserLayerTabP95Ms": 100.0,
+      "browserCommitP95Ms": 50.0
+    },
+    "guardrails": {
+      "ttftVisibleContentMs": 3000.0,
+      "ttftSseOverheadMs": 500.0,
+      "localContextP95Ms": 100.0,
+      "localPageSummary1000P95Ms": 50.0,
+      "localContext1000P95Ms": 100.0,
+      "localCacheP95Ms": 5.0,
+      "coalescingMinReduction": 0.5,
+      "cancelConvergeMaxMs": 1000.0,
+      "jvmLiveHeapDeltaMaxBytes": 268435456
+    }
+  },
+  "backend": {
+    "model": "deepseek-v4.1-flash-1214",
+    "runCount": 20,
+    "succeededCount": 20,
+    "ttftUpstreamFirstEventP95Ms": 885.452,
+    "ttftReasoningFirstP95Ms": 885.452,
+    "ttftVisibleContentP95Ms": 52042.97,
+    "ttftSseContentP95Ms": 52044.493,
+    "singlePageAllRunsP95Ms": 107967.471,
+    "singlePageSucceededP95Ms": 107967.471,
+    "coalescingReduction": 0.871,
+    "avgCharsPerEvent": 142.32,
+    "cancelToEndMs": 8.596,
+    "localPerf": {
+      "contextAssemblyP95Ms": 8.095,
+      "pageSummary1000P95Ms": 10.966,
+      "context1000P95Ms": 18.024,
+      "cacheGetP95Ms": 0.047,
+      "cachePutP95Ms": 0.065
+    }
+  },
+  "db": {
+    "slowCount": 0,
+    "slowThresholdMs": 100.0,
+    "ops": {
+      "insert": {
+        "count": 100,
+        "p50Ms": 1.413,
+        "p95Ms": 2.722,
+        "p99Ms": 4.426,
+        "maxMs": 6.158,
+        "slowCount": 0
+      },
+      "insertCommit": {
+        "count": 100,
+        "p50Ms": 1.431,
+        "p95Ms": 3.476,
+        "p99Ms": 9.422,
+        "maxMs": 20.046,
+        "slowCount": 0
+      },
+      "selectByRunId": {
+        "count": 100,
+        "p50Ms": 1.408,
+        "p95Ms": 3.941,
+        "p99Ms": 7.912,
+        "maxMs": 16.364,
+        "slowCount": 0
+      },
+      "updateRun": {
+        "count": 100,
+        "p50Ms": 0.876,
+        "p95Ms": 1.702,
+        "p99Ms": 2.863,
+        "maxMs": 3.904,
+        "slowCount": 0
+      },
+      "updateCommit": {
+        "count": 100,
+        "p50Ms": 1.454,
+        "p95Ms": 3.02,
+        "p99Ms": 3.592,
+        "maxMs": 5.525,
+        "slowCount": 0
+      },
+      "selectById": {
+        "count": 100,
+        "p50Ms": 1.494,
+        "p95Ms": 3.883,
+        "p99Ms": 7.041,
+        "maxMs": 7.369,
+        "slowCount": 0
+      },
+      "selectListByCondition": {
+        "count": 100,
+        "p50Ms": 1.092,
+        "p95Ms": 2.573,
+        "p99Ms": 4.997,
+        "maxMs": 5.327,
+        "slowCount": 0
+      },
+      "selectListWithoutStatus": {
+        "count": 100,
+        "p50Ms": 1.247,
+        "p95Ms": 2.345,
+        "p99Ms": 3.646,
+        "maxMs": 3.905,
+        "slowCount": 0
+      }
+    }
+  },
+  "browser1000": {
+    "nodes": 1000,
+    "renderedNodes": 30,
+    "loadReadyMs": 4176.9,
+    "phases": {
+      "load": {
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 33.4,
+        "maxMs": 216.9,
+        "longTasks": 7,
+        "longTaskMs": 803,
+        "windowMs": 4071.8,
+        "heapMb": 63.57
+      },
+      "nodeDrag": {
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 33.3,
+        "maxMs": 200.1,
+        "longTasks": 1,
+        "longTaskMs": 55,
+        "windowMs": 1934.2,
+        "heapMb": 7.28
+      },
+      "pan": {
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "longTasks": 0,
+        "longTaskMs": 0,
+        "windowMs": 1030.6,
+        "heapMb": null
+      },
+      "zoom": {
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "longTasks": 0,
+        "longTaskMs": 0,
+        "windowMs": 129.6,
+        "heapMb": null
+      },
+      "layerTab": {
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 50,
+        "maxMs": 83.4,
+        "longTasks": 2,
+        "longTaskMs": 135,
+        "windowMs": 582.4,
+        "heapMb": -9.79
+      },
+      "commit": {
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 100,
+        "longTasks": 1,
+        "longTaskMs": 108,
+        "windowMs": 931.5,
+        "heapMb": 4.48
+      }
+    },
+    "loaf": {
+      "count": 12,
+      "maxBlockingMs": 204,
+      "totalBlockingMs": 742.0
+    },
+    "dom": {
+      "total": 3167,
+      "canvasNodes": 30,
+      "laidOut": 2465
+    }
+  },
+  "vision": {
+    "sampleCount": 26,
+    "wallMs": {
+      "p50Ms": 22121.0,
+      "p95Ms": 41212.0,
+      "maxMs": 64642.0
+    },
+    "roundsDist": {
+      "0": 19,
+      "1": 6,
+      "2": 1
+    },
+    "convergedRate": 0.769
+  }
+}

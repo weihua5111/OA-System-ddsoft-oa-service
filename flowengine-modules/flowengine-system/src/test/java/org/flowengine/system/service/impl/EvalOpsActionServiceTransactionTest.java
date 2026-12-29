@@ -178,6 +178,14 @@ class EvalOpsActionServiceTransactionTest {
         }
 
         @Override
+        public Map<String, Object> invokeRunConfirmed(String actionCode, String version, Map<String, Object> args,
+                                                      String requestKey, String caller, boolean agent,
+                                                      String runCode, String stepId, String proposalId,
+                                                      String idempotencyKey, Boolean dryRun) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public Map<String, Object> register(String actionCode, String version, Map<String, Object> manifest) {
             throw new UnsupportedOperationException();
         }

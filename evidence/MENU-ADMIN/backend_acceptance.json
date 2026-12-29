@@ -1,0 +1,2066 @@
+{
+  "schemaVersion": "1.0",
+  "featureId": "MENU-ADMIN",
+  "domain": "D0",
+  "name": "菜单管理（菜单类型/菜单节点）AI 原生改造",
+  "priority": "P1",
+  "riskTier": "high",
+  "tasks": [
+    "MENU-ADMIN-01"
+  ],
+  "generatedAt": "2026-12-29T00:26:59+08:00",
+  "tool": "scripts/ai-native/backend_acceptance.py",
+  "mode": "fast",
+  "result": "FAIL",
+  "fail_count": 41,
+  "p0_p1_open": 0,
+  "counts": {
+    "total": 65,
+    "pass": 17,
+    "fail": 41,
+    "na": 7
+  },
+  "sections": {
+    "A": {
+      "total": 12,
+      "pass": 10,
+      "fail": 2,
+      "na": 0
+    },
+    "B": {
+      "total": 15,
+      "pass": 2,
+      "fail": 12,
+      "na": 1
+    },
+    "C": {
+      "total": 12,
+      "pass": 0,
+      "fail": 12,
+      "na": 0
+    },
+    "D": {
+      "total": 12,
+      "pass": 0,
+      "fail": 7,
+      "na": 5
+    },
+    "E": {
+      "total": 6,
+      "pass": 2,
+      "fail": 3,
+      "na": 1
+    },
+    "F": {
+      "total": 8,
+      "pass": 3,
+      "fail": 5,
+      "na": 0
+    }
+  },
+  "fail_items": [
+    "A-08",
+    "A-12",
+    "B-01",
+    "B-02",
+    "B-03",
+    "B-04",
+    "B-05",
+    "B-06",
+    "B-07",
+    "B-08",
+    "B-09",
+    "B-11",
+    "B-12",
+    "B-15",
+    "C-01",
+    "C-02",
+    "C-03",
+    "C-04",
+    "C-05",
+    "C-06",
+    "C-07",
+    "C-08",
+    "C-09",
+    "C-10",
+    "C-11",
+    "C-12",
+    "D-01",
+    "D-03",
+    "D-04",
+    "D-07",
+    "D-08",
+    "D-09",
+    "D-11",
+    "E-01",
+    "E-05",
+    "E-06",
+    "F-01",
+    "F-03",
+    "F-05",
+    "F-06",
+    "F-07"
+  ],
+  "openRemediations": [],
+  "freshness": {
+    "latestWorkflowSourceChange": "2026-12-28T23:33:02+08:00",
+    "latestWorkflowSourceFile": "flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java"
+  },
+  "items": [
+    {
+      "id": "A-01",
+      "section": "A",
+      "requirement": "FeatureRecord 已登记且字段完整",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/features/registry.json"
+      ],
+      "checks": [
+        {
+          "name": "requiredFields",
+          "ok": true,
+          "detail": "missing=[]"
+        },
+        {
+          "name": "noPlaceholder",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "statusDone",
+          "ok": true,
+          "detail": "status=done"
+        },
+        {
+          "name": "gatesNoPending",
+          "ok": true,
+          "detail": "pending={}"
+        }
+      ]
+    },
+    {
+      "id": "A-02",
+      "section": "A",
+      "requirement": "ObjectType 已登记且 schema 校验通过",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/ontology/MenuType.json",
+        "spec/ontology/MenuNode.json",
+        "spec/ontology/MenuType.json",
+        "spec/ontology/MenuNode.json"
+      ],
+      "checks": [
+        {
+          "name": "object:MenuType",
+          "ok": true,
+          "detail": "exists=True module=flowengine-system table=sys_menu_type tableInMigrations=True"
+        },
+        {
+          "name": "object:MenuNode",
+          "ok": true,
+          "detail": "exists=True module=flowengine-system table=sys_menu tableInMigrations=True"
+        }
+      ]
+    },
+    {
+      "id": "A-03",
+      "section": "A",
+      "requirement": "属性/敏感级完整",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/ontology/MenuType.json",
+        "spec/ontology/MenuNode.json"
+      ],
+      "checks": [
+        {
+          "name": "object:MenuType",
+          "ok": true,
+          "detail": "props=17 missingPiiSensitive=[] sensitive_level=INTERNAL piiTrue=0"
+        },
+        {
+          "name": "object:MenuNode",
+          "ok": true,
+          "detail": "props=21 missingPiiSensitive=[] sensitive_level=INTERNAL piiTrue=0"
+        }
+      ]
+    },
+    {
+      "id": "A-04",
+      "section": "A",
+      "requirement": "状态机与动作/事件一致",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/ontology/MenuType.json",
+        "spec/ontology/MenuNode.json"
+      ],
+      "checks": [
+        {
+          "name": "object:MenuType",
+          "ok": true,
+          "detail": "states=3 transitions=8 actions=5 events=4 unresolved=[]"
+        },
+        {
+          "name": "object:MenuNode",
+          "ok": true,
+          "detail": "states=3 transitions=7 actions=4 events=3 unresolved=[]"
+        },
+        {
+          "name": "hasTransitionObject",
+          "ok": true,
+          "detail": "至少一个 ObjectType 声明状态迁移"
+        },
+        {
+          "name": "illegalTransitionTest",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "id": "A-05",
+      "section": "A",
+      "requirement": "指标口径唯一且可测",
+      "status": "PASS",
+      "detail": "已登记指标文件见 evidence",
+      "evidence": [
+        "spec/ontology/metrics/menu-node_count.json",
+        "spec/ontology/metrics/menu-type_count.json"
+      ],
+      "checks": [
+        {
+          "name": "metricsRegistered",
+          "ok": true,
+          "detail": "hits=['spec/ontology/metrics/menu-node_count.json', 'spec/ontology/metrics/menu-type_count.json']"
+        }
+      ]
+    },
+    {
+      "id": "A-06",
+      "section": "A",
+      "requirement": "术语/规则契约完整",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/ontology/",
+        "spec/features/registry.json#gates.N-16"
+      ],
+      "checks": [
+        {
+          "name": "gateN16",
+          "ok": true,
+          "detail": "N-16=passed"
+        },
+        {
+          "name": "ontologyPresent",
+          "ok": true,
+          "detail": "ontology missing"
+        }
+      ]
+    },
+    {
+      "id": "A-07",
+      "section": "A",
+      "requirement": "Action Manifest 必填字段齐全",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/actions/menu.type.list.json",
+        "spec/actions/menu.node.list.json",
+        "spec/actions/menu.type.save.json",
+        "spec/actions/menu.type.delete.json",
+        "spec/actions/menu.type.set-default.json",
+        "spec/actions/menu.type.copy.json",
+        "spec/actions/menu.node.save.json",
+        "spec/actions/menu.node.delete.json",
+        "spec/actions/menu.node.sort.json",
+        "spec/schema/action/"
+      ],
+      "checks": [
+        {
+          "name": "action:menu.type.list",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.node.list",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.type.save",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.type.delete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.type.set-default",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.type.copy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.node.save",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.node.delete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "action:menu.node.sort",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "specLintFeature",
+          "ok": true,
+          "detail": "globalErrors=0 featureRelated=0"
+        }
+      ]
+    },
+    {
+      "id": "A-08",
+      "section": "A",
+      "requirement": "输入/输出 Schema 严格",
+      "status": "FAIL",
+      "detail": "schemas:menu.type.list: inputOk=False outputOk=False input=spec/schema/action/menu.type.list.input.json output=spec/schema/action/menu.type.list.output.json; schemas:menu.node.list: inputOk=False outputOk=False input=spec/schema/action/menu.node.list.input.json output=spec/schema/action/menu.node.list.output.json; schemas:menu.type.save: inputOk=False outputOk=False input=spec/schema/action/menu.type.save.input.json output=spec/schema/action/menu.type.save.output.json; schemas:menu.type.delete: inputOk=False outputOk=False input=spec/schema/action/menu.type.delete.input.json output=spec/schema/action/menu.type.delete.output.json; schemas:menu.type.set-default: inputOk=False outputOk=False input=spec/schema/action/menu.type.set-default.input.json output=spec/schema/action/menu.type.set-default.output.json; schemas:menu.type.copy: inputOk=False outputOk=False input=spec/schema/action/menu.type.copy.input.json output=spec/schema/action/menu.type.copy.output.json",
+      "evidence": [
+        "spec/schema/action/menu.type.list.input.json",
+        "spec/schema/action/menu.node.list.input.json",
+        "spec/schema/action/menu.type.save.input.json",
+        "spec/schema/action/menu.type.delete.input.json",
+        "spec/schema/action/menu.type.set-default.input.json",
+        "spec/schema/action/menu.type.copy.input.json",
+        "spec/schema/action/menu.node.save.input.json",
+        "spec/schema/action/menu.node.delete.input.json",
+        "spec/schema/action/menu.node.sort.input.json",
+        "evidence/<TASK>/e_sec.json"
+      ],
+      "checks": [
+        {
+          "name": "schemas:menu.type.list",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.type.list.input.json output=spec/schema/action/menu.type.list.output.json"
+        },
+        {
+          "name": "schemas:menu.node.list",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.node.list.input.json output=spec/schema/action/menu.node.list.output.json"
+        },
+        {
+          "name": "schemas:menu.type.save",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.type.save.input.json output=spec/schema/action/menu.type.save.output.json"
+        },
+        {
+          "name": "schemas:menu.type.delete",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.type.delete.input.json output=spec/schema/action/menu.type.delete.output.json"
+        },
+        {
+          "name": "schemas:menu.type.set-default",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.type.set-default.input.json output=spec/schema/action/menu.type.set-default.output.json"
+        },
+        {
+          "name": "schemas:menu.type.copy",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.type.copy.input.json output=spec/schema/action/menu.type.copy.output.json"
+        },
+        {
+          "name": "schemas:menu.node.save",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.node.save.input.json output=spec/schema/action/menu.node.save.output.json"
+        },
+        {
+          "name": "schemas:menu.node.delete",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.node.delete.input.json output=spec/schema/action/menu.node.delete.output.json"
+        },
+        {
+          "name": "schemas:menu.node.sort",
+          "ok": false,
+          "detail": "inputOk=False outputOk=False input=spec/schema/action/menu.node.sort.input.json output=spec/schema/action/menu.node.sort.output.json"
+        },
+        {
+          "name": "invalidInputTests",
+          "ok": false,
+          "detail": "evidenceInvalid=False rejectTestCases=0"
+        }
+      ]
+    },
+    {
+      "id": "A-09",
+      "section": "A",
+      "requirement": "Policy 已登记且有效",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/policies/menu.type.list.json",
+        "spec/policies/menu.node.list.json",
+        "spec/policies/menu.type.save.json",
+        "spec/policies/menu.type.delete.json",
+        "spec/policies/menu.type.set-default.json",
+        "spec/policies/menu.type.copy.json",
+        "spec/policies/menu.node.save.json",
+        "spec/policies/menu.node.delete.json",
+        "spec/policies/menu.node.sort.json",
+        "evidence/<TASK>/e_sec.json"
+      ],
+      "checks": [
+        {
+          "name": "policy:menu.type.list",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.node.list",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.type.save",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.type.delete",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.type.set-default",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.type.copy",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.node.save",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.node.delete",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "policy:menu.node.sort",
+          "ok": true,
+          "detail": "exists=True audit=True"
+        },
+        {
+          "name": "rejectionBranchTest",
+          "ok": true,
+          "detail": "e_sec.status/rejection evidence missing"
+        }
+      ]
+    },
+    {
+      "id": "A-10",
+      "section": "A",
+      "requirement": "Event 契约与 payload schema",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/events/MenuTypeSaved.json",
+        "spec/events/MenuTypeDeleted.json",
+        "spec/events/MenuTypeDefaultChanged.json",
+        "spec/events/MenuTypeCopied.json",
+        "spec/events/MenuNodeSaved.json",
+        "spec/events/MenuNodeDeleted.json",
+        "spec/events/MenuNodeSortChanged.json",
+        "evidence/<TASK>/e_trace.json"
+      ],
+      "checks": [
+        {
+          "name": "queryNoEvents:menu.type.list",
+          "ok": true,
+          "detail": "events=[]"
+        },
+        {
+          "name": "queryNoEvents:menu.node.list",
+          "ok": true,
+          "detail": "events=[]"
+        },
+        {
+          "name": "event:MenuTypeSaved",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "event:MenuTypeDeleted",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "event:MenuTypeDefaultChanged",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "event:MenuTypeCopied",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "event:MenuNodeSaved",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "event:MenuNodeDeleted",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        },
+        {
+          "name": "event:MenuNodeSortChanged",
+          "ok": true,
+          "detail": "exists=True payloadSchema=True"
+        }
+      ]
+    },
+    {
+      "id": "A-11",
+      "section": "A",
+      "requirement": "UI Schema / Agent 契约（适用时）",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "spec/ui/menu-admin.json",
+        "spec/agents/menu-admin-assistant.json"
+      ],
+      "checks": [
+        {
+          "name": "uiSchemaExists",
+          "ok": true,
+          "detail": "path=spec/ui/menu-admin.json exists=True featureId=MENU-ADMIN"
+        },
+        {
+          "name": "fallback",
+          "ok": true,
+          "detail": "fallback={'classicRoute': '/menu-admin/home', 'component': 'src/views/_common/menu-admin/Home/index.vue'}"
+        },
+        {
+          "name": "noDanglingActions",
+          "ok": true,
+          "detail": "dangling=[]"
+        },
+        {
+          "name": "agentContract",
+          "ok": true,
+          "detail": "entry=['intent', 'page-copilot', 'agent'] agentManifests=['spec/agents/menu-admin-assistant.json']"
+        }
+      ]
+    },
+    {
+      "id": "A-12",
+      "section": "A",
+      "requirement": "别名与能力映射唯一",
+      "status": "FAIL",
+      "detail": "mapped:menu.type.list: mapped=False unimplemented=False; mapped:menu.node.list: mapped=False unimplemented=False; mapped:menu.type.save: mapped=False unimplemented=False; mapped:menu.type.delete: mapped=False unimplemented=False; mapped:menu.type.set-default: mapped=False unimplemented=False; mapped:menu.type.copy: mapped=False unimplemented=False",
+      "evidence": [
+        "spec/mapping/action-capability.json"
+      ],
+      "checks": [
+        {
+          "name": "mappingFile",
+          "ok": true,
+          "detail": "spec/mapping/action-capability.json missing/empty"
+        },
+        {
+          "name": "mapped:menu.type.list",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.node.list",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.type.save",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.type.delete",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.type.set-default",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.type.copy",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.node.save",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.node.delete",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        },
+        {
+          "name": "mapped:menu.node.sort",
+          "ok": false,
+          "detail": "mapped=False unimplemented=False"
+        }
+      ]
+    },
+    {
+      "id": "B-01",
+      "section": "B",
+      "requirement": "能力绑定唯一且一致",
+      "status": "FAIL",
+      "detail": "binding:menu.type.list: handlerCount=None manifestOk=None sideEffectMatch=None; binding:menu.node.list: handlerCount=None manifestOk=None sideEffectMatch=None; binding:menu.type.save: handlerCount=None manifestOk=None sideEffectMatch=None; binding:menu.type.delete: handlerCount=None manifestOk=None sideEffectMatch=None; binding:menu.type.set-default: handlerCount=None manifestOk=None sideEffectMatch=None; binding:menu.type.copy: handlerCount=None manifestOk=None sideEffectMatch=None",
+      "evidence": [
+        "spec/actions/menu.type.list.json",
+        "spec/actions/menu.node.list.json",
+        "spec/actions/menu.type.save.json",
+        "spec/actions/menu.type.delete.json",
+        "spec/actions/menu.type.set-default.json",
+        "spec/actions/menu.type.copy.json",
+        "spec/actions/menu.node.save.json",
+        "spec/actions/menu.node.delete.json",
+        "spec/actions/menu.node.sort.json"
+      ],
+      "checks": [
+        {
+          "name": "e_bindingErrors",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "binding:menu.type.list",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.node.list",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.type.save",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.type.delete",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.type.set-default",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.type.copy",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.node.save",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.node.delete",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        },
+        {
+          "name": "binding:menu.node.sort",
+          "ok": false,
+          "detail": "handlerCount=None manifestOk=None sideEffectMatch=None"
+        }
+      ]
+    },
+    {
+      "id": "B-02",
+      "section": "B",
+      "requirement": "Manifest 为唯一元数据源",
+      "status": "FAIL",
+      "detail": "allManifestOk: 存在未绑定或 manifestOk!=true 的动作; noDuplicateHandlers: 存在 handlerCount!=1",
+      "evidence": [],
+      "checks": [
+        {
+          "name": "allManifestOk",
+          "ok": false,
+          "detail": "存在未绑定或 manifestOk!=true 的动作"
+        },
+        {
+          "name": "noDuplicateHandlers",
+          "ok": false,
+          "detail": "存在 handlerCount!=1"
+        },
+        {
+          "name": "noOrphanHandlers",
+          "ok": true,
+          "detail": "e_binding 报告存在 orphan handlers"
+        }
+      ]
+    },
+    {
+      "id": "B-03",
+      "section": "B",
+      "requirement": "入参/出参强校验",
+      "status": "FAIL",
+      "detail": "validationEvidence: schemaInvalidEvidence=False rejectCases=0; contractPassed: e_contract 未全部 passed",
+      "evidence": [
+        "evidence/<TASK>/e_sec.json",
+        "evidence/<TASK>/e_contract.json"
+      ],
+      "checks": [
+        {
+          "name": "validationEvidence",
+          "ok": false,
+          "detail": "schemaInvalidEvidence=False rejectCases=0"
+        },
+        {
+          "name": "contractPassed",
+          "ok": false,
+          "detail": "e_contract 未全部 passed"
+        }
+      ]
+    },
+    {
+      "id": "B-04",
+      "section": "B",
+      "requirement": "身份/租户/权限/数据范围强制",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01: e_sec.status=passed missing=['http401or403']",
+      "evidence": [
+        "evidence/<TASK>/e_sec.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01",
+          "ok": false,
+          "detail": "e_sec.status=passed missing=['http401or403']"
+        }
+      ]
+    },
+    {
+      "id": "B-05",
+      "section": "B",
+      "requirement": "前置条件与状态机",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01: rejectCases=0 zeroWriteEvidence=False",
+      "evidence": [
+        "evidence/<TASK>/e_sec.json",
+        "evidence/<TASK>/e_trace.json",
+        "target/surefire-reports/"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01",
+          "ok": false,
+          "detail": "rejectCases=0 zeroWriteEvidence=False"
+        }
+      ]
+    },
+    {
+      "id": "B-06",
+      "section": "B",
+      "requirement": "幂等重放/并发正确",
+      "status": "FAIL",
+      "detail": "concurrentSameKeyEvidence: 仅顺序重放/单进程幂等证据；未见多线程同 request_key 并发仅执行一次证据; task:MENU-ADMIN-01:sameKeyDifferentParamsConflict: ACTION_IDEMPOTENCY_CONFLICT=False http409Evidence=False",
+      "evidence": [
+        "evidence/<TASK>/e_trace.json",
+        "evidence/<TASK>/e_sec.json"
+      ],
+      "checks": [
+        {
+          "name": "concurrentSameKeyEvidence",
+          "ok": false,
+          "detail": "仅顺序重放/单进程幂等证据；未见多线程同 request_key 并发仅执行一次证据"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:sameKeyDifferentParamsConflict",
+          "ok": false,
+          "detail": "ACTION_IDEMPOTENCY_CONFLICT=False http409Evidence=False"
+        }
+      ]
+    },
+    {
+      "id": "B-07",
+      "section": "B",
+      "requirement": "dry-run 语义正确（COMMAND/DRAFT）",
+      "status": "FAIL",
+      "detail": "dryRunZeroMutationEvidence: 未见 dryRun=true 业务表零变更实测证据; dryRunFalseRejected: 未见 dry_run=false 动作调用 dryRun=true 被拒绝的测试/证据",
+      "evidence": [
+        "evidence/<TASK>/e_perf.json",
+        "evidence/<TASK>/e_sec.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-http-perf.json"
+      ],
+      "checks": [
+        {
+          "name": "dryRunZeroMutationEvidence",
+          "ok": false,
+          "detail": "未见 dryRun=true 业务表零变更实测证据"
+        },
+        {
+          "name": "dryRunFalseRejected",
+          "ok": false,
+          "detail": "未见 dry_run=false 动作调用 dryRun=true 被拒绝的测试/证据"
+        }
+      ]
+    },
+    {
+      "id": "B-08",
+      "section": "B",
+      "requirement": "补偿可执行（L3/L4）",
+      "status": "FAIL",
+      "detail": "compensation:menu.type.delete: compensationLen=136 refsRegisteredAction=False refsRunbook=False drillEvidence=False; compensation:menu.node.delete: compensationLen=139 refsRegisteredAction=False refsRunbook=False drillEvidence=False",
+      "evidence": [
+        "spec/actions/menu.type.delete.json",
+        "spec/actions/menu.node.delete.json"
+      ],
+      "checks": [
+        {
+          "name": "compensation:menu.type.delete",
+          "ok": false,
+          "detail": "compensationLen=136 refsRegisteredAction=False refsRunbook=False drillEvidence=False"
+        },
+        {
+          "name": "compensation:menu.node.delete",
+          "ok": false,
+          "detail": "compensationLen=139 refsRegisteredAction=False refsRunbook=False drillEvidence=False"
+        }
+      ]
+    },
+    {
+      "id": "B-09",
+      "section": "B",
+      "requirement": "事务/Outbox/审计一致",
+      "status": "FAIL",
+      "detail": "faultInjectionEvidence: 未见业务写后异常/审计写失败/Outbox 写失败故障注入证据（仅正常路径后 rollback 零残留）",
+      "evidence": [
+        "evidence/<TASK>/e_trace.json"
+      ],
+      "checks": [
+        {
+          "name": "faultInjectionEvidence",
+          "ok": false,
+          "detail": "未见业务写后异常/审计写失败/Outbox 写失败故障注入证据（仅正常路径后 rollback 零残留）"
+        }
+      ]
+    },
+    {
+      "id": "B-10",
+      "section": "B",
+      "requirement": "无旁路写入/无跨层违规",
+      "status": "PASS",
+      "detail": "D3 bypass violations=0；Controller 无 Mapper 注入；未运行 ArchUnit 全量（如实限定）",
+      "evidence": [
+        "spec/security/bypass-scan.json",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AdminPanelManagementController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AdminTimingMsgController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysAreaController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysContextMenuController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysDesktopController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysMenuBadgeController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysMenuController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysMenuTypeController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysMenuVerifyController.java",
+        "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/SysUserExtensionController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3AvueConfigGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3DesktopSyncGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3FormDesignGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3FormFieldPermGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3OfficeDocumentGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3QueryDefinitionGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3StudioAiGenGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3StudioProjectGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3SuperFormInstanceGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3TeableAppGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WfAiOrchestrationGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowInstanceGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowModelGovernanceController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/SysRoleCompatController.java",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/controller/MenuCompatController.java"
+      ],
+      "checks": [
+        {
+          "name": "d3BypassViolationsZero",
+          "ok": true,
+          "detail": "errors=None d3Violations=[] totalRepoViolations=0"
+        },
+        {
+          "name": "controllerNoMapperInjection",
+          "ok": true,
+          "detail": "controllersChecked=26 mapperInjected=[]"
+        }
+      ]
+    },
+    {
+      "id": "B-11",
+      "section": "B",
+      "requirement": "查询可溯源与无数据语义",
+      "status": "FAIL",
+      "detail": "sourceRefs:menu.type.list: output_schema=spec/schema/action/menu.type.list.output.json sourceRefs=missing; sourceRefs:menu.node.list: output_schema=spec/schema/action/menu.node.list.output.json sourceRefs=missing",
+      "evidence": [
+        "spec/schema/action/menu.type.list.output.json",
+        "spec/schema/action/menu.node.list.output.json"
+      ],
+      "checks": [
+        {
+          "name": "sourceRefs:menu.type.list",
+          "ok": false,
+          "detail": "output_schema=spec/schema/action/menu.type.list.output.json sourceRefs=missing"
+        },
+        {
+          "name": "sourceRefs:menu.node.list",
+          "ok": false,
+          "detail": "output_schema=spec/schema/action/menu.node.list.output.json sourceRefs=missing"
+        }
+      ]
+    },
+    {
+      "id": "B-12",
+      "section": "B",
+      "requirement": "传统/Agent 双路径同源",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01:browserParity: browserParity=None status=None; task:MENU-ADMIN-01:dualChannelParityEvidence: e_parity.dualChannelParity=missing; dualChannelParityRawTables: action=None allParity=None entryParity=None tableEqual=None error=no representative parity action mapped for this feature",
+      "evidence": [
+        "evidence/<TASK>/e_parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-parity.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01:browserParity",
+          "ok": false,
+          "detail": "browserParity=None status=None"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:dualChannelParityEvidence",
+          "ok": false,
+          "detail": "e_parity.dualChannelParity=missing"
+        },
+        {
+          "name": "dualChannelParityRawTables",
+          "ok": false,
+          "detail": "action=None allParity=None entryParity=None tableEqual=None error=no representative parity action mapped for this feature"
+        }
+      ]
+    },
+    {
+      "id": "B-13",
+      "section": "B",
+      "requirement": "系统任务/事件消费者也受治理",
+      "status": "N/A",
+      "detail": "流程域无自有定时任务/事件消费者（统一由平台 Outbox Relay 承担），B-13 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "B-14",
+      "section": "B",
+      "requirement": "错误码与异常映射正确",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/<TASK>/e_sec.json"
+      ],
+      "checks": [
+        {
+          "name": "errorCodesPresent",
+          "ok": true,
+          "detail": "codePatterns=True distinctRejectMessages=False"
+        },
+        {
+          "name": "noStackLeak",
+          "ok": true,
+          "detail": "证据中出现异常堆栈/内部类名"
+        }
+      ]
+    },
+    {
+      "id": "B-15",
+      "section": "B",
+      "requirement": "写入结果与副作用完整",
+      "status": "FAIL",
+      "detail": "returnsAuditId: 证据未包含返回 auditId 字段; allDeclaredEventsObserved: 未在 observedEvents 中出现: ['MenuNodeDeleted', 'MenuNodeSaved', 'MenuNodeSortChanged', 'MenuTypeCopied', 'MenuTypeDefaultChanged', 'MenuTypeDeleted', 'MenuTypeSaved']",
+      "evidence": [
+        "evidence/<TASK>/e_trace.json"
+      ],
+      "checks": [
+        {
+          "name": "returnsTraceId",
+          "ok": true,
+          "detail": "证据未包含返回 traceId 字段"
+        },
+        {
+          "name": "returnsAuditId",
+          "ok": false,
+          "detail": "证据未包含返回 auditId 字段"
+        },
+        {
+          "name": "allDeclaredEventsObserved",
+          "ok": false,
+          "detail": "未在 observedEvents 中出现: ['MenuNodeDeleted', 'MenuNodeSaved', 'MenuNodeSortChanged', 'MenuTypeCopied', 'MenuTypeDefaultChanged', 'MenuTypeDeleted', 'MenuTypeSaved']"
+        },
+        {
+          "name": "workflowAiStepOutbox",
+          "ok": true,
+          "detail": "workflow.ai.step 未纳入 Outbox/实测证据"
+        },
+        {
+          "name": "noDuplicateOrExtraEvents",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "id": "C-01",
+      "section": "C",
+      "requirement": "运行接口符合契约",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-02",
+      "section": "C",
+      "requirement": "SSE 事件契约与顺序",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-03",
+      "section": "C",
+      "requirement": "Planner 计划严格 JSON 且校验",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-04",
+      "section": "C",
+      "requirement": "Agent 白名单/风险/预算强制",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-05",
+      "section": "C",
+      "requirement": "确认前/拒绝零写入",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-06",
+      "section": "C",
+      "requirement": "审批前零写入",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-07",
+      "section": "C",
+      "requirement": "审批通过执行一次且身份正确",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-08",
+      "section": "C",
+      "requirement": "L3/L4 审批合规",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-09",
+      "section": "C",
+      "requirement": "拒绝/取消/过期语义正确",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-10",
+      "section": "C",
+      "requirement": "确认/审批幂等与并发",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-11",
+      "section": "C",
+      "requirement": "模型失败与降级诚实",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "C-12",
+      "section": "C",
+      "requirement": "Agent Manifest 与评测",
+      "status": "FAIL",
+      "detail": "eRunEvidence: 缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）; eRunFreshness: 无 e_run.json 可比对新鲜度",
+      "evidence": [
+        "spec/agents/menu-admin-assistant.json",
+        "scripts/ai-native/live_workflow_agent_run.py",
+        "evidence/workflow-copilot/e_agent_eval.json"
+      ],
+      "checks": [
+        {
+          "name": "eRunEvidence",
+          "ok": false,
+          "detail": "缺少 evidence/<TASK>/e_run.json 运行层证据（需 scripts/ai-native/live_workflow_agent_run.py 真机采集）"
+        },
+        {
+          "name": "eRunFreshness",
+          "ok": false,
+          "detail": "无 e_run.json 可比对新鲜度"
+        }
+      ]
+    },
+    {
+      "id": "D-01",
+      "section": "D",
+      "requirement": "Outbox 原子写入",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01: status=passed rolledBack=None countsAfterZero=False envelopeComplete=None",
+      "evidence": [
+        "evidence/<TASK>/e_trace.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01",
+          "ok": false,
+          "detail": "status=passed rolledBack=None countsAfterZero=False envelopeComplete=None"
+        }
+      ]
+    },
+    {
+      "id": "D-02",
+      "section": "D",
+      "requirement": "消费者幂等与重试",
+      "status": "N/A",
+      "detail": "流程域无事件消费者（平台级 D1-04-01 负责 Relay/消费者幂等），D-02 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "D-03",
+      "section": "D",
+      "requirement": "审计字段完整可查",
+      "status": "FAIL",
+      "detail": "auditTableOrAuditIdEvidence: 任务证据未见 fe_ai_audit_log/audit_operation_log/auditId 写入及按 traceId 串联 run→step→action→approval→outbox 证据",
+      "evidence": [
+        "evidence/D3-RUNTIME/raw/D3-01-04-audit-trace.json",
+        "evidence/<TASK>/e_trace.json",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiNativeAuditController.java"
+      ],
+      "checks": [
+        {
+          "name": "auditFieldsComplete",
+          "ok": true,
+          "detail": "requiredFieldsMissing=[]"
+        },
+        {
+          "name": "traceIdChainAllPresent",
+          "ok": true,
+          "detail": "chain={'actionInvocationHits': 1, 'runHits': 1, 'stepHits': 1, 'approvalHits': 1, 'feAiAuditLogHits': 1, 'outboxHits': 1, 'auditOperationLogHits': 2}"
+        },
+        {
+          "name": "traceChainQueryAllPresent",
+          "ok": true,
+          "detail": "chainView={'steps': 1, 'feAiAuditLogs': 2, 'actionInvocations': 1, 'runs': 1, 'approvals': 1, 'outboxEvents': 1}"
+        },
+        {
+          "name": "auditEndpointAvailable",
+          "ok": true,
+          "detail": "controllers=['flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiNativeAuditController.java']"
+        },
+        {
+          "name": "auditTableOrAuditIdEvidence",
+          "ok": false,
+          "detail": "任务证据未见 fe_ai_audit_log/audit_operation_log/auditId 写入及按 traceId 串联 run→step→action→approval→outbox 证据"
+        }
+      ]
+    },
+    {
+      "id": "D-04",
+      "section": "D",
+      "requirement": "敏感数据保护",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01: e_sec.status=passed tenantIsolationLen=0",
+      "evidence": [
+        "evidence/<TASK>/e_sec.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01",
+          "ok": false,
+          "detail": "e_sec.status=passed tenantIsolationLen=0"
+        },
+        {
+          "name": "noPlaintextSecret",
+          "ok": true,
+          "detail": "证据中出现明文 Bearer token/password/secret"
+        }
+      ]
+    },
+    {
+      "id": "D-05",
+      "section": "D",
+      "requirement": "提示注入/RAG 权限",
+      "status": "N/A",
+      "detail": "本域能力层不含模型调用/RAG（AI 入口复用平台运行时，另有平台验收），D-05 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "D-06",
+      "section": "D",
+      "requirement": "密钥/模型供应商治理",
+      "status": "N/A",
+      "detail": "本域不配置模型供应商/API Key（平台职责），D-06 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "D-07",
+      "section": "D",
+      "requirement": "管理/运维端点受保护",
+      "status": "FAIL",
+      "detail": "auditSecurityEvidenceFresh: raw mtime >= 最后代码改动 2026-12-28T23:33:02+08:00 (flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java)",
+      "evidence": [
+        "evidence/D3-RUNTIME/raw/D3-01-04-audit-security.json",
+        "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiNativeAuditController.java",
+        "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/controller/system/AiNativeAuditControllerTest.java"
+      ],
+      "checks": [
+        {
+          "name": "auditEndpointDeclared",
+          "ok": true,
+          "detail": "controllers=['flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/AiNativeAuditController.java']"
+        },
+        {
+          "name": "auditEndpointPermissionAnnotation",
+          "ok": true,
+          "detail": "annotationSystemConfigList=True"
+        },
+        {
+          "name": "anonymousRejected401",
+          "ok": true,
+          "detail": "unauthorizedHttpStatus=401"
+        },
+        {
+          "name": "loggedInWithoutPermission403",
+          "ok": true,
+          "detail": "forbiddenHttpStatus=403 forbiddenWithoutPermission=True"
+        },
+        {
+          "name": "authorizedCaller200",
+          "ok": true,
+          "detail": "authorizedHttpStatus=200"
+        },
+        {
+          "name": "responseMaskedNoPlaintext",
+          "ok": true,
+          "detail": "maskedResponse=True sensitivePlaintextAbsent=True"
+        },
+        {
+          "name": "auditSecurityTestClean",
+          "ok": true,
+          "detail": "surefire={'path': 'flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.system.AiNativeAuditControllerTest.xml', 'tests': 3, 'failures': 0, 'errors': 0, 'skipped': 0, 'cases': ['auditEndpointRejectsLoggedInWithoutPermission403', 'auditEndpointRequiresLogin401AndPermissionAnnotation', 'auditEndpointReturnsMaskedChainForAuthorizedCaller']}"
+        },
+        {
+          "name": "auditSecurityEvidenceFresh",
+          "ok": false,
+          "detail": "raw mtime >= 最后代码改动 2026-12-28T23:33:02+08:00 (flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java)"
+        }
+      ]
+    },
+    {
+      "id": "D-08",
+      "section": "D",
+      "requirement": "性能达标",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01:ePerfFields: e_perf status=passed missing=['dataScale', 'concurrency', 'latencyDistribution', 'errorRate', 'resourceUsage(cpu/memory/jvm)', 'stale(e_perf < flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java)'] p95=None p99=None slo=None; task:MENU-ADMIN-01:httpPerfRawSlo: raw=evidence/D3-RUNTIME/raw/MENU-ADMIN-01-http-perf.json status=None executed=None sloMet=False readP95=None (<=300) readP99=None (<=1000) errorRate=None; task:MENU-ADMIN-01:concurrency5000OrApprovedAdr: concurrency=None (<5000 不满足 §13.1)；adr=spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md statusLine='- 状态：已登记（域级性能口径与限制说明；**未申请豁免**，§13.1「5000 并发容量」与真实写事务 SLO 仍为未证明项，如实保留为残余风险）' approved=False; task:MENU-ADMIN-01:realWriteTransactionMeasured: realWriteScenario=None; writeDryRunOnly=[]（dryRun 写闸门零副作用，不等价真实写事务）",
+      "evidence": [
+        "evidence/MENU-ADMIN-01/e_perf.json",
+        "evidence/D3-RUNTIME/raw/MENU-ADMIN-01-http-perf.json",
+        "spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01:ePerfFields",
+          "ok": false,
+          "detail": "e_perf status=passed missing=['dataScale', 'concurrency', 'latencyDistribution', 'errorRate', 'resourceUsage(cpu/memory/jvm)', 'stale(e_perf < flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java)'] p95=None p99=None slo=None"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:httpPerfRawSlo",
+          "ok": false,
+          "detail": "raw=evidence/D3-RUNTIME/raw/MENU-ADMIN-01-http-perf.json status=None executed=None sloMet=False readP95=None (<=300) readP99=None (<=1000) errorRate=None"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:concurrency5000OrApprovedAdr",
+          "ok": false,
+          "detail": "concurrency=None (<5000 不满足 §13.1)；adr=spec/adr/ADR-010-流程域性能口径与压测数据规模说明.md statusLine='- 状态：已登记（域级性能口径与限制说明；**未申请豁免**，§13.1「5000 并发容量」与真实写事务 SLO 仍为未证明项，如实保留为残余风险）' approved=False"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:realWriteTransactionMeasured",
+          "ok": false,
+          "detail": "realWriteScenario=None; writeDryRunOnly=[]（dryRun 写闸门零副作用，不等价真实写事务）"
+        }
+      ]
+    },
+    {
+      "id": "D-09",
+      "section": "D",
+      "requirement": "可观测与告警",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01: e_trace.status=passed envelopeComplete=None",
+      "evidence": [
+        "evidence/<TASK>/e_trace.json",
+        "spec/observability/alerts.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01",
+          "ok": false,
+          "detail": "e_trace.status=passed envelopeComplete=None"
+        },
+        {
+          "name": "alertsConfig",
+          "ok": true,
+          "detail": "spec/observability/alerts.json missing/empty"
+        }
+      ]
+    },
+    {
+      "id": "D-10",
+      "section": "D",
+      "requirement": "降级/超时/重试",
+      "status": "N/A",
+      "detail": "本域无模型/外部依赖超时降级链路（平台职责），D-10 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "D-11",
+      "section": "D",
+      "requirement": "测试覆盖与质量",
+      "status": "FAIL",
+      "detail": "coverage:ActionGatewayActionService: lineCoverage=0.2995 (363/1212) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv; changedLineCoverage:ProcessInstanceController: changedLineCoverage=None (0/0) addedLines=0 missed=[] xml=flowengine-workflow-api/target/site/jacoco/jacoco.xml wholeClass=0.1771 (48/271) error=None; jacocoFresh: flowengine-server/target/site/jacoco/jacoco.xml (2026-12-28T15:06:52+08:00) < 最后代码改动 2026-12-28T23:33:02+08:00; flowengine-workflow-api/target/site/jacoco/jacoco.xml (2026-12-28T15:06:01+08:00) < 最后代码改动 2026-12-28T23:33:02+08:00",
+      "evidence": [
+        "flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv",
+        "flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv",
+        "flowengine-server/target/site/jacoco/jacoco.csv",
+        "flowengine-server/target/site/jacoco/jacoco.xml",
+        "flowengine-workflow-api/target/site/jacoco/jacoco.csv",
+        "flowengine-workflow-api/target/site/jacoco/jacoco.xml",
+        "target/surefire-reports/"
+      ],
+      "checks": [
+        {
+          "name": "coverage:ActionGatewayActionService",
+          "ok": false,
+          "detail": "lineCoverage=0.2995 (363/1212) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:ActionGatewayController",
+          "ok": true,
+          "detail": "lineCoverage=0.98 (98/100) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:ActionGatewayExecutionScope",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (21/21) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:EventBackboneActionService",
+          "ok": true,
+          "detail": "lineCoverage=0.9932 (290/292) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:D3SecuritySupport",
+          "ok": true,
+          "detail": "lineCoverage=0.96 (144/150) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:AbstractD3SliceService",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (87/87) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:OaCapabilitySupport",
+          "ok": true,
+          "detail": "lineCoverage=0.9843 (125/127) csv=flowengine-workai-infrastructure/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:D3ClassicRestAudit",
+          "ok": true,
+          "detail": "lineCoverage=0.9655 (56/58) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:AiNativeAuditController",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (1/1) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:D3AuditTrailService",
+          "ok": true,
+          "detail": "lineCoverage=0.94 (141/150) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:WorkflowReadActionExtension",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (22/22) csv=flowengine-server/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:D3WorkflowModelGovernanceController",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (22/22) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:D3WorkflowInstanceGovernanceController",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (50/50) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "coverage:D3WfAiOrchestrationGovernanceController",
+          "ok": true,
+          "detail": "lineCoverage=1.0 (50/50) csv=flowengine-modules/flowengine-system/target/site/jacoco/jacoco.csv"
+        },
+        {
+          "name": "changedLineCoverage:OaActionGatewayImpl",
+          "ok": true,
+          "detail": "changedLineCoverage=0.8837 (38/43) addedLines=61 missed=[583, 600, 617, 2594, 2613] xml=flowengine-server/target/site/jacoco/jacoco.xml wholeClass=0.5705 (1012/1774) error=None"
+        },
+        {
+          "name": "changedLineCoverage:ProcessInstanceController",
+          "ok": false,
+          "detail": "changedLineCoverage=None (0/0) addedLines=0 missed=[] xml=flowengine-workflow-api/target/site/jacoco/jacoco.xml wholeClass=0.1771 (48/271) error=None"
+        },
+        {
+          "name": "jacocoFresh",
+          "ok": false,
+          "detail": "flowengine-server/target/site/jacoco/jacoco.xml (2026-12-28T15:06:52+08:00) < 最后代码改动 2026-12-28T23:33:02+08:00; flowengine-workflow-api/target/site/jacoco/jacoco.xml (2026-12-28T15:06:01+08:00) < 最后代码改动 2026-12-28T23:33:02+08:00"
+        },
+        {
+          "name": "noSkippedCoreTests",
+          "ok": true,
+          "detail": "skipped=[]"
+        }
+      ]
+    },
+    {
+      "id": "D-12",
+      "section": "D",
+      "requirement": "演示隔离",
+      "status": "N/A",
+      "detail": "本域无 demo profile/真实写演示路径，D-12 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "E-01",
+      "section": "E",
+      "requirement": "旧 REST 路径/字段兼容",
+      "status": "FAIL",
+      "detail": "contractPassed: e_contract 未全部 passed",
+      "evidence": [
+        "evidence/<TASK>/e_contract.json",
+        "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml"
+      ],
+      "checks": [
+        {
+          "name": "contractPassed",
+          "ok": false,
+          "detail": "e_contract 未全部 passed"
+        },
+        {
+          "name": "controllerMockMvc",
+          "ok": true,
+          "detail": "mockmvc={'path': 'flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.controller.D3ControllerMockMvcTest.xml', 'tests': 11, 'failures': 0, 'errors': 0, 'skipped': 0, 'cases': ['sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[10]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[11]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[1]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[2]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[3]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[4]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[5]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[6]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[7]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[8]', 'sliceShouldBindHttpRoutesValidateParamsAndEnforcePermissions(Slice)[9]']}"
+        },
+        {
+          "name": "classicApisDeclared",
+          "ok": true,
+          "detail": "classic_hci.apis 缺失"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "section": "E",
+      "requirement": "UI 投影契约（适用时）",
+      "status": "PASS",
+      "detail": "ui schema/fallback 与绑定动作可解析；未做前端 blocks 真机断言（如实限定）",
+      "evidence": [
+        "spec/ui/menu-admin.json"
+      ],
+      "checks": [
+        {
+          "name": "uiSchema",
+          "ok": true,
+          "detail": "exists=True featureId=MENU-ADMIN fallbackOk=True"
+        },
+        {
+          "name": "actionsResolvable",
+          "ok": true,
+          "detail": "dangling=[]"
+        },
+        {
+          "name": "uiLint",
+          "ok": true,
+          "detail": "ui related lint errors"
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "section": "E",
+      "requirement": "分页/导出/脱敏兼容",
+      "status": "N/A",
+      "detail": "流程域无导出接口（classic_hci 未声明 exports 且无导出 Action），E-03 适用条件不成立",
+      "evidence": [],
+      "checks": []
+    },
+    {
+      "id": "E-04",
+      "section": "E",
+      "requirement": "Legacy 债务不增",
+      "status": "PASS",
+      "detail": "bypass_scan D3 违反=0；未执行 ArchUnit 全量（如实限定）",
+      "evidence": [
+        "spec/security/bypass-scan.json"
+      ],
+      "checks": [
+        {
+          "name": "d3BypassZero",
+          "ok": true,
+          "detail": "d3Violations=[]"
+        },
+        {
+          "name": "legacyDebtNote",
+          "ok": true,
+          "detail": "ArchUnit 未在本工具执行；bypass_scan D3=0"
+        }
+      ]
+    },
+    {
+      "id": "E-05",
+      "section": "E",
+      "requirement": "双轨 UI/接口 Parity",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01:browserParity: browserParity=None; task:MENU-ADMIN-01:dualChannelParityEvidence: e_parity.dualChannelParity=missing; dualChannelParityRawTables: action=None allParity=None tableEqual=None error=no representative parity action mapped for this feature",
+      "evidence": [
+        "evidence/<TASK>/e_parity.json",
+        "evidence/D3-RUNTIME/raw/D3-01-04-parity.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01:browserParity",
+          "ok": false,
+          "detail": "browserParity=None"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:dualChannelParityEvidence",
+          "ok": false,
+          "detail": "e_parity.dualChannelParity=missing"
+        },
+        {
+          "name": "dualChannelParityRawTables",
+          "ok": false,
+          "detail": "action=None allParity=None tableEqual=None error=no representative parity action mapped for this feature"
+        }
+      ]
+    },
+    {
+      "id": "E-06",
+      "section": "E",
+      "requirement": "文档与迁移/回滚",
+      "status": "FAIL",
+      "detail": "migrationFile: script/ddl/postgresql/migrations/; rollbackFile: script/ddl/postgresql/rollbacks/; changelogUpdated: CHANGELOG 未提及 MENU-ADMIN/tasks/actions; changelogRollbackNote: CHANGELOG 缺少含  的回滚说明",
+      "evidence": [
+        "CHANGELOG.md",
+        "script/ddl/postgresql/migrations/",
+        "script/ddl/postgresql/rollbacks/",
+        "evidence/D3-RUNTIME/summary.json"
+      ],
+      "checks": [
+        {
+          "name": "migrationsAppliedInTestDb",
+          "ok": true,
+          "detail": "evidence/D3-RUNTIME/summary.json realPostgres.allMigrationsApplied=True"
+        },
+        {
+          "name": "migrationFile",
+          "ok": false,
+          "detail": "script/ddl/postgresql/migrations/"
+        },
+        {
+          "name": "rollbackFile",
+          "ok": false,
+          "detail": "script/ddl/postgresql/rollbacks/"
+        },
+        {
+          "name": "changelogUpdated",
+          "ok": false,
+          "detail": "CHANGELOG 未提及 MENU-ADMIN/tasks/actions"
+        },
+        {
+          "name": "changelogRollbackNote",
+          "ok": false,
+          "detail": "CHANGELOG 缺少含  的回滚说明"
+        }
+      ]
+    },
+    {
+      "id": "F-01",
+      "section": "F",
+      "requirement": "证据齐全且新鲜",
+      "status": "FAIL",
+      "detail": "task:MENU-ADMIN-01:evidence: missing=['e_binding.json', 'e_contract.json', 'e_parity.json', 'e_unit.json', 'e_lint.json'] notPassed=[]; task:MENU-ADMIN-01:summaryFields: summary 缺字段 ['branch', 'module']（规范 §15.2 要求 命令/时间/commit/分支/module）; task:MENU-ADMIN-01:freshness: 旧于最后代码改动 2026-12-28T23:33:02+08:00 (flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java): ['e_eval.json(2026-12-28T00:42:09+08:00)', 'e_perf.json(2026-12-28T00:42:09+08:00)', 'e_sec.json(2026-12-28T00:42:09+08:00)', 'e_trace.json(2026-12-28T00:42:09+08:00)', 'e_verify.json(2026-12-28T09:01:53+08:00)', 'memory_governance.json(2026-12-28T00:42:09+08:00)', 'summary.json(2026-12-28T13:38:19+08:00)']; task:MENU-ADMIN-01:testsLog: evidence/MENU-ADMIN-01/e_tests.log exists=False size=0 mtime=None >= latestSource=2026-12-28T23:33:02+08:00; runtimeSummaryFreshness: evidence/D3-RUNTIME/summary.json mtime=2026-12-28T11:38:01+08:00 < 最后代码改动 2026-12-28T23:33:02+08:00",
+      "evidence": [
+        "evidence/MENU-ADMIN-01/summary.json",
+        "evidence/MENU-ADMIN-01/e_lint.json",
+        "evidence/MENU-ADMIN-01/e_tests.log",
+        "evidence/D3-RUNTIME/summary.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01:summary",
+          "ok": true,
+          "detail": "summary.status=passed"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:evidence",
+          "ok": false,
+          "detail": "missing=['e_binding.json', 'e_contract.json', 'e_parity.json', 'e_unit.json', 'e_lint.json'] notPassed=[]"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:summaryFields",
+          "ok": false,
+          "detail": "summary 缺字段 ['branch', 'module']（规范 §15.2 要求 命令/时间/commit/分支/module）"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:freshness",
+          "ok": false,
+          "detail": "旧于最后代码改动 2026-12-28T23:33:02+08:00 (flowengine-server/src/main/java/org/flowengine/web/service/OaActionGatewayImpl.java): ['e_eval.json(2026-12-28T00:42:09+08:00)', 'e_perf.json(2026-12-28T00:42:09+08:00)', 'e_sec.json(2026-12-28T00:42:09+08:00)', 'e_trace.json(2026-12-28T00:42:09+08:00)', 'e_verify.json(2026-12-28T09:01:53+08:00)', 'memory_governance.json(2026-12-28T00:42:09+08:00)', 'summary.json(2026-12-28T13:38:19+08:00)']"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:testsLog",
+          "ok": false,
+          "detail": "evidence/MENU-ADMIN-01/e_tests.log exists=False size=0 mtime=None >= latestSource=2026-12-28T23:33:02+08:00"
+        },
+        {
+          "name": "task:MENU-ADMIN-01:methodTruthful",
+          "ok": true,
+          "detail": "summary.method='E-A 真实执行：Flyway V20270216_03 已应用（installed_on=2026-12-28T11:35:21.605721, success=True）；真实 HTTP 运行层（/action/invoke + /action/hitl）：只读 21/21、写意图确认单→REJECT 48/48 ' realRuntimeEvidence=[]"
+        },
+        {
+          "name": "runtimeSummaryFreshness",
+          "ok": false,
+          "detail": "evidence/D3-RUNTIME/summary.json mtime=2026-12-28T11:38:01+08:00 < 最后代码改动 2026-12-28T23:33:02+08:00"
+        }
+      ]
+    },
+    {
+      "id": "F-02",
+      "section": "F",
+      "requirement": "`make verify` 通过",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "evidence/MENU-ADMIN-01/e_verify.json",
+        "evidence/MENU-ADMIN-01/summary.json"
+      ],
+      "checks": [
+        {
+          "name": "task:MENU-ADMIN-01",
+          "ok": true,
+          "detail": "e_verify=passed summary=passed checksOk=True"
+        }
+      ]
+    },
+    {
+      "id": "F-03",
+      "section": "F",
+      "requirement": "`backend_acceptance` 通过",
+      "status": "FAIL",
+      "detail": "resultPASSWithoutOpenFail: 当前 A-F 其他项 FAIL=40",
+      "evidence": [
+        "evidence/MENU-ADMIN/backend_acceptance.json"
+      ],
+      "checks": [
+        {
+          "name": "resultPASSWithoutOpenFail",
+          "ok": false,
+          "detail": "当前 A-F 其他项 FAIL=40"
+        },
+        {
+          "name": "p0_p1_open_zero",
+          "ok": true,
+          "detail": "未关闭 P0/P1 整改单=0"
+        }
+      ]
+    },
+    {
+      "id": "F-04",
+      "section": "F",
+      "requirement": "独立验收与整改关闭",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "docs/ai-native/acceptance/WORKFLOW-AI-NATIVE-4.0-ACCEPTANCE.md"
+      ],
+      "checks": [
+        {
+          "name": "independentAcceptanceReport",
+          "ok": true,
+          "detail": "独立验收报告不存在或无验收人信息"
+        },
+        {
+          "name": "openRemediations",
+          "ok": true,
+          "detail": "OPEN 整改单: "
+        }
+      ]
+    },
+    {
+      "id": "F-05",
+      "section": "F",
+      "requirement": "变更纪律",
+      "status": "FAIL",
+      "detail": "headMatchesSummaryCommit: HEAD=72c73213a999 summaryCommits={'MENU-ADMIN-01': 'fd9880290100'}",
+      "evidence": [
+        "git HEAD",
+        "evidence/<TASK>/summary.json",
+        "docs/ai-native/acceptance/WORKFLOW-AI-NATIVE-4.0-ACCEPTANCE.md"
+      ],
+      "checks": [
+        {
+          "name": "headMatchesSummaryCommit",
+          "ok": false,
+          "detail": "HEAD=72c73213a999 summaryCommits={'MENU-ADMIN-01': 'fd9880290100'}"
+        },
+        {
+          "name": "acceptanceReportF05",
+          "ok": true,
+          "detail": "验收报告未记录 F-05 PASS 声明"
+        }
+      ]
+    },
+    {
+      "id": "F-06",
+      "section": "F",
+      "requirement": "文档与契约同步",
+      "status": "FAIL",
+      "detail": "changelogUpdated: CHANGELOG 未包含 MENU-ADMIN 变更",
+      "evidence": [
+        "CHANGELOG.md",
+        "spec/features/registry.json",
+        "docs/ai-native/acceptance/WORKFLOW-AI-NATIVE-4.0-ACCEPTANCE.md"
+      ],
+      "checks": [
+        {
+          "name": "featureStatusDone",
+          "ok": true,
+          "detail": "status=done"
+        },
+        {
+          "name": "allGatesResolved",
+          "ok": true,
+          "detail": "存在 pending/failed gates"
+        },
+        {
+          "name": "changelogUpdated",
+          "ok": false,
+          "detail": "CHANGELOG 未包含 MENU-ADMIN 变更"
+        },
+        {
+          "name": "acceptanceReportNonEmpty",
+          "ok": true,
+          "detail": "验收报告为空/过短"
+        }
+      ]
+    },
+    {
+      "id": "F-07",
+      "section": "F",
+      "requirement": "覆盖矩阵精确",
+      "status": "FAIL",
+      "detail": "featureEntry: coverage-matrix 缺少 MENU-ADMIN; allActionsListed: matrix 缺少 actions=['menu.node.delete', 'menu.node.list', 'menu.node.save', 'menu.node.sort', 'menu.type.copy', 'menu.type.delete', 'menu.type.list', 'menu.type.save', 'menu.type.set-default']; allActionsBound: matrix 中存在未唯一绑定 handler 的 Action",
+      "evidence": [
+        "docs/ai-native/acceptance/coverage-matrix.json",
+        "spec/features/registry.json",
+        "evidence/<TASK>/e_binding.json"
+      ],
+      "checks": [
+        {
+          "name": "coverageMatrixExists",
+          "ok": true,
+          "detail": "docs/ai-native/acceptance/coverage-matrix.json"
+        },
+        {
+          "name": "featureEntry",
+          "ok": false,
+          "detail": "coverage-matrix 缺少 MENU-ADMIN"
+        },
+        {
+          "name": "allActionsListed",
+          "ok": false,
+          "detail": "matrix 缺少 actions=['menu.node.delete', 'menu.node.list', 'menu.node.save', 'menu.node.sort', 'menu.type.copy', 'menu.type.delete', 'menu.type.list', 'menu.type.save', 'menu.type.set-default']"
+        },
+        {
+          "name": "allActionsBound",
+          "ok": false,
+          "detail": "matrix 中存在未唯一绑定 handler 的 Action"
+        },
+        {
+          "name": "unimplementedListPresent",
+          "ok": true,
+          "detail": "未实现/未覆盖清单缺失或为空"
+        },
+        {
+          "name": "generatedAt",
+          "ok": true,
+          "detail": "缺少 generatedAt"
+        }
+      ]
+    },
+    {
+      "id": "F-08",
+      "section": "F",
+      "requirement": "验收报告最终结论",
+      "status": "PASS",
+      "detail": "all checks passed",
+      "evidence": [
+        "docs/ai-native/acceptance/WORKFLOW-AI-NATIVE-4.0-ACCEPTANCE.md"
+      ],
+      "checks": [
+        {
+          "name": "reportConclusion",
+          "ok": true,
+          "detail": "conclusion=REJECT"
+        },
+        {
+          "name": "noConditionalPass",
+          "ok": true,
+          "detail": "报告出现“有条件通过”"
+        }
+      ]
+    }
+  ],
+  "method": "只读扫描 registry/spec 契约/evidence/<TASK> 证据与 raw/surefire/JaCoCo/整改单/CHANGELOG/coverage-matrix；按 §15.3 A-F 客观标准逐项计算，未满足 MUST 判 FAIL，N/A 仅用于适用条件不成立并写明理由；F-03 由本次其余项与未关闭 P0/P1 实时推导"
+}

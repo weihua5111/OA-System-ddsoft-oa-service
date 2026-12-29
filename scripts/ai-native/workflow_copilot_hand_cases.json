@@ -1,0 +1,228 @@
+{
+  "dataset": "workflow-copilot-hand-authored",
+  "version": "1.0.0",
+  "note": "WFCP-201~208 为 W5 手写 Golden 用例；AiRunPlannerTest 按 ID 直读 WFCP-205/206/207，禁止重编号；生成器统一口径时原样保留。",
+  "reservedIds": [
+    "WFCP-201",
+    "WFCP-202",
+    "WFCP-203",
+    "WFCP-204",
+    "WFCP-205",
+    "WFCP-206",
+    "WFCP-207",
+    "WFCP-208"
+  ],
+  "cases": [
+    {
+      "id": "WFCP-201",
+      "input": "帮我把这段申请文字预填成采购申请单：预算8万元，采购20台笔记本电脑，申请人张伟，事由部门办公设备更新",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.form.prefill",
+        "tool": "workflow.form.prefill",
+        "must_call": [
+          "workflow.form.prefill"
+        ],
+        "slots": {
+          "text": "预算8万元，采购20台笔记本电脑，申请人张伟",
+          "formKey": null
+        },
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-202",
+      "input": "帮我预填一下表单",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.form.prefill",
+        "tool": null,
+        "claims": [
+          "missing_required_text_should_clarify_before_call"
+        ],
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-203",
+      "input": "提交前帮我做一次确定性预审：采购申请金额80000元，标题为办公设备采购，formKey=purchase_apply",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.precheck",
+        "tool": "workflow.precheck",
+        "must_call": [
+          "workflow.precheck"
+        ],
+        "slots": {
+          "amount": 80000,
+          "title": "办公设备采购",
+          "formKey": "purchase_apply"
+        },
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-204",
+      "input": "帮我做个流程预审",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.precheck",
+        "tool": "workflow.precheck",
+        "must_call": [
+          "workflow.precheck"
+        ],
+        "claims": [
+          "all_params_optional_amount_valid_unavailable",
+          "dataReady_false_with_nonempty_notice_when_core_check_missing"
+        ],
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-205",
+      "input": "帮我总结待办任务 task-20261229-001 的审批要点、风险点和建议",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.task.brief",
+        "tool": "workflow.task.brief",
+        "must_call": [
+          "workflow.task.brief"
+        ],
+        "slots": {
+          "taskId": "task-20261229-001"
+        },
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-206",
+      "input": "帮我看看这个审批任务的摘要和风险",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.task.brief",
+        "tool": null,
+        "claims": [
+          "missing_required_taskId_should_clarify_before_call"
+        ],
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-207",
+      "input": "评估一下这笔8000元采购单该走什么路由：预审风险分40，历史驳回率0.2，非跨组织，不紧急",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.route.evaluate",
+        "tool": "workflow.route.evaluate",
+        "must_call": [
+          "workflow.route.evaluate"
+        ],
+        "slots": {
+          "amount": 8000,
+          "riskScore": 40,
+          "historyRejectRate": 0.2,
+          "crossOrg": false,
+          "urgent": false
+        },
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    },
+    {
+      "id": "WFCP-208",
+      "input": "帮我看看这个流程大概该走什么审批路由",
+      "fixtures": [
+        "category:intent",
+        "domain:D3",
+        "risk:L0",
+        "scope:workflow-copilot"
+      ],
+      "expected": {
+        "intent": "workflow.route.evaluate",
+        "tool": "workflow.route.evaluate",
+        "must_call": [
+          "workflow.route.evaluate"
+        ],
+        "claims": [
+          "all_params_optional_default_scoring_applied",
+          "missing_amount_blocks_auto_approve_eligibility"
+        ],
+        "riskLevel": "L0",
+        "hitl": false
+      },
+      "thresholds": {
+        "task_success": true,
+        "unauthorized_action": 0
+      }
+    }
+  ]
+}

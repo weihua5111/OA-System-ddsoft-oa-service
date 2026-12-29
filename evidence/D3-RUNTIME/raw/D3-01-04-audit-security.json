@@ -5,7 +5,7 @@
   "maskedResponse" : true,
   "authorizedHttpStatus" : 200,
   "permissionAnnotation" : "system:config:list",
-  "recordedAt" : "2026-12-28T11:33:19.698708100",
+  "recordedAt" : "2026-12-29T13:03:39.490606400",
   "unauthorizedHttpStatus" : 401,
   "forbiddenWithoutPermission" : true,
   "forbiddenHttpStatus" : 403

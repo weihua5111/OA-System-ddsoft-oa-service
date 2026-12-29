@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Studio AI 生成链路指标看板（STUDIO-AI-17）</title><style>body{font:14px/1.6 -apple-system,sans-serif;background:#f7f8fa;color:#1a1d22;margin:0;padding:32px}main{max-width:1080px;margin:0 auto}h1{font-size:22px}h2{font-size:17px;margin-top:28px}table{border-collapse:collapse;width:100%;background:#fff;margin-top:10px}th,td{border:1px solid #e2e5ea;padding:7px 9px;text-align:left;font-size:13px}th{background:#f0f2f5}code{color:#57606a}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#fff;border:1px solid #e2e5ea;border-radius:6px;padding:10px 14px;min-width:150px}.card b{display:block;font-size:20px}</style></head><body><main>
+<h1>Studio AI 生成链路指标看板（STUDIO-AI-17）</h1>
+<p>可观测性、故障演练与运维手册（E-TRACE）｜数据来源：隔离夹具故障注入演练与告警规则触发演练。</p>
+<div class="cards">
+<div class="card"><b>7/7</b>故障演练场景通过</div>
+<div class="card"><b>27</b>逐步 trace 条数</div>
+<div class="card"><b>30</b>累计输入 token</div>
+<div class="card"><b>40</b>累计输出 token</div>
+<div class="card"><b>1234 ms</b>场景最大耗时</div>
+<div class="card"><b>4</b>告警规则数</div>
+</div>
+<h2>故障注入演练场景</h2>
+<table><thead><tr><th>场景</th><th>状态</th><th>终态</th><th>错误码</th><th>落草稿</th><th>trace 步数</th><th>耗时(ms)</th><th>token(输入/输出)</th></tr></thead><tbody><tr><td>MODEL_TIMEOUT</td><td>passed</td><td>FAILED</td><td>MODEL_TIMEOUT</td><td>False</td><td>4</td><td>1234</td><td>0/0</td></tr><tr><td>MODEL_RATE_LIMITED</td><td>passed</td><td>FAILED</td><td>MODEL_RATE_LIMITED</td><td>False</td><td>4</td><td>7</td><td>0/0</td></tr><tr><td>MODEL_UPSTREAM_500</td><td>passed</td><td>FAILED</td><td>MODEL_UPSTREAM_ERROR</td><td>False</td><td>4</td><td>10</td><td>0/0</td></tr><tr><td>PARTIAL_CHUNK_FAILURE</td><td>passed</td><td>FAILED</td><td>MODEL_UPSTREAM_ERROR</td><td>False</td><td>4</td><td>13</td><td>0/0</td></tr><tr><td>DB_REVISION_CONFLICT</td><td>passed</td><td>FAILED</td><td>REVISION_CONFLICT</td><td>False</td><td>7</td><td>132</td><td>30/40</td></tr><tr><td>EXPLICIT_CANCEL</td><td>passed</td><td>CANCELLED</td><td>CANCELLED</td><td>False</td><td>4</td><td>10</td><td>0/0</td></tr><tr><td>CONCURRENT_RUNS</td><td>passed</td><td>None</td><td>None</td><td>None</td><td>8</td><td>0</td><td>0/0</td></tr></tbody></table>
+<p>错误码分布：{'CANCELLED': 1, 'MODEL_RATE_LIMITED': 1, 'MODEL_TIMEOUT': 1, 'MODEL_UPSTREAM_ERROR': 2, 'REVISION_CONFLICT': 1}</p>
+<p>隔离边界：in-memory repository + mock draft service (no database writes)；scripted model port (no external network / real model calls)；productionDataTouched=False；tenantDataTouched=False。</p>
+<h2>告警规则触发演练</h2>
+<table><thead><tr><th>规则</th><th>指标</th><th>正常值</th><th>正常触发</th><th>越界值</th><th>越界触发</th><th>阈值可配置</th></tr></thead><tbody><tr><td>STUDIO-AI-MODEL-TIMEOUT</td><td>studio.ai.generation.model_timeout.count</td><td>2.0</td><td>False</td><td>3.0</td><td>True</td><td>True</td></tr><tr><td>STUDIO-AI-FAILURE-RATE</td><td>studio.ai.generation.failure_rate</td><td>0.0</td><td>False</td><td>0.2</td><td>True</td><td>True</td></tr><tr><td>STUDIO-AI-COST-SPIKE</td><td>studio.ai.cost.estimated_usd.window</td><td>2.0</td><td>False</td><td>5.0</td><td>True</td><td>True</td></tr><tr><td>STUDIO-AI-QUEUE-BACKLOG</td><td>studio.ai.concurrency.queue_size</td><td>63.0</td><td>False</td><td>64.0</td><td>True</td><td>True</td></tr></tbody></table>
+<p>详见 <code>evidence/STUDIO-AI-17/REPORT.md</code>、<code>spec/observability/studio-ai-alerts.json</code>、<code>docs/ai-native/studio-ai-17-runbook.md</code>、<code>docs/ai-native/studio-ai-17-release-checklist.md</code>。</p>
+</main></body></html>

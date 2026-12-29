@@ -237,6 +237,28 @@ final class OaCapabilitySupport {
         };
     }
 
+    /**
+     * fe_wf_inst_info.status（int）→ 中文展示文案，权威映射见 {@code ProcessInstanceStatusEnum}：
+     * 0=已撤回、1=申请中、2=执行中、3=已办结、4=已取消、5=退回中、9=已终止、99=孤儿标记。
+     * 旧实现缺 4/9/99 会展示「其他(9)」，与真实库 18 个已终止实例对不上。
+     */
+    static String workflowStatusText(Integer status) {
+        if (status == null) {
+            return null;
+        }
+        return switch (status) {
+            case 0 -> "已撤回";
+            case 1 -> "申请中";
+            case 2 -> "执行中";
+            case 3 -> "已办结";
+            case 4 -> "已取消";
+            case 5 -> "退回中";
+            case 9 -> "已终止";
+            case 99 -> "孤儿标记";
+            default -> "其他(" + status + ")";
+        };
+    }
+
     static String userId(CapabilityContext ctx) {
         if (ctx.userId() == null) {
             throw new IllegalArgumentException("缺少当前员工身份");

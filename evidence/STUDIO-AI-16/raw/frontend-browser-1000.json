@@ -1,0 +1,814 @@
+{
+  "nodes": 1000,
+  "renderedNodes": 30,
+  "dom": {
+    "total": 3167,
+    "layerTree": 0,
+    "layerRows": 0,
+    "perRow": 0,
+    "canvasNodes": 30,
+    "laidOut": 2465,
+    "layerTreeRect": null,
+    "navRect": {
+      "w": 234,
+      "h": 938
+    },
+    "canvases": [
+      {
+        "cls": "studio-ruler-canvas is-top",
+        "w": 1835,
+        "h": 25,
+        "cssW": 1468,
+        "cssH": 20,
+        "kpx": 46
+      },
+      {
+        "cls": "studio-ruler-canvas is-left",
+        "w": 25,
+        "h": 1148,
+        "cssW": 20,
+        "cssH": 918,
+        "kpx": 29
+      },
+      {
+        "cls": "studio-overlay",
+        "w": 1835,
+        "h": 1147,
+        "cssW": 1468,
+        "cssH": 918,
+        "kpx": 2105
+      },
+      {
+        "cls": "studio-snap",
+        "w": 1835,
+        "h": 1147,
+        "cssW": 1468,
+        "cssH": 918,
+        "kpx": 2105
+      },
+      {
+        "cls": "studio-minimap__canvas",
+        "w": 300,
+        "h": 150,
+        "cssW": 0,
+        "cssH": 0,
+        "kpx": 45
+      }
+    ]
+  },
+  "loadReadyMs": 4176.9,
+  "effects": {
+    "panTransform": {
+      "before": "translate3d(0px, 0px, 0px) scale(1)",
+      "after": "translate3d(360px, 240px, 0px) scale(1)"
+    },
+    "zoomPercent": {
+      "before": "100",
+      "after": "300"
+    },
+    "nodeDrag": {
+      "id": "rect_perf_99",
+      "picked": {
+        "x": 1648,
+        "y": 822
+      },
+      "dx": -725,
+      "dy": -245
+    },
+    "dragProfileTop": [
+      {
+        "key": "(idle) @ ",
+        "ms": 185,
+        "pct": 42
+      },
+      {
+        "key": "(program) @ ",
+        "ms": 84,
+        "pct": 19
+      },
+      {
+        "key": "near @ core/spacing.ts",
+        "ms": 31,
+        "pct": 7
+      },
+      {
+        "key": "collectCornerPairs @ core/spacing.ts",
+        "ms": 15,
+        "pct": 3.4
+      },
+      {
+        "key": "sameCrossBand @ core/spacing.ts",
+        "ms": 13,
+        "pct": 2.9
+      }
+    ]
+  },
+  "load": {
+    "windowMs": 4071.8,
+    "frames": 160,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 33.4,
+    "max": 216.9,
+    "longTasks": 7,
+    "longTaskMs": 803,
+    "mutBatches": 0,
+    "mutStyle": 0,
+    "mutChild": 0,
+    "mutNodes": 0,
+    "wallMs": 4166,
+    "counters": {
+      "taskMs": 1988.38,
+      "scriptMs": 289.7,
+      "styleMs": 206.29,
+      "layoutMs": 128.36,
+      "recalc": 214,
+      "layouts": 100,
+      "nodes": 6383,
+      "devtoolsMs": 27.89,
+      "devtoolsCount": 0,
+      "heapMb": 63.57
+    },
+    "phases": [
+      {
+        "name": "domContentLoaded",
+        "wallMs": 1466,
+        "taskMs": 341.34,
+        "scriptMs": 122.91,
+        "styleMs": 22.84,
+        "layoutMs": 13.58,
+        "recalc": 55,
+        "layouts": 4,
+        "nodes": 1644,
+        "devtoolsMs": -7.15,
+        "devtoolsCount": 0,
+        "heapMb": 18.48
+      },
+      {
+        "name": "appVisible",
+        "wallMs": 1962,
+        "taskMs": 972.65,
+        "scriptMs": 107.57,
+        "styleMs": 105.76,
+        "layoutMs": 40.2,
+        "recalc": 131,
+        "layouts": 68,
+        "nodes": 870,
+        "devtoolsMs": 27.42,
+        "devtoolsCount": 0,
+        "heapMb": 45.33
+      },
+      {
+        "name": "statusbar",
+        "wallMs": 353,
+        "taskMs": 334.19,
+        "scriptMs": 40.02,
+        "styleMs": 36.24,
+        "layoutMs": 35.47,
+        "recalc": 5,
+        "layouts": 5,
+        "nodes": 1857,
+        "devtoolsMs": 2.34,
+        "devtoolsCount": 0,
+        "heapMb": 0.29
+      },
+      {
+        "name": "firstNode",
+        "wallMs": 327,
+        "taskMs": 329.47,
+        "scriptMs": 18.49,
+        "styleMs": 40.16,
+        "layoutMs": 38.64,
+        "recalc": 21,
+        "layouts": 21,
+        "nodes": 2012,
+        "devtoolsMs": 3.67,
+        "devtoolsCount": 0,
+        "heapMb": -0.69
+      }
+    ],
+    "paint": {
+      "requestStart": 6,
+      "responseEnd": 96,
+      "domInteractive": 520,
+      "domContentLoaded": 1461,
+      "loadEvent": 1471,
+      "firstPaint": 528,
+      "firstContentfulPaint": 528
+    },
+    "profile": [
+      {
+        "key": "(idle) @ ",
+        "ms": 1353,
+        "pct": 57
+      },
+      {
+        "key": "(program) @ ",
+        "ms": 372,
+        "pct": 15.7
+      },
+      {
+        "key": "(anonymous) @ components/VirtualMessageList.vue",
+        "ms": 45,
+        "pct": 1.9
+      },
+      {
+        "key": "(garbage collector) @ ",
+        "ms": 31,
+        "pct": 1.3
+      },
+      {
+        "key": "callWithErrorHandling @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 25,
+        "pct": 1.1
+      },
+      {
+        "key": "renderComponentRoot @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 18,
+        "pct": 0.8
+      },
+      {
+        "key": "read @ dom/RulerCanvas.vue?t=1798472058826",
+        "ms": 17,
+        "pct": 0.7
+      },
+      {
+        "key": "(anonymous) @ deps/naive-ui.js?v=d86b41df",
+        "ms": 16,
+        "pct": 0.7
+      },
+      {
+        "key": "(anonymous) @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 14,
+        "pct": 0.6
+      },
+      {
+        "key": "init @ deps/chunk-KLTXQZBD.js?v=d86b41df",
+        "ms": 13,
+        "pct": 0.5
+      }
+    ],
+    "writes": {
+      "count": 2,
+      "bytes": 996,
+      "endpoints": [
+        "POST /dev-api/studio/preference/user",
+        "POST /dev-api/studio/preference/project/9001002003004005001"
+      ]
+    }
+  },
+  "nodeDrag": {
+    "windowMs": 1934.2,
+    "frames": 89,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 33.3,
+    "max": 200.1,
+    "longTasks": 1,
+    "longTaskMs": 55,
+    "mutBatches": 132,
+    "mutStyle": 133,
+    "mutChild": 14,
+    "mutNodes": 133,
+    "counters": {
+      "taskMs": 1537.85,
+      "scriptMs": 380.51,
+      "styleMs": 108.61,
+      "layoutMs": 26.69,
+      "recalc": 275,
+      "layouts": 97,
+      "nodes": 431,
+      "devtoolsMs": 407.78,
+      "devtoolsCount": 0,
+      "heapMb": 7.28
+    },
+    "writes": {
+      "count": 2,
+      "bytes": 418335,
+      "endpoints": [
+        "POST /dev-api/studio/version",
+        "PUT /dev-api/studio/page/patch"
+      ]
+    }
+  },
+  "dragProfile": [
+    {
+      "key": "(idle) @ ",
+      "ms": 185,
+      "pct": 42
+    },
+    {
+      "key": "(program) @ ",
+      "ms": 84,
+      "pct": 19
+    },
+    {
+      "key": "near @ core/spacing.ts",
+      "ms": 31,
+      "pct": 7
+    },
+    {
+      "key": "collectCornerPairs @ core/spacing.ts",
+      "ms": 15,
+      "pct": 3.4
+    },
+    {
+      "key": "sameCrossBand @ core/spacing.ts",
+      "ms": 13,
+      "pct": 2.9
+    },
+    {
+      "key": "corridorClear @ core/spacing.ts",
+      "ms": 12,
+      "pct": 2.7
+    },
+    {
+      "key": "compositeToScreen @ dom/RulerCanvas.vue?t=1798472058826",
+      "ms": 11,
+      "pct": 2.5
+    },
+    {
+      "key": "getBoundingClientRect @ ",
+      "ms": 8,
+      "pct": 1.8
+    },
+    {
+      "key": "collectBandPairs @ core/spacing.ts",
+      "ms": 6,
+      "pct": 1.4
+    },
+    {
+      "key": "get @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+      "ms": 3,
+      "pct": 0.7
+    }
+  ],
+  "hover0": {
+    "wallMs": 23,
+    "longTasks": 0,
+    "counters": {
+      "taskMs": 15.84,
+      "scriptMs": 2.11,
+      "styleMs": 1.46,
+      "layoutMs": 0.56,
+      "recalc": 4,
+      "layouts": 2,
+      "nodes": 2,
+      "devtoolsMs": 1.27,
+      "devtoolsCount": 0,
+      "heapMb": 0.06
+    }
+  },
+  "hover": {
+    "wallMs": 15,
+    "longTasks": 0,
+    "counters": {
+      "taskMs": 8.72,
+      "scriptMs": 1.51,
+      "styleMs": 1.44,
+      "layoutMs": 0.14,
+      "recalc": 3,
+      "layouts": 1,
+      "nodes": 4,
+      "devtoolsMs": 0.6,
+      "devtoolsCount": 0,
+      "heapMb": 0.04
+    }
+  },
+  "hover2": {
+    "wallMs": 11,
+    "counters": {
+      "taskMs": 6.59,
+      "scriptMs": 0.89,
+      "styleMs": 0.78,
+      "layoutMs": 0.15,
+      "recalc": 3,
+      "layouts": 1,
+      "nodes": 4,
+      "devtoolsMs": 0.1,
+      "devtoolsCount": 0,
+      "heapMb": 0.03
+    }
+  },
+  "profilerOverhead": {
+    "wallMs": 267,
+    "counters": {
+      "taskMs": 262.37,
+      "scriptMs": 17.97,
+      "styleMs": 17,
+      "layoutMs": 4.64,
+      "recalc": 5,
+      "layouts": 4,
+      "nodes": 180,
+      "devtoolsMs": 196.14,
+      "devtoolsCount": 0,
+      "heapMb": 2.9
+    },
+    "profile": [
+      {
+        "key": "(program) @ ",
+        "ms": 2,
+        "pct": 66.7
+      },
+      {
+        "key": "compositeToScreen @ dom/RulerCanvas.vue?t=1798472058826",
+        "ms": 1,
+        "pct": 33.3
+      },
+      {
+        "key": "(root) @ ",
+        "ms": 0,
+        "pct": 0
+      },
+      {
+        "key": "paintPointerFrame @ dom/RulerCanvas.vue?t=1798472058826",
+        "ms": 0,
+        "pct": 0
+      }
+    ]
+  },
+  "dragColdProfile": [
+    {
+      "key": "(program) @ ",
+      "ms": 238,
+      "pct": 27.4
+    },
+    {
+      "key": "(idle) @ ",
+      "ms": 229,
+      "pct": 26.4
+    },
+    {
+      "key": "drawMoveGap @ dom/overlayPainter.ts",
+      "ms": 31,
+      "pct": 3.6
+    },
+    {
+      "key": "projectView @ core/spacing.ts",
+      "ms": 16,
+      "pct": 1.8
+    },
+    {
+      "key": "equalMarks @ core/spacing.ts",
+      "ms": 15,
+      "pct": 1.7
+    },
+    {
+      "key": "compositeToScreen @ dom/RulerCanvas.vue?t=1798472058826",
+      "ms": 13,
+      "pct": 1.5
+    },
+    {
+      "key": "get @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+      "ms": 12,
+      "pct": 1.4
+    },
+    {
+      "key": "drawImage @ ",
+      "ms": 12,
+      "pct": 1.4
+    },
+    {
+      "key": "getBoundingClientRect @ ",
+      "ms": 11,
+      "pct": 1.3
+    },
+    {
+      "key": "setStyle @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+      "ms": 10,
+      "pct": 1.2
+    }
+  ],
+  "pan": {
+    "windowMs": 1030.6,
+    "frames": 62,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "mutBatches": 61,
+    "mutStyle": 60,
+    "mutChild": 14,
+    "mutNodes": 0,
+    "writes": {
+      "count": 0,
+      "bytes": 0,
+      "endpoints": []
+    }
+  },
+  "zoom": {
+    "windowMs": 129.6,
+    "frames": 8,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "mutBatches": 6,
+    "mutStyle": 6,
+    "mutChild": 8,
+    "mutNodes": 0,
+    "writes": {
+      "count": 0,
+      "bytes": 0,
+      "endpoints": []
+    }
+  },
+  "layerTab": {
+    "windowMs": 582.4,
+    "frames": 28,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 50,
+    "max": 83.4,
+    "longTasks": 2,
+    "longTaskMs": 135,
+    "mutBatches": 0,
+    "mutStyle": 0,
+    "mutChild": 0,
+    "mutNodes": 0,
+    "wallMs": 579,
+    "counters": {
+      "taskMs": 581.34,
+      "scriptMs": 15.37,
+      "styleMs": 70.54,
+      "layoutMs": 23.97,
+      "recalc": 39,
+      "layouts": 35,
+      "nodes": 9722,
+      "devtoolsMs": 202.79,
+      "devtoolsCount": 0,
+      "heapMb": -9.79
+    },
+    "profile": [
+      {
+        "key": "(program) @ ",
+        "ms": 175,
+        "pct": 49.9
+      },
+      {
+        "key": "(idle) @ ",
+        "ms": 125,
+        "pct": 35.6
+      },
+      {
+        "key": "track @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 4,
+        "pct": 1.1
+      },
+      {
+        "key": "def @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 3,
+        "pct": 0.9
+      },
+      {
+        "key": "updateStyle @ @vite/client",
+        "ms": 3,
+        "pct": 0.9
+      },
+      {
+        "key": "(anonymous) @ deps/vuedraggable.js?v=d86b41df",
+        "ms": 2,
+        "pct": 0.6
+      },
+      {
+        "key": "(anonymous) @ navigator/LayerTree.vue?t=1798472058826",
+        "ms": 2,
+        "pct": 0.6
+      },
+      {
+        "key": "patchProp @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 2,
+        "pct": 0.6
+      },
+      {
+        "key": "patchDOMProp @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 2,
+        "pct": 0.6
+      },
+      {
+        "key": "patchClass @ deps/chunk-AHHAGKWR.js?v=d86b41df",
+        "ms": 2,
+        "pct": 0.6
+      }
+    ],
+    "after": {
+      "treeHeight": 830,
+      "laidOut": 9360,
+      "total": 9732,
+      "layerTree": 7001,
+      "layerRows": 1000,
+      "perRow": 7,
+      "opsBtn": {
+        "w": "28px",
+        "h": "28px",
+        "bg": "16px 16px",
+        "maskSize": "16px 16px",
+        "drawn": "mask"
+      }
+    }
+  },
+  "commit": {
+    "windowMs": 931.5,
+    "frames": 51,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 100,
+    "longTasks": 1,
+    "longTaskMs": 108,
+    "mutBatches": 0,
+    "mutStyle": 0,
+    "mutChild": 0,
+    "mutNodes": 0,
+    "wallMs": 928,
+    "counters": {
+      "taskMs": 537.94,
+      "scriptMs": 126.7,
+      "styleMs": 20.58,
+      "layoutMs": 10.74,
+      "recalc": 54,
+      "layouts": 53,
+      "nodes": 4,
+      "devtoolsMs": 0.58,
+      "devtoolsCount": 0,
+      "heapMb": 4.48
+    },
+    "writes": [
+      {
+        "req": "PUT /dev-api/studio/page/patch",
+        "reqBytes": 1553,
+        "status": 200,
+        "durMs": 15
+      }
+    ],
+    "edited": true,
+    "putStatus": 200,
+    "versionBucket": {
+      "before": {
+        "bytes": 417904,
+        "count": 1,
+        "totalBytes": 446343
+      },
+      "after": {
+        "bytes": 417904,
+        "count": 1,
+        "totalBytes": 446343
+      }
+    },
+    "versionWrite": {
+      "bytes": 417904,
+      "parseMs": 1.1,
+      "cloneMs": 0.6,
+      "stringifyMs": 1.1,
+      "writeMs": 2.1,
+      "roundTripMs": 29.3,
+      "workerStringifyMs": 1.7
+    }
+  },
+  "writesTotal": 9,
+  "loaf": [
+    {
+      "t": 10559,
+      "dur": 1857,
+      "blocking": 0,
+      "script": 0,
+      "styleLayout": -3,
+      "render": 6,
+      "scripts": 0,
+      "inputDelay": -1
+    },
+    {
+      "t": 110,
+      "dur": 407,
+      "blocking": 0,
+      "script": 0,
+      "styleLayout": 0,
+      "render": 0,
+      "scripts": 0,
+      "inputDelay": -1
+    },
+    {
+      "t": 3454,
+      "dur": 293,
+      "blocking": 204,
+      "script": 287,
+      "styleLayout": -2,
+      "render": 3,
+      "scripts": 2,
+      "inputDelay": -1
+    },
+    {
+      "t": 6033,
+      "dur": 214,
+      "blocking": 0,
+      "script": 45,
+      "styleLayout": -2,
+      "render": 3,
+      "scripts": 3,
+      "inputDelay": -29
+    },
+    {
+      "t": 3751,
+      "dur": 212,
+      "blocking": 149,
+      "script": 187,
+      "styleLayout": -15,
+      "render": 17,
+      "scripts": 2,
+      "inputDelay": -196
+    },
+    {
+      "t": 9744,
+      "dur": 204,
+      "blocking": 0,
+      "script": 0,
+      "styleLayout": 0,
+      "render": 1,
+      "scripts": 0,
+      "inputDelay": -1
+    },
+    {
+      "t": 3146,
+      "dur": 191,
+      "blocking": 83,
+      "script": 115,
+      "styleLayout": -65,
+      "render": 65,
+      "scripts": 2,
+      "inputDelay": -126
+    },
+    {
+      "t": 5754,
+      "dur": 191,
+      "blocking": 0,
+      "script": 0,
+      "styleLayout": -1,
+      "render": 1,
+      "scripts": 0,
+      "inputDelay": -44
+    },
+    {
+      "t": 7988,
+      "dur": 176,
+      "blocking": 103,
+      "script": 161,
+      "styleLayout": -2,
+      "render": 2,
+      "scripts": 2,
+      "inputDelay": -35
+    },
+    {
+      "t": 4219,
+      "dur": 168,
+      "blocking": 117,
+      "script": 166,
+      "styleLayout": 0,
+      "render": 1,
+      "scripts": 1,
+      "inputDelay": -1
+    },
+    {
+      "t": 7624,
+      "dur": 164,
+      "blocking": 0,
+      "script": 0,
+      "styleLayout": -2,
+      "render": 2,
+      "scripts": 0,
+      "inputDelay": -157
+    },
+    {
+      "t": 1310,
+      "dur": 154,
+      "blocking": 86,
+      "script": 133,
+      "styleLayout": -1,
+      "render": 1,
+      "scripts": 1,
+      "inputDelay": -1
+    }
+  ],
+  "marks": {
+    "loadReady": 4177,
+    "nodeDragStart": 5693,
+    "hover0Start": 5703,
+    "hover0End": 5721,
+    "hoverStart": 5724,
+    "hoverEnd": 5738,
+    "nodeDragEnd": 7627,
+    "panStart": 8532,
+    "panEnd": 9563,
+    "zoomStart": 9615,
+    "zoomEnd": 9745,
+    "layerTabStart": 9950,
+    "layerTabEnd": 10533,
+    "commitStart": 13896,
+    "commitEnd": 14828
+  },
+  "writeAvgBytes": 93249,
+  "settleMs": 1865
+}

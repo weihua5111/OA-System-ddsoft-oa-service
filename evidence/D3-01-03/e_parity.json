@@ -24,7 +24,7 @@
   },
   "dualChannelParity": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-04-parity.json",
-    "recordedAt": "2026-12-28T11:37:36.043200100",
+    "recordedAt": "2026-12-29T13:05:06.436671200",
     "test": "WorkflowRuntimeParityRealDbTest#workflowInstanceStartClassicVsGatewayParity",
     "action": "d30103.save",
     "entryFound": true,
@@ -33,9 +33,9 @@
     "risk": "L1",
     "capabilityType": "COMMAND",
     "classicChannel": "CLASSIC_REST",
-    "classicRequestKey": "D3PARITY-classic-d30103save-195bc38d",
+    "classicRequestKey": "D3PARITY-classic-d30103save-eb6f7307",
     "gatewayChannel": "AGENT",
-    "gatewayRequestKey": "D3PARITY-agent-d30103save-195bc38d",
+    "gatewayRequestKey": "D3PARITY-agent-d30103save-eb6f7307",
     "tableEqual": {
       "businessTable": true,
       "eventTable": true,
@@ -45,11 +45,11 @@
       "businessTable": {
         "equal": true,
         "ignoredFields": [
-          "id",
-          "created_at",
           "request_key",
-          "updated_at",
-          "tenant_id"
+          "created_at",
+          "id",
+          "tenant_id",
+          "updated_at"
         ]
       },
       "eventTable": {
@@ -99,24 +99,24 @@
         ],
         "fieldPairs": {
           "eventId": {
-            "classic": "d9881887-d19c-46a6-b9ed-2ad37e7ce823",
-            "gateway": "bda2fa73-306e-4c59-9613-263b428a8696"
+            "classic": "9cd88f53-1034-439f-95a0-7ad9d8844800",
+            "gateway": "5adb1292-5cd7-4a6d-b843-6533e4b61ae6"
           },
           "occurredAt": {
-            "classic": "2026-12-28T11:33:43.597699700",
-            "gateway": "2026-12-28T11:33:43.967758400"
+            "classic": "2026-12-29T13:03:45.025616500",
+            "gateway": "2026-12-29T13:03:45.096417"
           },
           "aggregateId": {
-            "classic": "102",
-            "gateway": "103"
+            "classic": "1096",
+            "gateway": "1097"
           },
           "correlationId": {
-            "classic": "D3PARITY-classic-d30103save-195bc38d",
-            "gateway": "D3PARITY-agent-d30103save-195bc38d"
+            "classic": "D3PARITY-classic-d30103save-eb6f7307",
+            "gateway": "D3PARITY-agent-d30103save-eb6f7307"
           },
           "traceId": {
-            "classic": "D3PARITY-classic-d30103save-195bc38d",
-            "gateway": "D3PARITY-agent-d30103save-195bc38d"
+            "classic": "D3PARITY-classic-d30103save-eb6f7307",
+            "gateway": "D3PARITY-agent-d30103save-eb6f7307"
           },
           "action": {
             "classic": null,
@@ -144,15 +144,15 @@
           },
           "requestKey": {
             "classic": null,
-            "gateway": "D3PARITY-agent-d30103save-195bc38d"
+            "gateway": "D3PARITY-agent-d30103save-eb6f7307"
           },
           "paramsDigest": {
             "classic": null,
-            "gateway": "fd3b560c21055c7047392c6fa9eeecb121f8e30b88a982915ec1fe4fdf8e303b"
+            "gateway": "03e060f41a56ef5646c8c96d53316aec518bb91cfcf56b008d17aeb3442bc8b0"
           },
           "resultDigest": {
             "classic": null,
-            "gateway": "a76aa43a0f3cb9fa5814b00880c25f108ccd540013184126b92fb92980c6d631"
+            "gateway": "f8e5133ebce869a1869e176c581fa213f668f103e7d86684689c3a5639da17a8"
           }
         }
       },
@@ -183,7 +183,7 @@
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-03-gateway-remediation.json",
     "test": "D3-01-03-gateway-remediation",
     "tenant": "D3WFGW",
-    "recordedAt": "2026-12-28T11:33:35.474283600",
+    "recordedAt": "2026-12-29T13:03:43.301327",
     "action": "d30103.save",
     "version": "1.0.0",
     "risk": "L1",
@@ -206,16 +206,16 @@
       "EventBackboneActionService (real Outbox writes)",
       "D3AuditTrailService (real audit_operation_log + fe_ai_audit_log writes)"
     ],
-    "traceId": "gw-d30103save-5e062eb9",
-    "auditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
+    "traceId": "gw-d30103save-db4d62b8",
+    "auditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
     "auditRows": 1,
     "feAiAuditLogRows": 1,
     "execution": {
-      "requestKey": "gw-d30103save-5e062eb9",
+      "requestKey": "gw-d30103save-db4d62b8",
       "status": "SUCCESS",
-      "traceId": "gw-d30103save-5e062eb9",
-      "auditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
-      "invocationId": 5393,
+      "traceId": "gw-d30103save-db4d62b8",
+      "auditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
+      "invocationId": 13697,
       "idempotentReplay": false,
       "confirmation": "NOT_REQUIRED",
       "risk": "L1",
@@ -224,8 +224,8 @@
       ],
       "result": {
         "success": true,
-        "id": 100,
-        "bizKey": "gw-ai-5e062eb9",
+        "id": 1094,
+        "bizKey": "gw-ai-db4d62b8",
         "status": "DRAFT",
         "origin": "AI_DRAFT",
         "version": 1,
@@ -237,16 +237,16 @@
       "invocationRowsForTrace": 1,
       "auditRowsForTrace": 1,
       "successAuditRows": 1,
-      "auditDetailAuditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
+      "auditDetailAuditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
       "auditDetailOutcome": "SUCCESS",
-      "feAiAuditLogId": 1798428799074010,
+      "feAiAuditLogId": 1798520619281010,
       "feAiAuditLogRows": 1,
       "outboxRowsForTrace": 1,
       "outboxEventTypes": [
         "D3WfAiDrafted"
       ],
       "idempotencyConflict": {
-        "requestKey": "gw-d30103save-5e062eb9",
+        "requestKey": "gw-d30103save-db4d62b8",
         "status": "FAILED",
         "code": "ACTION_IDEMPOTENCY_CONFLICT",
         "expectedHttpStatus": 409,
@@ -260,7 +260,7 @@
       "auditTraceQuery": "D3AuditTrailService.trace(tenant, traceId)"
     },
     "concurrentSameKey": {
-      "requestKey": "gw-conc-d30103save-5e062eb9c",
+      "requestKey": "gw-conc-d30103save-db4d62b8c",
       "threads": 6,
       "executions": 1,
       "firstSuccessCount": 1,
@@ -273,43 +273,43 @@
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "a2f45297-52ce-40f4-9866-648bce8a1d34"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "bb27c8be-8784-43df-81a1-81c857ea1029"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "1193fbd4-54e4-41dc-ba2d-d2a643439c00"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "8e7dbbe6-cd8f-4113-9738-5efffe38d49f"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "45ab1a98-2f97-4cb4-8cbb-fe9f64673b1a"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "88658292-ebcd-436a-ad44-ae2c7c8d5280"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "3368c624-e039-4885-ae3a-4fb7152c769d"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "c958faba-7706-4e5a-b208-4fb41ae4f77f"
         },
         {
           "status": "SUCCESS",
           "code": null,
           "idempotentReplay": false,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "5e5b1719-60f3-4ff3-9678-5f9d6ada05d8"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "f390affb-d33f-4310-9bcf-71c796057d42"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "0d58dec3-fb7c-45cf-b9f2-2b0118360e84"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "96848a59-5851-4c2d-b8b9-8e385e096cf8"
         }
       ]
     },
@@ -322,28 +322,28 @@
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
         "sideEffects": null,
         "idempotencyRecorded": null,
-        "traceId": "gw-dry-d30103save-5e062eb9d",
-        "auditId": "26a0b5ab-1927-499d-a526-e3500097ff72"
+        "traceId": "gw-dry-d30103save-db4d62b8d",
+        "auditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731"
       },
       "dryRunFalseActionRejected": {
         "action": "d30103.save",
         "requestedDryRun": true,
         "status": "FAILED",
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
-        "traceId": "gw-dry-d30103save-5e062eb9d",
-        "auditId": "26a0b5ab-1927-499d-a526-e3500097ff72"
+        "traceId": "gw-dry-d30103save-db4d62b8d",
+        "auditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731"
       },
       "status": "FAILED",
       "sideEffects": null,
       "idempotencyRecorded": null,
       "code": "ACTION_DRY_RUN_UNSUPPORTED",
-      "traceId": "gw-dry-d30103save-5e062eb9d",
-      "auditId": "26a0b5ab-1927-499d-a526-e3500097ff72",
+      "traceId": "gw-dry-d30103save-db4d62b8d",
+      "auditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731",
       "unsupportedAction": "d30103.save",
       "unsupportedStatus": "FAILED",
       "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
-      "unsupportedTraceId": "gw-dry-d30103save-5e062eb9d",
-      "unsupportedAuditId": "26a0b5ab-1927-499d-a526-e3500097ff72",
+      "unsupportedTraceId": "gw-dry-d30103save-db4d62b8d",
+      "unsupportedAuditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731",
       "executorCalls": 0,
       "businessRowsBefore": 0,
       "businessRowsAfter": 0,
@@ -380,5 +380,5 @@
   "task": "D3-01-03",
   "check": "E_PARITY",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:54+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

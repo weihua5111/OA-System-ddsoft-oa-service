@@ -2,14 +2,17 @@
 # -*- coding: utf-8 -*-
 """D3-01-01..04 真实 HTTP 层压测（D-08）。
 
-针对运行中的 8083 后端（绝不重启/停止/杀进程）按任务执行：
+针对运行中的后端（默认 8083，可用 --base-url 指定；绝不重启/停止/杀进程）按任务执行：
   - 读路径：任务自己的只读端点（01/02/03 为 /d3/... 治理查询 REST；04 为
     POST /action/invoke 的 workflow.todo.list 只读 Action）；
-  - 写路径：POST /action/invoke 的 dryRun=true 写闸门（任务自身声明的写 Action；
+  - 写路径（dryRun 写闸门）：POST /action/invoke 的 dryRun=true 写闸门（任务自身声明的写 Action；
     dry_run=true 的动作期望 DRY_RUN + sideEffects=false + idempotencyRecorded=false；
     dry_run=false 的动作期望被 ACTION_DRY_RUN_UNSUPPORTED 拒绝，零副作用）；
+  - 写路径（真实写事务，dryRun=false）：每个任务对该任务登记的真实写 Action 执行真实写事务
+    （d30101.save/d30102.start/d30103.save/workflow.ai.step），全部参数与 requestKey 使用本次运行
+    唯一前缀；压测后按前缀清理业务行/调用单/Outbox/审计行，并复核读接口条数恢复基线；
   - 并发/延迟分布（p50/p90/p95/p99/max）、错误率、吞吐；
-  - 资源指标：8083 进程 CPU/内存（win32 ctypes 周期采样）+ jcmd GC.heap_info；
+  - 资源指标：目标进程 CPU/内存（win32 ctypes 周期采样）+ jcmd GC.heap_info；
   - 数据规模：接口返回条数 + 业务表真实行数（只读查询，凭据仅内存使用不落盘）。
 
 登录凭据从 ddsoft-oa-web/.env.dev.local 读取并只在内存使用，**绝不写入脚本、
@@ -58,6 +61,8 @@ TASKS: dict[str, dict[str, Any]] = {
             "expect": "DRY_RUN",
         },
         "secondaryWrite": None,
+        "realWrite": {"action": "d30101.save",
+                      "note": "真实写事务：sys_d3_workflow_model + D3WorkflowModelSaved Outbox + 调用单/审计"},
         "sloRead": {"p95_ms": 300.0, "p99_ms": 1000.0,
                     "source": "规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30101.* 另声明 p95_ms=200/p99_ms=600"},
         "tables": ["sys_d3_workflow_model"],
@@ -76,6 +81,8 @@ TASKS: dict[str, dict[str, Any]] = {
             "expect": "DRY_RUN",
             "note": "关联 AI 原生写动作（L2，manifest dry_run=true），仅作写闸门延迟参考，不属于本任务 registry actions",
         },
+        "realWrite": {"action": "d30102.start",
+                      "note": "真实写事务：sys_d3_workflow_instance + D3WorkflowInstanceStarted Outbox + 调用单/审计"},
         "sloRead": {"p95_ms": 300.0, "p99_ms": 1000.0,
                     "source": "规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30102.* 另声明 p95_ms=200/p99_ms=600"},
         "tables": ["sys_d3_workflow_instance", "fe_wf_inst_info", "fe_wf_task"],
@@ -94,6 +101,8 @@ TASKS: dict[str, dict[str, Any]] = {
             "expect": "DRY_RUN",
             "note": "关联 AI 原生 L1 委派动作（manifest dry_run=true），仅作写闸门延迟参考，不属于本任务 registry actions",
         },
+        "realWrite": {"action": "d30103.save",
+                      "note": "真实写事务：sys_d3_wf_ai_orch + D3WfAiDrafted Outbox + 调用单/审计"},
         "sloRead": {"p95_ms": 300.0, "p99_ms": 1000.0,
                     "source": "规范 §13.1 简单查询 API P95<=300ms/P99<=1000ms；本任务动作 manifest d30103.* 另声明 p95_ms=200/p99_ms=600"},
         "tables": ["sys_d3_wf_ai_orch"],
@@ -107,12 +116,16 @@ TASKS: dict[str, dict[str, Any]] = {
             "expect": "DRY_RUN",
         },
         "secondaryWrite": None,
+        "realWrite": {"action": "workflow.ai.step",
+                      "note": "真实写事务：Agent OS sys_agent_os_task/sys_agent_os_step（workflow.ai.step L1 委派）"},
         "sloRead": {"p95_ms": 300.0, "p99_ms": 1000.0,
                     "source": "规范 §13.1 简单查询 API；spec/actions/workflow.todo.list.json slo p95_ms=300/p99_ms=1000"},
         "tables": ["fe_wf_inst_info", "fe_wf_task", "fe_wf_opinion", "fe_wf_inst_step"],
     },
 }
-WRITE_SLO = {"p95_ms": 1500.0, "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；本测量为 dryRun 写闸门响应，不等价真实写事务"}
+WRITE_SLO = {"p95_ms": 1500.0, "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；dryRun 写闸门响应不等价真实写事务"}
+WRITE_REAL_SLO = {"p95_ms": 1500.0, "p99_ms": 3000.0,
+                  "source": "规范 §13.1 写 Action（不含人工审批等待）P95<=1500ms；同时核对 Action 契约 slo.p95_ms/p99_ms 声明"}
 
 
 def _now() -> str:
@@ -155,6 +168,194 @@ def _db_row_counts(tables: list[str]) -> tuple[dict[str, Any], str | None]:
         return counts, None
     except Exception as exc:  # noqa: BLE001
         return {}, f"db count failed: {type(exc).__name__}"
+
+
+def _db_connect() -> Any:
+    import psycopg2  # type: ignore
+
+    yml_path = ROOT / "flowengine-server/src/main/resources/application-dev.yml"
+    yml = yml_path.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"SPRING_DATASOURCE_PASSWORD:([^}]+)\}", yml)
+    if not m:
+        raise RuntimeError("db password placeholder not found")
+    return psycopg2.connect(
+        host="127.0.0.1", port=5432, user="postgres", password=m.group(1), dbname="postgres",
+        connect_timeout=5,
+    )
+
+
+def _action_slo(action: str) -> dict[str, Any]:
+    """从 Action 契约读取声明 SLO；写压测须同时满足 §13.1 与 Action 契约声明。"""
+    p = ROOT / "spec" / "actions" / f"{action}.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        slo = d.get("slo") if isinstance(d.get("slo"), dict) else {}
+        p95 = slo.get("p95_ms")
+        p99 = slo.get("p99_ms")
+        if isinstance(p95, (int, float)) and not isinstance(p95, bool):
+            return {
+                "p95_ms": float(p95),
+                "p99_ms": float(p99) if isinstance(p99, (int, float)) and not isinstance(p99, bool) else None,
+                "source": f"spec/actions/{action}.json slo 声明",
+            }
+    except Exception:  # noqa: BLE001
+        pass
+    return {"p95_ms": 1500.0, "p99_ms": None,
+            "source": "fallback §13.1 写 Action P95<=1500ms（未读取到 Action 契约 slo）"}
+
+
+def _real_write_args(task: str, write_prefix: str, token: str, request_key: str) -> dict[str, Any]:
+    """按任务构造真实写参数；业务键与 requestKey 全部带本次运行唯一前缀，压测后可精确清理。"""
+    if task == "D3-01-01":
+        model_json = json.dumps({
+            "modelKey": f"{write_prefix}-m{token}",
+            "modelName": "d3-perf-real-write",
+            "steps": [{"key": "start", "type": "START"}, {"key": "end", "type": "END"}],
+            "formKey": "d3-perf-form",
+        }, ensure_ascii=False)
+        return {"modelJson": model_json, "requestKey": request_key}
+    if task == "D3-01-02":
+        return {"instanceKey": f"{write_prefix}-i{token}", "modelKey": "d3-perf-model",
+                "assignee": 1, "requestKey": request_key}
+    if task == "D3-01-03":
+        payload = json.dumps({"nodes": [{"id": "n1", "type": "approval"}]}, ensure_ascii=False)
+        return {"bizKey": f"{write_prefix}-a{token}", "payloadJson": payload, "requestKey": request_key}
+    if task == "D3-01-04":
+        return {"goal": f"{write_prefix} g {token}"}
+    raise ValueError("unknown task for real write: " + task)
+
+
+def _write_real_task(task: str, action: str, write_prefix: str, base_headers: dict[str, str]) -> Any:
+    """真实写事务任务：dryRun=false，期望 SUCCESS 且非幂等重放；唯一 key 保证每次真实落库。"""
+
+    def _task(session: Any, idx: int) -> dict[str, Any]:
+        token = f"r{idx}"
+        rk = f"{write_prefix}-{token}"
+        args = _real_write_args(task, write_prefix, token, rk)
+        payload = {
+            "action": action, "args": args, "requestKey": rk,
+            "caller": "d3-http-perf-realwrite", "agent": False, "dryRun": False,
+        }
+        body = json.dumps(payload).encode("utf-8")
+        status, data, elapsed_ms, err = session.request("POST", "/action/invoke", headers=base_headers, body=body)
+        row: dict[str, Any] = {
+            "path": "/action/invoke:" + action, "httpStatus": status,
+            "latencyMs": round(elapsed_ms, 3), "ok": False,
+        }
+        if err:
+            row["error"] = err
+            return row
+        try:
+            outer = json.loads(data.decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            row["errorCode"] = "NON_JSON_RESPONSE"
+            return row
+        inner = outer.get("data") if isinstance(outer, dict) else None
+        row["businessCode"] = outer.get("code") if isinstance(outer, dict) else None
+        row["status"] = inner.get("status") if isinstance(inner, dict) else None
+        row["code"] = inner.get("code") if isinstance(inner, dict) else None
+        row["ok"] = bool(
+            status == 200 and outer.get("code") == 200 and outer.get("success") is True
+            and isinstance(inner, dict) and inner.get("status") == "SUCCESS"
+            and inner.get("idempotentReplay") is not True
+        )
+        if not row["ok"]:
+            row["errorCode"] = row.get("code") or "REAL_WRITE_FAILED"
+        return row
+
+    return _task
+
+
+def _db_real_write_counts(task: str, prefix: str) -> tuple[dict[str, Any], str | None]:
+    """统计本次真实写前缀关联的业务行/调用单/Outbox/审计行数（用于证明真实落库与清理结果）。"""
+    try:
+        conn = _db_connect()
+        cur = conn.cursor()
+        like = prefix + "%"
+        out: dict[str, Any] = {}
+        if task == "D3-01-01":
+            cur.execute("select count(*) from sys_d3_workflow_model where model_key like %s", (like,))
+            out["sys_d3_workflow_model"] = int(cur.fetchone()[0])
+        elif task == "D3-01-02":
+            cur.execute("select count(*) from sys_d3_workflow_instance where instance_key like %s", (like,))
+            out["sys_d3_workflow_instance"] = int(cur.fetchone()[0])
+        elif task == "D3-01-03":
+            cur.execute("select count(*) from sys_d3_wf_ai_orch where biz_key like %s", (like,))
+            out["sys_d3_wf_ai_orch"] = int(cur.fetchone()[0])
+        elif task == "D3-01-04":
+            cur.execute("select count(*) from sys_agent_os_task where goal like %s", (like,))
+            out["sys_agent_os_task"] = int(cur.fetchone()[0])
+            cur.execute(
+                "select count(*) from sys_agent_os_step s join sys_agent_os_task t on s.task_id=t.task_id "
+                "where t.goal like %s", (like,))
+            out["sys_agent_os_step"] = int(cur.fetchone()[0])
+        cur.execute("select count(*) from sys_action_invocation where request_key like %s", (like,))
+        out["sys_action_invocation"] = int(cur.fetchone()[0])
+        cur.execute("select count(*) from sys_event_outbox where correlation_id like %s", (like,))
+        out["sys_event_outbox"] = int(cur.fetchone()[0])
+        cur.execute("select count(*) from audit_operation_log where biz_code like %s", (like,))
+        out["audit_operation_log"] = int(cur.fetchone()[0])
+        conn.close()
+        return out, None
+    except Exception as exc:  # noqa: BLE001
+        return {}, f"db real-write count failed: {type(exc).__name__}"
+
+
+def _cleanup_real_write(task: str, prefix: str) -> dict[str, Any]:
+    """按本次运行唯一前缀清理真实写产生的业务行/调用单/Outbox/审计行，并复核归零。"""
+    result: dict[str, Any] = {"prefix": prefix, "deleted": {}, "remaining": {}, "ok": False}
+    try:
+        conn = _db_connect()
+        cur = conn.cursor()
+        like = prefix + "%"
+        cur.execute("select detail_json from audit_operation_log where biz_code like %s", (like,))
+        fe_ids: list[int] = []
+        for (detail,) in cur.fetchall():
+            try:
+                obj = json.loads(detail) if isinstance(detail, str) else detail
+                if isinstance(obj, dict) and obj.get("feAiAuditLogId") is not None:
+                    fe_ids.append(int(obj["feAiAuditLogId"]))
+            except Exception:  # noqa: BLE001
+                pass
+        deletes: list[tuple[str, str, tuple[Any, ...]]] = []
+        if task == "D3-01-01":
+            deletes.append(("sys_d3_workflow_model",
+                            "delete from sys_d3_workflow_model where model_key like %s", (like,)))
+        elif task == "D3-01-02":
+            deletes.append(("sys_d3_workflow_instance",
+                            "delete from sys_d3_workflow_instance where instance_key like %s", (like,)))
+        elif task == "D3-01-03":
+            deletes.append(("sys_d3_wf_ai_orch",
+                            "delete from sys_d3_wf_ai_orch where biz_key like %s", (like,)))
+        elif task == "D3-01-04":
+            deletes.append(("sys_agent_os_step",
+                            "delete from sys_agent_os_step where task_id in "
+                            "(select task_id from sys_agent_os_task where goal like %s)", (like,)))
+            deletes.append(("sys_agent_os_task",
+                            "delete from sys_agent_os_task where goal like %s", (like,)))
+        deletes.extend([
+            ("sys_event_outbox", "delete from sys_event_outbox where correlation_id like %s", (like,)),
+            ("audit_operation_log", "delete from audit_operation_log where biz_code like %s", (like,)),
+            ("fe_ai_audit_log", "delete from fe_ai_audit_log where id = any(%s)", (fe_ids,)),
+            ("sys_action_invocation", "delete from sys_action_invocation where request_key like %s", (like,)),
+        ])
+        for name, sql, params in deletes:
+            if name == "fe_ai_audit_log" and not fe_ids:
+                result["deleted"][name] = 0
+                continue
+            cur.execute(sql, params)
+            result["deleted"][name] = cur.rowcount
+        conn.commit()
+        conn.close()
+        remaining, rerr = _db_real_write_counts(task, prefix)
+        result["remaining"] = remaining
+        if rerr:
+            result["remainingError"] = rerr
+        result["ok"] = rerr is None and all(v == 0 for v in remaining.values())
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+        result["ok"] = False
+    return result
 
 
 def _read_get_task(paths: list[str], auth_headers: dict[str, str]) -> Any:
@@ -328,33 +529,53 @@ def _write_dry_run_task(
     return task
 
 
-def _slo(read_summary: dict[str, Any], write_summary: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+def _slo(read_summary: dict[str, Any], write_summary: dict[str, Any],
+         real_summary: dict[str, Any], real_action: str, real_slo: dict[str, Any],
+         cfg: dict[str, Any]) -> dict[str, Any]:
     r_slo = cfg["sloRead"]
     rp95 = read_summary["latencyMs"]["p95"]
     rp99 = read_summary["latencyMs"]["p99"]
     wp95 = write_summary["latencyMs"]["p95"]
+    rw95 = real_summary["latencyMs"]["p95"]
+    rw99 = real_summary["latencyMs"]["p99"]
     checks = {
         "readP95": rp95 is not None and rp95 <= r_slo["p95_ms"],
         "readP99": rp99 is not None and rp99 <= r_slo["p99_ms"],
         "readErrorRateZero": read_summary["errorCount"] == 0,
         "writeDryRunP95_1500ms": wp95 is not None and wp95 <= WRITE_SLO["p95_ms"],
         "writeDryRunErrorRateZero": write_summary["errorCount"] == 0,
+        "writeRealP95_1500ms": rw95 is not None and rw95 <= WRITE_REAL_SLO["p95_ms"],
+        "writeRealP95_actionSlo": rw95 is not None and rw95 <= real_slo["p95_ms"],
+        "writeRealErrorRateZero": real_summary["errorCount"] == 0,
     }
+    if real_slo.get("p99_ms") is not None:
+        checks["writeRealP99_actionSlo"] = rw99 is not None and rw99 <= real_slo["p99_ms"]
     return {
         "targets": {
             "read": {"p95_ms": r_slo["p95_ms"], "p99_ms": r_slo["p99_ms"], "source": r_slo["source"],
                      "sampleRequests": read_summary["requests"]},
             "writeDryRun": {"p95_ms": WRITE_SLO["p95_ms"], "source": WRITE_SLO["source"],
                             "sampleRequests": write_summary["requests"]},
+            "writeReal": {
+                "action": real_action,
+                "p95_ms": real_slo["p95_ms"],
+                "p99_ms": real_slo.get("p99_ms"),
+                "section131P95_ms": WRITE_REAL_SLO["p95_ms"],
+                "source": real_slo["source"] + "；§13.1 写 Action P95<=1500ms",
+                "sampleRequests": real_summary["requests"],
+            },
         },
         "observed": {
             "readP95ms": rp95, "readP99ms": rp99, "readErrorRate": read_summary["errorRate"],
             "writeDryRunP95ms": wp95, "writeDryRunP99ms": write_summary["latencyMs"]["p99"],
             "writeDryRunErrorRate": write_summary["errorRate"],
+            "writeRealAction": real_action,
+            "writeRealP95ms": rw95, "writeRealP99ms": rw99,
+            "writeRealErrorRate": real_summary["errorRate"],
         },
         "checks": checks,
         "sloMet": all(checks.values()),
-        "note": "真实 HTTP 局部并发压测；未做 5000 并发/长稳；写路径为 dryRun 写闸门（零副作用），不等价真实写事务",
+        "note": "真实 HTTP 局部并发压测（读路径 + dryRun 写闸门 + 真实写事务 dryRun=false 且执行后清理）；未做 5000 并发/长稳（见 ADR-010 与 k6 脚本）",
     }
 
 
@@ -366,6 +587,11 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
     json_headers = dict(auth_headers)
     json_headers["Content-Type"] = "application/json"
     started_at = _now()
+    rprefix = f"d3-{task.lower()}-{uuid.uuid4().hex[:6]}"
+    write_prefix = f"{rprefix}-wr"
+    real_cfg = cfg["realWrite"]
+    real_action = real_cfg["action"]
+    real_slo = _action_slo(real_action)
 
     # Preflight read probe(s)
     probe_session = H.HttpSession(host, port, args.timeout)
@@ -410,9 +636,11 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
         counts_before["workflow.todo.list.todos"] = {"ok": status == 200, "itemCount": item_count, "total": None}
     audit_before = H._probe(probe_session, "GET", "/action/audit?actionCode=" + wcfg["action"] + "&limit=1", auth_headers)
     actuator_probe = H._probe(probe_session, "GET", "/actuator/metrics", {"Connection": "close"})
-    probe_session.close()
-
     db_counts_before, db_err = _db_row_counts(cfg["tables"])
+    # Preflight real write probe (dryRun=false; 唯一前缀，随后统一清理)：在基线快照之后执行，
+    # 避免探测行污染 countsBefore / dataScale。
+    rw_probe = _write_real_task(task, real_action, write_prefix + "-p", json_headers)(probe_session, 0)
+    probe_session.close()
 
     # Sampling
     sampler = H.ProcessSampler(pid, interval=0.25)
@@ -432,10 +660,16 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
                              f"d3-perf-wwarm-{uuid.uuid4().hex[:6]}")
     for i in range(max(0, args.warmup_write)):
         wt(warm, i)
+    rwt = _write_real_task(task, real_action, write_prefix + "-w", json_headers)
+    for i in range(max(0, args.warmup_write)):
+        rwt(warm, i)
     warm.close()
+    # 预热请求（共 warmup_read + warmup_write + warmup_write 次）会瞬间消耗单用户令牌桶；
+    # 立即开始 measured 时桶内令牌可能尚未回填，导致首秒被容量配额 429 干扰压测结果。
+    # 这里等待 2 秒让令牌桶回满（不改变压测请求数/并发/SLO 判定）。
+    time.sleep(2.0)
 
     # Measured read load
-    rprefix = f"d3-{task.lower()}-{uuid.uuid4().hex[:6]}"
     if cfg["read"]["kind"] == "GET":
         rtask = _read_get_task(valid_paths, auth_headers)
     else:
@@ -452,6 +686,13 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
                                                f"d3-perf-dry-{rprefix}"))
     wdur = next((r["__durationSeconds"] for r in wres if "__durationSeconds" in r), 0.0)
     wsum = H._summarize_load(wres, wdur)
+
+    # Measured real write-transaction load (dryRun=false; isolated unique prefix; cleaned up after run)
+    rwres = _run_paced_load(host, port, args.timeout, args.write_concurrency, args.write_requests,
+                            args.write_rate,
+                            _write_real_task(task, real_action, write_prefix + "-m", json_headers))
+    rwdur = next((r["__durationSeconds"] for r in rwres if "__durationSeconds" in r), 0.0)
+    rwsum = H._summarize_load(rwres, rwdur)
 
     # Optional secondary dry-run (DRY_RUN supported AI-native action, reference only)
     sec_summary = None
@@ -476,12 +717,17 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
         sat_read = H._summarize_load(srr, sd)
 
     sampler.stop()
-    wall = rdur + wdur + sec_dur + sat_dur
+    wall = rdur + wdur + rwdur + sec_dur + sat_dur
     resource = sampler.summary(max(wall, 0.001))
     sampler.close()
     jvm_after = H._jcmd(pid, "GC.heap_info")
 
-    # Postflight: zero side effects from dry-run writes
+    # Real-write proof + cleanup: count rows created by this run's unique prefix, then delete them,
+    # and verify nothing remains before postflight read-count comparison.
+    created_counts, created_err = _db_real_write_counts(task, write_prefix)
+    cleanup = _cleanup_real_write(task, write_prefix)
+
+    # Postflight: verify read counts restored to baseline (dryRun zero side effects + real-write cleanup)
     post = H.HttpSession(host, port, args.timeout)
     counts_after: dict[str, Any] = {}
     if cfg["read"]["kind"] == "GET":
@@ -510,11 +756,29 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
         for p in counts_before
     )
 
-    slo = _slo(rsum, wsum, cfg)
+    expected_writes = int(rwsum.get("successCount") or 0)
+    business_created: int | None = None
+    if task == "D3-01-01":
+        business_created = created_counts.get("sys_d3_workflow_model")
+    elif task == "D3-01-02":
+        business_created = created_counts.get("sys_d3_workflow_instance")
+    elif task == "D3-01-03":
+        business_created = created_counts.get("sys_d3_wf_ai_orch")
+    elif task == "D3-01-04":
+        business_created = created_counts.get("sys_agent_os_task")
+    real_written_ok = bool(
+        created_err is None and expected_writes > 0 and business_created is not None
+        and business_created >= expected_writes
+        and (created_counts.get("sys_action_invocation") or 0) >= expected_writes
+        and (task != "D3-01-04" or (created_counts.get("sys_agent_os_step") or 0) >= expected_writes)
+    )
+
+    slo = _slo(rsum, wsum, rwsum, real_action, real_slo, cfg)
     status = "passed" if (
-        rsum["requests"] > 0 and wsum["requests"] > 0
-        and rsum["errorCount"] == 0 and wsum["errorCount"] == 0
-        and counts_unchanged and slo["sloMet"] and w_probe.get("ok")
+        rsum["requests"] > 0 and wsum["requests"] > 0 and rwsum["requests"] > 0
+        and rsum["errorCount"] == 0 and wsum["errorCount"] == 0 and rwsum["errorCount"] == 0
+        and counts_unchanged and slo["sloMet"] and w_probe.get("ok") and rw_probe.get("ok")
+        and real_written_ok and cleanup.get("ok")
     ) else "failed"
 
     scenarios: dict[str, Any] = {
@@ -545,6 +809,28 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
             "cleanupNote": "dryRun 写闸门不落业务/幂等记录；写后已通过读接口条数前后比对验证零副作用",
             **wsum,
         },
+        "writeReal": {
+            "endpoint": "POST /action/invoke",
+            "action": real_action,
+            "mode": "real-write-transaction",
+            "dryRun": False,
+            "expect": "SUCCESS",
+            "writesExecuted": expected_writes,
+            "writePrefix": write_prefix,
+            "actionSlo": {"p95_ms": real_slo["p95_ms"], "p99_ms": real_slo.get("p99_ms"),
+                          "source": real_slo["source"]},
+            "createdRowsBeforeCleanup": created_counts,
+            "createdCountError": created_err,
+            "cleanupRequired": True,
+            "cleanup": cleanup,
+            "cleanupNote": "真实写事务按本次运行唯一前缀落库，压测结束后删除业务行/调用单/Outbox/审计行，并复核该前缀剩余行数=0",
+            "concurrency": args.write_concurrency,
+            "threads": args.write_concurrency,
+            "pacingRatePerSecond": args.write_rate,
+            "warmupRequests": max(0, args.warmup_write),
+            "note": real_cfg.get("note"),
+            **rwsum,
+        },
     }
     if sec_summary is not None:
         sc = cfg["secondaryWrite"]
@@ -567,13 +853,15 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
         "readPerPathCounts": {p: v.get("itemCount") for p, v in counts_before.items()},
         "readPerPathTotals": {p: v.get("total") for p, v in counts_before.items()},
         "writeRequests": wsum["requests"],
+        "writeRealRequests": rwsum["requests"],
         "dbTableRows": db_counts_before,
         "dbRowCountError": db_err,
+        "realWriteCreatedRows": created_counts,
         "dataset": {
             "dbTables": {t: db_counts_before.get(t) for t in cfg["tables"]},
-            "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；未向业务库注入压测数据",
+            "note": "dataScale 为压测时接口响应条数与业务表真实行数只读快照；真实写压测数据按唯一前缀创建并在结束前清理，未向业务库保留压测数据",
         },
-        "note": "dataScale 为压测时数据库与接口真实数据规模快照，未向业务库注入压测数据",
+        "note": "dataScale 为压测时数据库与接口真实数据规模快照；真实写事务按唯一前缀创建并在压测结束后清理",
     }
 
     evidence = {
@@ -588,19 +876,21 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
         "target": {
             "baseUrl": args.base_url, "host": host, "port": port, "pid": pid,
             "serviceRestartedOrStopped": False,
-            "note": "仅对运行中的 8083 发起 HTTP 请求与只读进程采样；未重启/停止/杀进程",
+            "note": f"仅对运行中的目标实例（{args.base_url}，pid={pid}）发起 HTTP 请求与进程采样；未重启/停止/杀进程",
         },
         "auth": auth_meta,
         "method": (
             "真实 HTTP 并发压测（线程内持久连接 + Bearer 鉴权，客户端匀速节流保证不超过平台 tier0 单用户配额 20 req/s）：读路径走 "
             + ("GET " + ",".join(cfg["read"].get("paths", [])) if cfg["read"]["kind"] == "GET"
                else "POST /action/invoke " + cfg["read"]["action"])
-            + "；写路径走 POST /action/invoke dryRun=true 写闸门（" + wcfg["action"] + "，expect=" + wcfg["expect"] + "）；"
+            + "；写路径包含 POST /action/invoke dryRun=true 写闸门（" + wcfg["action"] + "，expect=" + wcfg["expect"]
+            + "）与真实写事务 dryRun=false（" + real_action + "，唯一前缀 " + write_prefix + "，压测后按前缀清理并复核读接口条数恢复基线）；"
             "资源由 win32 ctypes 周期采样进程 CPU/内存 + jcmd GC.heap_info"
         ),
         "preflight": {
             **read_probe_meta,
             "writeDryRunProbe": w_probe,
+            "writeRealProbe": rw_probe,
             "countsBefore": counts_before,
             "countsAfter": counts_after,
             "readCountsUnchanged": counts_unchanged,
@@ -639,14 +929,17 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
             "未做 §13.1 要求的 5000 并发/长稳容量压测；本测量为局部并发（读 %d 线程 @ %.0f req/s / 写 %d 线程 @ %.0f req/s）真实 HTTP 压测；"
             "平台 L1/L2 容量保护按在线阶梯限制单用户 20 req/s 与 16 在途（tier0），超过会返回 429（已在 run 中如实计入 errorCount）"
             % (args.read_concurrency, args.read_rate, args.write_concurrency, args.write_rate),
-            "写路径仅覆盖 dryRun=true 写闸门（鉴权/策略/参数校验/风险判定/DRY_RUN 或 UNSUPPORTED 拒绝响应），"
-            "未执行真实业务写入、HITL 确认与写后落库，不等价真实写事务 SLO",
+            "真实写事务（dryRun=false，action=%s）使用本次运行唯一前缀执行并清理；覆盖真实落库/Outbox/调用单/审计，"
+            "但不等价生产数据量/多租户并发下的写事务延迟；5000 并发方案见 ADR-010 与 scripts/ai-native/k6-d3-workflow-5000.js（需可控压测环境）"
+            % real_action,
             "未采集数据库连接池/慢 SQL/缓存命中率；/actuator/metrics 鉴权不可用，JVM 仅采集 jcmd GC.heap_info 摘要",
-            "数据规模快照见 dataScale.dbTableRows；未向业务库注入压测数据，若目标表为空则延迟反映空结果路径",
+            "数据规模快照见 dataScale.dbTableRows（真实写数据已清理）；若目标表为空则读延迟反映空结果路径",
         ],
         "notes": [
             "凭据仅在内存中读取使用，未写入脚本/日志/证据；证据仅记录 tokenLength 与登录状态",
-            "写路径 dryRun 使用唯一 requestKey 前缀 %s，未创建业务/幂等记录；写前后读接口条数已比对" % rprefix,
+            "写路径 dryRun 使用唯一 requestKey 前缀 %s，未创建业务/幂等记录" % rprefix,
+            "真实写事务使用唯一前缀 %s（probe/warmup/measured 均带此前缀），压测后清理 deleted=%s，清理后 remaining=%s，读接口条数恢复基线=%s"
+            % (write_prefix, cleanup.get("deleted"), cleanup.get("remaining"), counts_unchanged),
         ],
     }
 
@@ -666,13 +959,16 @@ def _run_task(args: argparse.Namespace, task: str, host: str, port: int, pid: in
 
     print(
         "[http-perf:%s] status=%s read(n=%d,rps=%.1f,p50=%.1f,p95=%.1f,p99=%.1f,err=%d) "
-        "write(%s,expect=%s,n=%d,p95=%.1f,err=%d,http=%s) cpuAvg=%.1f%% wsAvg=%.0fMB sloMet=%s output=%s"
+        "writeDryRun(%s,expect=%s,n=%d,p95=%.1f,err=%d) writeReal(%s,n=%d,p95=%.1f,p99=%.1f,err=%d,created=%s,cleanup=%s) "
+        "cpuAvg=%.1f%% wsAvg=%.0fMB sloMet=%s output=%s"
         % (
             task, status,
             rsum["requests"], rsum["throughputRps"] or 0.0, rsum["latencyMs"]["p50"] or 0.0,
             rsum["latencyMs"]["p95"] or 0.0, rsum["latencyMs"]["p99"] or 0.0, rsum["errorCount"],
             wcfg["action"], wcfg["expect"], wsum["requests"], wsum["latencyMs"]["p95"] or 0.0,
-            wsum["errorCount"], wsum.get("statusCodeCounts"),
+            wsum["errorCount"],
+            real_action, rwsum["requests"], rwsum["latencyMs"]["p95"] or 0.0,
+            rwsum["latencyMs"]["p99"] or 0.0, rwsum["errorCount"], business_created, cleanup.get("ok"),
             resource.get("processCpuPercentAvg") or 0.0,
             (resource.get("workingSetMB") or {}).get("avg") or 0.0,
             slo["sloMet"], _rel(out_path),

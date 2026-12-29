@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.precheck 输出：预审结论、风险分/等级与逐条规则证据",
+  "required": [
+    "dataReady",
+    "sourceRefs",
+    "verdict",
+    "riskScore",
+    "riskLevel",
+    "checks",
+    "summary"
+  ],
+  "properties": {
+    "dataReady": {
+      "type": "boolean",
+      "description": "是否拿到有效业务数据；false 时必须提供非空 notice，不得伪造数据"
+    },
+    "notice": {
+      "type": "string",
+      "description": "数据缺失/受限/失败原因提示；dataReady=false 时必须非空"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "可追溯来源引用（至少 1 条；route 指向经典页深链）",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "metricKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "WARN",
+        "BLOCK",
+        "INCOMPLETE"
+      ],
+      "description": "INCOMPLETE 表示无任何已执行通过的检查（全部 UNAVAILABLE），预审未完成，不得作为通过依据"
+    },
+    "riskScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "riskLevel": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "UNKNOWN"
+      ],
+      "description": "UNKNOWN 仅用于 verdict=INCOMPLETE：数据不足无法评级，不得按 LOW 处理"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "WARN",
+              "FAIL",
+              "UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ruleRef": {
+                "type": "string"
+              },
+              "value": {}
+            },
+            "required": [
+              "ruleRef"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "result",
+          "detail",
+          "evidence"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "summary": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -69,7 +69,9 @@ REQUIRED_EVIDENCE = {
 HANDLER_TOKENS = {
     "OaWorkflowCapabilities.java": [
         "workflow.initiated.list", "workflow.inst.detail", "starter = :uidText",
-        "SELECT count(*) FROM fe_wf_task WHERE proc_inst_id = :inst", "无权查看该流程实例",
+        # 实例维度任务计数：实现已重构为租户隔离 + 参与人判定（t.proc_inst_id = :inst），
+        # 故按语义片段校验（对旧实现 `WHERE proc_inst_id = :inst` 同样命中）。
+        "proc_inst_id = :inst", "无权查看该流程实例",
     ],
     "WorkflowTodoCapability.java": ["workflow.todo.list", "assignee = :uid", "status IN (0, 1)"],
     "WorkflowDoneCapability.java": ["workflow.done.list", "assignee = :uid", "status IN (2, 3)"],

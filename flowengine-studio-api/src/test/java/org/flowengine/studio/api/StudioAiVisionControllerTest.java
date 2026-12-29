@@ -307,13 +307,14 @@ class StudioAiVisionControllerTest {
         view.put("runId", "run-1");
         view.put("status", "SUCCEEDED");
         view.put("fidelity", Map.of("componentMappingCoverage", 1.0, "ssim", 0.83));
-        when(visionService.getRun("run-1")).thenReturn(view);
+        when(visionService.getRunOwned(TENANT, 1001L, false, "run-1")).thenReturn(view);
 
         mockMvc.perform(get("/studio/ai/vision/runs/run-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.runId").value("run-1"))
                 .andExpect(jsonPath("$.data.fidelity.ssim").value(0.83));
+        verify(visionService).getRunOwned(TENANT, 1001L, false, "run-1");
     }
 
     @Test

@@ -28,6 +28,10 @@ public class AiApprovalAppService {
     private final AiCapabilityExecutor executor;
     private final AiWorkflowEngine workflowEngine;
 
+    /** Agent Run 审批桥接（可选注入：未装配时只处理既有对话/工作流审批）。 */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AiRunAppService runService;
+
     public AiApprovalAppService(AiChatRepository chatRepo, AiCapabilityExecutor executor,
                                 AiWorkflowEngine workflowEngine) {
         this.chatRepo = chatRepo;
@@ -66,6 +70,10 @@ public class AiApprovalAppService {
         if (a == null) {
             throw new ServiceException("[AI_APPROVAL_001] 审批单不存在");
         }
+        if (runService != null && runService.findRunApproval(ctx.tenantId(), id) != null) {
+            // Agent Run 审批：由运行桥接统一校验 L3/L4 禁自审批、L4 双人复核与执行一次
+            return runService.approveRun(ctx, id);
+        }
         assertPersonalHandler(ctx, a);
         return approve(ctx, id);
     }
@@ -74,6 +82,9 @@ public class AiApprovalAppService {
         Approval a = chatRepo.findApproval(ctx.tenantId(), id);
         if (a == null) {
             throw new ServiceException("[AI_APPROVAL_001] 审批单不存在");
+        }
+        if (runService != null && runService.findRunApproval(ctx.tenantId(), id) != null) {
+            return runService.rejectRun(ctx, id, reason);
         }
         assertPersonalHandler(ctx, a);
         return reject(ctx, id, reason);
@@ -92,6 +103,9 @@ public class AiApprovalAppService {
         Approval a = chatRepo.findApproval(tenant, id);
         if (a == null) {
             throw new ServiceException("[AI_APPROVAL_001] 审批单不存在");
+        }
+        if (runService != null && runService.findRunApproval(tenant, id) != null) {
+            return runService.approveRun(ctx, id);
         }
         assertCanHandle(ctx, a);
         if (!"PENDING".equals(a.status()) || chatRepo.markApprovalExecuting(tenant, id, ctx.userId()) == 0) {
@@ -171,6 +185,9 @@ public class AiApprovalAppService {
         if (a == null) {
             throw new ServiceException("[AI_APPROVAL_001] 审批单不存在");
         }
+        if (runService != null && runService.findRunApproval(tenant, id) != null) {
+            return runService.rejectRun(ctx, id, reason);
+        }
         assertCanHandle(ctx, a);
         String safeReason = AiRules.truncate(reason == null ? "" : reason.trim(), 300);
         if (chatRepo.rejectApproval(tenant, id, ctx.userId(), safeReason) == 0) {
@@ -188,6 +205,9 @@ public class AiApprovalAppService {
         Approval a = chatRepo.findApproval(tenant, id);
         if (a == null) {
             throw new ServiceException("[AI_APPROVAL_001] 审批单不存在");
+        }
+        if (runService != null && runService.findRunApproval(tenant, id) != null) {
+            return runService.cancelRunApproval(ctx, id);
         }
         if (!ctx.admin() && !ctx.userId().equals(a.userId())) {
             throw new ServiceException("[AI_APPROVAL_003] 只能取消自己提交的审批");

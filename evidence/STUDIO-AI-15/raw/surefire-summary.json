@@ -1,0 +1,1784 @@
+{
+  "task": "STUDIO-AI-15",
+  "generatedAt": "2026-12-29T00:38:58+08:00",
+  "source": "flowengine-studio-application/target/surefire-reports/TEST-*.xml + flowengine-studio-api/target/surefire-reports/TEST-*.xml",
+  "command": "mvnw.cmd -o -q -pl flowengine-studio-application,flowengine-studio-api -am -Dtest=<security classes> -Dsurefire.failIfNoSpecifiedTests=false test",
+  "classes": [
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.AiHttpSupportTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.338,
+      "reportSha256": "0d93f9a3504a2405b8cdc67df87415d3ff14e80512a8783b1a79fecf06ae6a3b",
+      "cases": [
+        {
+          "name": "normalizesBaseUrlTrailingSlash",
+          "status": "passed",
+          "timeSec": 0.252
+        },
+        {
+          "name": "sanitizesApiKeyInMessage",
+          "status": "passed",
+          "timeSec": 0.01
+        },
+        {
+          "name": "masksBearerTokensQuerySecretsCookiesAndUrlUserInfo",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "truncatesLongMessage",
+          "status": "passed",
+          "timeSec": 0.001
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.StudioAccessGuardMemberTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.247,
+      "reportSha256": "711100e604b2260678b984a8158b36255847aded62b02ef203e1661b78008a5e",
+      "cases": [
+        {
+          "name": "activeMemberIsAllowed",
+          "status": "passed",
+          "timeSec": 0.236
+        },
+        {
+          "name": "nonMemberIsRejectedUnlessAdmin",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "ownerIsAllowed",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "deletedMemberIsRejected",
+          "status": "passed",
+          "timeSec": 0.001
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.StudioPageContentSanitizerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.014,
+      "reportSha256": "06b9f0fc7747d0469d05b90c477200636d89f67b7fb66e1f8d6144b774bd7734",
+      "cases": [
+        {
+          "name": "stripsPageAndNodeEvents",
+          "status": "passed",
+          "timeSec": 0.01
+        },
+        {
+          "name": "blankAndInvalidPassthrough",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "stripsNestedChildrenEvents",
+          "status": "passed",
+          "timeSec": 0.0
+        },
+        {
+          "name": "skipsParseWhenNoEventKeys",
+          "status": "passed",
+          "timeSec": 0.001
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.validation.ChartOptionValidatorTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.071,
+      "reportSha256": "220f23a04da4ba77a148996c2e61a84f755e319a090ff49d71aa4eacf5256cc3",
+      "cases": [
+        {
+          "name": "allowsValidDataAndStyleFields",
+          "status": "passed",
+          "timeSec": 0.011
+        },
+        {
+          "name": "rejectsPrototypePollutionKeys",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsScriptUrlsDataTextHtmlAndUnknownLinkField",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "rejectsFunctionAndArrowFormatterStringsAndFunctionValues",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsRichHtmlRenderModeHtmlAndUnknownFields",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "rejectsHtmlInlineEventsAndDataHtmlAcrossFields",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsNonFiniteNumbersDeepNestingAndOversizedArrays",
+          "status": "passed",
+          "timeSec": 0.019
+        },
+        {
+          "name": "rejectsExternalResourceReferencesInStrings",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "allowsTwelveSeriesTypesAndRejectsUnknown",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "unsafeChartStringReasonMatchesFrontendSemantics",
+          "status": "passed",
+          "timeSec": 0.0
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.validation.StudioAiOutputValidatorTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.079,
+      "reportSha256": "7bd54ee2710ee6243a988d88488a7d19b1aa757ab4aed1a95a49cda013e756b0",
+      "cases": [
+        {
+          "name": "textAndNameLengthLimits",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "chartOptionChannelUsesSecurityWhitelist",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "validDocumentPassesAndEmitsValidationEvent",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "qualityBlockersContrastBoundsAndEmptyDocument",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "referenceIntegrityCycleDepthAndNodeCount",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "whitelistRequiresCatalogAndGeneratableAndCanonicalizesType",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "validatesAiGeneratedNodeListAndBareNodeArray",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "scriptAndHtmlInjectionAlwaysBlocked",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "geometryMustBeFiniteNonNegativeAndPositiveSize",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "propTypeEnumRequiredAndUnknownKeyRules",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "urlWhitelistAllowsSafeAndRejectsUnsafe",
+          "status": "passed",
+          "timeSec": 0.012
+        },
+        {
+          "name": "documentReferencesAndActionsIntegrity",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "autoLayoutChildAbsoluteXYIsDeterministicallyStripped",
+          "status": "passed",
+          "timeSec": 0.005
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.validation.StudioAiDegradationPolicyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.049,
+      "reportSha256": "54d3346f2f4f7767bc98f27081b63629cb441186b8397d5990e0822de43383c1",
+      "cases": [
+        {
+          "name": "validDocumentIsNotDegraded",
+          "status": "passed",
+          "timeSec": 0.018
+        },
+        {
+          "name": "filtersInvalidDocumentLevelItemsButKeepsErrors",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "allInvalidNodesProducesEmptyPreviewButKeepsErrors",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "partialSuccessKeepsValidNodesAndRetainsEveryError",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "droppedParentCascadesAndIsExplainedInErrors",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "emptyDocumentDegradationRetainsEmptyDocumentError",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "retryableDependsOnRemainingRepairRounds",
+          "status": "passed",
+          "timeSec": 0.004
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.GenerationOutputParserTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.035,
+      "reportSha256": "50a05cc69f34b8c34f648a804ec2417954048844ee0e518f9ece1f18f388b188",
+      "cases": [
+        {
+          "name": "returnsStructuredIssuesForMalformedOrUnsafeContent",
+          "status": "passed",
+          "timeSec": 0.019
+        },
+        {
+          "name": "parsesValidContentIncludingFencedMarkdown",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "rejectsMoreThanMaxNodes",
+          "status": "passed",
+          "timeSec": 0.005
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StrictGenerationValidatorAdapterTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.09,
+      "reportSha256": "6449572297cde368fe87b5bc5765286af3ebf3d2a890d6546edb7bd1d065f888",
+      "cases": [
+        {
+          "name": "chartOptionWithFunctionStringIsRejected",
+          "status": "passed",
+          "timeSec": 0.034
+        },
+        {
+          "name": "scriptInjectionIsRejectedByStrictRules",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "validNodesCompileToUiDocumentV2",
+          "status": "passed",
+          "timeSec": 0.014
+        },
+        {
+          "name": "unknownPropsAreStrippedDeterministically",
+          "status": "passed",
+          "timeSec": 0.008
+        },
+        {
+          "name": "negativeCoordinatesAreRejected",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "emptyNodesRejected",
+          "status": "passed",
+          "timeSec": 0.001
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.GenerationProtocolValidatorTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.049,
+      "reportSha256": "fbb521c6a102789eea2464703282d0fe9e2979e2314b906ee0585ccc62781512",
+      "cases": [
+        {
+          "name": "parserRejectsScriptInjectionInProtocolFieldsAndExtractsPayload",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "rejectsInvalidFieldValidationConditionRepeatAndVariables",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "submitFormBindsControlledWriteActionAndEnforcesHitl",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "rejectsDuplicateDataSourceAndEventIds",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "compilesAllSixFieldCategoriesIntoUiDocumentV2CompatibleShapes",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "rejectsIllegalEventTypesUrlsTriggersAndDanglingReferences",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "rejectsUnknownAndControlledWriteActionsInDataSources",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "rejectsExternalUrlAndForbiddenDataSourceFields",
+          "status": "passed",
+          "timeSec": 0.004
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.patch.StudioPatchParserTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.033,
+      "reportSha256": "5f7ddb94fdffe5f5e7a07073895910359b0189ca600b6f770fec0af1ecf9dd68",
+      "cases": [
+        {
+          "name": "rejectsDisallowedFieldForOpType",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "rejectsDeclaredBaseRevisionMismatch",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "rejectsEmptyOrMalformedOps",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsUnsafeScriptEventHandlerAndDangerousUrl",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "extractsJsonFromMarkdownFence",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "parsesAllSevenWhitelistedOpsWithFields",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "rejectsFullPageRewriteRootFields",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsUnsupportedOpTypeAndUnknownRootField",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsRewriteEvenWhenOpsAlsoPresent",
+          "status": "passed",
+          "timeSec": 0.0
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.patch.StudioPatchEngineTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.032,
+      "reportSha256": "5327864065264ce78c84d100817dfac928734cdcf3ec66290df0d41842e45c86",
+      "cases": [
+        {
+          "name": "rejectsMissingTargetParentAndIdConflict",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "catalogWhitelistFiltersPropsAndRejectsUnknownType",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "rejectsEmptyOpsAndInvalidPageContent",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "addInsideSelectionMustUseAllowedParent",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "appliesAllSevenOpsByIdAndReportsScopedChanges",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "styleOpOnlyTouchesTargetNodeAndFiltersStyleWhitelist",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "outputIsDeterministicForSameInput",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "selectionScopeAllowsSelectedAndDescendantsAndRejectsOthers",
+          "status": "passed",
+          "timeSec": 0.004
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.GenerationPromptSecurityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.154,
+      "reportSha256": "d7677b65996069600077ca8f107c02e70acd9ead0cdb6ccd7e57638852f3110e",
+      "cases": [
+        {
+          "name": "generationUserPromptWrapsUntrustedInputsAndNeutralizesForgedBoundary",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "visionChunkPromptWrapsInstructionAndOcrTextsAndNeutralizesForgedMarkers",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "repairPromptsWrapPreviousOutputAndUserPrompt",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "systemPromptsDeclareUntrustedDataBoundaryRule",
+          "status": "passed",
+          "timeSec": 0.135
+        },
+        {
+          "name": "patchUserPromptWrapsPromptContextAndSelectionAndNeutralizesForgedMarkers",
+          "status": "passed",
+          "timeSec": 0.002
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.LoggingGenerationAuditAdapterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.016,
+      "reportSha256": "83f677d88023049d2735c7696b909d22ceb91ba88dc3c9732699dbdce4acfa2c",
+      "cases": [
+        {
+          "name": "nullRecordIsIgnoredWithoutLogging",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "auditLineCarriesTraceIdAndStructuredFieldsWithoutPromptOrSecrets",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "auditLineFallsBackToRunIdWhenMdcTraceIdMissing",
+          "status": "passed",
+          "timeSec": 0.003
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationContextWiringTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.699,
+      "reportSha256": "4a2579dd94e5fd0a82ba9327435f368ef903b913c0c53b810b3b5d59f72ecbdf",
+      "cases": [
+        {
+          "name": "patchModeKeepsRulesAndDoesNotInjectNodesConstraint",
+          "status": "passed",
+          "timeSec": 0.136
+        },
+        {
+          "name": "cacheHitStillRunsStrictValidationAndRepairsInvalidPayload",
+          "status": "passed",
+          "timeSec": 0.077
+        },
+        {
+          "name": "repairRoundKeepsSameSystemPromptWithContextAndJsonConstraint",
+          "status": "passed",
+          "timeSec": 0.044
+        },
+        {
+          "name": "cacheAndBudgetExceptionsDoNotBreakGeneration",
+          "status": "passed",
+          "timeSec": 0.051
+        },
+        {
+          "name": "successfulRunWritesDegradedBudgetAndRecordsCostEvent",
+          "status": "passed",
+          "timeSec": 0.05
+        },
+        {
+          "name": "cacheEnabledHitSkipsModelButStillValidatesAndIsolatesScopes",
+          "status": "passed",
+          "timeSec": 0.118
+        },
+        {
+          "name": "failedRunAlsoRecordsCostEventBestEffort",
+          "status": "passed",
+          "timeSec": 0.025
+        },
+        {
+          "name": "tightContextBudgetTrimsAndRecordsTrimReasonsInSummary",
+          "status": "passed",
+          "timeSec": 0.036
+        },
+        {
+          "name": "unwiredServiceFallsBackToStaticPromptWithTraceMetadata",
+          "status": "passed",
+          "timeSec": 0.029
+        },
+        {
+          "name": "dailyWarnBudgetIsReportedInSummaryWithoutBlocking",
+          "status": "passed",
+          "timeSec": 0.028
+        },
+        {
+          "name": "budgetPrecheckBlocksModelCallWithCostBudgetExceeded",
+          "status": "passed",
+          "timeSec": 0.02
+        },
+        {
+          "name": "cacheDisabledKeepsBehaviorUnchanged",
+          "status": "passed",
+          "timeSec": 0.044
+        },
+        {
+          "name": "fullPageUsesVersionedContextSystemPromptWithinBudgetAndRecordsMetadata",
+          "status": "passed",
+          "timeSec": 0.026
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationMultiTurnTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.162,
+      "reportSha256": "7d2d46814cb0693fc49cd3dcdf93912157c6732e33087ef326dd617be0fa101c",
+      "cases": [
+        {
+          "name": "baseRevisionConflictRejectsBeforeModelCallAndPreservesSessionHistory",
+          "status": "passed",
+          "timeSec": 0.081
+        },
+        {
+          "name": "fullPageRewriteIsRejectedAfterRepairRoundsExhausted",
+          "status": "passed",
+          "timeSec": 0.01
+        },
+        {
+          "name": "invalidSessionIdFailsBeforeModelCallWithoutCreatingSession",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "draftCreateRevisionConflictIsReportedAsRevisionConflict",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "repairRoundRecoversFromUnsupportedOp",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "removeOnlyPatchSucceedsWithoutFabricatingResultNodes",
+          "status": "passed",
+          "timeSec": 0.008
+        },
+        {
+          "name": "secondTurnAssemblesPreviousHistoryIntoPrompt",
+          "status": "passed",
+          "timeSec": 0.011
+        },
+        {
+          "name": "patchRunPersistsPatchDraftAndRecordsSessionTurn",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "revisionChangedDuringGenerationRejectsBeforeDraftCreation",
+          "status": "passed",
+          "timeSec": 0.01
+        },
+        {
+          "name": "outOfSelectionOpFailsWithPatchOutOfSelectionAndKeepsSelectionInSession",
+          "status": "passed",
+          "timeSec": 0.007
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationTargetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.056,
+      "reportSha256": "090025e516e17bb6e71184a6e504181e1d3819b9ef7478c1bc83e22b557f5621",
+      "cases": [
+        {
+          "name": "newPageRunFromProjectIdUsesSinglePageOutputAndCreatesTargetDraft",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "invalidModulePageFailsValidationWithoutCreatingDraft",
+          "status": "passed",
+          "timeSec": 0.018
+        },
+        {
+          "name": "invalidTargetArgumentsFailBeforeModelCallAndNeverCreateDraft",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "ownedRunQueriesEnforceOwnershipAndOwnedCancelChecksOwnership",
+          "status": "passed",
+          "timeSec": 0.008
+        },
+        {
+          "name": "newProjectRunProducesModuleDraftWithPagesAndEvents",
+          "status": "passed",
+          "timeSec": 0.011
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.StudioAiGenerationApplicationServiceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.334,
+      "reportSha256": "9f6731628afa6ad22ab3f7b7760a241320459b5e997c3da7a3a97f6735081e9f",
+      "cases": [
+        {
+          "name": "missingPageFailsBeforeModelCallAndNeverCreatesDraft",
+          "status": "passed",
+          "timeSec": 0.01
+        },
+        {
+          "name": "repairExhaustedFailsWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.015
+        },
+        {
+          "name": "runRecordsAreQueryableByRunIdAndConditions",
+          "status": "passed",
+          "timeSec": 0.015
+        },
+        {
+          "name": "validationFailureRepairsOnceThenSucceeds",
+          "status": "passed",
+          "timeSec": 0.014
+        },
+        {
+          "name": "happyPathRunsAllStagesInOrderAndPersistsRunAndDraft",
+          "status": "passed",
+          "timeSec": 0.026
+        },
+        {
+          "name": "unsafeOutputAfterRepairsFailsWithUnsafeOutputCode",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "cancelledDuringModelCallMarksRunCancelledWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.045
+        },
+        {
+          "name": "upstreamExceptionMarksFailedWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.009
+        },
+        {
+          "name": "explicitCancelByRunIdPropagatesToWaitingModelCall",
+          "status": "passed",
+          "timeSec": 0.016
+        },
+        {
+          "name": "runRecordIsInsertedAsRunningBeforePipelineCompletes",
+          "status": "passed",
+          "timeSec": 0.02
+        },
+        {
+          "name": "draftCreationFailureMarksFailedWithoutDraftEvent",
+          "status": "passed",
+          "timeSec": 0.02
+        },
+        {
+          "name": "withoutPageIdSucceedsWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.012
+        },
+        {
+          "name": "timeoutMarksFailedModelTimeoutWithoutDraft",
+          "status": "passed",
+          "timeSec": 0.095
+        },
+        {
+          "name": "sinkFailureCancelsAndMarksRunCancelled",
+          "status": "passed",
+          "timeSec": 0.015
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.generation.GenerationProtocolOrchestrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.733,
+      "reportSha256": "99b888e5f1ecfae57d9c58b90013c5e68c833f0b486a14349f8572df34e2bcce",
+      "cases": [
+        {
+          "name": "multiPageProtocolContentKeepsPerPageDataSourcesAndEvents",
+          "status": "passed",
+          "timeSec": 0.601
+        },
+        {
+          "name": "externalUrlViolationIsRejectedAndNeverCreatesDraftWhenRepairExhausted",
+          "status": "passed",
+          "timeSec": 0.022
+        },
+        {
+          "name": "protocolContentFlowsThroughProtocolDraftAndPreview",
+          "status": "passed",
+          "timeSec": 0.045
+        },
+        {
+          "name": "newPageProtocolContentCreatesTargetDraftWithProtocol",
+          "status": "passed",
+          "timeSec": 0.029
+        },
+        {
+          "name": "protocolViolationEntersRepairRoundWithStructuredIssueCodes",
+          "status": "passed",
+          "timeSec": 0.025
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.url.UrlSecurityPolicyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.068,
+      "reportSha256": "f54efb626c52a12aeade5442a6d5f243bb043680a18ba2c43a9414e7a8e3b36f",
+      "cases": [
+        {
+          "name": "domainAllowlistRestrictsHostsWhenConfigured",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "dnsFailureIsReportedAndRetryable",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "rejectsIpv6LoopbackMappedUniqueLocalLinkLocalAndAwsMetadata",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "rejectsLocalhostReservedSuffixMetadataHostsAndSingleLabelHosts",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "dnsResolvingToPrivateOrMixedAddressesIsBlocked",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "rejectsUserInfoCredentialsInUrl",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "rejectsDecimalHexOctalAndShorthandIpv4Evasion",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "sanitizeUrlForAuditStripsQueryFragmentAndUserInfo",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "defaultInternalAllowlistIsEmptyAndConfigViewNeverLeaksHosts",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "rejectsPortsOutsideAllowlist",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "redirectsAreValidatedHopByHop",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "internalAllowlistOnlyAllowsConfiguredHostsAndNeverMetadata",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "rejectsNonHttpSchemes",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsPrivateLoopbackLinkLocalAndMetadataIpv4Literals",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "allowsPublicHttpsAndReturnsResolvedAddresses",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "dnsRebindingSecondResolutionToPrivateIsBlocked",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "tenantSwitchDisablesUrlFeature",
+          "status": "passed",
+          "timeSec": 0.002
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.url.PlaywrightUrlCaptureClientTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.698,
+      "reportSha256": "1b918722f365f09edc9882068be6ed33a18b48573bf00921f12605c8b6529fbc",
+      "cases": [
+        {
+          "name": "blankUrlRejectedBeforeSpawningWorker",
+          "status": "passed",
+          "timeSec": 0.039
+        },
+        {
+          "name": "workerSuccessJsonIsParsedWithScreenshotsDomAndMetrics",
+          "status": "passed",
+          "timeSec": 0.259
+        },
+        {
+          "name": "workerStructuredErrorCodeIsPropagatedAndSanitized",
+          "status": "passed",
+          "timeSec": 0.116
+        },
+        {
+          "name": "missingScriptIsReportedWithStableCode",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "workerScriptArgumentInjectionIsNotPossibleViaUrl",
+          "status": "passed",
+          "timeSec": 0.119
+        },
+        {
+          "name": "missingNodeBinaryIsReportedAsCaptureFailed",
+          "status": "passed",
+          "timeSec": 0.013
+        },
+        {
+          "name": "sanitizeMasksCredentialsAndDataUrls",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "workerWithoutJsonOutputIsReportedAsCaptureFailed",
+          "status": "passed",
+          "timeSec": 0.114
+        },
+        {
+          "name": "preCancelledHandleAbortsBeforeSpawningWorker",
+          "status": "passed",
+          "timeSec": 0.01
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.url.UrlDomSirBuilderTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.34,
+      "reportSha256": "543938662ba8f7e26ce9574b697e14a8ee4c6213fb1249aecba1c489f15901cd",
+      "cases": [
+        {
+          "name": "nullCaptureRejected",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "allUnmappableElementsThrowSirInvalid",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "topLevelMarkersAreNotLostWhenDomMarkersMissing",
+          "status": "passed",
+          "timeSec": 0.112
+        },
+        {
+          "name": "unmatchedAndOversizedValuesAreSanitizedAndClamped",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "buildsSirFromDomAsPrimarySource",
+          "status": "passed",
+          "timeSec": 0.103
+        },
+        {
+          "name": "emptyDomThrowsSirInvalid",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "interactivePlaceholderEventNeverContainsScript",
+          "status": "passed",
+          "timeSec": 0.1
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.url.UrlVlmEnricherTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.905,
+      "reportSha256": "067a90069c6f1cd28ff3636167856bcedf846d7d0008fda235bbede181d14db1",
+      "cases": [
+        {
+          "name": "vlmCannotInventChartsOutsideCandidatesOrInjectScripts",
+          "status": "passed",
+          "timeSec": 0.192
+        },
+        {
+          "name": "visionExceptionCodeIsPropagatedIntoDegradedMarker",
+          "status": "passed",
+          "timeSec": 0.08
+        },
+        {
+          "name": "invalidJsonOutputDegradesToDomOnly",
+          "status": "passed",
+          "timeSec": 0.127
+        },
+        {
+          "name": "emptyOutputDegradesToDomOnly",
+          "status": "passed",
+          "timeSec": 0.089
+        },
+        {
+          "name": "vlmSupplementAddsChartAndRemovesResolvedUnmapped",
+          "status": "passed",
+          "timeSec": 0.096
+        },
+        {
+          "name": "truncatedOutputDegradesToDomOnly",
+          "status": "passed",
+          "timeSec": 0.091
+        },
+        {
+          "name": "disabledOrMissingPortDegradesWithoutCallingModel",
+          "status": "passed",
+          "timeSec": 0.109
+        },
+        {
+          "name": "vlmExceptionDegradesToDomOnlyWithHonestMarkers",
+          "status": "passed",
+          "timeSec": 0.107
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.url.UrlClonePipelineTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 2.997,
+      "reportSha256": "829a3263616c8d4e6942155d965c27f35ca229fdc50f16c21027ec3a6727050d",
+      "cases": [
+        {
+          "name": "concurrencyLimitReturnsBusyWithoutBlockingOtherRuns",
+          "status": "passed",
+          "timeSec": 0.717
+        },
+        {
+          "name": "cancelStopsActiveCaptureAndMarksRunCancelled",
+          "status": "passed",
+          "timeSec": 0.151
+        },
+        {
+          "name": "disabledTenantRejectedBeforeAnyRunRecord",
+          "status": "passed",
+          "timeSec": 0.116
+        },
+        {
+          "name": "cancelNonLocalRunningRunMarksRecordCancelledAndEnforcesTenantAndIntent",
+          "status": "passed",
+          "timeSec": 0.092
+        },
+        {
+          "name": "captureFailureMarksRunFailedWithOriginalCode",
+          "status": "passed",
+          "timeSec": 0.115
+        },
+        {
+          "name": "crossTenantCancelDuringActiveCaptureRejectedWithoutSignallingWorker",
+          "status": "passed",
+          "timeSec": 0.433
+        },
+        {
+          "name": "cloneWithPageIdCreatesStandardDraftAndReusablePreviewToken",
+          "status": "passed",
+          "timeSec": 0.157
+        },
+        {
+          "name": "vlmUnavailableDegradesToDomOnlyAndReportsHonestly",
+          "status": "passed",
+          "timeSec": 0.173
+        },
+        {
+          "name": "blockedUrlFailsFastAndRecordsFailedRun",
+          "status": "passed",
+          "timeSec": 0.132
+        },
+        {
+          "name": "fullCloneRunProducesSirDocumentMetricsAndAuditedRun",
+          "status": "passed",
+          "timeSec": 0.896
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.vision.VisionUploadSecurityTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.142,
+      "reportSha256": "b0fa7e6589c490a6484af94c987f8341420cc26480ea2f465e0717c4dcd4c776",
+      "cases": [
+        {
+          "name": "jpegTrailingBytesAfterEoiAreStrippedAndImageStillDecodes",
+          "status": "passed",
+          "timeSec": 0.041
+        },
+        {
+          "name": "tenantSwitchDisablesUpload",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "nonImageMagicRejectedEvenWithImageExtension",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "metadataChunksStrippedBeforeManagedStorage",
+          "status": "passed",
+          "timeSec": 0.012
+        },
+        {
+          "name": "svgAndXmlRejected",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "emptyFileRejected",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "virusSignatureDetected",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "oversizedPixelDimensionsRejectedFromHeader",
+          "status": "passed",
+          "timeSec": 0.006
+        },
+        {
+          "name": "storageRejectsPathTraversal",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "oversizeFileRejected",
+          "status": "passed",
+          "timeSec": 0.005
+        },
+        {
+          "name": "configExposesNoticeAndLimitsWithoutSecrets",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "virusSignatureDetectedBeyondTwoMegabytePrefix",
+          "status": "passed",
+          "timeSec": 0.011
+        },
+        {
+          "name": "noticeMustBeAcknowledgedBeforeUpload",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "sameTenantDedupesByShaAndCrossTenantIsolated",
+          "status": "passed",
+          "timeSec": 0.019
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.vision.StudioAiVisionApplicationServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 1.518,
+      "reportSha256": "d898024a66f96e06e8cecba498741f35a3cb6d28daf31ee4557eb59bc87497cf",
+      "cases": [
+        {
+          "name": "disabledTenantRejectedBeforeAnyRunRecord",
+          "status": "passed",
+          "timeSec": 0.064
+        },
+        {
+          "name": "crossTenantAssetRejected",
+          "status": "passed",
+          "timeSec": 0.018
+        },
+        {
+          "name": "cloneWithPageIdCreatesStandardDraftAndReusablePreviewToken",
+          "status": "passed",
+          "timeSec": 0.329
+        },
+        {
+          "name": "runDetailEnforcesTenantIntentAndOwnership",
+          "status": "passed",
+          "timeSec": 0.15
+        },
+        {
+          "name": "cloneReportsDraftErrorWithoutFailingRunWhenDraftCreationFails",
+          "status": "passed",
+          "timeSec": 0.339
+        },
+        {
+          "name": "fullCloneRunPersistsFidelityAndNeverStoresBase64",
+          "status": "passed",
+          "timeSec": 0.553
+        },
+        {
+          "name": "unrecoverableTruncationMarksRunFailedWithErrorCode",
+          "status": "passed",
+          "timeSec": 0.058
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.vision.VisionSirPipelineTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.743,
+      "reportSha256": "d85fa3280ba43156ac93b9e8052bd18bddff4dc134bab145b92d2a101466ada6",
+      "cases": [
+        {
+          "name": "longImageChunksAreMergedWithBboxOffset",
+          "status": "passed",
+          "timeSec": 0.235
+        },
+        {
+          "name": "unrecoverableInvalidJsonThrowsSirInvalidJson",
+          "status": "passed",
+          "timeSec": 0.054
+        },
+        {
+          "name": "textAuditAddsMissingTextsAndEnrichesPlaceholdersWithCallAndTokenAccounting",
+          "status": "passed",
+          "timeSec": 0.072
+        },
+        {
+          "name": "nestedChildrenFromVlmArePreservedAsTree",
+          "status": "passed",
+          "timeSec": 0.059
+        },
+        {
+          "name": "ocrBlocksMissingFromVlmAreMergedAsTextChildren",
+          "status": "passed",
+          "timeSec": 0.064
+        },
+        {
+          "name": "singleChunkProducesSirWithDegradedOcrRecorded",
+          "status": "passed",
+          "timeSec": 0.049
+        },
+        {
+          "name": "unrecoverableTruncationThrowsSirTruncated",
+          "status": "passed",
+          "timeSec": 0.063
+        },
+        {
+          "name": "truncatedOutputSplitsIntoSubChunksAndRecovers",
+          "status": "passed",
+          "timeSec": 0.126
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.vision.VisionDocumentCompilerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.026,
+      "reportSha256": "5f9e62a6fc872aa77e992be4708125c78bc55ad82e932e8516b8a5de257f06de",
+      "cases": [
+        {
+          "name": "repairProposalFixesViolationAndRecompiles",
+          "status": "passed",
+          "timeSec": 0.013
+        },
+        {
+          "name": "unsafeOutputIsRejectedWithoutRepairPort",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "validNodesCompileToUiDocumentV2",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "exhaustedRepairReturnsStructuredErrors",
+          "status": "passed",
+          "timeSec": 0.002
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.context.PromptVersionRegistryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 1.077,
+      "reportSha256": "2ba2256bf3e1572b78f3f2ff73f7833ff9f08057f93759c4455a8d5623c7f55f",
+      "cases": [
+        {
+          "name": "rendersPlaceholdersDeterministically",
+          "status": "passed",
+          "timeSec": 0.134
+        },
+        {
+          "name": "failsFastOnTamperedHashDuplicateIdVersionMismatchAndMissingFields(Path)",
+          "status": "passed",
+          "timeSec": 0.091
+        },
+        {
+          "name": "resolvesDirectoryFromExplicitPropertyEnvRelativeAndAbsolute(Path)",
+          "status": "passed",
+          "timeSec": 0.015
+        },
+        {
+          "name": "classpathBundledTemplatesMatchRepositorySpecAndServeAsStartupFallback",
+          "status": "passed",
+          "timeSec": 0.167
+        },
+        {
+          "name": "jsonConstraintInjectionAppendsSchemaAndFallbackNote",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "loadsRepositoryPromptTemplatesAndVerifiesHashes",
+          "status": "passed",
+          "timeSec": 0.009
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.context.CostBudgetGuardTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.098,
+      "reportSha256": "f7969b52815341bb6c2af2f1202517ff8ed8cfc359a7ddd1f588d53d0e7d00f6",
+      "cases": [
+        {
+          "name": "dailyEvaluationReturnsOkWarnAndDegraded",
+          "status": "passed",
+          "timeSec": 0.062
+        },
+        {
+          "name": "runEvaluationUsesRunThresholdsAndMergesCombinedDecision",
+          "status": "passed",
+          "timeSec": 0.018
+        },
+        {
+          "name": "nonPositiveThresholdsDisableTheirChecksAndRatioFallsBackToDefault",
+          "status": "passed",
+          "timeSec": 0.002
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.context.VisualBudgetGuardTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.034,
+      "reportSha256": "067425d04eb09844c795ed22e1c2e3054030033e1684204ac6ade649674e5c09",
+      "cases": [
+        {
+          "name": "modelCallCapDegradesAndBlocksFurtherCalls",
+          "status": "passed",
+          "timeSec": 0.017
+        },
+        {
+          "name": "tokenCapDegradesAfterModelCallCompletion",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "policyDefaultsClampDiffRoundsToAtMostThree",
+          "status": "passed",
+          "timeSec": 0.001
+        },
+        {
+          "name": "diffRoundCapDefaultsToThreeAndDegradesOnFourth",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "rejectsInvalidSessionAndRound",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "costCapUsesConfiguredModelPricesAndDegradesOverBudget",
+          "status": "passed",
+          "timeSec": 0.004
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.dataproxy.StudioDataSourceProxyApplicationServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.19,
+      "reportSha256": "114d484b5132187126e05b71580fd2a3039177b3afbc01c098d945950c983326",
+      "cases": [
+        {
+          "name": "controlledWriteActionPassesHitlConfirmationReceiptThrough",
+          "status": "passed",
+          "timeSec": 0.079
+        },
+        {
+          "name": "malformedArgsJsonIsRejectedBeforeGatewayInvocation",
+          "status": "passed",
+          "timeSec": 0.011
+        },
+        {
+          "name": "longRequestKeyIsHashedWithinLimitAndBlankKeyGeneratesUuid",
+          "status": "passed",
+          "timeSec": 0.003
+        },
+        {
+          "name": "rejectsExternalUrlAndMissingActionAndUnknownType",
+          "status": "passed",
+          "timeSec": 0.008
+        },
+        {
+          "name": "rejectsMissingPageUndeclaredDataSourceAndInvalidParams",
+          "status": "passed",
+          "timeSec": 0.013
+        },
+        {
+          "name": "staticAndMockDataSourcesReturnDocumentDataWithoutGatewayCall",
+          "status": "passed",
+          "timeSec": 0.054
+        },
+        {
+          "name": "nullGatewayOutcomeReturnsFailedStatus",
+          "status": "passed",
+          "timeSec": 0.007
+        },
+        {
+          "name": "actionDataSourceDelegatesToGatewayWithMergedArgsAndPrefixedRequestKey",
+          "status": "passed",
+          "timeSec": 0.005
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-application",
+      "class": "org.flowengine.studio.application.ai.dataproxy.GatewayStudioDataSourceActionInvokerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 3.709,
+      "reportSha256": "968ca4dd8752aaa8a35c22ecdd9269d156856d087dd6727da2adead57b18df27",
+      "cases": [
+        {
+          "name": "invokesGatewayWithoutAgentOrAutomaticHitlConfirmation",
+          "status": "passed",
+          "timeSec": 3.7
+        },
+        {
+          "name": "blankRequestKeyGeneratesCallerScopedKeyAndOversizedKeyIsHashed",
+          "status": "passed",
+          "timeSec": 0.006
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-api",
+      "class": "org.flowengine.studio.api.StudioAiConcurrencyGuardTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.203,
+      "reportSha256": "b01edee7cef8c4da56a9c9323a6c355be1adc9d7c08c3ad2cd763364ed4015d3",
+      "cases": [
+        {
+          "name": "releasesAdmissionIdempotently",
+          "status": "passed",
+          "timeSec": 0.105
+        },
+        {
+          "name": "rejectsWhenExecutorIsFullInsteadOfCreatingMoreThreads",
+          "status": "passed",
+          "timeSec": 0.017
+        },
+        {
+          "name": "limitsTenantAndUserAdmissions",
+          "status": "passed",
+          "timeSec": 0.009
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-api",
+      "class": "org.flowengine.studio.api.StudioAiUrlControllerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 12.026,
+      "reportSha256": "7f2728029c71b127cc59d0b61dbbe05439d7a64926c0b894fc32ebbc87f222de",
+      "cases": [
+        {
+          "name": "urlExceptionMapsToStableErrorCodeWithRetryableFlag",
+          "status": "passed",
+          "timeSec": 11.624
+        },
+        {
+          "name": "cloneHonoursExplicitPreviewAndViewportFlags",
+          "status": "passed",
+          "timeSec": 0.066
+        },
+        {
+          "name": "cloneResponseExposesSirDocumentDraftIdAndPreviewTokenButNotInSummary",
+          "status": "passed",
+          "timeSec": 0.079
+        },
+        {
+          "name": "crossTenantRunAccessReturnsRunNotFoundEnvelope",
+          "status": "passed",
+          "timeSec": 0.037
+        },
+        {
+          "name": "invalidFieldValuesReturnStableErrorEnvelope",
+          "status": "passed",
+          "timeSec": 0.029
+        },
+        {
+          "name": "cloneDelegatesCommandAndReturnsRunSummary",
+          "status": "passed",
+          "timeSec": 0.06
+        },
+        {
+          "name": "controllerDeclaresLoginCheckAndExpectedEndpointMappings",
+          "status": "passed",
+          "timeSec": 0.036
+        },
+        {
+          "name": "configExposesPolicyLimitsAndNoticeWithoutInternalHosts",
+          "status": "passed",
+          "timeSec": 0.034
+        },
+        {
+          "name": "getRunAndCancelDelegateWithCurrentTenant",
+          "status": "passed",
+          "timeSec": 0.044
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-api",
+      "class": "org.flowengine.studio.api.StudioAiVisionControllerTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.725,
+      "reportSha256": "5721479b3076e4e2d4af62e0aac320bb7b5320ae5c9bdd53462ad47061758ebe",
+      "cases": [
+        {
+          "name": "reusablePreviewTokenIsReadableMoreThanOnceThroughPreviewController",
+          "status": "passed",
+          "timeSec": 0.185
+        },
+        {
+          "name": "uploadAcceptsPngAndReturnsManagedAssetViewWithoutBase64",
+          "status": "passed",
+          "timeSec": 0.152
+        },
+        {
+          "name": "cloneResponseExposesSirDocumentDraftIdAndPreviewTokenButNotInSummary",
+          "status": "passed",
+          "timeSec": 0.059
+        },
+        {
+          "name": "previewPageIsOneTimeHtml",
+          "status": "passed",
+          "timeSec": 0.031
+        },
+        {
+          "name": "assetQueryIsTenantIsolated",
+          "status": "passed",
+          "timeSec": 0.092
+        },
+        {
+          "name": "configExposesPolicyAndLimits",
+          "status": "passed",
+          "timeSec": 0.039
+        },
+        {
+          "name": "getRunDelegatesToApplicationService",
+          "status": "passed",
+          "timeSec": 0.04
+        },
+        {
+          "name": "cloneDelegatesCommandAndReturnsRunSummary",
+          "status": "passed",
+          "timeSec": 0.044
+        },
+        {
+          "name": "uploadWithoutNoticeAcknowledgementReturnsStableErrorCode",
+          "status": "passed",
+          "timeSec": 0.033
+        },
+        {
+          "name": "pasteRejectsSvgAndAcceptsDataUrlPng",
+          "status": "passed",
+          "timeSec": 0.042
+        }
+      ]
+    },
+    {
+      "module": "flowengine-studio-api",
+      "class": "org.flowengine.studio.api.StudioDataSourceProxyControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeElapsedSec": 0.263,
+      "reportSha256": "3a4f5a7f9257fb1cca64f76da254c4e348da13d6683bb69b2f3bf4508e7c58dc",
+      "cases": [
+        {
+          "name": "proxyDelegatesToGatewayWithHeadersAndReturnsResolvedData",
+          "status": "passed",
+          "timeSec": 0.246
+        },
+        {
+          "name": "deniedDelegationFailsWithGatewayMessage",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "invalidBodyIsRejectedBeforeGatewayDelegation",
+          "status": "passed",
+          "timeSec": 0.004
+        },
+        {
+          "name": "pendingConfirmationFailsWithReceiptAndNeverFakesSuccess",
+          "status": "passed",
+          "timeSec": 0.002
+        },
+        {
+          "name": "bodyConfirmCodeAndRequestKeyTakePrecedenceOverHeaders",
+          "status": "passed",
+          "timeSec": 0.002
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "classes": 36,
+    "tests": 267,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "nonPassCases": 0,
+    "status": "passed"
+  }
+}

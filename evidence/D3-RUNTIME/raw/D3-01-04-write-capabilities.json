@@ -1,6 +1,6 @@
 {
   "test" : "D3-01-04-write-capabilities",
-  "recordedAt" : "2026-12-28T11:35:07.001414800",
+  "recordedAt" : "2026-12-29T13:04:10.818047",
   "method" : "真实 PostgreSQL 事务内执行 + 回滚（读能力真实 SQL；写能力参数校验+网关分派记录）",
   "gatewayMissingFailClosed" : "流程写操作网关未装配，请确认部署在 server 模块",
   "startDispatch" : true,

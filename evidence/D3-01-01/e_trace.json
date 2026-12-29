@@ -14,12 +14,12 @@
     "complete": true,
     "saveOutbox": [
       {
-        "outboxId": 2182,
-        "eventId": "b935602a-72a6-473e-a578-f8e0bd8cd831",
+        "outboxId": 5955,
+        "eventId": "10e4818e-9a51-4a07-bac2-26fc6d276b18",
         "eventType": "D3WorkflowModelSaved",
         "aggregateType": "D3WorkflowModel",
-        "aggregateId": "122",
-        "correlationId": "ca1fe91a-323a-4b95-a6f8-529c3d8a247a",
+        "aggregateId": "1148",
+        "correlationId": "9eb1fca5-356c-404e-bc52-5d56ed2504c3",
         "status": "NEW",
         "envelopeComplete": true,
         "envelopeEvent": "D3WorkflowModelSaved",
@@ -28,24 +28,24 @@
     ],
     "publishOutbox": [
       {
-        "outboxId": 2198,
-        "eventId": "582bfe29-b1e1-4e6b-b3c6-c2d8228ebcf1",
+        "outboxId": 5971,
+        "eventId": "79e02171-5733-495b-95bc-b85daf1f7c52",
         "eventType": "D3WorkflowModelSaved",
         "aggregateType": "D3WorkflowModel",
-        "aggregateId": "125",
-        "correlationId": "d867ae14-e89c-434b-8928-6e6a739e123c",
+        "aggregateId": "1151",
+        "correlationId": "66602830-9f23-45b7-b59a-6fe09a54e249",
         "status": "NEW",
         "envelopeComplete": true,
         "envelopeEvent": "D3WorkflowModelSaved",
         "envelopeTenantId": "D3WFIT"
       },
       {
-        "outboxId": 2199,
-        "eventId": "ef281660-c301-4a2d-8b65-8a10d9228a83",
+        "outboxId": 5972,
+        "eventId": "e273a036-f631-4829-a3a7-7d3bffa00e0c",
         "eventType": "D3WorkflowModelPublished",
         "aggregateType": "D3WorkflowModel",
-        "aggregateId": "125",
-        "correlationId": "735431f5-5122-4580-b23e-8eb62e5c5127",
+        "aggregateId": "1151",
+        "correlationId": "18d9a041-215d-434d-bf8a-40d6bde97637",
         "status": "NEW",
         "envelopeComplete": true,
         "envelopeEvent": "D3WorkflowModelPublished",
@@ -55,10 +55,10 @@
   },
   "idempotency": {
     "key": "(tenant_id, request_key)",
-    "requestKey": "it-wf-model-398990ac-a206-4a0b-892f-dcd74ca23c4b",
+    "requestKey": "it-wf-model-4ae98559-a979-488a-8d38-f577d14395c9",
     "rowsByRequestKey": 1,
-    "firstCallMs": 329.116,
-    "repeatCallMs": 61.01
+    "firstCallMs": 5.088,
+    "repeatCallMs": 1.724
   },
   "transactionRolledBack": true,
   "countsBefore": {
@@ -75,13 +75,13 @@
     "sys_d3_confirmation": 0,
     "sys_event_outbox": 0
   },
-  "traceId": "gw-d30101save-050fdb6b",
-  "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+  "traceId": "gw-d30101save-ea8a2c6a",
+  "auditId": "3fb480ae-21a4-4b6d-a793-35cb38c7a377",
   "gatewayRemediation": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-01-gateway-remediation.json",
     "test": "D3-01-01-gateway-remediation",
     "tenant": "D3WFGW",
-    "recordedAt": "2026-12-28T11:33:37.027143400",
+    "recordedAt": "2026-12-29T13:03:43.568359700",
     "action": "d30101.save",
     "version": "1.0.0",
     "risk": "L1",
@@ -104,16 +104,16 @@
       "EventBackboneActionService (real Outbox writes)",
       "D3AuditTrailService (real audit_operation_log + fe_ai_audit_log writes)"
     ],
-    "traceId": "gw-d30101save-050fdb6b",
-    "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+    "traceId": "gw-d30101save-ea8a2c6a",
+    "auditId": "3fb480ae-21a4-4b6d-a793-35cb38c7a377",
     "auditRows": 1,
     "feAiAuditLogRows": 1,
     "execution": {
-      "requestKey": "gw-d30101save-050fdb6b",
+      "requestKey": "gw-d30101save-ea8a2c6a",
       "status": "SUCCESS",
-      "traceId": "gw-d30101save-050fdb6b",
-      "auditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
-      "invocationId": 5400,
+      "traceId": "gw-d30101save-ea8a2c6a",
+      "auditId": "3fb480ae-21a4-4b6d-a793-35cb38c7a377",
+      "invocationId": 13704,
       "idempotentReplay": false,
       "confirmation": "NOT_REQUIRED",
       "risk": "L1",
@@ -122,8 +122,8 @@
       ],
       "result": {
         "success": true,
-        "id": 118,
-        "modelKey": "gw-model-050fdb6b",
+        "id": 1144,
+        "modelKey": "gw-model-ea8a2c6a",
         "status": "DRAFT",
         "origin": "HUMAN",
         "aiLabel": "",
@@ -136,16 +136,16 @@
       "invocationRowsForTrace": 1,
       "auditRowsForTrace": 1,
       "successAuditRows": 1,
-      "auditDetailAuditId": "c1b19ba2-7cd2-4e28-af02-cb355c20c69b",
+      "auditDetailAuditId": "3fb480ae-21a4-4b6d-a793-35cb38c7a377",
       "auditDetailOutcome": "SUCCESS",
-      "feAiAuditLogId": 1798428799074019,
+      "feAiAuditLogId": 1798520619281019,
       "feAiAuditLogRows": 1,
       "outboxRowsForTrace": 1,
       "outboxEventTypes": [
         "D3WorkflowModelSaved"
       ],
       "idempotencyConflict": {
-        "requestKey": "gw-d30101save-050fdb6b",
+        "requestKey": "gw-d30101save-ea8a2c6a",
         "status": "FAILED",
         "code": "ACTION_IDEMPOTENCY_CONFLICT",
         "expectedHttpStatus": 409,
@@ -159,7 +159,7 @@
       "auditTraceQuery": "D3AuditTrailService.trace(tenant, traceId)"
     },
     "concurrentSameKey": {
-      "requestKey": "gw-conc-d30101save-050fdb6bc",
+      "requestKey": "gw-conc-d30101save-ea8a2c6ac",
       "threads": 6,
       "executions": 1,
       "firstSuccessCount": 1,
@@ -169,46 +169,46 @@
       "businessRowsForRequestKey": 1,
       "results": [
         {
-          "status": "FAILED",
-          "code": "ACTION_IN_PROGRESS",
-          "idempotentReplay": null,
-          "traceId": "gw-conc-d30101save-050fdb6bc",
-          "auditId": "a2aea1a7-1449-4f1b-8963-dc91926c4114"
-        },
-        {
-          "status": "FAILED",
-          "code": "ACTION_IN_PROGRESS",
-          "idempotentReplay": null,
-          "traceId": "gw-conc-d30101save-050fdb6bc",
-          "auditId": "960f6b7d-367b-4f0a-8eb5-145df46c2d82"
-        },
-        {
-          "status": "FAILED",
-          "code": "ACTION_IN_PROGRESS",
-          "idempotentReplay": null,
-          "traceId": "gw-conc-d30101save-050fdb6bc",
-          "auditId": "b4120990-4198-4f3d-8a57-0682b0349085"
-        },
-        {
           "status": "SUCCESS",
           "code": null,
           "idempotentReplay": false,
-          "traceId": "gw-conc-d30101save-050fdb6bc",
-          "auditId": "207072b0-fced-436e-8286-f6d3c882027a"
+          "traceId": "gw-conc-d30101save-ea8a2c6ac",
+          "auditId": "765b9fef-eb97-44e8-9e7f-8ffe3c5142a1"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30101save-050fdb6bc",
-          "auditId": "ed4a5ac9-d0b0-450d-8cc2-fac1659676f8"
+          "traceId": "gw-conc-d30101save-ea8a2c6ac",
+          "auditId": "e9fe33c0-0593-4171-9ac1-003b946e818d"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30101save-050fdb6bc",
-          "auditId": "fb9fcc76-13ed-45c3-96fc-7a6bf343315c"
+          "traceId": "gw-conc-d30101save-ea8a2c6ac",
+          "auditId": "1b513cf5-220d-4492-a74e-66d98a743937"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-ea8a2c6ac",
+          "auditId": "603afe24-0826-444f-b21f-6a95897e6406"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-ea8a2c6ac",
+          "auditId": "7a399bf6-c63a-4b81-80e0-605c3422e42a"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30101save-ea8a2c6ac",
+          "auditId": "26e574e1-3da1-40a8-90c8-a36193257870"
         }
       ]
     },
@@ -221,28 +221,28 @@
         "code": null,
         "sideEffects": false,
         "idempotencyRecorded": false,
-        "traceId": "gw-dry-d30101save-050fdb6bd",
-        "auditId": "7ed89adb-c2cc-42a1-be78-c415fcaf2a9e"
+        "traceId": "gw-dry-d30101save-ea8a2c6ad",
+        "auditId": "884c2904-ede7-483a-8a91-777dc80fad46"
       },
       "dryRunFalseActionRejected": {
         "action": "d30101.publish",
         "requestedDryRun": true,
         "status": "FAILED",
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
-        "traceId": "gw-dry-unsup-d30101publish-050fdb6bd",
-        "auditId": "fc2d3f0d-8d96-4d69-8d76-3979b11071f3"
+        "traceId": "gw-dry-unsup-d30101publish-ea8a2c6ad",
+        "auditId": "2431a24d-64c3-450a-98f9-7c9c6c7152ed"
       },
       "status": "DRY_RUN",
       "sideEffects": false,
       "idempotencyRecorded": false,
       "code": null,
-      "traceId": "gw-dry-d30101save-050fdb6bd",
-      "auditId": "7ed89adb-c2cc-42a1-be78-c415fcaf2a9e",
+      "traceId": "gw-dry-d30101save-ea8a2c6ad",
+      "auditId": "884c2904-ede7-483a-8a91-777dc80fad46",
       "unsupportedAction": "d30101.publish",
       "unsupportedStatus": "FAILED",
       "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
-      "unsupportedTraceId": "gw-dry-unsup-d30101publish-050fdb6bd",
-      "unsupportedAuditId": "fc2d3f0d-8d96-4d69-8d76-3979b11071f3",
+      "unsupportedTraceId": "gw-dry-unsup-d30101publish-ea8a2c6ad",
+      "unsupportedAuditId": "2431a24d-64c3-450a-98f9-7c9c6c7152ed",
       "executorCalls": 0,
       "businessRowsBefore": 0,
       "businessRowsAfter": 0,
@@ -275,13 +275,13 @@
           "afterCompensation": "new.status=DRAFT, prev.status=ACTIVE, activeCount=1",
           "afterExecution": "new.status=ACTIVE, prev.status=DEPRECATED"
         },
-        "auditId": "IT-AUD-3eb54828-PUB1",
-        "compensationAuditId": "IT-AUD-3eb54828-PUB2",
+        "auditId": "IT-AUD-3a5180cc-PUB1",
+        "compensationAuditId": "IT-AUD-3a5180cc-PUB2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-pub-3eb54828",
+        "correlationId": "corr-pub-3a5180cc",
         "crossTenantAffectedRows": 0
       }
     },
@@ -310,5 +310,5 @@
   "task": "D3-01-01",
   "check": "E_TRACE",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:53+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

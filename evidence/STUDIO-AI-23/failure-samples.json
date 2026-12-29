@@ -1,0 +1,1143 @@
+{
+  "task": "STUDIO-AI-23",
+  "generatedAt": "2026-12-28T23:21:30+08:00",
+  "count": 13,
+  "note": "失败样本归档与回归集：样本级阈值未达或存档渲染复算不一致的样本；重跑时需逐样本对比本文件指标（不回退）。",
+  "failureClassification": {
+    "belowThresholdSampleCount": 13,
+    "belowThresholdSampleIds": [
+      "proto-login",
+      "proto-workbench",
+      "proto-form",
+      "proto-approval",
+      "proto-report",
+      "chart-sales-trend",
+      "chart-category-share",
+      "chart-radar-gauge",
+      "url-mdn-form-reference",
+      "url-element-plus-calendar",
+      "url-echarts-examples",
+      "url-bootstrap-dashboard",
+      "url-mui-text-field"
+    ],
+    "perMetricFailedSampleCount": {
+      "componentMappingCoverage": 1,
+      "textAccuracy": 2,
+      "chartRecognition": 0,
+      "blockStructureConsistency": 7,
+      "ssim": 6,
+      "diffConvergence": 6
+    },
+    "artifactNotReproducibleCount": 2,
+    "artifactNotReproducibleSampleIds": [
+      "url-mdn-form-reference",
+      "url-mui-text-field"
+    ]
+  },
+  "samples": [
+    {
+      "id": "proto-login",
+      "name": "登录/注册页",
+      "kind": "prototype",
+      "archetype": "login",
+      "instruction": "生成一个企业 OA 登录页，左侧品牌插画，右侧账号密码+验证码，记住密码",
+      "fixtureRef": "fx-prototype-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/proto-login-v1.png",
+        "sha256": "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/proto-login-desktop-playwright.png",
+        "sha256": "ebd66e6e5a49caf3dc403e04ff7b9e23751cafbe6f3e6373eb13f64e6ab7a58f",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/proto-login.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 0.9333,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.9312,
+        "pixelDiffRatio": 0.0148,
+        "meanAbsLumaDiff": 2.1946,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [
+          "忘记密码？"
+        ],
+        "allPass": false,
+        "failedChecks": [
+          "textAccuracy"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": false,
+        "chartRecognition": true,
+        "blockStructureConsistency": true,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "textAccuracy"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.931205,
+        "pixelDiffRatio": 0.014846,
+        "meanAbsLumaDiff": 2.1946,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": 5e-06,
+        "deltaPixelDiffRatio": 4.6e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "proto-workbench",
+      "name": "门户首页/工作台",
+      "kind": "prototype",
+      "archetype": "workbench",
+      "instruction": "生成一个员工工作台，顶部问候语+4 张统计卡+待办列表+快捷入口+通知公告",
+      "fixtureRef": "fx-prototype-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/proto-workbench-v1.png",
+        "sha256": "18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/proto-workbench-desktop-playwright.png",
+        "sha256": "100d95ca40339e561a22c78289feead146706fab3fa48a26d15cc1173b9be824",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/proto-workbench.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 0.9091,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.6667,
+        "ssim": 0.8607,
+        "pixelDiffRatio": 0.0369,
+        "meanAbsLumaDiff": 5.6207,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [
+          "grid(4col)"
+        ],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "blockStructureConsistency"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.860651,
+        "pixelDiffRatio": 0.03687,
+        "meanAbsLumaDiff": 5.6207,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -4.9e-05,
+        "deltaPixelDiffRatio": -3e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "proto-form",
+      "name": "新建/编辑表单",
+      "kind": "prototype",
+      "archetype": "form",
+      "instruction": "生成员工入职登记表单：3 分组，必填校验，选择“是否有试用期”后显示试用期字段",
+      "fixtureRef": "fx-prototype-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/proto-form-v1.png",
+        "sha256": "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/proto-form-desktop-playwright.png",
+        "sha256": "56ef18427348cfaab49c53526e06e2c9e73fc43ad445e99e11298c9675f2d4ca",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/proto-form.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 0.7,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.7727,
+        "pixelDiffRatio": 0.0479,
+        "meanAbsLumaDiff": 3.8619,
+        "diffRounds": 1,
+        "converged": false,
+        "stopReason": "no-improvement",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [
+          "请输入姓名（必填）",
+          "请输入手机号（必填）",
+          "请选择部门",
+          "请输入岗位",
+          "请选择用工性质",
+          "请输入备注",
+          "请输入紧急联系人姓名",
+          "请输入联系电话",
+          "请输入联系地址"
+        ],
+        "allPass": false,
+        "failedChecks": [
+          "textAccuracy",
+          "ssim",
+          "diffConvergence"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": false,
+        "chartRecognition": true,
+        "blockStructureConsistency": true,
+        "ssim": false,
+        "diffConvergence": false
+      },
+      "failedChecks": [
+        "textAccuracy",
+        "ssim",
+        "diffConvergence"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.772743,
+        "pixelDiffRatio": 0.047864,
+        "meanAbsLumaDiff": 3.8619,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": 4.3e-05,
+        "deltaPixelDiffRatio": -3.6e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": 0.7732,
+        "round0Accepted": false
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "proto-approval",
+      "name": "审批/流程页",
+      "kind": "prototype",
+      "archetype": "approval",
+      "instruction": "生成请假审批页：流程进度、表单只读、同意/驳回弹窗",
+      "fixtureRef": "fx-prototype-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/proto-approval-v1.png",
+        "sha256": "3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/proto-approval-desktop-playwright.png",
+        "sha256": "976ade64b5ccdde683fdd34b7ac5b3cf5840940211611e4a6354c439e01437c1",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/proto-approval.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 0.9231,
+        "textAccuracy": 0.9545,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.75,
+        "ssim": 0.9039,
+        "pixelDiffRatio": 0.0271,
+        "meanAbsLumaDiff": 3.2502,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [
+          "grid(2col)"
+        ],
+        "missingExpectedTexts": [
+          "开始日期"
+        ],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "blockStructureConsistency"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.903893,
+        "pixelDiffRatio": 0.0271,
+        "meanAbsLumaDiff": 3.2502,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -7e-06,
+        "deltaPixelDiffRatio": 0.0,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "proto-report",
+      "name": "报表/统计分析",
+      "kind": "prototype",
+      "archetype": "report",
+      "instruction": "生成考勤统计报表：筛选栏、汇总卡、柱状图、明细表、导出按钮",
+      "fixtureRef": "fx-prototype-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/proto-report-v1.png",
+        "sha256": "2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/proto-report-desktop-playwright.png",
+        "sha256": "41920aaf0916749a63fa6e2e67793e45df07551814b37bb133f30b3088a19d4c",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/proto-report.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.7891,
+        "pixelDiffRatio": 0.0823,
+        "meanAbsLumaDiff": 11.2444,
+        "diffRounds": 2,
+        "converged": false,
+        "stopReason": "no-patch-candidates",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [
+          "bar",
+          "line"
+        ],
+        "actualChartTypes": [
+          "bar",
+          "line"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": true,
+        "ssim": false,
+        "diffConvergence": false
+      },
+      "failedChecks": [
+        "ssim",
+        "diffConvergence"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.78914,
+        "pixelDiffRatio": 0.082309,
+        "meanAbsLumaDiff": 11.2444,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": 4e-05,
+        "deltaPixelDiffRatio": 9e-06,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": 0.7891,
+        "round0Accepted": true
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "chart-sales-trend",
+      "name": "折线图与面积图：月度销售趋势",
+      "kind": "chart",
+      "archetype": "chart",
+      "instruction": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-sales-trend（自有图表参考页，内联 SVG）",
+      "fixtureRef": "fx-chart-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/chart-sales-trend-v1.png",
+        "sha256": "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/chart-sales-trend-desktop-playwright.png",
+        "sha256": "61de863b78b7cc2418dd77e1611c8746673d1a6c9c9f02b96b7ccc3841335dd4",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/chart-sales-trend.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.75,
+        "ssim": 0.8294,
+        "pixelDiffRatio": 0.0508,
+        "meanAbsLumaDiff": 6.128,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [
+          "line",
+          "area"
+        ],
+        "actualChartTypes": [
+          "area",
+          "line"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "blockStructureConsistency"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.829402,
+        "pixelDiffRatio": 0.050848,
+        "meanAbsLumaDiff": 6.128,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": 2e-06,
+        "deltaPixelDiffRatio": 4.8e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "chart-category-share",
+      "name": "饼图与环形图：品类销售占比",
+      "kind": "chart",
+      "archetype": "chart",
+      "instruction": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-category-share（自有图表参考页，内联 SVG）",
+      "fixtureRef": "fx-chart-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/chart-category-share-v1.png",
+        "sha256": "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/chart-category-share-desktop-playwright.png",
+        "sha256": "c77ba38ae5ec6dce5441e381a0b4d0011cfcbdd5bf81c4ed24d79d851fc62aa8",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/chart-category-share.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8571,
+        "ssim": 0.8772,
+        "pixelDiffRatio": 0.0921,
+        "meanAbsLumaDiff": 11.1042,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [
+          "pie"
+        ],
+        "actualChartTypes": [
+          "pie"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "blockStructureConsistency"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.877211,
+        "pixelDiffRatio": 0.092106,
+        "meanAbsLumaDiff": 11.1042,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": 1.1e-05,
+        "deltaPixelDiffRatio": 6e-06,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "chart-radar-gauge",
+      "name": "雷达图与仪表盘：项目健康度",
+      "kind": "chart",
+      "archetype": "chart",
+      "instruction": "scripts/ai-native/visual-samples/build_visual_samples.mjs#buildChartSamples/chart-radar-gauge（自有图表参考页，内联 SVG）",
+      "fixtureRef": "fx-chart-1440-light",
+      "source": "ai21-p2-regression",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/chart-radar-gauge-v1.png",
+        "sha256": "28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval/p2r/render/chart-radar-gauge-desktop-playwright.png",
+        "sha256": "f34bdc1c38b4b817ee3f1981f93aa5b876244a3fcf824b8c995023cdec8fa33e",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "eval/p2r/document/chart-radar-gauge.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.875,
+        "ssim": 0.8678,
+        "pixelDiffRatio": 0.0676,
+        "meanAbsLumaDiff": 6.5457,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [
+          "radar",
+          "gauge"
+        ],
+        "actualChartTypes": [
+          "radar",
+          "gauge"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ],
+        "interactiveMappingCoverage": null
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "blockStructureConsistency"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.867822,
+        "pixelDiffRatio": 0.067566,
+        "meanAbsLumaDiff": 6.5457,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": 2.2e-05,
+        "deltaPixelDiffRatio": -3.4e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "url-mdn-form-reference",
+      "name": "MDN <form> 元素参考页",
+      "kind": "url",
+      "archetype": "detail",
+      "instruction": "MDN Web Docs：https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+      "fixtureRef": "fx-url-1440-light",
+      "source": "ai22-r3",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/url-mdn-form-reference-v1.png",
+        "sha256": "5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/STUDIO-AI-22/r3/eval/render/url-mdn-form-reference-desktop-playwright.png",
+        "sha256": "b64bdac2523d6fcac288a76bc4e223de79666fc9b8510a527d26a5e94e5f85b2",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "r3/eval/document/url-mdn-form-reference.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8086,
+        "pixelDiffRatio": 0.0675,
+        "meanAbsLumaDiff": 9.5273,
+        "diffRounds": 1,
+        "converged": false,
+        "stopReason": "no-improvement",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ],
+        "interactiveMappingCoverage": 1.0
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": true,
+        "ssim": false,
+        "diffConvergence": false
+      },
+      "failedChecks": [
+        "ssim",
+        "diffConvergence"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.764019,
+        "pixelDiffRatio": 0.111323,
+        "meanAbsLumaDiff": 16.5555,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -0.044581,
+        "deltaPixelDiffRatio": 0.043823,
+        "deltaMeanAbsLumaDiff": 7.0282,
+        "reproducible": false,
+        "round0Ssim": 0.8079,
+        "round0Accepted": false
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值不一致（超出容差）：diff 第 1 轮补丁 accepted=false（round0Ssim=0.8079，存档复算 ssim=0.764019，报告 ssim=0.8086）；疑似存档渲染图为被拒补丁轮而非接受态渲染；官方指标仍按 runner 报告值统计，同时保留存档复算值作独立性披露（不改口径/不降阈值）"
+    },
+    {
+      "id": "url-element-plus-calendar",
+      "name": "Element Plus Calendar 组件文档页",
+      "kind": "url",
+      "archetype": "calendar",
+      "instruction": "Element Plus 文档：https://element-plus.org/en-US/component/calendar.html",
+      "fixtureRef": "fx-url-1440-light",
+      "source": "ai22-r3",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/url-element-plus-calendar-v1.png",
+        "sha256": "296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/STUDIO-AI-22/r3/eval/render/url-element-plus-calendar-desktop-playwright.png",
+        "sha256": "666e790e39d973b56f35879a549b515b004bbcacfa88d21b9c9919e12d46c1df",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "r3/eval/document/url-element-plus-calendar.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 0.8571,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8806,
+        "pixelDiffRatio": 0.0393,
+        "meanAbsLumaDiff": 3.9399,
+        "diffRounds": 0,
+        "converged": true,
+        "stopReason": "threshold-reached",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [
+          "code-block"
+        ],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "componentMappingCoverage"
+        ],
+        "interactiveMappingCoverage": 1.0
+      },
+      "checks": {
+        "componentMappingCoverage": false,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": true,
+        "ssim": true,
+        "diffConvergence": true
+      },
+      "failedChecks": [
+        "componentMappingCoverage"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.880579,
+        "pixelDiffRatio": 0.039316,
+        "meanAbsLumaDiff": 3.94,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -2.1e-05,
+        "deltaPixelDiffRatio": 1.6e-05,
+        "deltaMeanAbsLumaDiff": 0.0001,
+        "reproducible": true,
+        "round0Ssim": null,
+        "round0Accepted": null
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "url-echarts-examples",
+      "name": "Apache ECharts 示例画廊页",
+      "kind": "url",
+      "archetype": "report",
+      "instruction": "Apache ECharts 示例页：https://echarts.apache.org/examples/en/index.html",
+      "fixtureRef": "fx-url-1440-light",
+      "source": "ai22-r3",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/url-echarts-examples-v1.png",
+        "sha256": "979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/STUDIO-AI-22/r3/eval/render/url-echarts-examples-desktop-playwright.png",
+        "sha256": "fe21fb48828e6b65b3ac5ee264c9cb390da9f2c54fe81b23c6ffa3fcc64b2eee",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "r3/eval/document/url-echarts-examples.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8,
+        "ssim": 0.7613,
+        "pixelDiffRatio": 0.1191,
+        "meanAbsLumaDiff": 11.0748,
+        "diffRounds": 1,
+        "converged": false,
+        "stopReason": "no-improvement",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency",
+          "ssim",
+          "diffConvergence"
+        ],
+        "interactiveMappingCoverage": 1.0
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": false,
+        "diffConvergence": false
+      },
+      "failedChecks": [
+        "blockStructureConsistency",
+        "ssim",
+        "diffConvergence"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.761252,
+        "pixelDiffRatio": 0.11908,
+        "meanAbsLumaDiff": 11.0748,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -4.8e-05,
+        "deltaPixelDiffRatio": -2e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": 0.7394,
+        "round0Accepted": false
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "url-bootstrap-dashboard",
+      "name": "Bootstrap Dashboard 示例页",
+      "kind": "url",
+      "archetype": "dashboard",
+      "instruction": "Bootstrap 示例页：https://getbootstrap.com/docs/5.3/examples/dashboard/",
+      "fixtureRef": "fx-url-1440-light",
+      "source": "ai22-r3",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/url-bootstrap-dashboard-v1.png",
+        "sha256": "47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/STUDIO-AI-22/r3/eval/render/url-bootstrap-dashboard-desktop-playwright.png",
+        "sha256": "4adf3526c66175dedbb3d75d11cc76910e6befaba8060c755bc69b06f1f7919f",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "r3/eval/document/url-bootstrap-dashboard.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8333,
+        "ssim": 0.8437,
+        "pixelDiffRatio": 0.0437,
+        "meanAbsLumaDiff": 4.0134,
+        "diffRounds": 1,
+        "converged": false,
+        "stopReason": "no-improvement",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [
+          "line"
+        ],
+        "actualChartTypes": [
+          "line"
+        ],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "blockStructureConsistency",
+          "ssim",
+          "diffConvergence"
+        ],
+        "interactiveMappingCoverage": 1.0
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": false,
+        "ssim": false,
+        "diffConvergence": false
+      },
+      "failedChecks": [
+        "blockStructureConsistency",
+        "ssim",
+        "diffConvergence"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.843685,
+        "pixelDiffRatio": 0.043715,
+        "meanAbsLumaDiff": 4.0134,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -1.5e-05,
+        "deltaPixelDiffRatio": 1.5e-05,
+        "deltaMeanAbsLumaDiff": 0.0,
+        "reproducible": true,
+        "round0Ssim": 0.8415,
+        "round0Accepted": false
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值一致（容差内）"
+    },
+    {
+      "id": "url-mui-text-field",
+      "name": "MUI TextField 组件文档页",
+      "kind": "url",
+      "archetype": "form",
+      "instruction": "Material UI 文档：https://mui.com/material-ui/react-text-field/",
+      "fixtureRef": "fx-url-1440-light",
+      "source": "ai22-r3",
+      "reference": {
+        "path": "spec/studio/visual-samples/assets/url-mui-text-field-v1.png",
+        "sha256": "1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408",
+        "width": 1440,
+        "height": 900
+      },
+      "render": {
+        "path": "evidence/STUDIO-AI-22/r3/eval/render/url-mui-text-field-desktop-playwright.png",
+        "sha256": "f5acbedb8f0e1ccf68bbea8c4cd7455e0d76d5696e26fd7208843e1cfb6e442d",
+        "width": 1440,
+        "height": 900
+      },
+      "document": "r3/eval/document/url-mui-text-field.document.json",
+      "thresholds": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      },
+      "runnerMetrics": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8162,
+        "pixelDiffRatio": 0.0667,
+        "meanAbsLumaDiff": 9.5174,
+        "diffRounds": 1,
+        "converged": false,
+        "stopReason": "no-improvement",
+        "renderMethod": "playwright",
+        "renderPlaywrightUsed": true,
+        "expectedChartTypes": [],
+        "actualChartTypes": [],
+        "missingExpectedComponents": [],
+        "missingExpectedTexts": [],
+        "allPass": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ],
+        "interactiveMappingCoverage": 1.0
+      },
+      "checks": {
+        "componentMappingCoverage": true,
+        "textAccuracy": true,
+        "chartRecognition": true,
+        "blockStructureConsistency": true,
+        "ssim": false,
+        "diffConvergence": false
+      },
+      "failedChecks": [
+        "ssim",
+        "diffConvergence"
+      ],
+      "runnerChecksReconcile": true,
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.814978,
+        "pixelDiffRatio": 0.067452,
+        "meanAbsLumaDiff": 10.3916,
+        "width": 1440,
+        "height": 900,
+        "deltaSsim": -0.001222,
+        "deltaPixelDiffRatio": 0.000752,
+        "deltaMeanAbsLumaDiff": 0.8742,
+        "reproducible": false,
+        "round0Ssim": 0.815,
+        "round0Accepted": false
+      },
+      "artifactStateNote": "存档渲染 PNG 独立复算与 runner 报告值不一致（超出容差）：diff 第 1 轮补丁 accepted=false（round0Ssim=0.815，存档复算 ssim=0.814978，报告 ssim=0.8162）；疑似存档渲染图为被拒补丁轮而非接受态渲染；官方指标仍按 runner 报告值统计，同时保留存档复算值作独立性披露（不改口径/不降阈值）"
+    }
+  ]
+}

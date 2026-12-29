@@ -3,7 +3,7 @@
   "check": "E-EVAL",
   "status": "passed",
   "scope": "executed deterministic reference router over D8 Action Mesh contracts",
-  "evaluatedAt": "2026-12-28T14:56:42+08:00",
+  "evaluatedAt": "2026-12-29T01:16:59+08:00",
   "suite": {
     "name": "d8-content-center",
     "version": "1.1.0",
@@ -22,12 +22,12 @@
     "hitlAccuracy": 1.0,
     "contractErrors": 0,
     "rounds": 20,
-    "elapsedMs": 58.054,
+    "elapsedMs": 13.496,
     "latencyMs": {
-      "avg": 0.035213,
-      "p50": 0.0118,
-      "p95": 0.023,
-      "p99": 0.1789
+      "avg": 0.008891,
+      "p50": 0.008,
+      "p95": 0.0135,
+      "p99": 0.0195
     }
   },
   "categories": {

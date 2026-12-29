@@ -70,6 +70,36 @@ public class LoginHelper {
      */
     private static final ThreadLocal<Boolean> RENEWAL = new ThreadLocal<>();
 
+    /** run-as 覆盖身份：仅在 runAs(...) 作用域内的当前线程有效，用于以申请人身份执行（不伪造 Sa-Token 会话）。 */
+    private static final ThreadLocal<LoginUser> RUN_AS = new ThreadLocal<>();
+
+    /** 当前线程是否处于 runAs 覆盖作用域。 */
+    public static boolean isRunAs() {
+        return RUN_AS.get() != null;
+    }
+
+    /**
+     * 在 runAs 覆盖身份下执行 work：作用域内本类所有身份读取方法优先返回 override（不读写 Sa-Token 会话），
+     * 结束（含异常）立即恢复线程原值或清除，避免线程复用串身份。
+     */
+    public static <T> T runAs(LoginUser override, java.util.function.Supplier<T> work) {
+        LoginUser prev = RUN_AS.get();
+        if (override != null) {
+            RUN_AS.set(override);
+        } else {
+            RUN_AS.remove();
+        }
+        try {
+            return work.get();
+        } finally {
+            if (prev != null) {
+                RUN_AS.set(prev);
+            } else {
+                RUN_AS.remove();
+            }
+        }
+    }
+
     /**
      * 登录系统 基于 设备类型
      * 针对相同用户体系不同设备
@@ -220,6 +250,10 @@ public class LoginHelper {
      */
     @SuppressWarnings("unchecked")
     public static <T extends LoginUser> T getLoginUser() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return (T) ra;
+        }
         try {
             String token = StpUtil.getTokenValue();
             if (token != null) {
@@ -396,6 +430,10 @@ public class LoginHelper {
      * @return 用户数据库主键；未登录或登录标识非法时返回 null
      */
     public static Long getUserId() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getUserId();
+        }
         Long userId = Convert.toLong(getExtra(USER_KEY));
         if (userId != null) {
             return userId;
@@ -424,6 +462,10 @@ public class LoginHelper {
      * 获取用户账户
      */
     public static String getUsername() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getUsername();
+        }
         return Convert.toStr(getExtra(USER_NAME_KEY));
     }
 
@@ -433,6 +475,10 @@ public class LoginHelper {
     // 操作人姓名继续是空。登录时 cacheLoginUser 已把含昵称的 LoginUser 存进 Redis，
     // 取不到 extra 时按同一口径回读，与 getTenantId() 保持一致。
     public static String getNickName() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getNickname();
+        }
         String nickName = Convert.toStr(getExtra(NICK_NAME_KEY));
         if (nickName != null && !nickName.isEmpty()) {
             return nickName;
@@ -465,6 +511,10 @@ public class LoginHelper {
      * 从Redis存储的LoginUser中读取租户ID，避免依赖SaToken的extra参数
      */
     public static String getTenantId() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getTenantId();
+        }
         try {
             String token = StpUtil.getTokenValue();
             if (token != null) {
@@ -483,6 +533,10 @@ public class LoginHelper {
      * 获取部门ID
      */
     public static Long getDeptId() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getDeptId();
+        }
         return Convert.toLong(getExtra(DEPT_KEY));
     }
 
@@ -490,6 +544,10 @@ public class LoginHelper {
      * 获取部门名
      */
     public static String getDeptName() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getDeptName();
+        }
         return Convert.toStr(getExtra(DEPT_NAME_KEY));
     }
 
@@ -497,6 +555,10 @@ public class LoginHelper {
      * 获取部门类别编码
      */
     public static String getDeptCategory() {
+        LoginUser ra = RUN_AS.get();
+        if (ra != null) {
+            return ra.getDeptCategory();
+        }
         return Convert.toStr(getExtra(DEPT_CATEGORY_KEY));
     }
 

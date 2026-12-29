@@ -1,7 +1,7 @@
 {
   "test" : "D3-01-02-security-tenant",
   "tenant" : "D3WFIT",
-  "recordedAt" : "2026-12-28T11:33:45.629505900",
+  "recordedAt" : "2026-12-29T13:03:45.317280300",
   "method" : "真实 PostgreSQL 事务内执行 + 回滚后独立连接核对零污染",
   "unauthenticatedRejected" : "[D3_UNAUTHENTICATED] 未登录用户不能操作流程治理能力",
   "crossTenantRejected" : "[D3_INSTANCE_NOT_FOUND] 流程实例不存在或跨租户",

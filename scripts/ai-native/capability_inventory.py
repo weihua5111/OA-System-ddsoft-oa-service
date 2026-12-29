@@ -232,6 +232,10 @@ def collect():
             if not fn.endswith(".java"):
                 continue
             p = os.path.join(base, fn)
+            # 只扫描运行时源码：测试源码里构造的 new XxxCapability(...) / 实现类不是运行时注册，
+            # 混入会污染能力清单并制造假重复码（如 "000000"）。
+            if os.sep + "src" + os.sep + "test" + os.sep in p:
+                continue
             try:
                 with io.open(p, "r", encoding="utf-8", errors="replace") as f:
                     text = f.read()

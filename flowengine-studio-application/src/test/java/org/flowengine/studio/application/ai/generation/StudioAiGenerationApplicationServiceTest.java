@@ -153,6 +153,11 @@ class StudioAiGenerationApplicationServiceTest {
         assertEquals("generation.finished", fixture.auditPort.records.get(1).action());
         assertEquals("SUCCEEDED", fixture.auditPort.records.get(1).status());
         assertEquals(555L, fixture.auditPort.records.get(1).draftId());
+        for (GenerationAuditPort.AuditRecord audit : fixture.auditPort.records) {
+            String rendered = String.valueOf(audit);
+            assertFalse(rendered.contains("做一个订单列表页面"), "审计记录不得包含 prompt 原文: " + rendered);
+            assertFalse(rendered.contains("sk-"), "审计记录不得包含密钥样式值: " + rendered);
+        }
         assertEquals(0, fixture.registry.activeCount());
         assertEquals(1, fixture.pagePortCalls.size());
     }

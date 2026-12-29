@@ -4,7 +4,7 @@
   "check": "E-BINDING",
   "status": "passed",
   "executionKind": "static binding check: spec manifest vs WaCapabilityHandler declarations",
-  "generatedAt": "2026-12-28T11:37:56+08:00",
+  "generatedAt": "2026-12-29T13:11:55+08:00",
   "actions": [
     {
       "action": "workflow.todo.list",
@@ -115,6 +115,94 @@
       "sideEffect": "WRITE",
       "capabilityType": "COMMAND",
       "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.form.prefill",
+      "manifest": "spec/actions/workflow.form.prefill.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowFormPrefillCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.precheck",
+      "manifest": "spec/actions/workflow.precheck.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowPrecheckCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.task.brief",
+      "manifest": "spec/actions/workflow.task.brief.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowTaskBriefCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.route.evaluate",
+      "manifest": "spec/actions/workflow.route.evaluate.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowRouteEvaluateCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.autoapprove.apply",
+      "manifest": "spec/actions/workflow.autoapprove.apply.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowAutoApproveCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.autoapprove.rollback",
+      "manifest": "spec/actions/workflow.autoapprove.rollback.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowAutoApproveRollbackCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.post.dispatch",
+      "manifest": "spec/actions/workflow.post.dispatch.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowPostDispatchCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "WRITE",
+      "capabilityType": "COMMAND",
+      "sideEffectMatch": true
+    },
+    {
+      "action": "workflow.post.status",
+      "manifest": "spec/actions/workflow.post.status.json",
+      "manifestOk": true,
+      "handlerCount": 1,
+      "handlerFile": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowPostStatusCapability.java",
+      "bindingKind": "code()",
+      "sideEffect": "READ",
+      "capabilityType": "QUERY",
+      "sideEffectMatch": true
     }
   ],
   "orphans": [],
@@ -123,8 +211,8 @@
   "errors": [],
   "method": "scripts/ai-native/action_binding_check.py 静态扫描 manifest 与 main 源码中的 WaCapabilityHandler 声明（未执行运行时调用）",
   "counts": {
-    "actions": 10,
-    "bound": 10,
+    "actions": 18,
+    "bound": 18,
     "orphans": 0,
     "duplicates": 0
   }

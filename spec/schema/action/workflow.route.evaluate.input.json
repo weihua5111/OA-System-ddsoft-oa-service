@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.route.evaluate 入参：表单键/金额/预审分/历史驳回率/跨组织/紧急标志，均可选（缺省按默认口径）",
+  "properties": {
+    "formKey": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "riskScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "预审风险分，缺省 0"
+    },
+    "historyRejectRate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "历史驳回率，缺省 0"
+    },
+    "crossOrg": {
+      "type": "boolean"
+    },
+    "urgent": {
+      "type": "boolean"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -1,19 +1,19 @@
 {
   "test" : "D3-01-04-write-cross-tenant",
-  "recordedAt" : "2026-12-28T11:37:40.285323500",
+  "recordedAt" : "2026-12-29T13:05:09.605070400",
   "method" : "真实 PostgreSQL 事务内插入跨租户探针 + 回滚；OaActionGatewayImpl 写路径守卫真实 SQL 校验（领域服务为 Mock 记录调用）",
   "deniedActions" : {
-    "approveTask(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-    "rejectTask(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-    "transferTask(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-    "withdrawProcess(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-155dd913-I999",
+    "approveTask(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+    "rejectTask(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+    "transferTask(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+    "withdrawProcess(foreign)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-951934cf-I999",
     "execute(approve, tenant=999)" : "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
     "execute(withdraw, tenant=999)" : "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
     "execute(start, tenant=999)" : "[TENANT_CROSS_DENIED] 拒绝跨租户访问: OaActionGateway",
-    "execute(approve, tenant=000000, foreignTask)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-T999",
-    "nonParticipant.approve" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-155dd913-TO",
-    "nonParticipant.withdraw" : "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-155dd913-I3",
-    "crossTenantTransferTarget" : "[WORKFLOW_FORBIDDEN] 转办目标员工不存在或不属于当前租户: 999904147882"
+    "execute(approve, tenant=000000, foreignTask)" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-T999",
+    "nonParticipant.approve" : "[WORKFLOW_FORBIDDEN] 无权操作该流程任务或任务不属于当前租户: IT-XT-951934cf-TO",
+    "nonParticipant.withdraw" : "[WORKFLOW_FORBIDDEN] 无权操作该流程实例或实例不属于当前租户: IT-XT-951934cf-I3",
+    "crossTenantTransferTarget" : "[WORKFLOW_FORBIDDEN] 转办目标员工不存在或不属于当前租户: 999806037704"
   },
   "crossTenantApproveDenied" : true,
   "crossTenantRejectDenied" : true,

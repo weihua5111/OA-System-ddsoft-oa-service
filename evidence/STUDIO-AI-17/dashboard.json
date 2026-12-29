@@ -1,0 +1,157 @@
+{
+  "title": "Studio AI 生成链路指标看板（STUDIO-AI-17）",
+  "metrics": {
+    "scenarioCount": 7,
+    "passedScenarios": 7,
+    "failedScenarios": 0,
+    "traceStepsTotal": 27,
+    "errorCodeDistribution": {
+      "CANCELLED": 1,
+      "MODEL_RATE_LIMITED": 1,
+      "MODEL_TIMEOUT": 1,
+      "MODEL_UPSTREAM_ERROR": 2,
+      "REVISION_CONFLICT": 1
+    },
+    "totalPromptTokens": 30,
+    "totalCompletionTokens": 40,
+    "maxScenarioDurationMs": 1234
+  },
+  "scenarios": [
+    {
+      "id": "MODEL_TIMEOUT",
+      "title": "模型超时（整 run 超时阈值 600ms 触发）",
+      "status": "passed",
+      "runStatus": "FAILED",
+      "errorCode": "MODEL_TIMEOUT",
+      "draftCreated": false,
+      "traceStepCount": 4,
+      "durationMs": 1234,
+      "promptTokens": 0,
+      "completionTokens": 0
+    },
+    {
+      "id": "MODEL_RATE_LIMITED",
+      "title": "模型限流（HTTP 429 上游异常映射）",
+      "status": "passed",
+      "runStatus": "FAILED",
+      "errorCode": "MODEL_RATE_LIMITED",
+      "draftCreated": false,
+      "traceStepCount": 4,
+      "durationMs": 7,
+      "promptTokens": 0,
+      "completionTokens": 0
+    },
+    {
+      "id": "MODEL_UPSTREAM_500",
+      "title": "模型上游 500 异常映射为 MODEL_UPSTREAM_ERROR",
+      "status": "passed",
+      "runStatus": "FAILED",
+      "errorCode": "MODEL_UPSTREAM_ERROR",
+      "draftCreated": false,
+      "traceStepCount": 4,
+      "durationMs": 10,
+      "promptTokens": 0,
+      "completionTokens": 0
+    },
+    {
+      "id": "PARTIAL_CHUNK_FAILURE",
+      "title": "模型流部分 chunk 后失败（不补发缓冲、不落草稿）",
+      "status": "passed",
+      "runStatus": "FAILED",
+      "errorCode": "MODEL_UPSTREAM_ERROR",
+      "draftCreated": false,
+      "traceStepCount": 4,
+      "durationMs": 13,
+      "promptTokens": 0,
+      "completionTokens": 0
+    },
+    {
+      "id": "DB_REVISION_CONFLICT",
+      "title": "DB 版本冲突（生成期间页面 revision 3→4，落草稿前拒绝）",
+      "status": "passed",
+      "runStatus": "FAILED",
+      "errorCode": "REVISION_CONFLICT",
+      "draftCreated": false,
+      "traceStepCount": 7,
+      "durationMs": 132,
+      "promptTokens": 30,
+      "completionTokens": 40
+    },
+    {
+      "id": "EXPLICIT_CANCEL",
+      "title": "显式取消运行中的 run（传播到等待中的模型调用）",
+      "status": "passed",
+      "runStatus": "CANCELLED",
+      "errorCode": "CANCELLED",
+      "draftCreated": false,
+      "traceStepCount": 4,
+      "durationMs": 10,
+      "promptTokens": 0,
+      "completionTokens": 0
+    },
+    {
+      "id": "CONCURRENT_RUNS",
+      "title": "多任务同时运行（8 个 run 并行执行，runId/草稿/trace 相互隔离）",
+      "status": "passed",
+      "runStatus": null,
+      "errorCode": null,
+      "draftCreated": null,
+      "traceStepCount": 8,
+      "durationMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0
+    }
+  ],
+  "alertRules": [
+    {
+      "ruleId": "STUDIO-AI-MODEL-TIMEOUT",
+      "metric": "studio.ai.generation.model_timeout.count",
+      "thresholdProperty": "model-timeout-count",
+      "normalValue": 2.0,
+      "normalFired": false,
+      "breachValue": 3.0,
+      "breachFired": true,
+      "thresholdConfigurable": true,
+      "passed": true
+    },
+    {
+      "ruleId": "STUDIO-AI-FAILURE-RATE",
+      "metric": "studio.ai.generation.failure_rate",
+      "thresholdProperty": "failure-rate-threshold",
+      "normalValue": 0.0,
+      "normalFired": false,
+      "breachValue": 0.2,
+      "breachFired": true,
+      "thresholdConfigurable": true,
+      "passed": true
+    },
+    {
+      "ruleId": "STUDIO-AI-COST-SPIKE",
+      "metric": "studio.ai.cost.estimated_usd.window",
+      "thresholdProperty": "cost-spike-multiplier",
+      "normalValue": 2.0,
+      "normalFired": false,
+      "breachValue": 5.0,
+      "breachFired": true,
+      "thresholdConfigurable": true,
+      "passed": true
+    },
+    {
+      "ruleId": "STUDIO-AI-QUEUE-BACKLOG",
+      "metric": "studio.ai.concurrency.queue_size",
+      "thresholdProperty": "queue-backlog-threshold",
+      "normalValue": 63.0,
+      "normalFired": false,
+      "breachValue": 64.0,
+      "breachFired": true,
+      "thresholdConfigurable": true,
+      "passed": true
+    }
+  ],
+  "isolation": {
+    "persistence": "in-memory repository + mock draft service (no database writes)",
+    "model": "scripted model port (no external network / real model calls)",
+    "productionDataTouched": false,
+    "tenantDataTouched": false
+  }
+}

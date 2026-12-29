@@ -151,12 +151,21 @@ public class TaskExecutionService {
             // 获取任务信息（用于更新计数器）
             // 开发时间：2026-09-11 — 操作人优先取登录态，避免客户端伪造 userId
             StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
+            // T-01：受审计系统直通链路强制以系统账号 0 办理，登录态（HITL 确认管理员）不得覆盖；
+            // 普通用户路径保持“登录态优先”的既有行为零变化。
+            boolean systemBypass = SystemApprovalBypass.matches(taskId);
             String loginUserId = taskSupportService.resolveLoginUserId();
-            String userId = loginUserId != null ? loginUserId
-                    : (dto.getUserId() != null ? dto.getUserId()
-                    : (task != null ? task.getUserId() : null));
-            if (loginUserId != null) {
-                dto.setUserId(loginUserId);
+            String userId;
+            if (systemBypass) {
+                userId = "0";
+                dto.setUserId("0");
+            } else {
+                userId = loginUserId != null ? loginUserId
+                        : (dto.getUserId() != null ? dto.getUserId()
+                        : (task != null ? task.getUserId() : null));
+                if (loginUserId != null) {
+                    dto.setUserId(loginUserId);
+                }
             }
             String procKey = task != null ? task.getProcKey() : null;
 
@@ -606,6 +615,44 @@ public class TaskExecutionService {
     }
 
     /**
+     * T-01 领域层系统直通上下文（进程内 ThreadLocal）。
+     *
+     * <p>仅由 {@code OaActionGatewayImpl} 在网关侧完成“启用策略 + 本次 PENDING 记录 + nonce 绑定 +
+     * 租户/任务归属”DB 复核后、调用 {@link #completeTask} 前设置，并在 finally 清除；
+     * 与 workai-infrastructure 的 {@code WorkflowAutoApproveCapability.SystemBypass} 分离，
+     * 因为 workflow-application 不依赖 workai-infrastructure。HTTP 外部入参无法开启本上下文。
+     * 令牌只绑定单个 taskId，不能跨任务复用。
+     */
+    public static final class SystemApprovalBypass {
+
+        private static final ThreadLocal<Token> CURRENT = new ThreadLocal<>();
+
+        private SystemApprovalBypass() {
+        }
+
+        public record Token(long tenantId, String taskId, String recordId, String nonce) {
+        }
+
+        public static void open(Token token) {
+            CURRENT.set(token);
+        }
+
+        public static Token current() {
+            return CURRENT.get();
+        }
+
+        public static void clear() {
+            CURRENT.remove();
+        }
+
+        /** 仅当线程内令牌存在且绑定当前 taskId 时返回 true（不做 DB 查询，DB 复核在网关守卫完成）。 */
+        public static boolean matches(String taskId) {
+            Token token = CURRENT.get();
+            return token != null && taskId != null && taskId.equals(token.taskId());
+        }
+    }
+
+    /**
      * 提交前校验。对齐旧流程 SubmitProcessComponent.submitProcessVerify。
      *
      * <p>校验项：
@@ -621,9 +668,17 @@ public class TaskExecutionService {
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("taskId 不能为空");
         }
+        // T-01：受审计系统直通（workflow.autoapprove.apply 唯一白名单链路）以系统账号 0 办理，
+        // 跳过办理人强校验；任务存在性/实例删除冻结等其余校验一律保留，不放松。
+        boolean systemBypass = SystemApprovalBypass.matches(taskId);
         String loginUserId = taskSupportService.resolveLoginUserId();
-        String operatorId = loginUserId != null ? loginUserId
-                : (dto != null ? dto.getUserId() : null);
+        String operatorId;
+        if (systemBypass) {
+            operatorId = "0";
+        } else {
+            operatorId = loginUserId != null ? loginUserId
+                    : (dto != null ? dto.getUserId() : null);
+        }
         // 虚拟 taskId 纠错（由 BPMN fallback 生成的 taskId 无法直接用于 Flowable API）
         String realTaskId = taskSupportService.resolveRealTaskId(taskId, operatorId);
         try {
@@ -645,7 +700,8 @@ public class TaskExecutionService {
             if (operatorId == null || operatorId.isBlank()) {
                 throw new WorkflowBusinessException("无法识别当前操作人，禁止提交");
             }
-            if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.assignee())) {
+            if (!systemBypass
+                    && !taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.assignee())) {
                 log.warn("[TaskExecutionService] 越权提交拦截: operator={}, taskId={}, assignee={}",
                         operatorId, taskId, t.assignee());
                 throw new WorkflowBusinessException("无权提交该任务：当前用户不是办理人");

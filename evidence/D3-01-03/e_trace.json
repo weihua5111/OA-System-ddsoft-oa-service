@@ -16,36 +16,36 @@
     "complete": true,
     "outbox": [
       {
-        "outboxId": 2175,
-        "eventId": "71021ba4-5bc2-4a27-a8a6-c37a9b6be086",
+        "outboxId": 5948,
+        "eventId": "c71cce80-41a7-4aaa-9d08-8b7386693870",
         "eventType": "D3WfAiDrafted",
         "aggregateType": "D3WfAiOrchestration",
-        "aggregateId": "104",
-        "correlationId": "991af2b5-e3ac-4b1d-9891-b305bfb3e889",
+        "aggregateId": "1098",
+        "correlationId": "acd010aa-bd6d-4166-bec8-8cc53f9e4698",
         "status": "NEW",
         "envelopeComplete": true,
         "envelopeEvent": "D3WfAiDrafted",
         "envelopeTenantId": "D3WFIT"
       },
       {
-        "outboxId": 2176,
-        "eventId": "8287b0a9-206e-448c-8ac8-76674d1a77fd",
+        "outboxId": 5949,
+        "eventId": "d3b616ce-5308-44ad-b851-541f1b8c14dd",
         "eventType": "D3WfAiSimulated",
         "aggregateType": "D3WfAiOrchestration",
-        "aggregateId": "104",
-        "correlationId": "bbfb14ea-447c-4648-b85e-7ed080c704ad",
+        "aggregateId": "1098",
+        "correlationId": "e4b2e3dc-19c3-46af-a223-a4b15e1e1237",
         "status": "NEW",
         "envelopeComplete": true,
         "envelopeEvent": "D3WfAiSimulated",
         "envelopeTenantId": "D3WFIT"
       },
       {
-        "outboxId": 2177,
-        "eventId": "2b45498d-c742-4b4f-a57e-56fc0d63e7ec",
+        "outboxId": 5950,
+        "eventId": "411548a0-9ca4-41dd-ac0a-a4a053c55cf3",
         "eventType": "D3WfAiPublished",
         "aggregateType": "D3WfAiOrchestration",
-        "aggregateId": "104",
-        "correlationId": "8cc3ae74-c3df-4905-9044-a2b92e58071c",
+        "aggregateId": "1098",
+        "correlationId": "8e439fc2-3a8f-462e-989e-abd23c4df17c",
         "status": "NEW",
         "envelopeComplete": true,
         "envelopeEvent": "D3WfAiPublished",
@@ -69,13 +69,13 @@
     "sys_d3_confirmation": 0,
     "sys_event_outbox": 0
   },
-  "traceId": "gw-d30103save-5e062eb9",
-  "auditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
+  "traceId": "gw-d30103save-db4d62b8",
+  "auditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
   "gatewayRemediation": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-03-gateway-remediation.json",
     "test": "D3-01-03-gateway-remediation",
     "tenant": "D3WFGW",
-    "recordedAt": "2026-12-28T11:33:35.474283600",
+    "recordedAt": "2026-12-29T13:03:43.301327",
     "action": "d30103.save",
     "version": "1.0.0",
     "risk": "L1",
@@ -98,16 +98,16 @@
       "EventBackboneActionService (real Outbox writes)",
       "D3AuditTrailService (real audit_operation_log + fe_ai_audit_log writes)"
     ],
-    "traceId": "gw-d30103save-5e062eb9",
-    "auditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
+    "traceId": "gw-d30103save-db4d62b8",
+    "auditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
     "auditRows": 1,
     "feAiAuditLogRows": 1,
     "execution": {
-      "requestKey": "gw-d30103save-5e062eb9",
+      "requestKey": "gw-d30103save-db4d62b8",
       "status": "SUCCESS",
-      "traceId": "gw-d30103save-5e062eb9",
-      "auditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
-      "invocationId": 5393,
+      "traceId": "gw-d30103save-db4d62b8",
+      "auditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
+      "invocationId": 13697,
       "idempotentReplay": false,
       "confirmation": "NOT_REQUIRED",
       "risk": "L1",
@@ -116,8 +116,8 @@
       ],
       "result": {
         "success": true,
-        "id": 100,
-        "bizKey": "gw-ai-5e062eb9",
+        "id": 1094,
+        "bizKey": "gw-ai-db4d62b8",
         "status": "DRAFT",
         "origin": "AI_DRAFT",
         "version": 1,
@@ -129,16 +129,16 @@
       "invocationRowsForTrace": 1,
       "auditRowsForTrace": 1,
       "successAuditRows": 1,
-      "auditDetailAuditId": "5f815090-111c-40ea-a2bc-286c007ff9a1",
+      "auditDetailAuditId": "f8e22832-0d41-4e55-99aa-111941f9601e",
       "auditDetailOutcome": "SUCCESS",
-      "feAiAuditLogId": 1798428799074010,
+      "feAiAuditLogId": 1798520619281010,
       "feAiAuditLogRows": 1,
       "outboxRowsForTrace": 1,
       "outboxEventTypes": [
         "D3WfAiDrafted"
       ],
       "idempotencyConflict": {
-        "requestKey": "gw-d30103save-5e062eb9",
+        "requestKey": "gw-d30103save-db4d62b8",
         "status": "FAILED",
         "code": "ACTION_IDEMPOTENCY_CONFLICT",
         "expectedHttpStatus": 409,
@@ -152,7 +152,7 @@
       "auditTraceQuery": "D3AuditTrailService.trace(tenant, traceId)"
     },
     "concurrentSameKey": {
-      "requestKey": "gw-conc-d30103save-5e062eb9c",
+      "requestKey": "gw-conc-d30103save-db4d62b8c",
       "threads": 6,
       "executions": 1,
       "firstSuccessCount": 1,
@@ -165,43 +165,43 @@
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "a2f45297-52ce-40f4-9866-648bce8a1d34"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "bb27c8be-8784-43df-81a1-81c857ea1029"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "1193fbd4-54e4-41dc-ba2d-d2a643439c00"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "8e7dbbe6-cd8f-4113-9738-5efffe38d49f"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "45ab1a98-2f97-4cb4-8cbb-fe9f64673b1a"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "88658292-ebcd-436a-ad44-ae2c7c8d5280"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "3368c624-e039-4885-ae3a-4fb7152c769d"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "c958faba-7706-4e5a-b208-4fb41ae4f77f"
         },
         {
           "status": "SUCCESS",
           "code": null,
           "idempotentReplay": false,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "5e5b1719-60f3-4ff3-9678-5f9d6ada05d8"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "f390affb-d33f-4310-9bcf-71c796057d42"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30103save-5e062eb9c",
-          "auditId": "0d58dec3-fb7c-45cf-b9f2-2b0118360e84"
+          "traceId": "gw-conc-d30103save-db4d62b8c",
+          "auditId": "96848a59-5851-4c2d-b8b9-8e385e096cf8"
         }
       ]
     },
@@ -214,28 +214,28 @@
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
         "sideEffects": null,
         "idempotencyRecorded": null,
-        "traceId": "gw-dry-d30103save-5e062eb9d",
-        "auditId": "26a0b5ab-1927-499d-a526-e3500097ff72"
+        "traceId": "gw-dry-d30103save-db4d62b8d",
+        "auditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731"
       },
       "dryRunFalseActionRejected": {
         "action": "d30103.save",
         "requestedDryRun": true,
         "status": "FAILED",
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
-        "traceId": "gw-dry-d30103save-5e062eb9d",
-        "auditId": "26a0b5ab-1927-499d-a526-e3500097ff72"
+        "traceId": "gw-dry-d30103save-db4d62b8d",
+        "auditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731"
       },
       "status": "FAILED",
       "sideEffects": null,
       "idempotencyRecorded": null,
       "code": "ACTION_DRY_RUN_UNSUPPORTED",
-      "traceId": "gw-dry-d30103save-5e062eb9d",
-      "auditId": "26a0b5ab-1927-499d-a526-e3500097ff72",
+      "traceId": "gw-dry-d30103save-db4d62b8d",
+      "auditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731",
       "unsupportedAction": "d30103.save",
       "unsupportedStatus": "FAILED",
       "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
-      "unsupportedTraceId": "gw-dry-d30103save-5e062eb9d",
-      "unsupportedAuditId": "26a0b5ab-1927-499d-a526-e3500097ff72",
+      "unsupportedTraceId": "gw-dry-d30103save-db4d62b8d",
+      "unsupportedAuditId": "c2bd4dec-f226-4cc2-90ff-4f6f6dd83731",
       "executorCalls": 0,
       "businessRowsBefore": 0,
       "businessRowsAfter": 0,
@@ -268,13 +268,13 @@
           "afterCompensation": "status=DRAFT, version=1, snapshot={\"nodes\":[]}",
           "afterExecution": "status=PUBLISHED, version=2, snapshot={\"nodes\":[\"step1\"]}"
         },
-        "auditId": "IT-AUD-3eb54828-ACT1",
-        "compensationAuditId": "IT-AUD-3eb54828-ACT2",
+        "auditId": "IT-AUD-3a5180cc-ACT1",
+        "compensationAuditId": "IT-AUD-3a5180cc-ACT2",
         "auditRows": 2,
         "compensationAuditRows": 1,
         "outboxRows": 2,
         "compensationOutboxRows": 1,
-        "correlationId": "corr-act-3eb54828",
+        "correlationId": "corr-act-3a5180cc",
         "crossTenantAffectedRows": 0
       }
     },
@@ -300,5 +300,5 @@
   "task": "D3-01-03",
   "check": "E_TRACE",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:54+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

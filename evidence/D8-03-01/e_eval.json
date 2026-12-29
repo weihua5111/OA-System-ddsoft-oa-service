@@ -3,7 +3,7 @@
   "check": "E-EVAL",
   "status": "passed",
   "scope": "executed deterministic reference router over D8 Action Mesh contracts",
-  "evaluatedAt": "2026-12-28T14:56:42+08:00",
+  "evaluatedAt": "2026-12-29T01:16:59+08:00",
   "suite": {
     "name": "d8-qa-bounty",
     "version": "1.1.0",
@@ -22,12 +22,12 @@
     "hitlAccuracy": 1.0,
     "contractErrors": 0,
     "rounds": 20,
-    "elapsedMs": 38.942,
+    "elapsedMs": 16.4,
     "latencyMs": {
-      "avg": 0.026468,
-      "p50": 0.0117,
-      "p95": 0.0209,
-      "p99": 0.0747
+      "avg": 0.010873,
+      "p50": 0.0087,
+      "p95": 0.0143,
+      "p99": 0.0354
     }
   },
   "categories": {

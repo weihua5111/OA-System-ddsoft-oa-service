@@ -1,26 +1,26 @@
 {
   "test" : "D3-01-04-perf-smoke",
-  "recordedAt" : "2026-12-28T11:35:02.454944600",
+  "recordedAt" : "2026-12-29T13:04:10.172274800",
   "method" : "真实 PostgreSQL 能力层并发压测冒烟：能力层直连 JDBC，不经 HTTP 8083（8883/8083 未启动）；提交探针数据以支持多连接并发，finally 清理并核对零残留；经 WaCapabilityHandler 而非 HTTP 层；数据源为 HikariCP 连接池（maximumPoolSize=8，与压测并发一致）连真实 PostgreSQL 容器实例（无池的 DriverManagerDataSource 在 8 线程连接风暴下经 Docker 端口转发偶发取连失败，故改用池）",
   "concurrency" : 8,
   "threads" : 8,
   "totalCalls" : 1600,
   "warmupCalls" : 40,
-  "durationMs" : 12835.949,
-  "throughputRps" : 124.65,
+  "durationMs" : 3460.562,
+  "throughputRps" : 462.353,
   "successRate" : 100.0,
   "errorCount" : 0,
   "errors" : [ ],
   "latencyMs" : {
-    "min" : 1.09,
-    "p50" : 33.126,
-    "p95" : 203.451,
-    "p99" : 342.679,
-    "max" : 589.902,
-    "mean" : 60.787
+    "min" : 0.977,
+    "p50" : 20.978,
+    "p95" : 45.302,
+    "p99" : 69.954,
+    "max" : 94.347,
+    "mean" : 17.23
   },
   "dataset" : {
-    "runId" : "ecba7476",
+    "runId" : "f55a3199",
     "seedRows" : {
       "fe_wf_inst_info" : 1,
       "fe_wf_task" : 10,
@@ -29,9 +29,9 @@
       "total" : 14
     },
     "tableTotalRowsAtPerf" : {
-      "fe_wf_inst_info" : 32,
-      "fe_wf_task" : 62,
-      "fe_wf_inst_step" : 48,
+      "fe_wf_inst_info" : 68,
+      "fe_wf_task" : 98,
+      "fe_wf_inst_step" : 84,
       "fe_wf_opinion" : 16
     }
   },

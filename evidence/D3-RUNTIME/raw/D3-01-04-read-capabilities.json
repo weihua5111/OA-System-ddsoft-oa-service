@@ -1,8 +1,8 @@
 {
   "test" : "D3-01-04-read-capabilities",
-  "recordedAt" : "2026-12-28T11:35:05.140736",
+  "recordedAt" : "2026-12-29T13:04:10.619149500",
   "method" : "真实 PostgreSQL 事务内执行 + 回滚（读能力真实 SQL；写能力参数校验+网关分派记录）",
-  "instanceId" : "IT-WF-284a22cc-I1",
+  "instanceId" : "IT-WF-f649bbf5-I1",
   "initiatedStarterVisible" : true,
   "initiatedOtherHidden" : true,
   "todoOwnVisible" : true,
@@ -13,15 +13,21 @@
   "detailSteps" : 2,
   "detailOpinions" : 1,
   "detailParticipantAllowed" : true,
-  "detailNonParticipantRejected" : "无权查看该流程实例：IT-WF-284a22cc-I1",
+  "detailNonParticipantRejected" : "无权查看该流程实例：IT-WF-f649bbf5-I1",
   "detailMissingRequiredRejected" : "instId 不能为空",
   "crossTenantInitiatedHidden" : true,
   "crossTenantTodoHidden" : true,
   "crossTenantDoneHidden" : true,
-  "crossTenantDetailRejected" : "流程实例不存在：IT-WF-284a22cc-FX",
+  "crossTenantDetailRejected" : "流程实例不存在：IT-WF-f649bbf5-FX",
   "crossTenantStepHidden" : true,
   "crossTenantOpinionHidden" : true,
   "sourceRefs" : {
+    "workflow.inst.detail" : [ {
+      "type" : "D3WorkflowInstance",
+      "id" : "IT-WF-f649bbf5-I1",
+      "title" : "IT请假流程-f649bbf5",
+      "route" : "/workflow/workflow/task"
+    } ],
     "workflow.initiated.list" : [ {
       "type" : "query",
       "id" : "workflow.initiated.list",
@@ -39,19 +45,13 @@
       "id" : "workflow.done.list",
       "title" : "我的已办",
       "route" : "/workflow/workflow/task"
-    } ],
-    "workflow.inst.detail" : [ {
-      "type" : "D3WorkflowInstance",
-      "id" : "IT-WF-284a22cc-I1",
-      "title" : "IT请假流程-284a22cc",
-      "route" : "/workflow/workflow/task"
     } ]
   },
   "dataReady" : {
-    "todo" : true,
-    "initiated" : true,
     "done" : true,
-    "detail" : true
+    "detail" : true,
+    "todo" : true,
+    "initiated" : true
   },
   "emptyNotice" : {
     "todo" : "暂无待办任务",
@@ -62,11 +62,11 @@
   "b11Semantics" : true,
   "latencySamples" : 30,
   "latencyMs" : {
-    "max" : 97.177,
-    "p99" : 97.177,
-    "min" : 3.01,
-    "p50" : 18.191,
-    "p95" : 78.681
+    "p50" : 7.406,
+    "p95" : 22.45,
+    "max" : 23.045,
+    "p99" : 23.045,
+    "min" : 5.651
   },
   "handlers" : [ "workflow.initiated.list", "workflow.inst.detail", "workflow.todo.list", "workflow.done.list" ],
   "transactionRolledBack" : true,

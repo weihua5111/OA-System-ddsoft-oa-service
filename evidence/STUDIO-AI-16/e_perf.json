@@ -1,0 +1,2788 @@
+{
+  "schemaVersion": "studio.ai16-e-perf/v1",
+  "task": "STUDIO-AI-16",
+  "taskId": "STUDIO-AI-16",
+  "phase": "P4",
+  "title": "性能与规模专项（E-PERF）",
+  "scriptVersion": "1.0.0",
+  "generatedAt": "2026-12-29T00:22:53+08:00",
+  "script": {
+    "path": "scripts/ai-native/eval_studio_ai16.py",
+    "sha256": "91c4fffce8efe0fd52969be4ff417320bb9515db22c8bd35c44789aa44c8c831"
+  },
+  "status": "PASS_WITH_LIMITATIONS",
+  "gateVerdict": "PASS_WITH_ACCEPTED_RESIDUALS",
+  "thresholds": {
+    "planAnchors": {
+      "ttftMs": 3000.0,
+      "singlePageMs": 30000.0,
+      "visionMs": 120000.0,
+      "slowQueryCount": 0,
+      "browserMinFps": 30.0,
+      "browserLoadReadyMs": 8000.0,
+      "browserInteractionP95Ms": 33.4,
+      "browserDragP95Ms": 50.0,
+      "browserLayerTabP95Ms": 100.0,
+      "browserCommitP95Ms": 50.0
+    },
+    "guardrails": {
+      "ttftVisibleContentMs": 3000.0,
+      "ttftSseOverheadMs": 500.0,
+      "localContextP95Ms": 100.0,
+      "localPageSummary1000P95Ms": 50.0,
+      "localContext1000P95Ms": 100.0,
+      "localCacheP95Ms": 5.0,
+      "coalescingMinReduction": 0.5,
+      "cancelConvergeMaxMs": 1000.0,
+      "jvmLiveHeapDeltaMaxBytes": 268435456
+    },
+    "preserved": true,
+    "note": "§3.2 锚点阈值与工程护栏固化在脚本内，任何下调都会被 --verify 拒绝"
+  },
+  "sources": [
+    {
+      "name": "backend-live",
+      "path": "evidence/STUDIO-AI-16/raw/backend-live.json",
+      "sha256": "44a4fa4ea1ac26aa6da2b2c256d3cc758302445e47c04128bdb66b8395592f3e"
+    },
+    {
+      "name": "db-perf",
+      "path": "evidence/STUDIO-AI-16/raw/db-perf.json",
+      "sha256": "d6edbc68d30db6595e5a4e57cb6c45faa08a539303eecde4849a5e36eb0a431d"
+    },
+    {
+      "name": "browser-1000",
+      "path": "evidence/STUDIO-AI-16/raw/frontend-browser-1000.json",
+      "sha256": "fcdbd1744a87534f0ed804c546f10695422817bf0ebe2aae016dcba0a8424f22"
+    },
+    {
+      "name": "browser-1000-log",
+      "path": "evidence/STUDIO-AI-16/raw/frontend-browser-1000.log",
+      "sha256": "5d0798915dd43a80cefa856194f659920b8ae80ff80c8735c8e6b91f932dfedf"
+    },
+    {
+      "name": "vitest-perf-log",
+      "path": "evidence/STUDIO-AI-16/raw/vitest-perf.log",
+      "sha256": "17816ef5f6566360fed3a4207413bb4d4d52e7519ee2e46d7ecf641a4e51b91c"
+    },
+    {
+      "name": "unit-tests-summary",
+      "path": "evidence/STUDIO-AI-16/raw/unit-tests-summary.json",
+      "sha256": "7362c0459c3670a5e23efa5c7917b10d01f48202235f6539603bff7a1cedc054"
+    },
+    {
+      "name": "ai21-p2-regression",
+      "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval-results-p2r.json",
+      "sha256": "62d54e224079a66ec5cf2d2b06b5fbd26ae11ed7fb78838cb2053af0fa75bac6"
+    },
+    {
+      "name": "ai22-r3",
+      "path": "evidence/STUDIO-AI-22/r3/eval-results-r3.json",
+      "sha256": "69ffce373db750a7d05501309cf27950ef2b31bbed5399803b5b59fa6741c949"
+    }
+  ],
+  "code": [
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapter.java",
+      "sha256": "bf22b1253d3bb1daf3ba59a302bb208c0314a3d2be3148e65c3965b79bcb3661"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDeltaCoalescer.java",
+      "sha256": "b54be1f91da0b93b6bcd63429c9915d7d6f429f5d88a8c50b8a3ef51ce4dc44b"
+    },
+    {
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+      "sha256": "664965c38e22972b31392cbd9d3e46fbb7859995f87dcbe26d51fca790e62d87"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapterTest.java",
+      "sha256": "92c8c106ed64cc6d3954ef442cb1af086ccbc5d99f2111d7095099d19d976e77"
+    },
+    {
+      "path": "flowengine-studio-application/src/test/java/org/flowengine/studio/application/ai/generation/GenerationDeltaCoalescerTest.java",
+      "sha256": "cfc72158446ec07056fb147a2e3f1b0db243af02a6ace00f784090e336a1b89d"
+    }
+  ],
+  "backend": {
+    "schemaVersion": "studio.ai16-live-perf/v1",
+    "model": "deepseek-v4.1-flash-1214",
+    "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "keyPresent": true,
+    "maxOutputTokens": 32768,
+    "pagePrompt": "生成一个订单管理列表页：顶部标题栏「订单管理」；查询区包含订单号输入框、状态下拉框、查询按钮、重置按钮；下方是订单表格（订单号、客户名称、金额、状态、创建时间列），带状态标签与查看/编辑操作列；表格下方是分页；页面右上角有「新建订单」「批量导出」按钮。节点总数控制在 40 个以内。",
+    "runCount": 20,
+    "succeededCount": 20,
+    "failedCount": 0,
+    "failureCodes": {},
+    "latencyAllRuns": {
+      "count": 20,
+      "minMs": 32940.813,
+      "p50Ms": 66235.7,
+      "p95Ms": 107967.471,
+      "p99Ms": 116273.21,
+      "maxMs": 116273.21,
+      "meanMs": 71811.357
+    },
+    "latencySucceededRuns": {
+      "count": 20,
+      "minMs": 32940.813,
+      "p50Ms": 66235.7,
+      "p95Ms": 107967.471,
+      "p99Ms": 116273.21,
+      "maxMs": 116273.21,
+      "meanMs": 71811.357
+    },
+    "ttft": {
+      "upstreamFirstEvent": {
+        "count": 20,
+        "minMs": 279.637,
+        "p50Ms": 412.586,
+        "p95Ms": 885.452,
+        "p99Ms": 2621.437,
+        "maxMs": 2621.437,
+        "meanMs": 554.11
+      },
+      "reasoningFirst": {
+        "count": 20,
+        "minMs": 279.637,
+        "p50Ms": 412.586,
+        "p95Ms": 885.452,
+        "p99Ms": 2621.437,
+        "maxMs": 2621.437,
+        "meanMs": 554.11
+      },
+      "visibleContentModel": {
+        "count": 20,
+        "minMs": 17265.627,
+        "p50Ms": 40436.479,
+        "p95Ms": 52042.97,
+        "p99Ms": 63026.008,
+        "maxMs": 63026.008,
+        "meanMs": 39755.39
+      },
+      "visibleContentSse": {
+        "count": 20,
+        "minMs": 17271.05,
+        "p50Ms": 40438.776,
+        "p95Ms": 52044.493,
+        "p99Ms": 63028.454,
+        "maxMs": 63028.454,
+        "meanMs": 39764.813
+      },
+      "sseOverhead": {
+        "count": 20,
+        "minMs": 1.423,
+        "p50Ms": 2.781,
+        "p95Ms": 18.782,
+        "p99Ms": 94.649,
+        "maxMs": 94.649,
+        "meanMs": 9.423
+      },
+      "perRun": [
+        {
+          "index": 1,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 885.452,
+          "firstReasoningMs": 885.452,
+          "firstContentDeltaMs": 35186.306,
+          "modelFirstContentMs": 35224.907,
+          "sseFirstContentDeltaMs": 35319.556
+        },
+        {
+          "index": 2,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 450.702,
+          "firstReasoningMs": 450.702,
+          "firstContentDeltaMs": 35004.881,
+          "modelFirstContentMs": 35005.069,
+          "sseFirstContentDeltaMs": 35016.226
+        },
+        {
+          "index": 3,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 343.591,
+          "firstReasoningMs": 343.591,
+          "firstContentDeltaMs": 40746.856,
+          "modelFirstContentMs": 40747.044,
+          "sseFirstContentDeltaMs": 40765.826
+        },
+        {
+          "index": 4,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 385.184,
+          "firstReasoningMs": 385.184,
+          "firstContentDeltaMs": 42552.353,
+          "modelFirstContentMs": 42552.489,
+          "sseFirstContentDeltaMs": 42558.974
+        },
+        {
+          "index": 5,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 378.961,
+          "firstReasoningMs": 378.961,
+          "firstContentDeltaMs": 46837.422,
+          "modelFirstContentMs": 46837.585,
+          "sseFirstContentDeltaMs": 46841.831
+        },
+        {
+          "index": 6,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 2621.437,
+          "firstReasoningMs": 2621.437,
+          "firstContentDeltaMs": 40436.388,
+          "modelFirstContentMs": 40436.479,
+          "sseFirstContentDeltaMs": 40438.776
+        },
+        {
+          "index": 7,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 393.205,
+          "firstReasoningMs": 393.205,
+          "firstContentDeltaMs": 37105.306,
+          "modelFirstContentMs": 37105.435,
+          "sseFirstContentDeltaMs": 37108.216
+        },
+        {
+          "index": 8,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 347.85,
+          "firstReasoningMs": 347.85,
+          "firstContentDeltaMs": 40659.631,
+          "modelFirstContentMs": 40659.74,
+          "sseFirstContentDeltaMs": 40664.012
+        },
+        {
+          "index": 9,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 412.586,
+          "firstReasoningMs": 412.586,
+          "firstContentDeltaMs": 50812.139,
+          "modelFirstContentMs": 50812.473,
+          "sseFirstContentDeltaMs": 50828.439
+        },
+        {
+          "index": 10,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 593.192,
+          "firstReasoningMs": 593.192,
+          "firstContentDeltaMs": 31651.365,
+          "modelFirstContentMs": 31651.492,
+          "sseFirstContentDeltaMs": 31654.448
+        },
+        {
+          "index": 11,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 604.839,
+          "firstReasoningMs": 604.839,
+          "firstContentDeltaMs": 17264.94,
+          "modelFirstContentMs": 17265.627,
+          "sseFirstContentDeltaMs": 17271.05
+        },
+        {
+          "index": 12,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 500.0,
+          "firstReasoningMs": 500.0,
+          "firstContentDeltaMs": 47125.132,
+          "modelFirstContentMs": 47125.379,
+          "sseFirstContentDeltaMs": 47127.488
+        },
+        {
+          "index": 13,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 543.733,
+          "firstReasoningMs": 543.733,
+          "firstContentDeltaMs": 37035.135,
+          "modelFirstContentMs": 37035.285,
+          "sseFirstContentDeltaMs": 37037.561
+        },
+        {
+          "index": 14,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 433.309,
+          "firstReasoningMs": 433.309,
+          "firstContentDeltaMs": 17596.374,
+          "modelFirstContentMs": 17596.447,
+          "sseFirstContentDeltaMs": 17597.87
+        },
+        {
+          "index": 15,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 374.9,
+          "firstReasoningMs": 374.9,
+          "firstContentDeltaMs": 39064.765,
+          "modelFirstContentMs": 39064.858,
+          "sseFirstContentDeltaMs": 39067.189
+        },
+        {
+          "index": 16,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 317.59,
+          "firstReasoningMs": 317.59,
+          "firstContentDeltaMs": 34627.556,
+          "modelFirstContentMs": 34627.693,
+          "sseFirstContentDeltaMs": 34629.629
+        },
+        {
+          "index": 17,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 445.404,
+          "firstReasoningMs": 445.404,
+          "firstContentDeltaMs": 63025.88,
+          "modelFirstContentMs": 63026.008,
+          "sseFirstContentDeltaMs": 63028.454
+        },
+        {
+          "index": 18,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 433.296,
+          "firstReasoningMs": 433.296,
+          "firstContentDeltaMs": 52042.891,
+          "modelFirstContentMs": 52042.97,
+          "sseFirstContentDeltaMs": 52044.493
+        },
+        {
+          "index": 19,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 337.326,
+          "firstReasoningMs": 337.326,
+          "firstContentDeltaMs": 45304.482,
+          "modelFirstContentMs": 45304.688,
+          "sseFirstContentDeltaMs": 45308.557
+        },
+        {
+          "index": 20,
+          "status": "SUCCEEDED",
+          "upstreamFirstEventMs": 279.637,
+          "firstReasoningMs": 279.637,
+          "firstContentDeltaMs": 40986.047,
+          "modelFirstContentMs": 40986.123,
+          "sseFirstContentDeltaMs": 40987.661
+        }
+      ]
+    },
+    "repair": {
+      "runsWithRepair": 20,
+      "totalRepairRounds": 20,
+      "totalModelCalls": 40,
+      "promptTokens": 254259,
+      "completionTokens": 306550
+    },
+    "sse": {
+      "rawFragmentsTotal": 26076,
+      "sseDeltaEventsTotal": 3366,
+      "sseDeltaCharsTotal": 479050,
+      "coalescingReduction": 0.871,
+      "avgCharsPerEvent": 142.32,
+      "perRun": [
+        {
+          "index": 1,
+          "rawFragments": 1170,
+          "sseDeltaEvents": 151,
+          "sseDeltaChars": 19902,
+          "avgCharsPerEvent": 131.801
+        },
+        {
+          "index": 2,
+          "rawFragments": 1002,
+          "sseDeltaEvents": 125,
+          "sseDeltaChars": 19914,
+          "avgCharsPerEvent": 159.312
+        },
+        {
+          "index": 3,
+          "rawFragments": 1111,
+          "sseDeltaEvents": 148,
+          "sseDeltaChars": 21579,
+          "avgCharsPerEvent": 145.804
+        },
+        {
+          "index": 4,
+          "rawFragments": 1272,
+          "sseDeltaEvents": 164,
+          "sseDeltaChars": 21536,
+          "avgCharsPerEvent": 131.317
+        },
+        {
+          "index": 5,
+          "rawFragments": 1296,
+          "sseDeltaEvents": 156,
+          "sseDeltaChars": 21401,
+          "avgCharsPerEvent": 137.186
+        },
+        {
+          "index": 6,
+          "rawFragments": 1104,
+          "sseDeltaEvents": 149,
+          "sseDeltaChars": 19172,
+          "avgCharsPerEvent": 128.671
+        },
+        {
+          "index": 7,
+          "rawFragments": 1317,
+          "sseDeltaEvents": 174,
+          "sseDeltaChars": 23244,
+          "avgCharsPerEvent": 133.586
+        },
+        {
+          "index": 8,
+          "rawFragments": 1057,
+          "sseDeltaEvents": 138,
+          "sseDeltaChars": 17416,
+          "avgCharsPerEvent": 126.203
+        },
+        {
+          "index": 9,
+          "rawFragments": 2003,
+          "sseDeltaEvents": 270,
+          "sseDeltaChars": 38304,
+          "avgCharsPerEvent": 141.867
+        },
+        {
+          "index": 10,
+          "rawFragments": 1186,
+          "sseDeltaEvents": 162,
+          "sseDeltaChars": 19887,
+          "avgCharsPerEvent": 122.759
+        },
+        {
+          "index": 11,
+          "rawFragments": 558,
+          "sseDeltaEvents": 70,
+          "sseDeltaChars": 9373,
+          "avgCharsPerEvent": 133.9
+        },
+        {
+          "index": 12,
+          "rawFragments": 2106,
+          "sseDeltaEvents": 271,
+          "sseDeltaChars": 40806,
+          "avgCharsPerEvent": 150.576
+        },
+        {
+          "index": 13,
+          "rawFragments": 1194,
+          "sseDeltaEvents": 152,
+          "sseDeltaChars": 20344,
+          "avgCharsPerEvent": 133.842
+        },
+        {
+          "index": 14,
+          "rawFragments": 1049,
+          "sseDeltaEvents": 157,
+          "sseDeltaChars": 23926,
+          "avgCharsPerEvent": 152.395
+        },
+        {
+          "index": 15,
+          "rawFragments": 1131,
+          "sseDeltaEvents": 139,
+          "sseDeltaChars": 19421,
+          "avgCharsPerEvent": 139.719
+        },
+        {
+          "index": 16,
+          "rawFragments": 1058,
+          "sseDeltaEvents": 136,
+          "sseDeltaChars": 18301,
+          "avgCharsPerEvent": 134.566
+        },
+        {
+          "index": 17,
+          "rawFragments": 1683,
+          "sseDeltaEvents": 209,
+          "sseDeltaChars": 33188,
+          "avgCharsPerEvent": 158.794
+        },
+        {
+          "index": 18,
+          "rawFragments": 1995,
+          "sseDeltaEvents": 255,
+          "sseDeltaChars": 43743,
+          "avgCharsPerEvent": 171.541
+        },
+        {
+          "index": 19,
+          "rawFragments": 1165,
+          "sseDeltaEvents": 145,
+          "sseDeltaChars": 19319,
+          "avgCharsPerEvent": 133.234
+        },
+        {
+          "index": 20,
+          "rawFragments": 1619,
+          "sseDeltaEvents": 195,
+          "sseDeltaChars": 28274,
+          "avgCharsPerEvent": 144.995
+        }
+      ]
+    },
+    "validationFailures": [
+      {
+        "index": 1,
+        "errorCount": 4,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[16].props.dash",
+            "code": "PROP_TYPE",
+            "message": "props.dash 类型不匹配：期望 string，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[20].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[27].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[34].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "errorCount": 1,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[4].props.dash",
+            "code": "PROP_TYPE",
+            "message": "props.dash 类型不匹配：期望 string，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "errorCount": 4,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 inputOrderNo 越界父容器 filterBar：子 [left=16.00, top=19.00, right=236.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 selectStatus 越界父容器 filterBar：子 [left=252.00, top=19.00, right=472.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnSearch 越界父容器 filterBar：子 [left=488.00, top=19.00, right=576.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnReset 越界父容器 filterBar：子 [left=584.00, top=19.00, right=672.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[14].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[21].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[28].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 input_order 越界父容器 filter_frame：子 [left=16.00, top=24.00, right=236.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 select_status 越界父容器 filter_frame：子 [left=256.00, top=24.00, right=436.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn_query 越界父容器 filter_frame：子 [left=456.00, top=24.00, right=536.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "errorCount": 3,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[21].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[28].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[35].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "$.nodes[20].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "$.nodes[27].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "$.nodes[34].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "$.nodes[2]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 header-title 越界父容器 header：子 [left=20.00, top=16.00, right=260.00, bottom=48.00]，父 [left=24.00, top=24.00, right=1416.00, bottom=88.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "$.nodes[3]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn-new 越界父容器 header：子 [left=1120.00, top=12.00, right=1240.00, bottom=52.00]，父 [left=24.00, top=24.00, right=1416.00, bottom=88.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "$.nodes[4]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn-export 越界父容器 header：子 [left=1252.00, top=12.00, right=1372.00, bottom=52.00]，父 [left=24.00, top=24.00, right=1416.00, bottom=88.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "errorCount": 3,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[19].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[25].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[31].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n7 越界父容器 n6：子 [left=24.00, top=24.00, right=244.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n8 越界父容器 n6：子 [left=264.00, top=24.00, right=464.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n9 越界父容器 n6：子 [left=484.00, top=24.00, right=572.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[9]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n10 越界父容器 n6：子 [left=584.00, top=24.00, right=672.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[11]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n12 越界父容器 n11：子 [left=24.00, top=20.00, right=184.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[12]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n13 越界父容器 n11：子 [left=208.00, top=20.00, right=368.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[21].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[28].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[35].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 inputOrder 越界父容器 filter：子 [left=24.00, top=24.00, right=304.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 selectStatus 越界父容器 filter：子 [left=328.00, top=24.00, right=528.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnQuery 越界父容器 filter：子 [left=552.00, top=24.00, right=640.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "errorCount": 3,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[19].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[26].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[33].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "errorCount": 8,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[2]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 title 越界父容器 header：子 [left=0.00, top=10.00, right=200.00, bottom=42.00]，父 [left=24.00, top=20.00, right=1416.00, bottom=76.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[3]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnCreate 越界父容器 header：子 [left=1100.00, top=8.00, right=1220.00, bottom=48.00]，父 [left=24.00, top=20.00, right=1416.00, bottom=76.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[4]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnExport 越界父容器 header：子 [left=1232.00, top=8.00, right=1352.00, bottom=48.00]，父 [left=24.00, top=20.00, right=1416.00, bottom=76.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 filterOrderNo 越界父容器 filter：子 [left=20.00, top=21.00, right=280.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 filterStatus 越界父容器 filter：子 [left=300.00, top=21.00, right=480.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnSearch 越界父容器 filter：子 [left=500.00, top=21.00, right=588.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[19].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[25].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[31].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 query-input 越界父容器 query-bar：子 [left=16.00, top=19.00, right=256.00, bottom=57.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 query-select 越界父容器 query-bar：子 [left=272.00, top=19.00, right=452.00, bottom=57.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn-search 越界父容器 query-bar：子 [left=468.00, top=19.00, right=556.00, bottom=55.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 inpOrderNo 越界父容器 filterBar：子 [left=24.00, top=21.00, right=244.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 selStatus 越界父容器 filterBar：子 [left=268.00, top=21.00, right=468.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnQuery 越界父容器 filterBar：子 [left=1148.00, top=21.00, right=1244.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btnReset 越界父容器 filterBar：子 [left=1256.00, top=21.00, right=1352.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[10]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 thNo 越界父容器 tableBox：子 [left=24.00, top=20.00, right=224.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[11]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 thCustomer 越界父容器 tableBox：子 [left=244.00, top=20.00, right=444.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "errorCount": 5,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n7 越界父容器 n6：子 [left=17.00, top=17.00, right=257.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n8 越界父容器 n6：子 [left=275.00, top=17.00, right=435.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n9 越界父容器 n6：子 [left=453.00, top=17.00, right=533.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[9]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n10 越界父容器 n6：子 [left=545.00, top=17.00, right=625.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[11]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 n12 越界父容器 n11：子 [left=17.00, top=17.00, right=1373.00, bottom=497.00]，父 [left=25.00, top=177.00, right=1415.00, bottom=725.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 15,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 input_order 越界父容器 query_frame：子 [left=24.00, top=24.00, right=264.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 select_status 越界父容器 query_frame：子 [left=288.00, top=24.00, right=508.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn_query 越界父容器 query_frame：子 [left=532.00, top=24.00, right=620.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn_reset 越界父容器 query_frame：子 [left=636.00, top=24.00, right=724.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[10]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 header_frame 越界父容器 table_frame：子 [left=1.00, top=1.00, right=1375.00, bottom=45.00]，父 [left=32.00, top=180.00, right=1408.00, bottom=600.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[17]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 row1_frame 越界父容器 table_frame：子 [left=1.00, top=46.00, right=1375.00, bottom=110.00]，父 [left=32.00, top=180.00, right=1408.00, bottom=600.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 filter-order-no 越界父容器 filter：子 [left=16.00, top=24.00, right=256.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 filter-status 越界父容器 filter：子 [left=272.00, top=24.00, right=472.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn-search 越界父容器 filter：子 [left=488.00, top=24.00, right=576.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn-reset 越界父容器 filter：子 [left=588.00, top=24.00, right=676.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[10]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 th-order 越界父容器 order-table：子 [left=16.00, top=16.00, right=136.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[11]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 th-customer 越界父容器 order-table：子 [left=180.00, top=16.00, right=360.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[16].props.dash",
+            "code": "PROP_TYPE",
+            "message": "props.dash 类型不匹配：期望 string，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[20].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[27].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[34].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 input-order-no 越界父容器 filter-bar：子 [left=20.00, top=25.00, right=280.00, bottom=63.00]，父 [left=24.00, top=72.00, right=1256.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 select-status 越界父容器 filter-bar：子 [left=296.00, top=25.00, right=476.00, bottom=63.00]，父 [left=24.00, top=72.00, right=1256.00, bottom=160.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "errorCount": 7,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 list_order_input 越界父容器 list_filter：子 [left=20.00, top=24.00, right=260.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 list_status_select 越界父容器 list_filter：子 [left=276.00, top=24.00, right=456.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 list_query_button 越界父容器 list_filter：子 [left=472.00, top=24.00, right=560.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[8]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 list_reset_button 越界父容器 list_filter：子 [left=572.00, top=24.00, right=660.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[1].$.nodes[3]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 detail_section_title 越界父容器 detail_card：子 [left=32.00, top=24.00, right=192.00, bottom=48.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=608.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[1].$.nodes[4]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 detail_order_input 越界父容器 detail_card：子 [left=32.00, top=60.00, right=392.00, bottom=98.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=608.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "errorCount": 1,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[17].props.dash",
+            "code": "PROP_TYPE",
+            "message": "props.dash 类型不匹配：期望 string，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          }
+        ]
+      },
+      {
+        "index": 20,
+        "errorCount": 20,
+        "errors": [
+          {
+            "path": "pages[0].$.nodes[19].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[25].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[31].props.active",
+            "code": "PROP_TYPE",
+            "message": "props.active 类型不匹配：期望 number，实际 boolean",
+            "hint": "按 Catalog propsSchema 修正类型"
+          },
+          {
+            "path": "pages[0].$.nodes[5]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 input-order-no 越界父容器 filter-bar：子 [left=24.00, top=17.00, right=264.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[6]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 select-status 越界父容器 filter-bar：子 [left=280.00, top=17.00, right=460.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          },
+          {
+            "path": "pages[0].$.nodes[7]",
+            "code": "LAYOUT_OUT_OF_BOUNDS",
+            "message": "节点 btn-search 越界父容器 filter-bar：子 [left=476.00, top=17.00, right=564.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+            "hint": "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+          }
+        ]
+      }
+    ],
+    "validationFailureCodes": {
+      "LAYOUT_OUT_OF_BOUNDS": 125,
+      "PROP_TYPE": 34
+    },
+    "localPerf": {
+      "contextAssembly": {
+        "iterations": 100,
+        "query": "创建一个销售数据仪表盘，包含 KPI 指标卡、折线图、筛选栏和数据表格",
+        "p50Ms": 2.744,
+        "p95Ms": 8.095,
+        "p99Ms": 10.219,
+        "maxMs": 13.655,
+        "promptFragmentChars": 8411,
+        "totalChars": 8411,
+        "totalBudgetChars": 12000,
+        "withinBudget": true,
+        "trimCount": 2
+      },
+      "pageSummary1000": {
+        "pageNodes": 1000,
+        "iterations": 50,
+        "p50Ms": 3.749,
+        "p95Ms": 10.966,
+        "p99Ms": 15.807,
+        "maxMs": 15.807,
+        "summaryNodeCount": 500,
+        "summaryTruncated": true,
+        "summaryMaxNodes": 500,
+        "renderedChars": 1800
+      },
+      "contextAssemblyWith1000NodePage": {
+        "iterations": 50,
+        "pageNodes": 1000,
+        "p50Ms": 8.391,
+        "p95Ms": 18.024,
+        "p99Ms": 27.262,
+        "maxMs": 27.262,
+        "promptFragmentChars": 10173,
+        "withinBudget": true,
+        "trimCount": 3
+      },
+      "generationCache": {
+        "enabled": true,
+        "iterations": 500,
+        "size": 64,
+        "put.p50Ms": 0.022,
+        "put.p95Ms": 0.065,
+        "put.p99Ms": 0.493,
+        "put.maxMs": 17.459,
+        "get.p50Ms": 0.013,
+        "get.p95Ms": 0.047,
+        "get.p99Ms": 0.148,
+        "get.maxMs": 1.169
+      }
+    },
+    "slowConsumer": {
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "totalMs": 41721.211,
+      "firstTokenMs": 26482.791,
+      "firstDeltaEventMs": 26574.028,
+      "sseDeltaEvents": 101,
+      "sseDeltaChars": 17694,
+      "nodeCount": 38,
+      "draftId": 9001,
+      "rawFragments": 927,
+      "sinkSleepMsPerDelta": 80,
+      "sinkDelayMs": 8080
+    },
+    "cancelProbe": {
+      "status": "CANCELLED",
+      "errorCode": "CANCELLED",
+      "totalMs": 42144.887,
+      "firstTokenMs": 42132.885,
+      "firstDeltaEventMs": 42136.399,
+      "sseDeltaEvents": 2,
+      "sseDeltaChars": 10,
+      "nodeCount": 0,
+      "draftId": null,
+      "rawFragments": 1,
+      "cancelAtMs": 42136.292,
+      "cancelToEndMs": 8.596,
+      "emittedAfterCancel": 1,
+      "draftCreated": false
+    },
+    "jvmMemory": {
+      "heapBeforeLocalBytes": 21747080,
+      "heapAfterLocalBytes": 23545040,
+      "heapAfterLiveBytes": 29628032,
+      "heapMaxBytes": 8535408640,
+      "localDeltaBytes": 1797960,
+      "liveDeltaBytes": 6082992,
+      "note": "System.gc() 后 usedHeap 快照；只作内存趋势佐证，非泄漏判定器（泄漏以 FE-08 runtimePerf 堆门禁为准）"
+    },
+    "runs": [
+      {
+        "index": 1,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 62600.099,
+        "firstTokenMs": 35224.907,
+        "firstDeltaEventMs": 35319.556,
+        "repairCount": 1,
+        "nodeCount": 39,
+        "draftId": 9001,
+        "sseDeltaEvents": 151,
+        "sseDeltaChars": 19902,
+        "rawFragments": 1170,
+        "promptTokens": 11665,
+        "completionTokens": 13265,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 2,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 68256.963,
+        "firstTokenMs": 35005.069,
+        "firstDeltaEventMs": 35016.226,
+        "repairCount": 1,
+        "nodeCount": 13,
+        "draftId": 9001,
+        "sseDeltaEvents": 125,
+        "sseDeltaChars": 19914,
+        "rawFragments": 1002,
+        "promptTokens": 11443,
+        "completionTokens": 13159,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 65528.521,
+        "firstTokenMs": 40747.044,
+        "firstDeltaEventMs": 40765.826,
+        "repairCount": 1,
+        "nodeCount": 11,
+        "draftId": 9001,
+        "sseDeltaEvents": 148,
+        "sseDeltaChars": 21579,
+        "rawFragments": 1111,
+        "promptTokens": 11753,
+        "completionTokens": 12897,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 4,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 74869.118,
+        "firstTokenMs": 42552.489,
+        "firstDeltaEventMs": 42558.974,
+        "repairCount": 1,
+        "nodeCount": 37,
+        "draftId": 9001,
+        "sseDeltaEvents": 164,
+        "sseDeltaChars": 21536,
+        "rawFragments": 1272,
+        "promptTokens": 13747,
+        "completionTokens": 15008,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 5,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 74087.201,
+        "firstTokenMs": 46837.585,
+        "firstDeltaEventMs": 46841.831,
+        "repairCount": 1,
+        "nodeCount": 40,
+        "draftId": 9001,
+        "sseDeltaEvents": 156,
+        "sseDeltaChars": 21401,
+        "rawFragments": 1296,
+        "promptTokens": 12022,
+        "completionTokens": 15289,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 6,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 66998.991,
+        "firstTokenMs": 40436.479,
+        "firstDeltaEventMs": 40438.776,
+        "repairCount": 1,
+        "nodeCount": 39,
+        "draftId": 9001,
+        "sseDeltaEvents": 149,
+        "sseDeltaChars": 19172,
+        "rawFragments": 1104,
+        "promptTokens": 14221,
+        "completionTokens": 13517,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 7,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 64847.709,
+        "firstTokenMs": 37105.435,
+        "firstDeltaEventMs": 37108.216,
+        "repairCount": 1,
+        "nodeCount": 35,
+        "draftId": 9001,
+        "sseDeltaEvents": 174,
+        "sseDeltaChars": 23244,
+        "rawFragments": 1317,
+        "promptTokens": 12054,
+        "completionTokens": 13464,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 8,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 66387.522,
+        "firstTokenMs": 40659.74,
+        "firstDeltaEventMs": 40664.012,
+        "repairCount": 1,
+        "nodeCount": 39,
+        "draftId": 9001,
+        "sseDeltaEvents": 138,
+        "sseDeltaChars": 17416,
+        "rawFragments": 1057,
+        "promptTokens": 13288,
+        "completionTokens": 13680,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 9,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 116273.21,
+        "firstTokenMs": 50812.473,
+        "firstDeltaEventMs": 50828.439,
+        "repairCount": 1,
+        "nodeCount": 39,
+        "draftId": 9001,
+        "sseDeltaEvents": 270,
+        "sseDeltaChars": 38304,
+        "rawFragments": 2003,
+        "promptTokens": 13866,
+        "completionTokens": 22770,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 59963.069,
+        "firstTokenMs": 31651.492,
+        "firstDeltaEventMs": 31654.448,
+        "repairCount": 1,
+        "nodeCount": 38,
+        "draftId": 9001,
+        "sseDeltaEvents": 162,
+        "sseDeltaChars": 19887,
+        "rawFragments": 1186,
+        "promptTokens": 11710,
+        "completionTokens": 11526,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 11,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 32940.813,
+        "firstTokenMs": 17265.627,
+        "firstDeltaEventMs": 17271.05,
+        "repairCount": 1,
+        "nodeCount": 13,
+        "draftId": 9001,
+        "sseDeltaEvents": 70,
+        "sseDeltaChars": 9373,
+        "rawFragments": 558,
+        "promptTokens": 10392,
+        "completionTokens": 6325,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 12,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 97819.683,
+        "firstTokenMs": 47125.379,
+        "firstDeltaEventMs": 47127.488,
+        "repairCount": 1,
+        "nodeCount": 32,
+        "draftId": 9001,
+        "sseDeltaEvents": 271,
+        "sseDeltaChars": 40806,
+        "rawFragments": 2106,
+        "promptTokens": 13522,
+        "completionTokens": 21547,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 13,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 63009.502,
+        "firstTokenMs": 37035.285,
+        "firstDeltaEventMs": 37037.561,
+        "repairCount": 1,
+        "nodeCount": 38,
+        "draftId": 9001,
+        "sseDeltaEvents": 152,
+        "sseDeltaChars": 20344,
+        "rawFragments": 1194,
+        "promptTokens": 14290,
+        "completionTokens": 13411,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 14,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 47389.492,
+        "firstTokenMs": 17596.447,
+        "firstDeltaEventMs": 17597.87,
+        "repairCount": 1,
+        "nodeCount": 14,
+        "draftId": 9001,
+        "sseDeltaEvents": 157,
+        "sseDeltaChars": 23926,
+        "rawFragments": 1049,
+        "promptTokens": 11645,
+        "completionTokens": 10239,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 15,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 64932.554,
+        "firstTokenMs": 39064.858,
+        "firstDeltaEventMs": 39067.189,
+        "repairCount": 1,
+        "nodeCount": 32,
+        "draftId": 9001,
+        "sseDeltaEvents": 139,
+        "sseDeltaChars": 19421,
+        "rawFragments": 1131,
+        "promptTokens": 13431,
+        "completionTokens": 14413,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 16,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 60184.843,
+        "firstTokenMs": 34627.693,
+        "firstDeltaEventMs": 34629.629,
+        "repairCount": 1,
+        "nodeCount": 37,
+        "draftId": 9001,
+        "sseDeltaEvents": 136,
+        "sseDeltaChars": 18301,
+        "rawFragments": 1058,
+        "promptTokens": 13621,
+        "completionTokens": 12111,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 17,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 107967.471,
+        "firstTokenMs": 63026.008,
+        "firstDeltaEventMs": 63028.454,
+        "repairCount": 1,
+        "nodeCount": 32,
+        "draftId": 9001,
+        "sseDeltaEvents": 209,
+        "sseDeltaChars": 33188,
+        "rawFragments": 1683,
+        "promptTokens": 13737,
+        "completionTokens": 24220,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 18,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 92733.864,
+        "firstTokenMs": 52042.97,
+        "firstDeltaEventMs": 52044.493,
+        "repairCount": 1,
+        "nodeCount": 24,
+        "draftId": 9001,
+        "sseDeltaEvents": 255,
+        "sseDeltaChars": 43743,
+        "rawFragments": 1995,
+        "promptTokens": 12011,
+        "completionTokens": 23339,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 19,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 66235.7,
+        "firstTokenMs": 45304.688,
+        "firstDeltaEventMs": 45308.557,
+        "repairCount": 1,
+        "nodeCount": 40,
+        "draftId": 9001,
+        "sseDeltaEvents": 145,
+        "sseDeltaChars": 19319,
+        "rawFragments": 1165,
+        "promptTokens": 11598,
+        "completionTokens": 15978,
+        "validationFailureCount": 1
+      },
+      {
+        "index": 20,
+        "status": "SUCCEEDED",
+        "errorCode": null,
+        "totalMs": 83200.805,
+        "firstTokenMs": 40986.123,
+        "firstDeltaEventMs": 40987.661,
+        "repairCount": 1,
+        "nodeCount": 40,
+        "draftId": 9001,
+        "sseDeltaEvents": 195,
+        "sseDeltaChars": 28274,
+        "rawFragments": 1619,
+        "promptTokens": 14243,
+        "completionTokens": 20392,
+        "validationFailureCount": 1
+      }
+    ]
+  },
+  "db": {
+    "database": {
+      "host": "127.0.0.1",
+      "port": 5432,
+      "database": "postgres",
+      "user": "postgres",
+      "serverVersion": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "table": "studio_ai_generation",
+    "iterations": 100,
+    "slowThresholdMs": 100.0,
+    "slowCount": 0,
+    "ops": {
+      "insert": {
+        "count": 100,
+        "minMs": 0.847,
+        "p50Ms": 1.413,
+        "p95Ms": 2.722,
+        "p99Ms": 4.426,
+        "maxMs": 6.158,
+        "meanMs": 1.591,
+        "slowCount": 0
+      },
+      "insertCommit": {
+        "count": 100,
+        "minMs": 1.032,
+        "p50Ms": 1.431,
+        "p95Ms": 3.476,
+        "p99Ms": 9.422,
+        "maxMs": 20.046,
+        "meanMs": 1.897,
+        "slowCount": 0
+      },
+      "selectByRunId": {
+        "count": 100,
+        "minMs": 0.899,
+        "p50Ms": 1.408,
+        "p95Ms": 3.941,
+        "p99Ms": 7.912,
+        "maxMs": 16.364,
+        "meanMs": 1.838,
+        "slowCount": 0
+      },
+      "updateRun": {
+        "count": 100,
+        "minMs": 0.561,
+        "p50Ms": 0.876,
+        "p95Ms": 1.702,
+        "p99Ms": 2.863,
+        "maxMs": 3.904,
+        "meanMs": 1.028,
+        "slowCount": 0
+      },
+      "updateCommit": {
+        "count": 100,
+        "minMs": 0.962,
+        "p50Ms": 1.454,
+        "p95Ms": 3.02,
+        "p99Ms": 3.592,
+        "maxMs": 5.525,
+        "meanMs": 1.673,
+        "slowCount": 0
+      },
+      "selectById": {
+        "count": 100,
+        "minMs": 0.862,
+        "p50Ms": 1.494,
+        "p95Ms": 3.883,
+        "p99Ms": 7.041,
+        "maxMs": 7.369,
+        "meanMs": 1.821,
+        "slowCount": 0
+      },
+      "selectListByCondition": {
+        "count": 100,
+        "minMs": 0.623,
+        "p50Ms": 1.092,
+        "p95Ms": 2.573,
+        "p99Ms": 4.997,
+        "maxMs": 5.327,
+        "meanMs": 1.355,
+        "slowCount": 0
+      },
+      "selectListWithoutStatus": {
+        "count": 100,
+        "minMs": 0.607,
+        "p50Ms": 1.247,
+        "p95Ms": 2.345,
+        "p99Ms": 3.646,
+        "maxMs": 3.905,
+        "meanMs": 1.369,
+        "slowCount": 0
+      }
+    },
+    "explain": {
+      "sql": "SELECT * FROM studio_ai_generation WHERE del_flag=0 AND tenant_id=? AND project_id=? AND status=? ORDER BY create_time DESC, id DESC LIMIT ?",
+      "planNodeType": "Limit",
+      "indexName": null,
+      "planRows": 2,
+      "actualRows": 20.0,
+      "executionTimeMs": 0.049,
+      "planningTimeMs": 0.089
+    },
+    "instanceSettings": {
+      "logMinDurationStatement": "-1",
+      "sharedPreloadLibraries": "",
+      "pgStatStatementsInstalled": false
+    },
+    "cleanup": {
+      "deletedTenantRows": 100,
+      "remainingTenantRows": 0
+    },
+    "rowsBefore": 0,
+    "rowsAfter": 0
+  },
+  "browser1000": {
+    "nodes": 1000,
+    "renderedNodes": 30,
+    "loadReadyMs": 4176.9,
+    "dom": {
+      "total": 3167,
+      "canvasNodes": 30,
+      "laidOut": 2465,
+      "canvases": [
+        {
+          "cls": "studio-ruler-canvas is-top",
+          "w": 1835,
+          "h": 25,
+          "cssW": 1468,
+          "cssH": 20,
+          "kpx": 46
+        },
+        {
+          "cls": "studio-ruler-canvas is-left",
+          "w": 25,
+          "h": 1148,
+          "cssW": 20,
+          "cssH": 918,
+          "kpx": 29
+        },
+        {
+          "cls": "studio-overlay",
+          "w": 1835,
+          "h": 1147,
+          "cssW": 1468,
+          "cssH": 918,
+          "kpx": 2105
+        },
+        {
+          "cls": "studio-snap",
+          "w": 1835,
+          "h": 1147,
+          "cssW": 1468,
+          "cssH": 918,
+          "kpx": 2105
+        },
+        {
+          "cls": "studio-minimap__canvas",
+          "w": 300,
+          "h": 150,
+          "cssW": 0,
+          "cssH": 0,
+          "kpx": 45
+        }
+      ]
+    },
+    "phases": {
+      "load": {
+        "windowMs": 4071.8,
+        "frames": 160,
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 33.4,
+        "maxMs": 216.9,
+        "longTasks": 7,
+        "longTaskMs": 803,
+        "taskMs": 1988.38,
+        "scriptMs": 289.7,
+        "styleMs": 206.29,
+        "layoutMs": 128.36,
+        "heapMb": 63.57,
+        "writes": {
+          "count": 2,
+          "bytes": 996,
+          "endpoints": [
+            "POST /dev-api/studio/preference/user",
+            "POST /dev-api/studio/preference/project/9001002003004005001"
+          ]
+        },
+        "putStatus": null,
+        "edited": null
+      },
+      "nodeDrag": {
+        "windowMs": 1934.2,
+        "frames": 89,
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 33.3,
+        "maxMs": 200.1,
+        "longTasks": 1,
+        "longTaskMs": 55,
+        "taskMs": 1537.85,
+        "scriptMs": 380.51,
+        "styleMs": 108.61,
+        "layoutMs": 26.69,
+        "heapMb": 7.28,
+        "writes": {
+          "count": 2,
+          "bytes": 418335,
+          "endpoints": [
+            "POST /dev-api/studio/version",
+            "PUT /dev-api/studio/page/patch"
+          ]
+        },
+        "putStatus": null,
+        "edited": null
+      },
+      "pan": {
+        "windowMs": 1030.6,
+        "frames": 62,
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "longTasks": 0,
+        "longTaskMs": 0,
+        "taskMs": null,
+        "scriptMs": null,
+        "styleMs": null,
+        "layoutMs": null,
+        "heapMb": null,
+        "writes": {
+          "count": 0,
+          "bytes": 0,
+          "endpoints": []
+        },
+        "putStatus": null,
+        "edited": null
+      },
+      "zoom": {
+        "windowMs": 129.6,
+        "frames": 8,
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "longTasks": 0,
+        "longTaskMs": 0,
+        "taskMs": null,
+        "scriptMs": null,
+        "styleMs": null,
+        "layoutMs": null,
+        "heapMb": null,
+        "writes": {
+          "count": 0,
+          "bytes": 0,
+          "endpoints": []
+        },
+        "putStatus": null,
+        "edited": null
+      },
+      "layerTab": {
+        "windowMs": 582.4,
+        "frames": 28,
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 50,
+        "maxMs": 83.4,
+        "longTasks": 2,
+        "longTaskMs": 135,
+        "taskMs": 581.34,
+        "scriptMs": 15.37,
+        "styleMs": 70.54,
+        "layoutMs": 23.97,
+        "heapMb": -9.79,
+        "writes": null,
+        "putStatus": null,
+        "edited": null
+      },
+      "commit": {
+        "windowMs": 931.5,
+        "frames": 51,
+        "fps": 59.9,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 100,
+        "longTasks": 1,
+        "longTaskMs": 108,
+        "taskMs": 537.94,
+        "scriptMs": 126.7,
+        "styleMs": 20.58,
+        "layoutMs": 10.74,
+        "heapMb": 4.48,
+        "writes": [
+          {
+            "req": "PUT /dev-api/studio/page/patch",
+            "reqBytes": 1553,
+            "status": 200,
+            "durMs": 15
+          }
+        ],
+        "putStatus": 200,
+        "edited": true
+      }
+    },
+    "hover": {
+      "hover0WallMs": 23,
+      "hoverWallMs": 15,
+      "hover2WallMs": 11
+    },
+    "nodeDragWrites": {
+      "count": 2,
+      "bytes": 418335,
+      "endpoints": [
+        "POST /dev-api/studio/version",
+        "PUT /dev-api/studio/page/patch"
+      ]
+    },
+    "commitWrites": [
+      {
+        "req": "PUT /dev-api/studio/page/patch",
+        "reqBytes": 1553,
+        "status": 200,
+        "durMs": 15
+      }
+    ],
+    "versionWrite": {
+      "bytes": 417904,
+      "parseMs": 1.1,
+      "cloneMs": 0.6,
+      "stringifyMs": 1.1,
+      "writeMs": 2.1,
+      "roundTripMs": 29.3,
+      "workerStringifyMs": 1.7
+    },
+    "writesTotal": 9,
+    "writeAvgBytes": 93249,
+    "settleMs": 1865,
+    "loaf": {
+      "count": 12,
+      "maxBlockingMs": 204,
+      "totalBlockingMs": 742.0
+    },
+    "marks": {
+      "loadReady": 4177,
+      "nodeDragStart": 5693,
+      "hover0Start": 5703,
+      "hover0End": 5721,
+      "hoverStart": 5724,
+      "hoverEnd": 5738,
+      "nodeDragEnd": 7627,
+      "panStart": 8532,
+      "panEnd": 9563,
+      "zoomStart": 9615,
+      "zoomEnd": 9745,
+      "layerTabStart": 9950,
+      "layerTabEnd": 10533,
+      "commitStart": 13896,
+      "commitEnd": 14828
+    },
+    "currentPhaseMs": 10651.0
+  },
+  "browserLog": {
+    "hasBaselineLine": true,
+    "hasPerfDone": true,
+    "waitLoginPrompt": true,
+    "readyMarker": true,
+    "matchesJson": true
+  },
+  "frontendGates": {
+    "runtimePerf": {
+      "passed": true,
+      "log": "evidence/STUDIO-AI-16/raw/vitest-perf.log"
+    },
+    "studioBudget": {
+      "passed": false,
+      "log": "evidence/STUDIO-AI-16/raw/vitest-perf.log",
+      "note": "只读 web 仓库 studioBudget.spec.ts 相对基线（2026-10-06）复跑失败：cull10kMs,cullSpatial10kMs measured={\"cull10kMs\":0.056665833333333165,\"cullSpatial10kMs\":0.17259750000000243,\"serialize300Ms\":0.026407749999999622,\"serialize1kMs\":0.09436175000000048}: expected [ 'cull10kMs', 'cullSpatial10kMs' ] to deeply equal []"
+    },
+    "vitest": {
+      "specs": [
+        {
+          "spec": "runtimePerf.spec.ts",
+          "passed": true,
+          "failed": false
+        },
+        {
+          "spec": "studioBudget.spec.ts",
+          "passed": false,
+          "failed": true
+        }
+      ],
+      "filesFailed": 1,
+      "filesPassed": 1,
+      "filesTotal": 2,
+      "testsFailed": 1,
+      "testsPassed": 4,
+      "testsTotal": 5,
+      "runtimePerfPassed": true,
+      "studioBudgetPassed": false,
+      "studioBudgetFailure": "cull10kMs,cullSpatial10kMs measured={\"cull10kMs\":0.056665833333333165,\"cullSpatial10kMs\":0.17259750000000243,\"serialize300Ms\":0.026407749999999622,\"serialize1kMs\":0.09436175000000048}: expected [ 'cull10kMs', 'cullSpatial10kMs' ] to deeply equal []",
+      "status": "failed"
+    },
+    "unitTests": {
+      "command": "mvnw.cmd -o -q -pl flowengine-studio-application -Dtest=ModelGatewayStudioGenerationModelAdapterTest,GenerationDeltaCoalescerTest,StudioAiGenerationApplicationServiceTest,StudioAiGenerationContextWiringTest,StudioAiGenerationMultiTurnTest,StudioAiGenerationTargetTest,GenerationProtocolOrchestrationTest,GenerationProtocolContractTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "source": "flowengine-studio-application/target/surefire-reports/*.txt",
+      "classes": [
+        {
+          "class": "ModelGatewayStudioGenerationModelAdapterTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.555,
+          "reportSha256": "5b688ee604e38522fb7d87abaa50c51bc543ee211b071ed95def923f7c174e3e"
+        },
+        {
+          "class": "GenerationDeltaCoalescerTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.182,
+          "reportSha256": "1e57d4784fbd36214f9da16a3e2ee3063437bd8d0457fd4ae900e8368a77ed00"
+        },
+        {
+          "class": "StudioAiGenerationApplicationServiceTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.295,
+          "reportSha256": "a59e36773d74feef8ffab2c10daa5eb6cf960d069fb770d8a0206545cd399233"
+        },
+        {
+          "class": "StudioAiGenerationContextWiringTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.523,
+          "reportSha256": "7fff1178904ce08cc4053d429a27eb70dcea30e053b413058bcb3593f9c324b8"
+        },
+        {
+          "class": "StudioAiGenerationMultiTurnTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.378,
+          "reportSha256": "be32616dfcf4ec805d8775e60c658ef1811e0f53850668bc119581db203676a1"
+        },
+        {
+          "class": "StudioAiGenerationTargetTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.148,
+          "reportSha256": "67a2a04507c6ea90f011300300de41d35c3c6ad7b0264e4d63237d5af48c4312"
+        },
+        {
+          "class": "GenerationProtocolOrchestrationTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 0.224,
+          "reportSha256": "7a34244a144da317c4b494a05434a2cd04387ddda6e145c2af1ae4f4a4861beb"
+        },
+        {
+          "class": "GenerationProtocolContractTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timeElapsedSec": 3.829,
+          "reportSha256": "efa0f61f7c7cb63f80e33d31e08a8bc3410eba3f28362d4a0d1c4f2b7b38e97d"
+        }
+      ],
+      "totalTests": 63,
+      "totalFailures": 0,
+      "totalErrors": 0,
+      "status": "passed"
+    }
+  },
+  "vision": {
+    "sampleCount": 26,
+    "sources": [
+      {
+        "name": "ai21-p2-regression",
+        "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval-results-p2r.json",
+        "rows": 16,
+        "taskId": "STUDIO-AI-21",
+        "stage": "STUDIO-AI-21-P2-REGRESSION",
+        "generatedAt": "2026-12-28T01:57:08.578481500+08:00"
+      },
+      {
+        "name": "ai22-r3",
+        "path": "evidence/STUDIO-AI-22/r3/eval-results-r3.json",
+        "rows": 10,
+        "taskId": "STUDIO-AI-22",
+        "stage": "STUDIO-AI-22",
+        "generatedAt": "2026-12-28T02:15:34.081738+08:00"
+      }
+    ],
+    "wallMs": {
+      "count": 26,
+      "minMs": 12420.0,
+      "p50Ms": 22121.0,
+      "p95Ms": 41212.0,
+      "p99Ms": 64642.0,
+      "maxMs": 64642.0,
+      "meanMs": 27392.769
+    },
+    "roundsDist": {
+      "0": 19,
+      "1": 6,
+      "2": 1
+    },
+    "maxDiffRounds": 2,
+    "convergedCount": 20,
+    "convergedRate": 0.769,
+    "within120s": true,
+    "slowestSample": {
+      "sampleId": "proto-calendar",
+      "wallMs": 64642,
+      "diffRounds": 0
+    },
+    "perSample": [
+      {
+        "sampleId": "chart-category-share",
+        "source": "ai21-p2-regression",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "wallMs": 14898,
+        "latencyMs": 14896,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "chart-dept-compare",
+        "source": "ai21-p2-regression",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "wallMs": 15841,
+        "latencyMs": 15839,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "chart-radar-gauge",
+        "source": "ai21-p2-regression",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "wallMs": 15735,
+        "latencyMs": 15735,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "chart-sales-trend",
+        "source": "ai21-p2-regression",
+        "kind": "chart",
+        "status": "SUCCEEDED",
+        "wallMs": 22699,
+        "latencyMs": 22698,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-approval",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 17236,
+        "latencyMs": 17235,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-calendar",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 64642,
+        "latencyMs": 64642,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-crud-list",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 21087,
+        "latencyMs": 21087,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-dashboard",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 24058,
+        "latencyMs": 24056,
+        "diffRounds": 1,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-detail",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 21824,
+        "latencyMs": 21823,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-form",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 14264,
+        "latencyMs": 14263,
+        "diffRounds": 1,
+        "converged": false
+      },
+      {
+        "sampleId": "proto-kanban",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 22121,
+        "latencyMs": 22119,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-login",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 12420,
+        "latencyMs": 12406,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-report",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 20419,
+        "latencyMs": 20417,
+        "diffRounds": 2,
+        "converged": false
+      },
+      {
+        "sampleId": "proto-settings",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 14414,
+        "latencyMs": 14414,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-tree-table",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 15410,
+        "latencyMs": 15408,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "proto-workbench",
+        "source": "ai21-p2-regression",
+        "kind": "prototype",
+        "status": "SUCCEEDED",
+        "wallMs": 20261,
+        "latencyMs": 20259,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "url-antd-table",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 37643,
+        "latencyMs": 37642,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "url-bootstrap-dashboard",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 38515,
+        "latencyMs": 38515,
+        "diffRounds": 1,
+        "converged": false
+      },
+      {
+        "sampleId": "url-chakra-table",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 35598,
+        "latencyMs": 35597,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "url-echarts-examples",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 41212,
+        "latencyMs": 41211,
+        "diffRounds": 1,
+        "converged": false
+      },
+      {
+        "sampleId": "url-element-plus-calendar",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 37347,
+        "latencyMs": 37346,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "url-element-plus-form",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 37555,
+        "latencyMs": 37552,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "url-httpbin-form-post",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 35597,
+        "latencyMs": 35581,
+        "diffRounds": 0,
+        "converged": true
+      },
+      {
+        "sampleId": "url-mdn-form-reference",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 37482,
+        "latencyMs": 37480,
+        "diffRounds": 1,
+        "converged": false
+      },
+      {
+        "sampleId": "url-mui-text-field",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 38214,
+        "latencyMs": 38213,
+        "diffRounds": 1,
+        "converged": false
+      },
+      {
+        "sampleId": "url-playwright-docs-intro",
+        "source": "ai22-r3",
+        "kind": "url",
+        "status": "SUCCEEDED",
+        "wallMs": 35720,
+        "latencyMs": 35718,
+        "diffRounds": 0,
+        "converged": true
+      }
+    ]
+  },
+  "optimizations": [
+    {
+      "id": "AI16-OPT-1",
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapter.java",
+      "summary": "模型网关调用改为 20 参 InvocationRequest(stream=true) + StreamListener，把上游增量实时转发给编排层 onDelta；此前用 13 参旧构造，网关虽以 SSE 读取但增量被丢弃，首 token 只能等整段返回"
+    },
+    {
+      "id": "AI16-OPT-2",
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/GenerationDeltaCoalescer.java",
+      "summary": "新增 GenerationDeltaCoalescer：按 180 字符阈值 / 120ms 时间窗合并增量再下发，收拢 SSE 小帧数量并在慢消费者发送点形成有界背压（缓冲上限 180 字符）"
+    },
+    {
+      "id": "AI16-OPT-3",
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/ModelGatewayStudioGenerationModelAdapter.java",
+      "summary": "已下发增量后禁止换端点重放（MODEL_TRUNCATED/MODEL_EMPTY_OUTPUT/流中异常均不重放）；流中取消把网关 aborted 异常映射为 GenerationException.Cancelled 而非 MODEL_UPSTREAM_ERROR"
+    },
+    {
+      "id": "AI16-OPT-4",
+      "path": "flowengine-studio-application/src/main/java/org/flowengine/studio/application/ai/generation/StudioAiGenerationApplicationService.java",
+      "summary": "编排层 callModel 接入合并器并在成功收尾统一 flush 尾部缓冲；失败/取消不补发缓冲，保持既有终态事件序列不变"
+    }
+  ],
+  "limitations": [
+    "后端压测为独立 Java runner（scripts/ai-native/studio_ai16/StudioAi16PerfRunner.java）直接装配生产类（OpenAiCompatibleLlmGateway → WorkAiModelGatewayAdapter → ModelGatewayStudioGenerationModelAdapter → StudioAiGenerationApplicationService + StrictGenerationValidatorAdapter），仅 DB 仓储/草稿落库替换为内存/桩；未重启用户 IDEA 启动的 8083 进程（旧进程不加载本次新类），HTTP 层流式行为以 runner 实测为准。",
+    "流式首 token 双口径：上游流首个 token 事件（reasoning）p95=885.452ms 与用户可见内容首分片 p95=52042.97ms 分别判定；deepseek-v4.1-flash-1214 为推理模型，上游先流式输出 reasoning_content（本适配器只转发 content delta，reasoning 不透传前端），可见内容首帧受思考段时长支配；未修改模型/生成协议、未下调 3s 阈值。",
+    "单页生成全链路耗时含推理思考段与校验修复轮（第 2 次模型调用）；本页提示词下 20/20 次运行首轮校验未过并进入 1 轮修复（失败代码分布：{\"LAYOUT_OUT_OF_BOUNDS\": 125, \"PROP_TYPE\": 34}；最终成功 20/20），校验失败明细见 §2.4；maxOutputTokens=32768 与工作台默认值（WORKBENCH_MAX_OUTPUT_TOKENS=32768）一致。",
+    "1000 节点单页文本直接生成未实现分块续写：GenerationOutputParser.MAX_NODES=80 / StudioAiValidationLimits.DEFAULT_MAX_NODES=500 上限未放宽；1000 节点场景以编辑器渲染/编辑虚拟化（FE-08 + 真浏览器基线）与页面摘要（500 节点截断）基线覆盖；SIR 分块/截断重试已在 AI-21 落地。",
+    "数据库实例未启用 pg_stat_statements、log_min_duration_statement=-1、shared_preload_libraries 为空；「慢查询为 0」按 scripts/ai-native/perf_studio_ai16_db.py 自测的 studio_ai_generation 8 类热路径 SQL（每类 100 次、单次 ≥100ms 计慢、独立测试租户并清理）口径判定，并非实例级慢日志统计。",
+    "1000 节点浏览器基线由系统 Chrome（真实 9527 dev 编辑器，dev 自动登录）运行；原 web 仓库脚本只读，service 侧 harness 副本仅注入 executablePath 与本机 playwright-core 入口；/dev-api/studio/** 由脚本 mock 拦截，写入字节为前端真实构造但无真实后端往返；dev 模式加载阶段含 Vite 模块图开销。",
+    "图/URL 复刻时延复用 AI-21 P2 回归（16 样本）与 AI-22 R3（10 样本）既有真实产物聚合，本次不重新调用视觉模型；观测到的 diff 轮次为 0–2 轮（无 3 轮样本）。",
+    "JVM 堆快照为 System.gc() 后 usedHeap 粗粒度趋势佐证（非泄漏判定器）；内存门禁以 FE-08 runtimePerf.spec.ts 的近似堆断言为准。",
+    "studioBudget.spec.ts 相对基线未通过（只读 web 仓库 studioBudget.spec.ts 相对基线（2026-10-06）复跑失败：cull10kMs,cullSpatial10kMs measured={\"cull10kMs\":0.056665833333333165,\"cullSpatial10kMs\":0.17259750000000243,\"serialize300Ms\":0.026407749999999622,\"serialize1kMs\":0.09436175000000048}: expected [ 'cull10kMs', 'cullSpatial10kMs' ] to deeply equal []）；该文件与基线位于只读的 web 仓库，本次未修改，如实登记。"
+  ],
+  "notCompleted": [
+    "1000 节点单页文本直接生成未实现分块续写（解析器 MAX_NODES=80 / 校验器 DEFAULT_MAX_NODES=500 未放宽）",
+    "图/URL 复刻 ≤3 轮视觉 diff 无 3 轮观测样本（现有真实产物观测轮次 0–2）",
+    "数据库实例级慢日志与 pg_stat_statements 未启用（仅脚本自测热路径 SQL 口径）"
+  ],
+  "commands": [
+    "java -Dfile.encoding=UTF-8 -cp <harness/classes;modules/target/classes;cp.txt> org.flowengine.studio.application.ai.generation.StudioAi16PerfRunner evidence/STUDIO-AI-16/raw/backend-live.json 20",
+    "node evidence/STUDIO-AI-16/harness/studio-perf-baseline-ai16.mjs（STUDIO_PERF_NODES=1000，cwd=service 仓库根）",
+    "pnpm exec vitest run src/views/studio/core/perf/runtimePerf.spec.ts src/views/studio/core/perf/studioBudget.spec.ts --reporter=verbose（cwd=ddsoft-oa-web）",
+    "py -3 -X utf8 scripts/ai-native/perf_studio_ai16_db.py --out evidence/STUDIO-AI-16/raw/db-perf.json --iterations 100",
+    "py -3 -X utf8 scripts/ai-native/eval_studio_ai16.py --live",
+    "py -3 -X utf8 scripts/ai-native/eval_studio_ai16.py --verify"
+  ],
+  "thresholdChecks": [
+    {
+      "id": "PERF-TTFT-UPSTREAM-P95",
+      "group": "plan",
+      "name": "流式首 token 延迟 p95（上游流首个 token 事件，含 reasoning）≤3s（§3.2，压测）",
+      "target": 3000.0,
+      "measured": 885.452,
+      "passed": true,
+      "evidence": "n=20（每次运行首个模型调用首事件）p50=412.586ms p95=885.452ms max=2621.437ms"
+    },
+    {
+      "id": "PERF-TTFT-VISIBLE-P95",
+      "group": "plan",
+      "name": "用户可见内容首 token 延迟 p95（模型 content 首分片，不含 reasoning 段）≤3s（§3.2，压测）",
+      "target": 3000.0,
+      "measured": 52042.97,
+      "passed": false,
+      "evidence": "n=20 p50=40436.479ms p95=52042.97ms max=63026.008ms；上游 reasoning 首事件 p95=885.452ms"
+    },
+    {
+      "id": "PERF-TTFT-SSE-OVERHEAD",
+      "group": "guardrail",
+      "name": "SSE 首内容增量下发额外延迟（服务边界首内容 DELTA − 模型 content 首分片）p95 ≤500ms（压测）",
+      "target": 500.0,
+      "measured": 18.782,
+      "passed": true,
+      "evidence": "n=20 p50=2.781ms p95=18.782ms"
+    },
+    {
+      "id": "PERF-SINGLE-PAGE-P95",
+      "group": "plan",
+      "name": "单页生成（≤40 节点）全链路 p95 ≤30s（§3.2，压测）",
+      "target": 30000.0,
+      "measured": 107967.471,
+      "passed": false,
+      "evidence": "n=20 成功=20 失败=0 失败码={}；全部运行 p95=107967.471ms；成功运行 p95=107967.471ms；修复轮总数=20"
+    },
+    {
+      "id": "PERF-VISION-P95",
+      "group": "plan",
+      "name": "图/URL 复刻全链路 p95 ≤120s（含 ≤3 轮视觉 diff，§3.2，压测）",
+      "target": 120000.0,
+      "measured": 41212.0,
+      "passed": true,
+      "evidence": "n=26 样本 p50=22121.0ms p95=41212.0ms max=64642.0ms；diff 轮次分布={\"0\": 19, \"1\": 6, \"2\": 1}（最大 2 轮）"
+    },
+    {
+      "id": "PERF-SLOW-QUERY",
+      "group": "plan",
+      "name": "慢查询为 0（studio_ai_generation 热路径 8 类 SQL × 100 次，单次阈值 100.0ms，压测）",
+      "target": 0,
+      "measured": 0,
+      "passed": true,
+      "evidence": "slowCount=0 cleanupRemaining=0 script=scripts/ai-native/perf_studio_ai16_db.py"
+    },
+    {
+      "id": "PERF-LARGE-PAGE-1000",
+      "group": "plan",
+      "name": "1000 节点大页面编辑/渲染交互基线固化且不卡顿（固化门槛 6 项，压测）",
+      "target": {
+        "minFps": 30.0,
+        "loadReadyMs": 8000.0
+      },
+      "measured": {
+        "checksPassed": 6,
+        "total": 6,
+        "failedIds": []
+      },
+      "passed": true,
+      "evidence": "browser=真 Chrome 9527 编辑器，chunks=1000；failed="
+    },
+    {
+      "id": "PERF-SSE-BACKPRESSURE",
+      "group": "guardrail",
+      "name": "SSE 增量合并与慢消费者背压生效（合并降幅 ≥50%，sink 每帧阻塞 80ms 仍成功）（压测）",
+      "target": 0.5,
+      "measured": {
+        "successRunsReduction": 0.871,
+        "slowConsumerReduction": 0.891,
+        "slowConsumerStatus": "SUCCEEDED"
+      },
+      "passed": true,
+      "evidence": "成功运行分片 26076 → SSE 帧 3366（降幅 87.1%），平均 142.3 字符/帧；慢消费者 rawFragments=927 → sseEvents=101，sinkDelay=8080ms"
+    },
+    {
+      "id": "PERF-CANCEL",
+      "group": "guardrail",
+      "name": "流式取消传播与收敛（收到首分片即取消：≤1s 收敛 CANCELLED、不落草稿、取消后 ≤1 帧在途）（压测）",
+      "target": {
+        "maxConvergeMs": 1000.0,
+        "emittedAfterCancelMax": 1
+      },
+      "measured": {
+        "status": "CANCELLED",
+        "cancelToEndMs": 8.596,
+        "emittedAfterCancel": 1,
+        "draftCreated": false
+      },
+      "passed": true,
+      "evidence": "cancelAt=42136.292ms cancelToEnd=8.596ms emittedAfterCancel=1 draftCreated=False"
+    },
+    {
+      "id": "PERF-LOCAL-CACHE",
+      "group": "guardrail",
+      "name": "上下文装配 / 1000 节点页面摘要 / 生成缓存本地基准在工程护栏内（压测）",
+      "target": {
+        "contextP95Ms": 100.0,
+        "pageSummary1000P95Ms": 50.0,
+        "context1000P95Ms": 100.0,
+        "cacheP95Ms": 5.0
+      },
+      "measured": {
+        "contextP95Ms": 8.095,
+        "pageSummary1000P95Ms": 10.966,
+        "context1000P95Ms": 18.024,
+        "cacheGetP95Ms": 0.047,
+        "cachePutP95Ms": 0.065
+      },
+      "passed": true,
+      "evidence": "context p50=2.744 p95=8.095ms；pageSummary1000 p95=10.966ms（摘要节点=500/1000）；context+1000 p95=18.024ms；cache get/put p95=0.047/0.065ms"
+    },
+    {
+      "id": "PERF-NO-LEAK",
+      "group": "guardrail",
+      "name": "无内存泄漏/卡顿回归（FE-08 1000 节点运行时门禁复跑通过 + JVM 生成前后堆增量 ≤256MB + 1000 节点浏览器堆快照）（压测）",
+      "target": {
+        "jvmLiveHeapDeltaMaxBytes": 268435456,
+        "runtimePerfPassed": true
+      },
+      "measured": {
+        "jvmLiveDeltaBytes": 6082992,
+        "runtimePerfPassed": true,
+        "browserLoadHeapMb": 63.57,
+        "browserCommitHeapMb": 4.48
+      },
+      "passed": true,
+      "evidence": "runtimePerf.spec.ts（含近似堆门禁）= True；JVM heapBeforeLocal=21747080 afterLocal=23545040 afterLive=29628032 delta=6082992"
+    },
+    {
+      "id": "PERF-FRONTEND-BUDGET",
+      "group": "guardrail",
+      "name": "前端 FE-08 预算测试 studioBudget 相对基线回归门禁复跑通过（cull10k/cullSpatial10k/serialize300/serialize1k，压测）",
+      "target": {
+        "studioBudgetPassed": true
+      },
+      "measured": {
+        "studioBudgetPassed": false,
+        "runtimePerfPassed": true,
+        "vitestTestsFailed": 1
+      },
+      "passed": false,
+      "evidence": "vitest 日志=evidence/STUDIO-AI-16/raw/vitest-perf.log；失败项 [\"studioBudget.spec.ts\"]；说明：只读 web 仓库 studioBudget.spec.ts 相对基线（2026-10-06）复跑失败：cull10kMs,cullSpatial10kMs measured={\"cull10kMs\":0.056665833333333165,\"cullSpatial10kMs\":0.17259750000000243,\"serialize300Ms\":0.026407749999999622,\"serialize1kMs\":0.09436175000000048}: expected [ 'cull10kMs', 'cullSpatial10kMs' ] to deeply equal []"
+    },
+    {
+      "id": "PERF-UNIT-TESTS",
+      "group": "guardrail",
+      "name": "流式适配 / 增量合并 / 生成编排定向单测全绿（压测）",
+      "target": {
+        "minTests": 60,
+        "failures": 0,
+        "errors": 0
+      },
+      "measured": {
+        "totalTests": 63,
+        "failures": 0,
+        "errors": 0
+      },
+      "passed": true,
+      "evidence": "classes=8 totalTests=63 failures=0 errors=0"
+    },
+    {
+      "id": "PERF-BROWSER-LOAD",
+      "group": "browser",
+      "name": "1000 节点页面加载就绪 ≤8s 且帧率 ≥30fps（压测）",
+      "target": {
+        "loadReadyMs": 8000.0,
+        "fpsMin": 30.0
+      },
+      "measured": {
+        "loadReadyMs": 4176.9,
+        "fps": 59.9
+      },
+      "passed": true,
+      "evidence": "1000 节点真浏览器基线（frontend-browser-1000.json）"
+    },
+    {
+      "id": "PERF-BROWSER-PAN",
+      "group": "browser",
+      "name": "1000 节点平移交互帧率 ≥30fps 且帧间隔 p95 ≤33.4ms（压测）",
+      "target": {
+        "fpsMin": 30.0,
+        "p95MaxMs": 33.4
+      },
+      "measured": {
+        "fps": 59.9,
+        "p95Ms": 16.8
+      },
+      "passed": true,
+      "evidence": "1000 节点真浏览器基线（frontend-browser-1000.json）"
+    },
+    {
+      "id": "PERF-BROWSER-ZOOM",
+      "group": "browser",
+      "name": "1000 节点缩放交互帧率 ≥30fps 且帧间隔 p95 ≤33.4ms（压测）",
+      "target": {
+        "fpsMin": 30.0,
+        "p95MaxMs": 33.4
+      },
+      "measured": {
+        "fps": 59.9,
+        "p95Ms": 16.8
+      },
+      "passed": true,
+      "evidence": "1000 节点真浏览器基线（frontend-browser-1000.json）"
+    },
+    {
+      "id": "PERF-BROWSER-DRAG",
+      "group": "browser",
+      "name": "1000 节点拖拽交互帧率 ≥30fps 且帧间隔 p95 ≤50ms（压测）",
+      "target": {
+        "fpsMin": 30.0,
+        "p95MaxMs": 50.0
+      },
+      "measured": {
+        "fps": 59.9,
+        "p95Ms": 33.3
+      },
+      "passed": true,
+      "evidence": "1000 节点真浏览器基线（frontend-browser-1000.json）"
+    },
+    {
+      "id": "PERF-BROWSER-LAYERTAB",
+      "group": "browser",
+      "name": "1000 节点图层面板展开帧率 ≥30fps 且帧间隔 p95 ≤100ms（压测）",
+      "target": {
+        "fpsMin": 30.0,
+        "p95MaxMs": 100.0
+      },
+      "measured": {
+        "fps": 59.9,
+        "p95Ms": 50
+      },
+      "passed": true,
+      "evidence": "1000 节点真浏览器基线（frontend-browser-1000.json）"
+    },
+    {
+      "id": "PERF-BROWSER-COMMIT",
+      "group": "browser",
+      "name": "1000 节点编辑提交帧率 ≥30fps、p95 ≤50ms 且补丁写回 200（压测）",
+      "target": {
+        "fpsMin": 30.0,
+        "p95MaxMs": 50.0,
+        "putStatus": 200
+      },
+      "measured": {
+        "fps": 59.9,
+        "p95Ms": 16.8,
+        "putStatus": 200
+      },
+      "passed": true,
+      "evidence": "1000 节点真浏览器基线（frontend-browser-1000.json）"
+    }
+  ],
+  "residuals": [
+    {
+      "id": "PERF-TTFT-VISIBLE-P95",
+      "name": "用户可见内容首 token 延迟 p95（模型 content 首分片，不含 reasoning 段）≤3s（§3.2，压测）",
+      "measured": 52042.97,
+      "target": 3000.0
+    },
+    {
+      "id": "PERF-SINGLE-PAGE-P95",
+      "name": "单页生成（≤40 节点）全链路 p95 ≤30s（§3.2，压测）",
+      "measured": 107967.471,
+      "target": 30000.0
+    },
+    {
+      "id": "PERF-FRONTEND-BUDGET",
+      "name": "前端 FE-08 预算测试 studioBudget 相对基线回归门禁复跑通过（cull10k/cullSpatial10k/serialize300/serialize1k，压测）",
+      "measured": {
+        "studioBudgetPassed": false,
+        "runtimePerfPassed": true,
+        "vitestTestsFailed": 1
+      },
+      "target": {
+        "studioBudgetPassed": true
+      }
+    }
+  ],
+  "problems": [
+    "PERF-TTFT-VISIBLE-P95 未达标：n=20 p50=40436.479ms p95=52042.97ms max=63026.008ms；上游 reasoning 首事件 p95=885.452ms",
+    "PERF-SINGLE-PAGE-P95 未达标：n=20 成功=20 失败=0 失败码={}；全部运行 p95=107967.471ms；成功运行 p95=107967.471ms；修复轮总数=20",
+    "PERF-FRONTEND-BUDGET 未达标：vitest 日志=evidence/STUDIO-AI-16/raw/vitest-perf.log；失败项 [\"studioBudget.spec.ts\"]；说明：只读 web 仓库 studioBudget.spec.ts 相对基线（2026-10-06）复跑失败：cull10kMs,cullSpatial10kMs measured={\"cull10kMs\":0.056665833333333165,\"cullSpatial10kMs\":0.17259750000000243,\"serialize300Ms\":0.026407749999999622,\"serialize1kMs\":0.09436175000000048}: expected [ 'cull10kMs', 'cullSpatial10kMs' ] to deeply equal []"
+  ],
+  "baselineDigest": "02db8afa1d54768a7b47609a3089ca2fed71e8dba2dd94ce0a846df3f657b208"
+}

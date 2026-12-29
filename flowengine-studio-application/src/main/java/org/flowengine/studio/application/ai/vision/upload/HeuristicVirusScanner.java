@@ -28,8 +28,8 @@ public class HeuristicVirusScanner implements VirusScanPort {
         if (data == null || data.length == 0) {
             return ScanResult.clean("heuristic-v1");
         }
-        byte[] sample = data.length > 2 * 1024 * 1024 ? java.util.Arrays.copyOf(data, 2 * 1024 * 1024) : data;
-        String text = new String(sample, StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT);
+        // 扫描全量字节：上传链路已限制 ≤10MB，跳过前 2MB 之后的特征会给尾部夹带留出绕过空间
+        String text = new String(data, StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT);
         for (String signature : SIGNATURES) {
             if (text.contains(signature)) {
                 return ScanResult.blocked("heuristic-v1", "命中可疑特征: " + signature);

@@ -14,6 +14,8 @@ import org.flowengine.studio.application.ai.context.GenerationCostTracker;
 import org.flowengine.studio.application.ai.context.JsonOutputConstraintAssembler;
 import org.flowengine.studio.application.ai.context.PromptVersionRegistry;
 import org.flowengine.studio.application.ai.context.StudioContextAssembler;
+import org.flowengine.studio.application.ai.observability.GenerationTracePort;
+import org.flowengine.studio.application.ai.observability.GenerationTraceStep;
 import org.flowengine.studio.application.ai.patch.PatchDraftPayload;
 import org.flowengine.studio.application.ai.patch.RevisionConflictException;
 import org.flowengine.studio.application.ai.patch.StudioPatchEngine;
@@ -149,6 +151,18 @@ public class StudioAiGenerationApplicationService {
     @Autowired(required = false)
     private GenerationCache generationCache;
 
+    /**
+     * 20261228-chenweihua STUDIO-AI-17：生成链路逐步 trace 端口（可选字段注入；未装配时不记录 trace，
+     * 不改变既有阶段摘要与事件行为）。
+     */
+    @Autowired(required = false)
+    private GenerationTracePort tracePort;
+
+    /** 仅供同包单测装配链路 trace 端口（生产环境由 Spring 字段注入）。 */
+    void bindTracePort(GenerationTracePort tracePort) {
+        this.tracePort = tracePort;
+    }
+
     /** 仅供同包单测装配上下文装配器（生产环境由 Spring 字段注入）。 */
     void bindContextAssembler(StudioContextAssembler contextAssembler) {
         this.contextAssembler = contextAssembler;
@@ -188,9 +202,11 @@ public class StudioAiGenerationApplicationService {
         long startedNanos = System.nanoTime();
         String runId = UUID.randomUUID().toString();
         RunState state = new RunState();
+        state.startedNanos = startedNanos;
         StudioAiGeneration run = newRunRecord(command, runId, state);
         repository.insert(run);
         runRegistry.register(runId, token);
+        traceStep(runId, state, "run", GenerationStatus.RUNNING.name(), 0L, 0L, 0, 0, null);
         auditSafely(new GenerationAuditPort.AuditRecord("generation.started", runId, command.tenantId(),
                 String.valueOf(command.userId()), command.intent().name(), GenerationStatus.RUNNING.name(),
                 null, 0, null, 0, 0, 0));
@@ -249,6 +265,8 @@ public class StudioAiGenerationApplicationService {
             auditSafely(new GenerationAuditPort.AuditRecord("generation.finished", runId, command.tenantId(),
                     String.valueOf(command.userId()), command.intent().name(), GenerationStatus.SUCCEEDED.name(),
                     state.draftId, state.repairCount, null, state.promptTokens, state.completionTokens, latencyMs));
+            traceStep(runId, state, GenerationTraceStep.TERMINAL_STEP, GenerationStatus.SUCCEEDED.name(),
+                    latencyMs, latencyMs, state.promptTokens, state.completionTokens, null);
             return new GenerationRunResult(runId, GenerationStatus.SUCCEEDED, null, state.draftId,
                     command.pageId(), run.getProjectId(), state.previewJson, state.aiResult, state.diff, run);
         } catch (GenerationException ex) {
@@ -277,13 +295,13 @@ public class StudioAiGenerationApplicationService {
         long stageStart = System.nanoTime();
         emit(sink, GenerationEvent.of(GenerationEventType.PLAN,
                 GenerationPlanBuilder.build(command.prompt(), command.intent(), command.pageId() != null)));
-        addStage(state, "plan", stageStart);
+        addStage(runId, state, "plan", stageStart);
 
         // 2) 上下文装配 + system 提示词解析（20261227-chenweihua STUDIO-AI-13 集成；未装配依赖时回退既有静态提示词）
         token.throwIfCancelled();
         long contextStart = System.nanoTime();
         String systemPrompt = resolveFullPageSystemPrompt(command, state, runId);
-        addStage(state, "context", contextStart);
+        addStage(runId, state, "context", contextStart);
 
         // 2.1) Generate（可选生成缓存：默认关闭；命中则跳过模型调用但仍走解析+严格校验）
         token.throwIfCancelled();
@@ -298,7 +316,7 @@ public class StudioAiGenerationApplicationService {
         state.rawOutput = rawOutput;
 
         // 3) Compile → Validate → Repair 循环（≤ MAX_REPAIR_ROUNDS）
-        GenerationValidationOutcome outcome = compileAndValidate(rawOutput, state,
+        GenerationValidationOutcome outcome = compileAndValidate(runId, rawOutput, state,
                 state.targetType == DraftTargetType.NEW_PAGE || state.targetType == DraftTargetType.NEW_PROJECT);
         while (true) {
             token.throwIfCancelled();
@@ -335,7 +353,7 @@ public class StudioAiGenerationApplicationService {
                     GenerationPromptBuilder.repairUserPrompt(command, rawOutput, outcome.issues()),
                     state, sink, "repair", systemPrompt).content();
             state.rawOutput = rawOutput;
-            outcome = compileAndValidate(rawOutput, state,
+            outcome = compileAndValidate(runId, rawOutput, state,
                     state.targetType == DraftTargetType.NEW_PAGE || state.targetType == DraftTargetType.NEW_PROJECT);
         }
 
@@ -347,7 +365,7 @@ public class StudioAiGenerationApplicationService {
         GenerationDiff diff = GenerationDiffCalculator.diff(state.normalizedNodes, existingContent);
         state.diff = diff;
         emit(sink, GenerationEvent.of(GenerationEventType.DIFF, diff.toPayload()));
-        addStage(state, "diff", diffStart);
+        addStage(runId, state, "diff", diffStart);
 
         // 5) Draft（仅成功路径且指定 pageId 时落草稿；草稿创建在取消/超时检查之后）
         token.throwIfCancelled();
@@ -369,7 +387,7 @@ public class StudioAiGenerationApplicationService {
             // 草稿已提交：之后的推送失败不得回滚 run 为 FAILED/CANCELLED
             state.draftCommitted = true;
             emitQuietly(sink, GenerationEvent.of(GenerationEventType.DRAFT, draftPayload));
-            addStage(state, "draft", draftStart);
+            addStage(runId, state, "draft", draftStart);
         } else if (state.targetType == DraftTargetType.NEW_PAGE
                 || state.targetType == DraftTargetType.NEW_PROJECT) {
             long draftStart = System.nanoTime();
@@ -384,7 +402,7 @@ public class StudioAiGenerationApplicationService {
             // 草稿已提交：之后的推送失败不得回滚 run 为 FAILED/CANCELLED
             state.draftCommitted = true;
             emitQuietly(sink, GenerationEvent.of(GenerationEventType.DRAFT, draftPayload));
-            addStage(state, "draft", draftStart);
+            addStage(runId, state, "draft", draftStart);
         }
         // 20261227-chenweihua STUDIO-AI-13 集成：成功且校验通过后写缓存（异常不影响主流程）
         putGenerationCache(command, state);
@@ -421,7 +439,7 @@ public class StudioAiGenerationApplicationService {
         assumptions.add("仅允许修改选区作用域内节点；baseRevision=" + command.baseRevision());
         plan.put("assumptions", assumptions);
         emit(sink, GenerationEvent.of(GenerationEventType.PLAN, plan));
-        addStage(state, "plan", stageStart);
+        addStage(runId, state, "plan", stageStart);
 
         // 2) 会话上下文装配（页面摘要复用 PageSummaryBuilder，预算复用 ContextBudget）
         // 20261227-chenweihua STUDIO-AI-13 集成：同时装配 Catalog/设计系统/页面摘要/Block 上下文补充（不注入 nodes 顶层约束）
@@ -431,7 +449,7 @@ public class StudioAiGenerationApplicationService {
         state.sessionContext = SessionContextAssembler.assemble(state.snapshot.content(),
                 state.selectedNodeIds, state.selectionJson, historyJson);
         String patchSystemPrompt = resolvePatchSystemPrompt(command, state, runId);
-        addStage(state, "context", contextStart);
+        addStage(runId, state, "context", contextStart);
 
         // 3) Generate（patch 专用系统/用户提示词；用户提示词仍走 SessionContextAssembler 既有路径）
         token.throwIfCancelled();
@@ -443,7 +461,7 @@ public class StudioAiGenerationApplicationService {
         state.rawOutput = rawOutput;
 
         // 4) 解析 + 按 id 应用 + 校验 + 修复循环（≤ MAX_REPAIR_ROUNDS）
-        PatchCompilation compilation = compilePatch(rawOutput, command, state);
+        PatchCompilation compilation = compilePatch(runId, rawOutput, command, state);
         while (true) {
             token.throwIfCancelled();
             checkTimeout(command, startedNanos);
@@ -475,7 +493,7 @@ public class StudioAiGenerationApplicationService {
                     GenerationPromptBuilder.patchRepairUserPrompt(command, rawOutput, compilation.issues()),
                     state, sink, "repair", patchSystemPrompt).content();
             state.rawOutput = rawOutput;
-            compilation = compilePatch(rawOutput, command, state);
+            compilation = compilePatch(runId, rawOutput, command, state);
         }
 
         // 5) Diff（mode=patch：added/updated/removed 为本次按 id 变更的节点 id）
@@ -493,7 +511,7 @@ public class StudioAiGenerationApplicationService {
         state.diff = new GenerationDiff(patchResult.added(), patchResult.updated(), patchResult.removed(),
                 diffSummary);
         emit(sink, GenerationEvent.of(GenerationEventType.DIFF, state.diff.toPayload()));
-        addStage(state, "diff", diffStart);
+        addStage(runId, state, "diff", diffStart);
 
         // 6) Draft：创建前再次核验页面 revision 未变（冲突安全拒绝，不创建草稿）
         token.throwIfCancelled();
@@ -535,13 +553,13 @@ public class StudioAiGenerationApplicationService {
         // 草稿已提交：之后的推送失败不得回滚 run 为 FAILED/CANCELLED
         state.draftCommitted = true;
         emitQuietly(sink, GenerationEvent.of(GenerationEventType.DRAFT, draftPayload));
-        addStage(state, "draft", draftStart);
+        addStage(runId, state, "draft", draftStart);
 
         // 7) 会话轮次回写（尽力而为：草稿已落库，会话更新失败只记录告警不回滚草稿）
         recordSessionTurn(command, state, draft);
     }
 
-    private PatchCompilation compilePatch(String rawOutput, GenerationRunCommand command, RunState state) {
+    private PatchCompilation compilePatch(String runId, String rawOutput, GenerationRunCommand command, RunState state) {
         long validateStart = System.nanoTime();
         StudioPatchParser.ParseResult parsed = StudioPatchParser.parse(rawOutput, command.baseRevision());
         PatchCompilation compilation;
@@ -552,7 +570,7 @@ public class StudioAiGenerationApplicationService {
                     state.selectionJson, state.selectedNodeIds);
             compilation = result.ok() ? PatchCompilation.success(result) : PatchCompilation.failed(result.issues());
         }
-        addStage(state, "validate", validateStart);
+        addStage(runId, state, "validate", validateStart);
         return compilation;
     }
 
@@ -902,6 +920,8 @@ public class StudioAiGenerationApplicationService {
                     .setUpdateTime(LocalDateTime.now());
             updateRunSafely(run, command);
             recordCostSafely(command, state, run.getRunId(), GenerationStatus.SUCCEEDED.name(), latencyMs);
+            traceStep(run.getRunId(), state, GenerationTraceStep.TERMINAL_STEP, GenerationStatus.SUCCEEDED.name(),
+                    latencyMs, latencyMs, state.promptTokens, state.completionTokens, null);
             return new GenerationRunResult(run.getRunId(), GenerationStatus.SUCCEEDED, null, state.draftId,
                     command.pageId(), run.getProjectId(), state.previewJson, state.aiResult, state.diff, run);
         }
@@ -924,6 +944,8 @@ public class StudioAiGenerationApplicationService {
         auditSafely(new GenerationAuditPort.AuditRecord("generation.finished", run.getRunId(), command.tenantId(),
                 String.valueOf(command.userId()), command.intent().name(), status.name(), state.draftId,
                 state.repairCount, errorCode, state.promptTokens, state.completionTokens, latencyMs));
+        traceStep(run.getRunId(), state, GenerationTraceStep.TERMINAL_STEP, status.name(),
+                latencyMs, latencyMs, state.promptTokens, state.completionTokens, errorCode);
         return new GenerationRunResult(run.getRunId(), status, errorCode, null, command.pageId(),
                 run.getProjectId(), null, null, state.diff, run);
     }
@@ -995,7 +1017,7 @@ public class StudioAiGenerationApplicationService {
         state.projectId = snapshot.projectId();
     }
 
-    private GenerationValidationOutcome compileAndValidate(String rawOutput, RunState state, boolean newTarget) {
+    private GenerationValidationOutcome compileAndValidate(String runId, String rawOutput, RunState state, boolean newTarget) {
         long validateStart = System.nanoTime();
         GenerationOutputParser.ParseResult parsed = GenerationOutputParser.parse(rawOutput);
         state.validatedPages = List.of();
@@ -1064,7 +1086,7 @@ public class StudioAiGenerationApplicationService {
                 state.validatedPages = validatedPages;
             }
         }
-        addStage(state, "validate", validateStart);
+        addStage(runId, state, "validate", validateStart);
         return outcome;
     }
 
@@ -1088,6 +1110,14 @@ public class StudioAiGenerationApplicationService {
         checkTimeout(command, startedNanos);
         long modelStart = System.nanoTime();
         StudioGenerationModelPort.GenerateResult result;
+        // 20261228-AI16：流式增量先合并再下发（见 GenerationDeltaCoalescer，收敛 SSE 帧数并形成有界背压）；
+        // 模型调用异常时不补发缓冲（失败帧由终态 error 收敛），成功收尾时统一 flush。
+        GenerationDeltaCoalescer coalescer = new GenerationDeltaCoalescer(fragment -> {
+            if (fragment != null && !fragment.isBlank()) {
+                emit(sink, GenerationEvent.of(GenerationEventType.DELTA, "sectionIndex", 0,
+                        "text", GenerationSanitizer.clip(fragment, MAX_DELTA_CHARS)));
+            }
+        });
         try {
             result = modelPort.generate(new StudioGenerationModelPort.GenerateRequest(
                     runId,
@@ -1098,12 +1128,7 @@ public class StudioAiGenerationApplicationService {
                     userPrompt,
                     command.maxOutputTokens(),
                     TEMPERATURE,
-                    fragment -> {
-                        if (fragment != null && !fragment.isBlank()) {
-                            emit(sink, GenerationEvent.of(GenerationEventType.DELTA, "sectionIndex", 0,
-                                    "text", GenerationSanitizer.clip(fragment, MAX_DELTA_CHARS)));
-                        }
-                    },
+                    coalescer::accept,
                     token));
         } catch (GenerationException e) {
             throw e;
@@ -1116,15 +1141,19 @@ public class StudioAiGenerationApplicationService {
         if (result == null) {
             throw new GenerationException.Upstream("MODEL_EMPTY_OUTPUT", "模型未返回结果", true);
         }
-        state.promptTokens += Math.max(0, result.promptTokens());
-        state.completionTokens += Math.max(0, result.completionTokens());
+        // 成功收到模型结果：补发流式尾部缓冲（保留原有 delta 文本完整性与顺序）
+        coalescer.flush();
+        int promptDelta = Math.max(0, result.promptTokens());
+        int completionDelta = Math.max(0, result.completionTokens());
+        state.promptTokens += promptDelta;
+        state.completionTokens += completionDelta;
         if (result.modelKey() != null && !result.modelKey().isBlank()) {
             state.modelKey = result.modelKey();
         }
         if (state.workaiRunId == null && result.upstreamRunId() != null && !result.upstreamRunId().isBlank()) {
             state.workaiRunId = result.upstreamRunId();
         }
-        addStage(state, stageName, modelStart);
+        addStage(runId, state, stageName, modelStart, promptDelta, completionDelta, null);
         return new ModelReply(result.content(), result.finishReason());
     }
 
@@ -1702,11 +1731,44 @@ public class StudioAiGenerationApplicationService {
         return (System.nanoTime() - startedNanos) / 1_000_000L;
     }
 
-    private static void addStage(RunState state, String stage, long startNanos) {
+    private void addStage(String runId, RunState state, String stage, long startNanos) {
+        addStage(runId, state, stage, startNanos, 0, 0, null);
+    }
+
+    /**
+     * 记录阶段耗时（既有 resultSummary.stages 结构不变）并追加一条逐步 trace：
+     * step=阶段名、status=OK、offsetMs=距 run 开始偏移、durationMs=阶段耗时、本阶段 token 增量、errorCode。
+     * 20261228-chenweihua STUDIO-AI-17
+     */
+    private void addStage(String runId, RunState state, String stage, long startNanos,
+                          int promptTokens, int completionTokens, String errorCode) {
+        long durationMs = Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("stage", stage);
-        item.put("durationMs", Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L));
+        item.put("durationMs", durationMs);
         state.stages.add(item);
+        traceStep(runId, state, stage, "OK", elapsedMs(state.startedNanos), durationMs,
+                promptTokens, completionTokens, errorCode);
+    }
+
+    /**
+     * 追加一条脱敏逐步 trace（只含结构、耗时、token 与错误码；无 prompt/模型输出/密钥）。
+     * traceId 优先取链路 MDC，缺失时回退 runId；未装配 tracePort 时为空操作。
+     * 20261228-chenweihua STUDIO-AI-17
+     */
+    private void traceStep(String runId, RunState state, String step, String status, long offsetMs,
+                           long durationMs, int promptTokens, int completionTokens, String errorCode) {
+        if (tracePort == null) {
+            return;
+        }
+        try {
+            tracePort.record(new GenerationTraceStep(GenerationTracePort.resolveTraceId(runId), runId,
+                    state.nextTraceSeq(), step, status, offsetMs, durationMs, promptTokens, completionTokens,
+                    errorCode));
+        } catch (RuntimeException e) {
+            log.warn("[StudioAiGen] trace 记录失败 runId={} step={} error={}", runId, step,
+                    GenerationSanitizer.sanitizeMessage(e.getMessage()));
+        }
     }
 
     private static List<Map<String, Object>> errorPayloads(List<GenerationValidationIssue> issues) {
@@ -1811,6 +1873,8 @@ public class StudioAiGenerationApplicationService {
     }
 
     private static final class RunState {
+        long startedNanos;
+        int traceSeq;
         DraftTargetType targetType;
         List<ValidatedPage> validatedPages = List.of();
         List<GenerationOutputParser.ParsedEvent> parsedEvents = List.of();
@@ -1857,5 +1921,9 @@ public class StudioAiGenerationApplicationService {
         CacheLookup cacheLookup;
         CostBudgetGuard.BudgetDecision budgetDecision;
         GenerationCostTracker.CostReport dailyReport;
+
+        int nextTraceSeq() {
+            return traceSeq++;
+        }
     }
 }

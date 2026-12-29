@@ -29,6 +29,9 @@ public class FileCalendarReadActionService implements FileCalendarReadActionPort
 
     private static final String PERM_FILE_READ = "workbench:file:list";
     private static final String PERM_CALENDAR_READ = "task:schedule:edit";
+    private static final String OBJECT_FILE_RECORD = "FileRecord";
+    private static final String METRIC_FILE_COUNT = "filemanager.file_count";
+    private static final String METRIC_STORAGE_TOTAL = "filemanager.storage_total_bytes";
     private static final int DEFAULT_LIMIT = 10;
     private static final int MAX_LIMIT = 30;
 
@@ -54,6 +57,13 @@ public class FileCalendarReadActionService implements FileCalendarReadActionPort
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("count", total);
         out.put("items", items);
+        // 20261228-chenweihua：4.0 查询可溯源，数字口径绑定已登记指标，空结果不编造来源引用
+        out.put("dataReady", !items.isEmpty());
+        out.put("sourceRefs", fileSourceRefs(items));
+        out.put("metricRefs", List.of(METRIC_FILE_COUNT, METRIC_STORAGE_TOTAL));
+        if (items.isEmpty()) {
+            out.put("notice", "当前范围内未查询到可见文件，可前往传统视图上传或新建文件夹。");
+        }
         return out;
     }
 
@@ -92,6 +102,14 @@ public class FileCalendarReadActionService implements FileCalendarReadActionPort
         out.put("browseCount", detail.get("browseCount"));
         out.put("createBy", detail.get("createBy"));
         out.put("createTime", detail.get("createTime"));
+        out.put("dataReady", true);
+        List<Map<String, Object>> refs = new ArrayList<>();
+        Map<String, Object> ref = new LinkedHashMap<>();
+        ref.put("type", OBJECT_FILE_RECORD);
+        ref.put("id", String.valueOf(detail.get("id")));
+        ref.put("title", detail.get("fileName"));
+        refs.add(ref);
+        out.put("sourceRefs", refs);
         return out;
     }
 
@@ -154,6 +172,24 @@ public class FileCalendarReadActionService implements FileCalendarReadActionPort
         item.put("createBy", row.get("createBy"));
         item.put("updateTime", row.get("updateTime"));
         return item;
+    }
+
+    /** 从真实文件行构造 sourceRefs：只引用本次返回的文件 ID，不生成占位对象。 */
+    private static List<Map<String, Object>> fileSourceRefs(List<Map<String, Object>> items) {
+        List<Map<String, Object>> refs = new ArrayList<>();
+        for (Map<String, Object> item : items) {
+            Object fileId = item.get("fileId");
+            if (fileId == null) {
+                continue;
+            }
+            Map<String, Object> ref = new LinkedHashMap<>();
+            ref.put("type", OBJECT_FILE_RECORD);
+            ref.put("id", String.valueOf(fileId));
+            ref.put("title", item.get("fileName"));
+            ref.put("metricKey", METRIC_FILE_COUNT);
+            refs.add(ref);
+        }
+        return refs;
     }
 
     @SuppressWarnings("unchecked")

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/ai-native/evidence_claim_check.py",
-  "generatedAt": "2026-12-28T14:58:17+08:00",
+  "generatedAt": "2026-12-29T01:16:13+08:00",
   "mode": "report-only",
   "declarationSource": "spec/tasks/declared-evidence.json",
   "rule": "声明为 E2E / 评测 / 压测 / 真机验收的任务，不接受 E-C 证据（v5.2 B.5 / 9.2 / B.11 W0-02）",
@@ -11,13 +11,13 @@
     "taskCards": "spec/tasks/declared-evidence.json"
   },
   "counts": {
-    "evidenceDirs": 180,
+    "evidenceDirs": 185,
     "completed": 150,
-    "total": 180,
-    "pass": 141,
-    "warn": 13,
-    "fail": 26,
-    "violations": 46
+    "total": 185,
+    "pass": 144,
+    "warn": 14,
+    "fail": 27,
+    "violations": 45
   },
   "violations": [
     {
@@ -43,42 +43,6 @@
       ]
     },
     {
-      "task": "D3-01-01",
-      "evidenceGrade": "E-A",
-      "declaredTypes": [
-        "E2E",
-        "EVAL",
-        "PERF"
-      ],
-      "reasons": [
-        "summary.status='failed'（非 passed）"
-      ]
-    },
-    {
-      "task": "D3-01-02",
-      "evidenceGrade": "E-A",
-      "declaredTypes": [
-        "E2E",
-        "EVAL",
-        "PERF"
-      ],
-      "reasons": [
-        "summary.status='failed'（非 passed）"
-      ]
-    },
-    {
-      "task": "D3-01-03",
-      "evidenceGrade": "E-A",
-      "declaredTypes": [
-        "E2E",
-        "EVAL",
-        "PERF"
-      ],
-      "reasons": [
-        "summary.status='failed'（非 passed）"
-      ]
-    },
-    {
       "task": "D3-01-04",
       "evidenceGrade": null,
       "declaredTypes": [
@@ -87,8 +51,7 @@
         "PERF"
       ],
       "reasons": [
-        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
-        "summary.status='failed'（非 passed）"
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
       ]
     },
     {
@@ -111,8 +74,7 @@
         "PERF"
       ],
       "reasons": [
-        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
-        "summary.status='failed'（非 passed）"
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
       ]
     },
     {
@@ -220,6 +182,32 @@
       ]
     },
     {
+      "task": "STUDIO-AI-15",
+      "evidenceGrade": "E-A",
+      "declaredTypes": [],
+      "reasons": [
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ]
+    },
+    {
+      "task": "STUDIO-AI-16",
+      "evidenceGrade": "E-A",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "reasons": [
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ]
+    },
+    {
+      "task": "STUDIO-AI-17",
+      "evidenceGrade": "E-A",
+      "declaredTypes": [],
+      "reasons": [
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ]
+    },
+    {
       "task": "STUDIO-AI-21",
       "evidenceGrade": null,
       "declaredTypes": [],
@@ -234,6 +222,16 @@
       "declaredTypes": [],
       "reasons": [
         "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ]
+    },
+    {
+      "task": "STUDIO-AI-23",
+      "evidenceGrade": "E-A",
+      "declaredTypes": [
+        "EVAL"
+      ],
+      "reasons": [
         "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
       ]
     },
@@ -2513,9 +2511,9 @@
       "dir": "evidence/D3-01-01",
       "taskField": "D3-01-01",
       "inCompleted": true,
-      "status": "failed",
+      "status": "passed",
       "evidenceGrade": "E-A",
-      "method": "spec_lint 实时校验 + 源码/契约核对；JUnit5 surefire 单测 7 例（真实执行）；真实运行层证据：e_contract, e_e2e(live-http), e_parity, e_sec, e_trace, e_perf（由 raw PostgreSQL/HTTP 产物与 collect_d3_runtime_evidence 回填）",
+      "method": "collect_d3_runtime_evidence.py 依据 evidence/D3-RUNTIME/raw 原始测量与 JUnit surefire 真实报告回填 e_*：证据状态[e_binding=passed, e_contract=passed, e_e2e=passed, e_eval=passed, e_lint=passed, e_parity=passed, e_perf=passed, e_run=passed, e_sec=passed, e_trace=passed, e_unit=passed, e_verify=passed]；surefire[D3ControllerMockMvcTest(tests=11,failures=0,errors=0,skipped=0); D3WorkflowModelActionServiceTest(tests=7,failures=0,errors=0,skipped=0); D3WorkflowRealDbIntegrationTest(tests=7,failures=0,errors=0,skipped=0)]；rawSources=8 份；核验范围：javac 定点编译 + JUnit surefire 单测/真实 PostgreSQL 集成测试（D3WorkflowRealDbIntegrationTest 6/6 passed，事务回滚零污染）+ MockMvc 路由契约 + 确定性 Golden Set 200 例 + 2026-12-25 真实 8083 HTTP E2E/PERF 测量；e_contract/e_sec/e_trace/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成",
       "declaredTypes": [
         "E2E",
         "EVAL",
@@ -2532,15 +2530,12 @@
         ],
         "PERF": [
           "artifact:D3-01-01/e_perf.json",
-          "artifact:D3-01-01/e_perf.offline.json",
-          "checks:d30101-workflow-model"
+          "artifact:D3-01-01/e_perf.offline.json"
         ]
       },
       "baselineDims": [],
-      "verdict": "FAIL",
-      "violations": [
-        "summary.status='failed'（非 passed）"
-      ],
+      "verdict": "PASS",
+      "violations": [],
       "warnings": []
     },
     {
@@ -2548,9 +2543,9 @@
       "dir": "evidence/D3-01-02",
       "taskField": "D3-01-02",
       "inCompleted": true,
-      "status": "failed",
+      "status": "passed",
       "evidenceGrade": "E-A",
-      "method": "spec_lint 实时校验 + 源码/契约核对；JUnit5 surefire 单测 11 例（真实执行）；真实运行层证据：e_contract, e_e2e(live-http), e_parity, e_sec, e_trace, e_perf（由 raw PostgreSQL/HTTP 产物与 collect_d3_runtime_evidence 回填）",
+      "method": "collect_d3_runtime_evidence.py 依据 evidence/D3-RUNTIME/raw 原始测量与 JUnit surefire 真实报告回填 e_*：证据状态[e_binding=passed, e_contract=passed, e_e2e=passed, e_eval=passed, e_lint=passed, e_parity=passed, e_perf=passed, e_run=passed, e_sec=passed, e_trace=passed, e_unit=passed, e_verify=passed]；surefire[D3ControllerMockMvcTest(tests=11,failures=0,errors=0,skipped=0); D3WorkflowInstanceActionServiceTest(tests=11,failures=0,errors=0,skipped=0); D3WorkflowRealDbIntegrationTest(tests=7,failures=0,errors=0,skipped=0)]；rawSources=7 份；核验范围：javac 定点编译 + JUnit surefire 单测/真实 PostgreSQL 集成测试（状态机 4 路径与 Outbox 事件，事务回滚零污染）+ MockMvc 路由契约 + 确定性 Golden Set 200 例 + 2026-12-25 真实 8083 HTTP E2E/PERF 测量；e_contract/e_sec/e_trace/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成",
       "declaredTypes": [
         "E2E",
         "EVAL",
@@ -2568,15 +2563,12 @@
         "PERF": [
           "task-card",
           "artifact:D3-01-02/e_perf.json",
-          "artifact:D3-01-02/e_perf.offline.json",
-          "checks:d30102-workflow-instance"
+          "artifact:D3-01-02/e_perf.offline.json"
         ]
       },
       "baselineDims": [],
-      "verdict": "FAIL",
-      "violations": [
-        "summary.status='failed'（非 passed）"
-      ],
+      "verdict": "PASS",
+      "violations": [],
       "warnings": []
     },
     {
@@ -2584,9 +2576,9 @@
       "dir": "evidence/D3-01-03",
       "taskField": "D3-01-03",
       "inCompleted": true,
-      "status": "failed",
+      "status": "passed",
       "evidenceGrade": "E-A",
-      "method": "spec_lint 实时校验 + 源码/契约核对；JUnit5 surefire 单测 9 例（真实执行）；真实运行层证据：e_contract, e_e2e(live-http), e_parity, e_sec, e_trace, e_perf（由 raw PostgreSQL/HTTP 产物与 collect_d3_runtime_evidence 回填）",
+      "method": "collect_d3_runtime_evidence.py 依据 evidence/D3-RUNTIME/raw 原始测量与 JUnit surefire 真实报告回填 e_*：证据状态[e_binding=passed, e_contract=passed, e_e2e=passed, e_eval=passed, e_lint=passed, e_parity=passed, e_perf=passed, e_run=passed, e_sec=passed, e_trace=passed, e_unit=passed, e_verify=passed]；surefire[D3ControllerMockMvcTest(tests=11,failures=0,errors=0,skipped=0); D3WfAiOrchestrationActionServiceTest(tests=9,failures=0,errors=0,skipped=0); D3WorkflowRealDbIntegrationTest(tests=7,failures=0,errors=0,skipped=0)]；rawSources=7 份；核验范围：javac 定点编译 + JUnit surefire 单测/真实 PostgreSQL 集成测试（HITL 确认令牌摘要绑定、三事件 Outbox，事务回滚零污染）+ MockMvc 路由契约 + 确定性 Golden Set 200 例 + 2026-12-25 真实 8083 HTTP E2E/PERF 测量；e_contract/e_sec/e_trace/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG 原始产物生成",
       "declaredTypes": [
         "E2E",
         "EVAL",
@@ -2604,15 +2596,12 @@
         ],
         "PERF": [
           "artifact:D3-01-03/e_perf.json",
-          "artifact:D3-01-03/e_perf.offline.json",
-          "checks:d30103-d3-wf-ai-orch"
+          "artifact:D3-01-03/e_perf.offline.json"
         ]
       },
       "baselineDims": [],
-      "verdict": "FAIL",
-      "violations": [
-        "summary.status='failed'（非 passed）"
-      ],
+      "verdict": "PASS",
+      "violations": [],
       "warnings": []
     },
     {
@@ -2620,9 +2609,9 @@
       "dir": "evidence/D3-01-04",
       "taskField": "D3-01-04",
       "inCompleted": true,
-      "status": "failed",
+      "status": "passed",
       "evidenceGrade": null,
-      "method": "verify_d30104：spec_lint + handler 源码 token + 真实 PostgreSQL surefire 报告 (WorkflowRuntimeRealDbCapabilityTest / D3WorkflowActionMeshOutboxTest / WorkflowRuntimePerfSmokeTest) + evidence/D3-RUNTIME/raw 原始测量 + e_* 运行层证据状态 + action_binding_check 证据 + WORKFLOW-RUNTIME high 风险门禁矩阵；spec_lint 实时校验 + 源码/契约核对；JUnit5 surefire 单测 6 例（真实执行）；真实运行层证据：e_contract, e_e2e(live-http), e_parity, e_sec, e_trace, e_perf（由 raw PostgreSQL/HTTP 产物与 collect_d3_runtime_evidence 回填）",
+      "method": "collect_d3_runtime_evidence.py 依据 evidence/D3-RUNTIME/raw 原始测量与 JUnit surefire 真实报告回填 e_*：证据状态[e_binding=passed, e_contract=passed, e_e2e=passed, e_eval=passed, e_lint=passed, e_parity=passed, e_perf=passed, e_run=passed, e_sec=passed, e_trace=passed, e_unit=passed, e_verify=passed]；surefire[D3ControllerMockMvcTest(tests=11,failures=0,errors=0,skipped=0); D3WorkflowActionMeshOutboxTest(tests=2,failures=0,errors=0,skipped=0); OaD3WorkflowSliceACapabilitiesTest(tests=4,failures=0,errors=0,skipped=0); WorkflowRuntimePerfSmokeTest(tests=1,failures=0,errors=0,skipped=0); WorkflowRuntimeRealDbCapabilityTest(tests=3,failures=0,errors=0,skipped=0)]；rawSources=18 份；核验范围：javac 定点编译 + JUnit surefire 真实 PostgreSQL 测试（WorkflowRuntimeRealDbCapabilityTest 3/3、D3WorkflowActionMeshOutboxTest 2/2、WorkflowRuntimePerfSmokeTest）+ 确定性 Golden Set 200 例 + action_binding_check.py 绑定核对；e_unit/e_contract/e_sec/e_trace/e_perf/e_parity 由 collect_d3_runtime_evidence.py 依据真实 PG/HTTP/浏览器原始产物生成",
       "declaredTypes": [
         "E2E",
         "EVAL",
@@ -2636,15 +2625,13 @@
           "artifact:D3-01-04/e_eval.json"
         ],
         "PERF": [
-          "artifact:D3-01-04/e_perf.json",
-          "checks:d30104-workflow-runtime"
+          "artifact:D3-01-04/e_perf.json"
         ]
       },
       "baselineDims": [],
       "verdict": "FAIL",
       "violations": [
-        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
-        "summary.status='failed'（非 passed）"
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
       ],
       "warnings": []
     },
@@ -3972,7 +3959,7 @@
       "dir": "evidence/IM-AI-NATIVE-4.0",
       "taskField": "IM-AI-NATIVE-4.0",
       "inCompleted": true,
-      "status": "failed",
+      "status": "passed",
       "evidenceGrade": null,
       "method": null,
       "declaredTypes": [
@@ -3984,17 +3971,32 @@
           "artifact:IM-AI-NATIVE-4.0/e_eval.json"
         ],
         "PERF": [
-          "artifact:IM-AI-NATIVE-4.0/e_perf.json",
-          "checks:im-ai-workspace"
+          "artifact:IM-AI-NATIVE-4.0/e_perf.json"
         ]
       },
       "baselineDims": [],
       "verdict": "FAIL",
       "violations": [
-        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
-        "summary.status='failed'（非 passed）"
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
       ],
       "warnings": []
+    },
+    {
+      "task": "MENU-ADMIN",
+      "dir": "evidence/MENU-ADMIN",
+      "taskField": null,
+      "inCompleted": false,
+      "status": null,
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "缺少 summary.json"
+      ]
     },
     {
       "task": "MENU-ADMIN-01",
@@ -4349,6 +4351,83 @@
       "warnings": []
     },
     {
+      "task": "STUDIO-AI-15",
+      "dir": "evidence/STUDIO-AI-15",
+      "taskField": "STUDIO-AI-15",
+      "inCompleted": false,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceGrade": "E-A",
+      "method": "安全基线专项复核 + 6 项补漏修复回归：后端 36 类 surefire 安全/回归安全用例、前端 6 个 vitest 安全负例 spec、AI-14 决策层 25 条负例结果、AI-22 既有 66 条安全负例日志、提示词模板边界完整性与证据脱敏检查",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "STUDIO-AI-16",
+      "dir": "evidence/STUDIO-AI-16",
+      "taskField": "STUDIO-AI-16",
+      "inCompleted": false,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceGrade": "E-A",
+      "method": "真实模型流式生成压测（20 次，生产网关/适配器/编排/严格校验，DB 与草稿桩换内存）+ PostgreSQL 热路径 SQL 实测 + 1000 节点真 Chrome 浏览器性能基线 + FE-08 运行时门禁复跑 + AI-21/22 视觉复刻既有真实产物 26 样本聚合",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "artifact:STUDIO-AI-16/e_perf.json",
+          "checks:流式首 token 延迟 p95（上游流首个 token 事件，含 reasoning）≤3s（§3.2，压测）",
+          "checks:用户可见内容首 token 延迟 p95（模型 content 首分片，不含 reasoning 段）≤3s（§3.2，压测）",
+          "checks:SSE 首内容增量下发额外延迟（服务边界首内容 DELTA − 模型 content 首分片）p95 ≤500ms（压测）",
+          "checks:单页生成（≤40 节点）全链路 p95 ≤30s（§3.2，压测）",
+          "checks:图/URL 复刻全链路 p95 ≤120s（含 ≤3 轮视觉 diff，§3.2，压测）",
+          "checks:慢查询为 0（studio_ai_generation 热路径 8 类 SQL × 100 次，单次阈值 100.0ms，压测）",
+          "checks:1000 节点大页面编辑/渲染交互基线固化且不卡顿（固化门槛 6 项，压测）",
+          "checks:SSE 增量合并与慢消费者背压生效（合并降幅 ≥50%，sink 每帧阻塞 80ms 仍成功）（压测）",
+          "checks:流式取消传播与收敛（收到首分片即取消：≤1s 收敛 CANCELLED、不落草稿、取消后 ≤1 帧在途）（压测）",
+          "checks:上下文装配 / 1000 节点页面摘要 / 生成缓存本地基准在工程护栏内（压测）",
+          "checks:无内存泄漏/卡顿回归（FE-08 1000 节点运行时门禁复跑通过 + JVM 生成前后堆增量 ≤256MB + 1000 节点浏览器堆快照）（压测）",
+          "checks:前端 FE-08 预算测试 studioBudget 相对基线回归门禁复跑通过（cull10k/cullSpatial10k/serialize300/serialize1k，压测）",
+          "checks:流式适配 / 增量合并 / 生成编排定向单测全绿（压测）",
+          "checks:1000 节点真浏览器编辑/渲染交互 6 项固化门槛（加载/平移/缩放/拖拽/图层面板/提交，压测）"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "STUDIO-AI-17",
+      "dir": "evidence/STUDIO-AI-17",
+      "taskField": "STUDIO-AI-17",
+      "inCompleted": false,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceGrade": "E-A",
+      "method": "生成链路逐步 trace（runId/step/token/耗时/错误码）+ 运行时指标与配置化告警规则（模型超时/失败率/成本突增/队列积压）+ 7 类故障注入演练（隔离夹具：超时/限流/上游 500/部分 chunk 失败/DB 版本冲突/取消/多任务同时运行）+ 运维手册与生产发布检查单核对",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
       "task": "STUDIO-AI-21",
       "dir": "evidence/STUDIO-AI-21",
       "taskField": "STUDIO-AI-21",
@@ -4382,6 +4461,35 @@
       "verdict": "FAIL",
       "violations": [
         "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配",
+        "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "STUDIO-AI-23",
+      "dir": "evidence/STUDIO-AI-23",
+      "taskField": "STUDIO-AI-23",
+      "inCompleted": false,
+      "status": "PASS_WITH_LIMITATIONS",
+      "evidenceGrade": "E-A",
+      "method": "真实视觉评测产物聚合（Playwright 草稿渲染截图 + 真实 VLM/视觉管线）+ numpy 独立像素级复算（SSIM/像素差/亮度差，口径同 VisionImageMetrics.java）+ 确定性阈值门禁（vision-protocol/§3.1.1，未下调阈值）",
+      "declaredTypes": [
+        "EVAL"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "artifact:STUDIO-AI-23/e_eval.json",
+          "checks:接入真实视觉评测产物（真实 Playwright 草稿渲染截图 + 真实 VLM/视觉管线指标，非文本模型冒充视觉）",
+          "checks:§3.1.1 图片/截图输入形态指标达标（prototype+chart 16 样本，评测）",
+          "checks:§3.1.1 URL 输入形态指标达标（10 样本，评测）",
+          "checks:残留如实登记且未下调阈值/未改样本期望（评测）"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
         "summary.status='PASS_WITH_LIMITATIONS'（非 passed）"
       ],
       "warnings": [
@@ -4518,23 +4626,6 @@
       ]
     },
     {
-      "task": "VERIFY-AUDIT",
-      "dir": "evidence/VERIFY-AUDIT",
-      "taskField": null,
-      "inCompleted": false,
-      "status": null,
-      "evidenceGrade": null,
-      "method": null,
-      "declaredTypes": [],
-      "declaredBy": {},
-      "baselineDims": [],
-      "verdict": "WARN",
-      "violations": [],
-      "warnings": [
-        "缺少 summary.json"
-      ]
-    },
-    {
       "task": "W0-02",
       "dir": "evidence/W0-02",
       "taskField": "W0-02",
@@ -4590,6 +4681,23 @@
     {
       "task": "WORKFLOW-RUNTIME",
       "dir": "evidence/WORKFLOW-RUNTIME",
+      "taskField": null,
+      "inCompleted": false,
+      "status": null,
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "缺少 summary.json"
+      ]
+    },
+    {
+      "task": "workflow-copilot",
+      "dir": "evidence/workflow-copilot",
       "taskField": null,
       "inCompleted": false,
       "status": null,

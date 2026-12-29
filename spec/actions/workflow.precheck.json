@@ -1,0 +1,47 @@
+{
+  "action": "workflow.precheck",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "流程提交前预审",
+  "business_definition": "由确定性规则引擎对表单金额、预算额度、拆分嫌疑、三单匹配、重复提交、供应商黑名单/关联方等进行预审，输出 PASS/WARN/BLOCK 结论、0-100 风险分、风险等级与每条规则证据（ruleRef/evidence）；不调用大模型，无数据源的检查项返回 UNAVAILABLE",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:query"
+  ],
+  "effects": [
+    "read-only, no state mutation",
+    "仅只读查询 fe_wf_process_instance 等流程数据用于规则判定"
+  ],
+  "dry_run": false,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workflow.precheck.input.json",
+  "output_schema": "spec/schema/action/workflow.precheck.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读规则预审无副作用，无需预演"
+}

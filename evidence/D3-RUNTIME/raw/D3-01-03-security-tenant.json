@@ -1,7 +1,7 @@
 {
   "test" : "D3-01-03-security-tenant",
   "tenant" : "D3WFIT",
-  "recordedAt" : "2026-12-28T11:33:51.568118400",
+  "recordedAt" : "2026-12-29T13:03:45.506767",
   "method" : "真实 PostgreSQL 事务内执行 + 回滚后独立连接核对零污染",
   "unauthenticatedRejected" : "[D3_UNAUTHENTICATED] 未登录用户不能操作流程治理能力",
   "missingPermissionRejected" : "[D3_FORBIDDEN] 缺少权限: ai:workflow:add",

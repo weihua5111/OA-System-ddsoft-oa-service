@@ -5,12 +5,12 @@
   "status": "passed",
   "endpoint": "/d3/workflow-model/list",
   "method": "GET",
-  "timestamp": "2026-12-28T10:43:00+08:00",
+  "timestamp": "2026-12-29T13:11:55+08:00",
   "authenticated": {
     "http": 200,
     "code": 200,
     "success": true,
-    "latency_ms": 232.933,
+    "latency_ms": 50.769,
     "response_bytes": 58
   },
   "unauthenticated": {

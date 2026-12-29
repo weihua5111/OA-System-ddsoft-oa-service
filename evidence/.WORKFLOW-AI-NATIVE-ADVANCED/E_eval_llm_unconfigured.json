@@ -1,0 +1,31 @@
+{
+  "task": "WORKFLOW-AI-NATIVE-EVAL-LLM",
+  "check": "E-EVAL-LLM",
+  "status": "SKIPPED",
+  "evaluatedAt": "2026-12-29T10:15:21+08:00",
+  "datasetVersion": "workflow-llm-eval-v1.1.0",
+  "datasetPath": "scripts/ai-native/llm_eval_set/workflow_cases.json",
+  "datasetCaseCount": 39,
+  "dryRun": true,
+  "config": {
+    "baseUrlConfigured": false,
+    "apiKeyConfigured": false,
+    "modelConfigured": false,
+    "baseUrl": null,
+    "model": null,
+    "judgeModel": null,
+    "judgeEnabled": true,
+    "missing": [
+      "WORKAI_EVAL_LLM_BASE_URL",
+      "WORKAI_EVAL_LLM_API_KEY",
+      "WORKAI_EVAL_LLM_MODEL"
+    ]
+  },
+  "reason": "model not configured; missing env: WORKAI_EVAL_LLM_BASE_URL, WORKAI_EVAL_LLM_API_KEY, WORKAI_EVAL_LLM_MODEL",
+  "datasetValidation": {
+    "ok": true,
+    "errors": []
+  },
+  "summary": null,
+  "cases": []
+}

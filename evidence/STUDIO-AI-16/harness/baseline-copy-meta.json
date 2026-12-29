@@ -1,0 +1,12 @@
+{
+  "purpose": "STUDIO-AI-16 1000 节点真浏览器性能基线：原 web 仓库脚本只读，复制到 service 侧 harness 仅注入 executablePath 与本机 playwright-core 入口",
+  "source": "ddsoft-oa-web:tests/e2e/studio-perf-baseline.mjs",
+  "sourceSha256": "72711cd16bdee24b6d65b44c88e2d5e9957547f92efc622892d43385eccff580",
+  "copy": "evidence/STUDIO-AI-16/harness/studio-perf-baseline-ai16.mjs",
+  "copySha256": "139e27c0a0f2449fae24e31fbbee6389ff0b97611c7d22f9e17ce031364cc613",
+  "patches": [
+    "import { chromium } from '@playwright/test' -> file:///D:/dev/ddsoft-oa-web/node_modules/playwright-core/index.mjs",
+    "launchPersistentContext 新增 executablePath（默认本机 Chrome；可用 AI16_CHROME_PATH 覆盖）"
+  ],
+  "webSourceUntouched": "原脚本未改动"
+}

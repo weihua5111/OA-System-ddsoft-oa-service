@@ -26,6 +26,26 @@ class AiHttpSupportTest {
     }
 
     @Test
+    void masksBearerTokensQuerySecretsCookiesAndUrlUserInfo() {
+        String raw = "POST https://svc-user:s3cretPw@api.example.com/v1?token=tok-query-123&page=2 failed; "
+                + "password=hunter2 passwd: p@ssw0rd client_secret=cs_abcdef\n"
+                + "Cookie: session=abc123; uid=9\n"
+                + "Set-Cookie: sid=zzz\n"
+                + "extra Bearer abcdef123456";
+        String cleaned = AiHttpSupport.sanitizeMessage(raw);
+        for (String secret : new String[]{"s3cretPw", "tok-query-123", "hunter2", "p@ssw0rd", "cs_abcdef",
+                "abc123", "zzz", "abcdef123456"}) {
+            assertFalse(cleaned.contains(secret), "敏感值不得出现在脱敏消息中: " + secret + " => " + cleaned);
+        }
+        assertTrue(cleaned.contains("api.example.com"), "主机名应保留便于排障: " + cleaned);
+        assertTrue(cleaned.contains("page=2"), "非敏感查询参数应保留: " + cleaned);
+        assertTrue(cleaned.contains("https://***:***@api.example.com"), "URL userinfo 应被掩码: " + cleaned);
+        assertTrue(cleaned.contains("token=***"), "token 查询参数应被掩码: " + cleaned);
+        assertTrue(cleaned.contains("password=***"), "password 参数应被掩码: " + cleaned);
+        assertTrue(cleaned.contains("Bearer ***"), "Bearer 令牌应被掩码: " + cleaned);
+    }
+
+    @Test
     void truncatesLongMessage() {
         String longText = "x".repeat(300);
         String truncated = AiHttpSupport.truncate(longText, 240);

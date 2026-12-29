@@ -1,0 +1,680 @@
+{
+  "task": "STUDIO-AI-23",
+  "schemaVersion": "studio.ai.fidelity-eval/v1",
+  "scriptVersion": "v1",
+  "generatedAt": "2026-12-28T23:21:30+08:00",
+  "suiteSha256": "dde3ac6d3083ac73ba3657c0005fc7c6d3a83e9953a1ace30a5adf7e0026a744",
+  "thresholds": {
+    "prototype": {
+      "componentMappingCoverage": 0.85,
+      "textAccuracy": 0.95,
+      "chartRecognition": 0.9,
+      "blockStructureConsistency": 0.9,
+      "ssim": 0.8,
+      "diffConvergence": 0.85
+    },
+    "chart": {
+      "componentMappingCoverage": 0.85,
+      "textAccuracy": 0.95,
+      "chartRecognition": 0.9,
+      "blockStructureConsistency": 0.9,
+      "ssim": 0.8,
+      "diffConvergence": 0.85
+    },
+    "url": {
+      "componentMappingCoverage": 0.9,
+      "textAccuracy": 0.98,
+      "chartRecognition": 0.9,
+      "blockStructureConsistency": 0.92,
+      "ssim": 0.85,
+      "diffConvergence": 0.9
+    }
+  },
+  "sources": [
+    {
+      "name": "ai21-p2-regression",
+      "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval-results-p2r.json",
+      "sha256": "62d54e224079a66ec5cf2d2b06b5fbd26ae11ed7fb78838cb2053af0fa75bac6"
+    },
+    {
+      "name": "ai22-r3",
+      "path": "evidence/STUDIO-AI-22/r3/eval-results-r3.json",
+      "sha256": "69ffce373db750a7d05501309cf27950ef2b31bbed5399803b5b59fa6741c949"
+    }
+  ],
+  "samples": [
+    {
+      "id": "proto-login",
+      "kind": "prototype",
+      "referenceSha256": "f73db84b1c722ef7592b055c823c59d4ad080a8bdb78911a9bb679c7ad38f52c",
+      "renderSha256": "ebd66e6e5a49caf3dc403e04ff7b9e23751cafbe6f3e6373eb13f64e6ab7a58f",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 0.9333,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.9312,
+        "pixelDiffRatio": 0.0148,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "textAccuracy"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.931205,
+        "pixelDiffRatio": 0.014846,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-workbench",
+      "kind": "prototype",
+      "referenceSha256": "18d7959b38e0c039f3d1d95d07800aff3d95559af66caa8ce1f7f3aaa2abcdf0",
+      "renderSha256": "100d95ca40339e561a22c78289feead146706fab3fa48a26d15cc1173b9be824",
+      "official": {
+        "componentMappingCoverage": 0.9091,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.6667,
+        "ssim": 0.8607,
+        "pixelDiffRatio": 0.0369,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.860651,
+        "pixelDiffRatio": 0.03687,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-dashboard",
+      "kind": "prototype",
+      "referenceSha256": "33e6c3659e845fd051ec6b75295b46e7d455d6f6212538a45f9424a51b343783",
+      "renderSha256": "e837aa57fbcfbb967dc976490474ae32a3f4403572c6a35c7491de5fa631f842",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 0.9512,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.802,
+        "pixelDiffRatio": 0.0768,
+        "diffRounds": 1,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.801992,
+        "pixelDiffRatio": 0.076755,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-crud-list",
+      "kind": "prototype",
+      "referenceSha256": "aac292379b950cb9ea07ce50be7ab130483b08b7377c8dad835a1e47b3bf29b9",
+      "renderSha256": "06c9fb0083486d483af2b64149218a43a42e6448f947dad17fdaa6e6c0b5bd59",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8684,
+        "pixelDiffRatio": 0.0309,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.868416,
+        "pixelDiffRatio": 0.030888,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-tree-table",
+      "kind": "prototype",
+      "referenceSha256": "e237b884bd6736ae8f59fa953aeff416a154c2e1c359dbfecbf92fbdb55dc5ff",
+      "renderSha256": "7d7cc1373ae0b081b19f2922c40df89957a520a21b52cb9f9946fd55f56db425",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8839,
+        "pixelDiffRatio": 0.0259,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.883878,
+        "pixelDiffRatio": 0.025934,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-detail",
+      "kind": "prototype",
+      "referenceSha256": "582433e6ccd3eadd7264527e3030cb893bbcbf0d17b5fe376c526d0ab1210e56",
+      "renderSha256": "fa3594c26c7a75bcf13525a1f60edbd04944a7731e4ad693e6497431b96e9111",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.85,
+        "pixelDiffRatio": 0.039,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.849971,
+        "pixelDiffRatio": 0.039047,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-form",
+      "kind": "prototype",
+      "referenceSha256": "403481e31540c1324c7ec61bc00c8ffb76d4cd45c70e13efa50677ce181e7d83",
+      "renderSha256": "56ef18427348cfaab49c53526e06e2c9e73fc43ad445e99e11298c9675f2d4ca",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 0.7,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.7727,
+        "pixelDiffRatio": 0.0479,
+        "diffRounds": 1,
+        "converged": false,
+        "failedChecks": [
+          "textAccuracy",
+          "ssim",
+          "diffConvergence"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.772743,
+        "pixelDiffRatio": 0.047864,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-approval",
+      "kind": "prototype",
+      "referenceSha256": "3459528dc58b3f21a56fa927a16e309d47db49fe402d40c6e72ed90ed7b4d753",
+      "renderSha256": "976ade64b5ccdde683fdd34b7ac5b3cf5840940211611e4a6354c439e01437c1",
+      "official": {
+        "componentMappingCoverage": 0.9231,
+        "textAccuracy": 0.9545,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.75,
+        "ssim": 0.9039,
+        "pixelDiffRatio": 0.0271,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.903893,
+        "pixelDiffRatio": 0.0271,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-calendar",
+      "kind": "prototype",
+      "referenceSha256": "4c756629f1ab37a9146afc3e2b6ed1b218d24f68c6e56b6d26aaf9d24ddd5e06",
+      "renderSha256": "4e06161052a216bf261021c79588cb12a272448542279fee3bef7d8b0dc19d5b",
+      "official": {
+        "componentMappingCoverage": 0.9231,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8692,
+        "pixelDiffRatio": 0.0304,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.869217,
+        "pixelDiffRatio": 0.030424,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-kanban",
+      "kind": "prototype",
+      "referenceSha256": "fda3f7f8dccb1b24990080ee02079c4441a05b4c29cdda21eba2aecabb4b8904",
+      "renderSha256": "490aa09deea404bc5a79325eca75ae7ebc9b2e9e4a32b58ab60030d240ecd7c2",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.9043,
+        "pixelDiffRatio": 0.0262,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.904301,
+        "pixelDiffRatio": 0.026198,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-report",
+      "kind": "prototype",
+      "referenceSha256": "2c0f374868094140f9ffb934a2174263ec05e8ebf136ad8f6d3a275729c8e172",
+      "renderSha256": "41920aaf0916749a63fa6e2e67793e45df07551814b37bb133f30b3088a19d4c",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.7891,
+        "pixelDiffRatio": 0.0823,
+        "diffRounds": 2,
+        "converged": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.78914,
+        "pixelDiffRatio": 0.082309,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "proto-settings",
+      "kind": "prototype",
+      "referenceSha256": "aad92aeb081e41f16c7fccfa0ffe37db80bd03140604355a451b78908bfe1b43",
+      "renderSha256": "74ffff788236a1d1ebe543373dce9f427696d545cb1ce2183ea4512d4ffeefd3",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.875,
+        "pixelDiffRatio": 0.0299,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.874967,
+        "pixelDiffRatio": 0.029907,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "chart-sales-trend",
+      "kind": "chart",
+      "referenceSha256": "d80482aaa85c78ae03ee98595963e8c83263114f8c3e09b4964948ef23275627",
+      "renderSha256": "61de863b78b7cc2418dd77e1611c8746673d1a6c9c9f02b96b7ccc3841335dd4",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.75,
+        "ssim": 0.8294,
+        "pixelDiffRatio": 0.0508,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.829402,
+        "pixelDiffRatio": 0.050848,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "chart-dept-compare",
+      "kind": "chart",
+      "referenceSha256": "ac5ef5c091a7c09512fb4812723eecdf3eab253a93f50e33e719c6baef97aa42",
+      "renderSha256": "4aac5af25585168d4e70c38b91be996a73b98a737136c3d78a6a54f5d910ee42",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.811,
+        "pixelDiffRatio": 0.1063,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.811022,
+        "pixelDiffRatio": 0.106275,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "chart-category-share",
+      "kind": "chart",
+      "referenceSha256": "d490260b5996670501375ef614de2ed657144db53e0fa0f77a7d0d02d0ae11d8",
+      "renderSha256": "c77ba38ae5ec6dce5441e381a0b4d0011cfcbdd5bf81c4ed24d79d851fc62aa8",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8571,
+        "ssim": 0.8772,
+        "pixelDiffRatio": 0.0921,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.877211,
+        "pixelDiffRatio": 0.092106,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "chart-radar-gauge",
+      "kind": "chart",
+      "referenceSha256": "28b02006c23a2c2b1fe2cc9f1fc13f77fe475c1950b279850266890380d2bebb",
+      "renderSha256": "f34bdc1c38b4b817ee3f1981f93aa5b876244a3fcf824b8c995023cdec8fa33e",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.875,
+        "ssim": 0.8678,
+        "pixelDiffRatio": 0.0676,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "blockStructureConsistency"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.867822,
+        "pixelDiffRatio": 0.067566,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-httpbin-form-post",
+      "kind": "url",
+      "referenceSha256": "aa9d2e5a0b101fcf987e6963efb826ba072dbbe638acbe729b8e686e73820bba",
+      "renderSha256": "f1f713a3ca9307c49df90a962c3f5d6d01966dc23ba3626d88b92b7bf914bd8d",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.9312,
+        "pixelDiffRatio": 0.0141,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.931234,
+        "pixelDiffRatio": 0.014073,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-mdn-form-reference",
+      "kind": "url",
+      "referenceSha256": "5ed0739895028bf7777adeefc2c19ab2719eb6ca96165c8aa1c9f2ab52b5d428",
+      "renderSha256": "b64bdac2523d6fcac288a76bc4e223de79666fc9b8510a527d26a5e94e5f85b2",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8086,
+        "pixelDiffRatio": 0.0675,
+        "diffRounds": 1,
+        "converged": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.764019,
+        "pixelDiffRatio": 0.111323,
+        "reproducible": false
+      }
+    },
+    {
+      "id": "url-playwright-docs-intro",
+      "kind": "url",
+      "referenceSha256": "067734e6591dc39938de7764c93b0a00d912238253ee1c9236a9b0e2845c61a7",
+      "renderSha256": "edb6a8d377e5661174aa2eeadab893fe5c59c6d7e8df57cc940654da8535e5c9",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.893,
+        "pixelDiffRatio": 0.0353,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.89297,
+        "pixelDiffRatio": 0.035328,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-antd-table",
+      "kind": "url",
+      "referenceSha256": "2d5d2067661788becb0ccf2ab85177bb90e75e48a51a5e66ebb40b7a585df341",
+      "renderSha256": "701924b5e52dd41f361a42c536d8dc375a651f17578f497af3ad24043f9542da",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8695,
+        "pixelDiffRatio": 0.0396,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.869546,
+        "pixelDiffRatio": 0.039617,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-element-plus-form",
+      "kind": "url",
+      "referenceSha256": "08be5964ec65239055223f59651ae367173ef3871506ccb03fdf636d0c5feeec",
+      "renderSha256": "cf0f108e4c066a908bb0385b1c6f1fdcedbd9018ad93f727156e1a523da3a73e",
+      "official": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8539,
+        "pixelDiffRatio": 0.0521,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.853908,
+        "pixelDiffRatio": 0.052078,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-element-plus-calendar",
+      "kind": "url",
+      "referenceSha256": "296128fa1c12696c1efec987484a613a911baf567afde361df075651aec8aa96",
+      "renderSha256": "666e790e39d973b56f35879a549b515b004bbcacfa88d21b9c9919e12d46c1df",
+      "official": {
+        "componentMappingCoverage": 0.8571,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8806,
+        "pixelDiffRatio": 0.0393,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": [
+          "componentMappingCoverage"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.880579,
+        "pixelDiffRatio": 0.039316,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-echarts-examples",
+      "kind": "url",
+      "referenceSha256": "979ab7b5ecdc6b6315136e3f60db4dd19639e5897bcb5aec864b530b3727240d",
+      "renderSha256": "fe21fb48828e6b65b3ac5ee264c9cb390da9f2c54fe81b23c6ffa3fcc64b2eee",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8,
+        "ssim": 0.7613,
+        "pixelDiffRatio": 0.1191,
+        "diffRounds": 1,
+        "converged": false,
+        "failedChecks": [
+          "blockStructureConsistency",
+          "ssim",
+          "diffConvergence"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.761252,
+        "pixelDiffRatio": 0.11908,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-bootstrap-dashboard",
+      "kind": "url",
+      "referenceSha256": "47db5fbd68ddd79214663c8ee976d80aef8ec55aff519e129f4458fc51403030",
+      "renderSha256": "4adf3526c66175dedbb3d75d11cc76910e6befaba8060c755bc69b06f1f7919f",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.8333,
+        "ssim": 0.8437,
+        "pixelDiffRatio": 0.0437,
+        "diffRounds": 1,
+        "converged": false,
+        "failedChecks": [
+          "blockStructureConsistency",
+          "ssim",
+          "diffConvergence"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.843685,
+        "pixelDiffRatio": 0.043715,
+        "reproducible": true
+      }
+    },
+    {
+      "id": "url-mui-text-field",
+      "kind": "url",
+      "referenceSha256": "1e23a73ecfe7641cf860d199a492f46bcb0176e55bf21eda44c1ccabb844f408",
+      "renderSha256": "f5acbedb8f0e1ccf68bbea8c4cd7455e0d76d5696e26fd7208843e1cfb6e442d",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8162,
+        "pixelDiffRatio": 0.0667,
+        "diffRounds": 1,
+        "converged": false,
+        "failedChecks": [
+          "ssim",
+          "diffConvergence"
+        ]
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.814978,
+        "pixelDiffRatio": 0.067452,
+        "reproducible": false
+      }
+    },
+    {
+      "id": "url-chakra-table",
+      "kind": "url",
+      "referenceSha256": "f370627e22d2d275543b192a7d09f9d6cea03a4e97154572d20115bd8bdc030e",
+      "renderSha256": "703cab5676ac6fb20c55d7c9e047abdc412c60280059c8edc364ed1c396b5af7",
+      "official": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 1.0,
+        "ssim": 0.8835,
+        "pixelDiffRatio": 0.0818,
+        "diffRounds": 0,
+        "converged": true,
+        "failedChecks": []
+      },
+      "artifactRecomputed": {
+        "available": true,
+        "ssim": 0.883546,
+        "pixelDiffRatio": 0.081809,
+        "reproducible": true
+      }
+    }
+  ]
+}

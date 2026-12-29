@@ -1,13 +1,13 @@
 {
   "task": "D3-01-04",
-  "status": "passed",
-  "commit": "8c8f65241c769654db5418b61232812b3a0d2fdd",
-  "verifiedAt": "2026-12-28T15:13:25+08:00",
+  "status": "failed",
+  "commit": "1a737c363e26579d44d6fd899514181d67c9e52a",
+  "verifiedAt": "2026-12-29T13:13:36+08:00",
   "checks": [
     {
       "name": "d30104-workflow-runtime",
-      "ok": true,
-      "output": "D3-01-04 verified: spec-lint PASS; handler tokens PASS; surefire 3/3 PASS; raw 19/19; evidence 9/9 passed; gates N-01..N-16 satisfied for WORKFLOW-RUNTIME; bypass D3 violations=0"
+      "ok": false,
+      "output": "evidence e_perf.json status='failed', expected 'passed'; gate: WORKFLOW-RUNTIME: N-14 未通过（pending）: 缺少性能预算/压测冒烟证据 evidence/<task>/e_perf.json；修复：提供 evidence/<task>/e_perf.json（status=passed，中风险可压测冒烟）并登记性能预算 path。; WORKFLOW-RUNTIME status='in_progress', expected 'done'"
     }
   ],
   "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"

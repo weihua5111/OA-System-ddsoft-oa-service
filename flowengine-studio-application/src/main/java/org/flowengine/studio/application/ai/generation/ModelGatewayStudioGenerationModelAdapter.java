@@ -103,8 +103,34 @@ public class ModelGatewayStudioGenerationModelAdapter implements StudioGeneratio
                 continue;
             }
             String protocol = resolveProtocol(endpoint);
+            // 20261228-AI16：流式首 token —— 以 stream=true + StreamListener 调网关，把模型增量实时转给
+            // request.onDelta（此前走 13 参旧构造，网关仍以 SSE 读取但增量被丢弃，首 token 只能等整段返回）。
+            final java.util.concurrent.atomic.AtomicBoolean deltaEmitted =
+                    new java.util.concurrent.atomic.AtomicBoolean(false);
             try {
-                ModelGatewayInvocationPort.InvocationResult result = invocationPort.invoke(
+                ModelGatewayInvocationPort.StreamListener listener = new ModelGatewayInvocationPort.StreamListener() {
+                    @Override
+                    public void onEvent(ModelGatewayInvocationPort.StreamEvent event) {
+                        if (event == null || !"delta".equals(event.type())) {
+                            return;
+                        }
+                        String fragment = event.delta();
+                        if (fragment == null || fragment.isEmpty()) {
+                            return;
+                        }
+                        deltaEmitted.set(true);
+                        if (request.onDelta() != null) {
+                            request.onDelta().accept(fragment);
+                        }
+                    }
+
+                    @Override
+                    public boolean cancelled() {
+                        GenerationCancelToken token = request.cancelToken();
+                        return (token != null && token.isCancelled()) || Thread.currentThread().isInterrupted();
+                    }
+                };
+                ModelGatewayInvocationPort.InvocationRequest invocation =
                         new ModelGatewayInvocationPort.InvocationRequest(
                                 endpoint.getEndpointId(),
                                 endpoint.getCode(),
@@ -118,17 +144,28 @@ public class ModelGatewayStudioGenerationModelAdapter implements StudioGeneratio
                                 CAPABILITY,
                                 prompt,
                                 request.maxOutputTokens(),
-                                request.temperature()));
+                                request.temperature(),
+                                null, null, "text", null, null, true, 0L);
+                ModelGatewayInvocationPort.InvocationResult result = invocationPort.invoke(invocation, listener);
                 checkCancelled(request);
                 reportHealth(endpoint.getCode(), true);
                 String content = result == null || result.content() == null ? "" : result.content();
                 if (content.isBlank()) {
+                    if (deltaEmitted.get()) {
+                        throw new GenerationException.Upstream("MODEL_EMPTY_OUTPUT",
+                                "模型流已输出片段但最终内容为空", false);
+                    }
                     lastCode = "MODEL_EMPTY_OUTPUT";
                     lastMessage = "模型返回空内容";
                     lastRetryable = true;
                     continue;
                 }
                 if ("length".equalsIgnoreCase(result.finishReason())) {
+                    if (deltaEmitted.get()) {
+                        // 已经下发过增量：换端点重放会把两段内容拼在一起，直接按截断失败返回
+                        throw new GenerationException.Upstream("MODEL_TRUNCATED",
+                                "模型输出达到长度上限被截断（已下发流式增量，不重放到下一端点）", false);
+                    }
                     lastCode = "MODEL_TRUNCATED";
                     lastMessage = "模型输出达到长度上限被截断";
                     lastRetryable = true;
@@ -146,10 +183,20 @@ public class ModelGatewayStudioGenerationModelAdapter implements StudioGeneratio
                         null);
             } catch (GenerationException.Cancelled cancelled) {
                 throw cancelled;
+            } catch (GenerationException.Upstream upstream) {
+                reportHealth(endpoint.getCode(), false);
+                throw upstream;
             } catch (RuntimeException e) {
+                // 20261228-AI16：流中取消时网关抛出 WaChatException.aborted()（RuntimeException），
+                // 必须在归类上游错误前把取消映射为 Cancelled，否则 run 会被误记为 FAILED/MODEL_UPSTREAM_ERROR。
+                checkCancelled(request);
                 reportHealth(endpoint.getCode(), false);
                 lastCode = classify(e);
                 lastMessage = GenerationSanitizer.sanitizeMessage(e.getMessage());
+                if (deltaEmitted.get()) {
+                    // 注意：若已向客户端下发模型增量，不得再切换下一端点重放（否则输出重复）
+                    throw new GenerationException.Upstream(lastCode, lastMessage, false);
+                }
                 lastRetryable = !"MODEL_CONFIG_ERROR".equals(lastCode) && !"MODEL_GATEWAY_UNAVAILABLE".equals(lastCode);
             }
         }

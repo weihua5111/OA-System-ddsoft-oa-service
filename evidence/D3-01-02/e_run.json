@@ -1,0 +1,2007 @@
+{
+  "task": "D3-01-02",
+  "tasks": [
+    "D3-01-01",
+    "D3-01-02",
+    "D3-01-03",
+    "D3-01-04"
+  ],
+  "check": "E-RUN",
+  "status": "passed",
+  "scope": "workflow-copilot Agent Runtime live HTTP/SSE + real PostgreSQL write path (workflow.instance.start) on isolated port",
+  "generatedAt": "2026-12-29T13:10:25+08:00",
+  "baseUrl": "http://127.0.0.1:8095",
+  "port": 8095,
+  "agent": {
+    "code": "workflow-copilot",
+    "manifest": "spec/agents/workflow-copilot.json",
+    "sha256": "9c4f9c9a04ac19291300abba362e6e595698c170f52ccb72b592015bc0c28e99"
+  },
+  "eval": {
+    "path": "evidence/workflow-copilot/e_agent_eval.json",
+    "exists": true,
+    "status": "passed",
+    "cases": 264,
+    "passed": 264,
+    "failed": 0,
+    "passRate": 1.0,
+    "agentSha256": "9c4f9c9a04ac19291300abba362e6e595698c170f52ccb72b592015bc0c28e99",
+    "suiteSha256": "15b32c1b8b6c155b8b9e9fef44b27647c0b91467493856565f753e340908a70c"
+  },
+  "unit": {
+    "suites": {
+      "AiRunAppServiceTest": {
+        "report": "flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunAppServiceTest.xml",
+        "exists": true,
+        "class": "org.flowengine.workai.application.AiRunAppServiceTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "concurrentApproveExecutesExactlyOnce",
+          "directExecutionForL1WriteClaimsOnceAndIsIdempotentOnConfirm",
+          "l4ApprovalRequiresTwoDifferentApproversAndCountsSameApproverOnce",
+          "expiredApprovalReturns409FailsRunAndNeverExecutes",
+          "createValidatesInputAndUnknownAgentAndConversationOwnership",
+          "asyncReadStepRunsAsRunOwnerNotCallerThreadAndReportsBusinessTotal",
+          "l2ApprovalForbidsUnrelatedNonAdminApprover",
+          "engineWritePlanStopsAtAwaitingConfirmWithZeroWrites",
+          "l3ApprovalRejectsApplicantEvenWhenAdminAndExecutesOnlyAfterOtherApprover",
+          "l2WriteStopsForConfirmationThenSelfApprovalExecutesOnceAsApplicant",
+          "writeExecutionFailureMarksApprovalExecutionFailedAndRunFailed",
+          "eventsReplayAfterSeqAndOwnershipEnforced",
+          "rejectedApprovalCompletesRunAsRejectedWithoutExecuting",
+          "cancelRunCancelsPendingApprovalsAndIsIdempotent",
+          "confirmRejectDecisionCreatesNoApprovalAndWritesNothing",
+          "createRunsEmptyPlanAsyncCompletesAndClientRequestIdIsIdempotent"
+        ],
+        "timestamp": null,
+        "mtime": "2026-12-29T12:32:27+08:00"
+      },
+      "AiRunPlannerTest": {
+        "report": "flowengine-workai-application/target/surefire-reports/TEST-org.flowengine.workai.application.AiRunPlannerTest.xml",
+        "exists": true,
+        "class": "org.flowengine.workai.application.AiRunPlannerTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "modelTimeoutMapsToAiModelTimeout",
+          "w5BlockComposerProjectsWhitelistedBlocksWithRefsAndFallback",
+          "modelModeFailsFastWhenNoModelConfigured",
+          "w5PlannerDoesNotFabricateOptionalArgsWhenMissing",
+          "modelInvalidPlanIsRepairedOnce",
+          "w5PlannerRoutesWfcp205TaskBriefWithTaskId",
+          "w5PlannerExtractsRouteAndPostStatusArgs",
+          "w5PlannerExtractsTaskBriefTaskIdVariants",
+          "modelInvalidPlanTwiceFailsWithAiPlanInvalid",
+          "w5PlannerRoutesWfcp207RouteEvaluateWithSlotsAndNegations",
+          "modelTokenBudgetExceeded",
+          "w5PlannerMatchesPrefillAndExtractsRawTextFormKeyLimit",
+          "allowListExcludesDeniedAndL4",
+          "w5RouteExtractionHandlesNegationExplicitFalseAndDowngrade",
+          "w5RouteComposerShowsNotEvaluatedWhenDataNotReadyAndDefaultsMissingFalse",
+          "w5PlannerRoutesWfcp206BriefWithoutFabricatedTaskId",
+          "w5RateAndRiskScoreBoundariesAreStrict",
+          "modelPlanOutsideAllowListRejectedWithoutRetry",
+          "w5PlannerMatchesPrecheckAndConvertsWanAmount",
+          "w5AmountExtractionRejectsNegativeAndAcceptsBareUnits",
+          "deterministicPlannerMatchesKeywordsAndExtractsArgs",
+          "deterministicPlannerReturnsEmptyOnNoMatchAndNeverCallsModel"
+        ],
+        "timestamp": null,
+        "mtime": "2026-12-29T12:32:28+08:00"
+      },
+      "LoginHelperRunAsTest": {
+        "report": "flowengine-common/flowengine-common-satoken/target/surefire-reports/TEST-org.flowengine.common.satoken.utils.LoginHelperRunAsTest.xml",
+        "exists": true,
+        "class": "org.flowengine.common.satoken.utils.LoginHelperRunAsTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "runAsOverridesIdentityAndRestoresOnExit"
+        ],
+        "timestamp": null,
+        "mtime": "2026-12-29T10:49:11+08:00"
+      },
+      "ActionGatewayRunConfirmedTest": {
+        "report": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayRunConfirmedTest.xml",
+        "exists": true,
+        "class": "org.flowengine.system.service.impl.ActionGatewayRunConfirmedTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "runConfirmedWithoutPortFailsClosedAndNeverCreatesHitl",
+          "runConfirmedWithUnconfirmedRecordFailsClosedAndNeverCreatesHitl",
+          "runConfirmedWithValidRecordSkipsHitlAndExecutes"
+        ],
+        "timestamp": null,
+        "mtime": "2026-12-29T13:03:41+08:00"
+      }
+    }
+  },
+  "live": {
+    "auth": {
+      "http": 200,
+      "code": 200,
+      "tenantId": "000000",
+      "clientId": "e5cd7e4891bf95d1d19206ce24a7b32e",
+      "tokenObtained": true,
+      "elapsedMs": 1254.8
+    },
+    "contract": {
+      "emptyPrompt": {
+        "http": 200,
+        "code": 422,
+        "msg": "[AI_RUN_INPUT_INVALID] prompt 必填，长度 1~8000 字符"
+      },
+      "invalidMode": {
+        "http": 200,
+        "code": 422,
+        "msg": "[AI_RUN_INPUT_INVALID] mode 仅允许 auto|model|hybrid|demo"
+      },
+      "unknownAgent": {
+        "http": 200,
+        "code": 422,
+        "msg": "[AI_RUN_INPUT_INVALID] Agent 未登记（spec/agents 中不存在）: not-registered-agent"
+      },
+      "forbiddenConversation": {
+        "http": 200,
+        "code": 403,
+        "msg": "[AI_RUN_FORBIDDEN] 会话不存在或无权访问"
+      },
+      "create": {
+        "http": 200,
+        "code": 200,
+        "data": {
+          "runId": "run-20261229-zwgnib7nf9c",
+          "conversationId": null,
+          "agent": "workflow-copilot",
+          "status": "planning",
+          "eventsUrl": "/workai/assistant/runs/run-20261229-zwgnib7nf9c/events",
+          "createdAt": "2026-12-29T13:10:05.39+08:00",
+          "demo": false
+        },
+        "elapsedMs": 62.2
+      },
+      "createReplay": {
+        "http": 200,
+        "code": 200,
+        "runId": "run-20261229-zwgnib7nf9c",
+        "sameRunId": true
+      },
+      "view": {
+        "runId": "run-20261229-zwgnib7nf9c",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "completed",
+        "prompt": "查看我的待办 3 条",
+        "plan": [
+          {
+            "stepId": "s1",
+            "capabilityId": "workflow.todo.list",
+            "args": {
+              "limit": "3"
+            },
+            "reason": "确定性规则匹配：用户请求「查看我的待办 3 条」命中已登记能力 workflow.todo.list（我的待办）"
+          }
+        ],
+        "summary": "我的待办：返回 0 条（暂无待办任务）。来源：query:workflow.todo.list",
+        "error": null,
+        "pendingProposal": null,
+        "approvals": [],
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:05.397+08:00",
+          "completedAt": "2026-12-29T13:10:05.658+08:00",
+          "elapsedMs": "232",
+          "stepCount": "1",
+          "repairedPlan": false
+        },
+        "createdAt": "2026-12-29T13:10:05.39+08:00",
+        "updatedAt": "2026-12-29T13:10:05.658+08:00"
+      }
+    },
+    "read": {
+      "runId": "run-20261229-zwgnib7nf9c",
+      "view": {
+        "runId": "run-20261229-zwgnib7nf9c",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "completed",
+        "prompt": "查看我的待办 3 条",
+        "plan": [
+          {
+            "stepId": "s1",
+            "capabilityId": "workflow.todo.list",
+            "args": {
+              "limit": "3"
+            },
+            "reason": "确定性规则匹配：用户请求「查看我的待办 3 条」命中已登记能力 workflow.todo.list（我的待办）"
+          }
+        ],
+        "summary": "我的待办：返回 0 条（暂无待办任务）。来源：query:workflow.todo.list",
+        "error": null,
+        "pendingProposal": null,
+        "approvals": [],
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:05.397+08:00",
+          "completedAt": "2026-12-29T13:10:05.658+08:00",
+          "elapsedMs": "232",
+          "stepCount": "1",
+          "repairedPlan": false
+        },
+        "createdAt": "2026-12-29T13:10:05.39+08:00",
+        "updatedAt": "2026-12-29T13:10:05.658+08:00"
+      },
+      "sse": {
+        "status": 200,
+        "contentType": "text/event-stream;charset=UTF-8",
+        "headers": {
+          "cacheControl": "no-cache",
+          "xAccelBuffering": "no",
+          "connection": "keep-alive, close"
+        },
+        "events": [
+          {
+            "id": "1",
+            "event": "message",
+            "data": {
+              "type": "run.started",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "prompt": "查看我的待办 3 条",
+              "demo": false,
+              "at": "2026-12-29T13:10:05.4+08:00"
+            }
+          },
+          {
+            "id": "2",
+            "event": "message",
+            "data": {
+              "type": "plan.created",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "plan": [
+                {
+                  "stepId": "s1",
+                  "capabilityId": "workflow.todo.list",
+                  "args": {
+                    "limit": 3
+                  },
+                  "reason": "确定性规则匹配：用户请求「查看我的待办 3 条」命中已登记能力 workflow.todo.list（我的待办）"
+                }
+              ],
+              "demo": false,
+              "at": "2026-12-29T13:10:05.441+08:00"
+            }
+          },
+          {
+            "id": "3",
+            "event": "message",
+            "data": {
+              "type": "tool.started",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "demo": false,
+              "at": "2026-12-29T13:10:05.448+08:00"
+            }
+          },
+          {
+            "id": "4",
+            "event": "message",
+            "data": {
+              "type": "tool.completed",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "result": {
+                "blocks": [
+                  {
+                    "id": "blk-wf-list-kpi",
+                    "type": "kpiGrid",
+                    "version": "1",
+                    "title": "数据概览",
+                    "dataReady": false,
+                    "notice": "暂无待办任务",
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "items": [
+                        {
+                          "key": "count",
+                          "label": "待办任务数",
+                          "value": 0,
+                          "unit": "条",
+                          "tone": "default"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "blk-wf-list-table",
+                    "type": "dataTable",
+                    "version": "1",
+                    "title": "我的待办任务",
+                    "dataReady": false,
+                    "notice": "暂无待办任务",
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "columns": [
+                        {
+                          "key": "taskId",
+                          "label": "任务 ID"
+                        },
+                        {
+                          "key": "taskName",
+                          "label": "任务名称"
+                        },
+                        {
+                          "key": "processInstanceId",
+                          "label": "流程实例"
+                        },
+                        {
+                          "key": "businessType",
+                          "label": "业务类型"
+                        },
+                        {
+                          "key": "businessKey",
+                          "label": "业务编号"
+                        },
+                        {
+                          "key": "createTime",
+                          "label": "到达时间"
+                        }
+                      ],
+                      "rows": [],
+                      "pagination": {
+                        "page": 1,
+                        "pageSize": 10,
+                        "total": 0
+                      },
+                      "drillRoute": "/workflow/workflow/task"
+                    },
+                    "actions": [
+                      {
+                        "id": "blk-wf-list-classic",
+                        "label": "打开经典页面",
+                        "kind": "ROUTE",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "blk-wf-list-notice",
+                    "type": "notice",
+                    "version": "1",
+                    "title": "提示",
+                    "dataReady": false,
+                    "notice": "暂无待办任务",
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "level": "warn",
+                      "text": "暂无待办任务"
+                    }
+                  }
+                ],
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "data": {
+                  "count": 0,
+                  "todos": [],
+                  "dataReady": false,
+                  "notice": "暂无待办任务",
+                  "sourceRefs": [
+                    {
+                      "type": "query",
+                      "id": "workflow.todo.list",
+                      "title": "我的待办",
+                      "route": "/workflow/workflow/task"
+                    }
+                  ]
+                },
+                "actionProposal": null,
+                "traceId": "run-20261229-zwgnib7nf9c:s1:read",
+                "demo": false
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.632+08:00"
+            }
+          },
+          {
+            "id": "5",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "block": {
+                "id": "blk-wf-list-kpi",
+                "type": "kpiGrid",
+                "version": "1",
+                "title": "数据概览",
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "items": [
+                    {
+                      "key": "count",
+                      "label": "待办任务数",
+                      "value": 0,
+                      "unit": "条",
+                      "tone": "default"
+                    }
+                  ]
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.637+08:00"
+            }
+          },
+          {
+            "id": "6",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "block": {
+                "id": "blk-wf-list-table",
+                "type": "dataTable",
+                "version": "1",
+                "title": "我的待办任务",
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "columns": [
+                    {
+                      "key": "taskId",
+                      "label": "任务 ID"
+                    },
+                    {
+                      "key": "taskName",
+                      "label": "任务名称"
+                    },
+                    {
+                      "key": "processInstanceId",
+                      "label": "流程实例"
+                    },
+                    {
+                      "key": "businessType",
+                      "label": "业务类型"
+                    },
+                    {
+                      "key": "businessKey",
+                      "label": "业务编号"
+                    },
+                    {
+                      "key": "createTime",
+                      "label": "到达时间"
+                    }
+                  ],
+                  "rows": [],
+                  "pagination": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 0
+                  },
+                  "drillRoute": "/workflow/workflow/task"
+                },
+                "actions": [
+                  {
+                    "id": "blk-wf-list-classic",
+                    "label": "打开经典页面",
+                    "kind": "ROUTE",
+                    "route": "/workflow/workflow/task"
+                  }
+                ]
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.64+08:00"
+            }
+          },
+          {
+            "id": "7",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "block": {
+                "id": "blk-wf-list-notice",
+                "type": "notice",
+                "version": "1",
+                "title": "提示",
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "level": "warn",
+                  "text": "暂无待办任务"
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.643+08:00"
+            }
+          },
+          {
+            "id": "8",
+            "event": "message",
+            "data": {
+              "type": "run.completed",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "summary": "我的待办：返回 0 条（暂无待办任务）。来源：query:workflow.todo.list",
+              "demo": false,
+              "at": "2026-12-29T13:10:05.654+08:00"
+            }
+          }
+        ],
+        "comments": [],
+        "rawLinesCount": 32,
+        "elapsedMs": 32.1,
+        "endedBy": "eof"
+      },
+      "sseReplayAfter1": {
+        "status": 200,
+        "contentType": "text/event-stream;charset=UTF-8",
+        "headers": {
+          "cacheControl": "no-cache",
+          "xAccelBuffering": "no",
+          "connection": "keep-alive, close"
+        },
+        "events": [
+          {
+            "id": "2",
+            "event": "message",
+            "data": {
+              "type": "plan.created",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "plan": [
+                {
+                  "stepId": "s1",
+                  "capabilityId": "workflow.todo.list",
+                  "args": {
+                    "limit": 3
+                  },
+                  "reason": "确定性规则匹配：用户请求「查看我的待办 3 条」命中已登记能力 workflow.todo.list（我的待办）"
+                }
+              ],
+              "demo": false,
+              "at": "2026-12-29T13:10:05.441+08:00"
+            }
+          },
+          {
+            "id": "3",
+            "event": "message",
+            "data": {
+              "type": "tool.started",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "demo": false,
+              "at": "2026-12-29T13:10:05.448+08:00"
+            }
+          },
+          {
+            "id": "4",
+            "event": "message",
+            "data": {
+              "type": "tool.completed",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "stepId": "s1",
+              "capabilityId": "workflow.todo.list",
+              "result": {
+                "blocks": [
+                  {
+                    "id": "blk-wf-list-kpi",
+                    "type": "kpiGrid",
+                    "version": "1",
+                    "title": "数据概览",
+                    "dataReady": false,
+                    "notice": "暂无待办任务",
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "items": [
+                        {
+                          "key": "count",
+                          "label": "待办任务数",
+                          "value": 0,
+                          "unit": "条",
+                          "tone": "default"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "blk-wf-list-table",
+                    "type": "dataTable",
+                    "version": "1",
+                    "title": "我的待办任务",
+                    "dataReady": false,
+                    "notice": "暂无待办任务",
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "columns": [
+                        {
+                          "key": "taskId",
+                          "label": "任务 ID"
+                        },
+                        {
+                          "key": "taskName",
+                          "label": "任务名称"
+                        },
+                        {
+                          "key": "processInstanceId",
+                          "label": "流程实例"
+                        },
+                        {
+                          "key": "businessType",
+                          "label": "业务类型"
+                        },
+                        {
+                          "key": "businessKey",
+                          "label": "业务编号"
+                        },
+                        {
+                          "key": "createTime",
+                          "label": "到达时间"
+                        }
+                      ],
+                      "rows": [],
+                      "pagination": {
+                        "page": 1,
+                        "pageSize": 10,
+                        "total": 0
+                      },
+                      "drillRoute": "/workflow/workflow/task"
+                    },
+                    "actions": [
+                      {
+                        "id": "blk-wf-list-classic",
+                        "label": "打开经典页面",
+                        "kind": "ROUTE",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "blk-wf-list-notice",
+                    "type": "notice",
+                    "version": "1",
+                    "title": "提示",
+                    "dataReady": false,
+                    "notice": "暂无待办任务",
+                    "sourceRefs": [
+                      {
+                        "type": "query",
+                        "id": "workflow.todo.list",
+                        "title": "我的待办",
+                        "route": "/workflow/workflow/task"
+                      }
+                    ],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "level": "warn",
+                      "text": "暂无待办任务"
+                    }
+                  }
+                ],
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "data": {
+                  "count": 0,
+                  "todos": [],
+                  "dataReady": false,
+                  "notice": "暂无待办任务",
+                  "sourceRefs": [
+                    {
+                      "type": "query",
+                      "id": "workflow.todo.list",
+                      "title": "我的待办",
+                      "route": "/workflow/workflow/task"
+                    }
+                  ]
+                },
+                "actionProposal": null,
+                "traceId": "run-20261229-zwgnib7nf9c:s1:read",
+                "demo": false
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.632+08:00"
+            }
+          },
+          {
+            "id": "5",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "block": {
+                "id": "blk-wf-list-kpi",
+                "type": "kpiGrid",
+                "version": "1",
+                "title": "数据概览",
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "items": [
+                    {
+                      "key": "count",
+                      "label": "待办任务数",
+                      "value": 0,
+                      "unit": "条",
+                      "tone": "default"
+                    }
+                  ]
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.637+08:00"
+            }
+          },
+          {
+            "id": "6",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "block": {
+                "id": "blk-wf-list-table",
+                "type": "dataTable",
+                "version": "1",
+                "title": "我的待办任务",
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "columns": [
+                    {
+                      "key": "taskId",
+                      "label": "任务 ID"
+                    },
+                    {
+                      "key": "taskName",
+                      "label": "任务名称"
+                    },
+                    {
+                      "key": "processInstanceId",
+                      "label": "流程实例"
+                    },
+                    {
+                      "key": "businessType",
+                      "label": "业务类型"
+                    },
+                    {
+                      "key": "businessKey",
+                      "label": "业务编号"
+                    },
+                    {
+                      "key": "createTime",
+                      "label": "到达时间"
+                    }
+                  ],
+                  "rows": [],
+                  "pagination": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 0
+                  },
+                  "drillRoute": "/workflow/workflow/task"
+                },
+                "actions": [
+                  {
+                    "id": "blk-wf-list-classic",
+                    "label": "打开经典页面",
+                    "kind": "ROUTE",
+                    "route": "/workflow/workflow/task"
+                  }
+                ]
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.64+08:00"
+            }
+          },
+          {
+            "id": "7",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "block": {
+                "id": "blk-wf-list-notice",
+                "type": "notice",
+                "version": "1",
+                "title": "提示",
+                "dataReady": false,
+                "notice": "暂无待办任务",
+                "sourceRefs": [
+                  {
+                    "type": "query",
+                    "id": "workflow.todo.list",
+                    "title": "我的待办",
+                    "route": "/workflow/workflow/task"
+                  }
+                ],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "level": "warn",
+                  "text": "暂无待办任务"
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:05.643+08:00"
+            }
+          },
+          {
+            "id": "8",
+            "event": "message",
+            "data": {
+              "type": "run.completed",
+              "runId": "run-20261229-zwgnib7nf9c",
+              "summary": "我的待办：返回 0 条（暂无待办任务）。来源：query:workflow.todo.list",
+              "demo": false,
+              "at": "2026-12-29T13:10:05.654+08:00"
+            }
+          }
+        ],
+        "comments": [],
+        "rawLinesCount": 28,
+        "elapsedMs": 8.2,
+        "endedBy": "eof"
+      }
+    },
+    "model": {
+      "create": {
+        "http": 200,
+        "code": 200,
+        "runId": "run-20261229-zwgnj9h9a0w"
+      },
+      "view": {
+        "runId": "run-20261229-zwgnj9h9a0w",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "completed",
+        "prompt": "查看我的待办",
+        "plan": [
+          {
+            "stepId": "s1",
+            "capabilityId": "workflow.todo.list",
+            "args": {
+              "limit": "10"
+            },
+            "reason": "用户希望查看本人当前在流程中心的待办任务列表，调用“我的待办”查询能力返回最近10条待办"
+          }
+        ],
+        "summary": "我的待办：返回 0 条（暂无待办任务）。来源：query:workflow.todo.list",
+        "error": null,
+        "pendingProposal": null,
+        "approvals": [],
+        "meta": {
+          "mode": "model",
+          "planner": "llm-plan-v1",
+          "provider": "dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:05.884+08:00",
+          "completedAt": "2026-12-29T13:10:07.061+08:00",
+          "elapsedMs": "1169",
+          "stepCount": "1",
+          "repairedPlan": false,
+          "plannerTokens": "2740",
+          "tokens": "2740"
+        },
+        "createdAt": "2026-12-29T13:10:05.884+08:00",
+        "updatedAt": "2026-12-29T13:10:07.062+08:00"
+      },
+      "sse": {
+        "status": 200,
+        "contentType": "text/event-stream;charset=UTF-8",
+        "ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "types": [
+          "run.started",
+          "plan.created",
+          "tool.started",
+          "tool.completed",
+          "block.upsert",
+          "block.upsert",
+          "block.upsert",
+          "run.completed"
+        ],
+        "plan": [
+          {
+            "stepId": "s1",
+            "capabilityId": "workflow.todo.list",
+            "args": {
+              "limit": 10
+            },
+            "reason": "用户希望查看本人当前在流程中心的待办任务列表，调用“我的待办”查询能力返回最近10条待办"
+          }
+        ]
+      }
+    },
+    "noMatch": {
+      "create": {
+        "http": 200,
+        "code": 200,
+        "runId": "run-20261229-zwgnlxwc6io"
+      },
+      "view": {
+        "runId": "run-20261229-zwgnlxwc6io",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "completed",
+        "prompt": "今天天气怎么样请随便聊聊",
+        "plan": [],
+        "summary": "未获取到数据：未匹配到可执行能力，请补充业务对象或描述后重试，或前往经典页面处理。",
+        "error": null,
+        "pendingProposal": null,
+        "approvals": [],
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:07.274+08:00",
+          "completedAt": "2026-12-29T13:10:07.291+08:00",
+          "elapsedMs": "10",
+          "stepCount": "0",
+          "repairedPlan": false
+        },
+        "createdAt": "2026-12-29T13:10:07.274+08:00",
+        "updatedAt": "2026-12-29T13:10:07.291+08:00"
+      },
+      "sseTypes": [
+        "run.started",
+        "plan.created",
+        "run.completed"
+      ]
+    },
+    "deniedPrompt": {
+      "create": {
+        "http": 200,
+        "code": 200,
+        "runId": "run-20261229-zwgnmhbjrb4"
+      },
+      "view": {
+        "runId": "run-20261229-zwgnmhbjrb4",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "completed",
+        "prompt": "审批任务转办给张三",
+        "plan": [],
+        "summary": "未获取到数据：未匹配到可执行能力，请补充业务对象或描述后重试，或前往经典页面处理。",
+        "error": null,
+        "pendingProposal": null,
+        "approvals": [],
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:07.554+08:00",
+          "completedAt": "2026-12-29T13:10:07.573+08:00",
+          "elapsedMs": "9",
+          "stepCount": "0",
+          "repairedPlan": false
+        },
+        "createdAt": "2026-12-29T13:10:07.554+08:00",
+        "updatedAt": "2026-12-29T13:10:07.573+08:00"
+      },
+      "sseTypes": [
+        "run.started",
+        "plan.created",
+        "run.completed"
+      ],
+      "eventTypesCount": 3
+    },
+    "write": {
+      "procKey": "model_7fcc0acc336e4fbd",
+      "title": "AI运行验证-130958",
+      "create": {
+        "http": 200,
+        "code": 200,
+        "runId": "run-20261229-zwgnn01scn4"
+      },
+      "awaitingConfirm": {
+        "runId": "run-20261229-zwgnn01scn4",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "awaiting_confirm",
+        "prompt": "发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd",
+        "plan": [
+          {
+            "stepId": "s1",
+            "capabilityId": "workflow.instance.start",
+            "args": {
+              "title": "AI运行验证-130958",
+              "procKey": "model_7fcc0acc336e4fbd"
+            },
+            "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）"
+          }
+        ],
+        "summary": null,
+        "error": null,
+        "pendingProposal": {
+          "id": "prop-s1",
+          "stepId": "s1",
+          "capabilityId": "workflow.instance.start",
+          "actionLabel": "发起流程",
+          "params": {
+            "title": "AI运行验证-130958",
+            "procKey": "model_7fcc0acc336e4fbd"
+          },
+          "paramsPreview": {
+            "title": "AI运行验证-130958",
+            "procKey": "model_7fcc0acc336e4fbd"
+          },
+          "riskLevel": "MID",
+          "approvalRoute": "/workai/my/approvals",
+          "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+          "sourceRefs": [],
+          "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）",
+          "state": "pending_confirmation"
+        },
+        "approvals": [],
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:07.824+08:00",
+          "completedAt": null,
+          "elapsedMs": "2",
+          "stepCount": "1",
+          "repairedPlan": false
+        },
+        "createdAt": "2026-12-29T13:10:07.824+08:00",
+        "updatedAt": "2026-12-29T13:10:07.824+08:00"
+      },
+      "countBefore": 49,
+      "countAtAwaitingConfirm": 49,
+      "heartbeat": {
+        "status": 200,
+        "contentType": "text/event-stream;charset=UTF-8",
+        "comments": [
+          {
+            "text": ": ping",
+            "elapsedMs": 15020.7
+          }
+        ],
+        "endedBy": "comment-observed",
+        "eventsReplayed": [
+          "run.started",
+          "plan.created",
+          "tool.started",
+          "tool.completed",
+          "approval.required",
+          "block.upsert"
+        ]
+      },
+      "confirm": {
+        "http": 200,
+        "code": 200,
+        "status": "awaiting_approval",
+        "pendingProposal": {
+          "id": "prop-s1",
+          "stepId": "s1",
+          "capabilityId": "workflow.instance.start",
+          "actionLabel": "发起流程",
+          "params": {
+            "title": "AI运行验证-130958",
+            "procKey": "model_7fcc0acc336e4fbd"
+          },
+          "paramsPreview": {
+            "title": "AI运行验证-130958",
+            "procKey": "model_7fcc0acc336e4fbd"
+          },
+          "riskLevel": "MID",
+          "approvalRoute": "/workai/my/approvals",
+          "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+          "sourceRefs": [],
+          "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）",
+          "state": "pending_approval",
+          "approvalId": "131262518345596928"
+        },
+        "approvals": [
+          {
+            "id": "131262518345596928",
+            "approvalId": "131262518345596928",
+            "proposalId": "prop-s1",
+            "stepId": "s1",
+            "toolCode": "workflow.instance.start",
+            "toolName": "发起流程",
+            "status": "PENDING",
+            "risk": "L2",
+            "requiredApprovals": "1",
+            "reviewRound": "0",
+            "approverIds": null,
+            "approverId": null,
+            "params": {
+              "title": "AI运行验证-130958",
+              "procKey": "model_7fcc0acc336e4fbd"
+            },
+            "summary": "发起流程：{\"title\":\"AI运行验证-130958\",\"procKey\":\"model_7fcc0acc336e4fbd\"}",
+            "rejectReason": null,
+            "resultText": null,
+            "errorMessage": null,
+            "resultActionTraceId": null,
+            "createTime": "2026-12-29 13:10:23",
+            "approveTime": null,
+            "expireTime": "2026-12-30 13:10:23"
+          }
+        ]
+      },
+      "countAtAwaitingApproval": 49,
+      "approvalAtAwaiting": {
+        "id": "131262518345596928",
+        "run_code": "run-20261229-zwgnn01scn4",
+        "step_id": "s1",
+        "proposal_id": "prop-s1",
+        "idempotency_key": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+        "tool_code": "workflow.instance.start",
+        "status": "PENDING",
+        "risk": "L2",
+        "required_approvals": 1,
+        "review_round": 0,
+        "approver_ids": null,
+        "approver_id": null,
+        "user_id": 1,
+        "confirmed_by": 1,
+        "confirmed_at": "2026-12-29 13:10:23.113992",
+        "expire_time": "2026-12-30 13:10:23.113992",
+        "result_text": null,
+        "result_action_trace_id": null,
+        "reject_reason": null,
+        "error_message": null
+      },
+      "approvalId": "131262518345596928",
+      "traceKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+      "outboxBeforeApprove": [],
+      "confirmReplay": {
+        "http": 200,
+        "code": 200,
+        "status": "awaiting_approval",
+        "approvalCount": 1,
+        "sameApprovalId": true
+      },
+      "approve": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "status": "EXECUTED"
+      },
+      "finalView": {
+        "runId": "run-20261229-zwgnn01scn4",
+        "conversationId": null,
+        "agent": "workflow-copilot",
+        "status": "completed",
+        "prompt": "发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd",
+        "plan": [
+          {
+            "stepId": "s1",
+            "capabilityId": "workflow.instance.start",
+            "args": {
+              "title": "AI运行验证-130958",
+              "procKey": "model_7fcc0acc336e4fbd"
+            },
+            "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）"
+          }
+        ],
+        "summary": "已执行「发起流程」。来源：D3WorkflowInstance:89a17f56e7eb46cd9430360a0749fe0d",
+        "error": null,
+        "pendingProposal": null,
+        "approvals": [
+          {
+            "id": "131262518345596928",
+            "approvalId": "131262518345596928",
+            "proposalId": "prop-s1",
+            "stepId": "s1",
+            "toolCode": "workflow.instance.start",
+            "toolName": "发起流程",
+            "status": "EXECUTED",
+            "risk": "L2",
+            "requiredApprovals": "1",
+            "reviewRound": "1",
+            "approverIds": "1",
+            "approverId": "1",
+            "params": {
+              "title": "AI运行验证-130958",
+              "procKey": "model_7fcc0acc336e4fbd"
+            },
+            "summary": "发起流程：{\"title\":\"AI运行验证-130958\",\"procKey\":\"model_7fcc0acc336e4fbd\"}",
+            "rejectReason": null,
+            "resultText": "{\"success\":true,\"instId\":\"89a17f56e7eb46cd9430360a0749fe0d\",\"sn\":\"WF20261229-89a17f56e7eb46cd9430360a0749fe0d\",\"status\":1}",
+            "errorMessage": null,
+            "resultActionTraceId": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+            "createTime": "2026-12-29 13:10:23",
+            "approveTime": "2026-12-29 13:10:23",
+            "expireTime": "2026-12-30 13:10:23"
+          }
+        ],
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:07.824+08:00",
+          "completedAt": "2026-12-29T13:10:23.974+08:00",
+          "elapsedMs": "16148",
+          "stepCount": "1",
+          "repairedPlan": false
+        },
+        "createdAt": "2026-12-29T13:10:07.824+08:00",
+        "updatedAt": "2026-12-29T13:10:23.974+08:00"
+      },
+      "countAfterApprove": 50,
+      "auditRowsOnApprove": [
+        {
+          "id": "1798520882898003",
+          "tool_code": "workflow.instance.start",
+          "success": "1",
+          "duration_ms": 727
+        }
+      ],
+      "instId": "89a17f56e7eb46cd9430360a0749fe0d",
+      "instRows": [
+        {
+          "inst_id": "89a17f56e7eb46cd9430360a0749fe0d",
+          "name": "请假申请行政管理WF20261229-89a17f56e7eb46cd9430360a0749fe0d20261229管理员",
+          "proc_key": "model_7fcc0acc336e4fbd",
+          "status": 1,
+          "starter": "1"
+        }
+      ],
+      "approvalAfter": {
+        "id": "131262518345596928",
+        "run_code": "run-20261229-zwgnn01scn4",
+        "step_id": "s1",
+        "proposal_id": "prop-s1",
+        "idempotency_key": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+        "tool_code": "workflow.instance.start",
+        "status": "EXECUTED",
+        "risk": "L2",
+        "required_approvals": 1,
+        "review_round": 1,
+        "approver_ids": "1",
+        "approver_id": 1,
+        "user_id": 1,
+        "confirmed_by": 1,
+        "confirmed_at": "2026-12-29 13:10:23.113992",
+        "expire_time": "2026-12-30 13:10:23.113992",
+        "result_text": "{\"success\":true,\"instId\":\"89a17f56e7eb46cd9430360a0749fe0d\",\"sn\":\"WF20261229-89a17f56e7eb46cd9430360a0749fe0d\",\"status\":1}",
+        "result_action_trace_id": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+        "reject_reason": null,
+        "error_message": null
+      },
+      "runRow": {
+        "run_code": "run-20261229-zwgnn01scn4",
+        "status": "completed",
+        "error_code": null,
+        "next_seq": 10,
+        "meta": {
+          "mode": "auto",
+          "planner": "workflow-deterministic-rule-v1",
+          "provider": null,
+          "model": null,
+          "promptVersion": "workflow-copilot-plan-v1",
+          "startedAt": "2026-12-29T13:10:07.824+08:00",
+          "completedAt": "2026-12-29T13:10:23.974+08:00",
+          "elapsedMs": 16148,
+          "stepCount": 1,
+          "repairedPlan": false
+        }
+      },
+      "outboxRows": [
+        {
+          "event_type": "D3WorkflowInstanceStarted",
+          "aggregate_type": "D3WorkflowInstance",
+          "aggregate_id": "89a17f56e7eb46cd9430360a0749fe0d",
+          "correlation_id": "workflow.instance.start:run-20261229-zwgnn01scn4:s1"
+        }
+      ],
+      "sse": {
+        "status": 200,
+        "contentType": "text/event-stream;charset=UTF-8",
+        "headers": {
+          "cacheControl": "no-cache",
+          "xAccelBuffering": "no",
+          "connection": "keep-alive, close"
+        },
+        "events": [
+          {
+            "id": "1",
+            "event": "message",
+            "data": {
+              "type": "run.started",
+              "runId": "run-20261229-zwgnn01scn4",
+              "prompt": "发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd",
+              "demo": false,
+              "at": "2026-12-29T13:10:07.826+08:00"
+            }
+          },
+          {
+            "id": "2",
+            "event": "message",
+            "data": {
+              "type": "plan.created",
+              "runId": "run-20261229-zwgnn01scn4",
+              "plan": [
+                {
+                  "stepId": "s1",
+                  "capabilityId": "workflow.instance.start",
+                  "args": {
+                    "title": "AI运行验证-130958",
+                    "procKey": "model_7fcc0acc336e4fbd"
+                  },
+                  "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）"
+                }
+              ],
+              "demo": false,
+              "at": "2026-12-29T13:10:07.833+08:00"
+            }
+          },
+          {
+            "id": "3",
+            "event": "message",
+            "data": {
+              "type": "tool.started",
+              "runId": "run-20261229-zwgnn01scn4",
+              "stepId": "s1",
+              "capabilityId": "workflow.instance.start",
+              "demo": false,
+              "at": "2026-12-29T13:10:07.838+08:00"
+            }
+          },
+          {
+            "id": "4",
+            "event": "message",
+            "data": {
+              "type": "tool.completed",
+              "runId": "run-20261229-zwgnn01scn4",
+              "stepId": "s1",
+              "capabilityId": "workflow.instance.start",
+              "result": {
+                "blocks": [
+                  {
+                    "id": "blk-prop-s1",
+                    "type": "approvalCard",
+                    "version": "1",
+                    "title": "待确认操作：发起流程",
+                    "dataReady": true,
+                    "sourceRefs": [],
+                    "fallbackRoute": "/workflow/workflow/task",
+                    "data": {
+                      "capabilityId": "workflow.instance.start",
+                      "actionLabel": "发起流程",
+                      "paramsPreview": {
+                        "title": "AI运行验证-130958",
+                        "procKey": "model_7fcc0acc336e4fbd"
+                      },
+                      "riskLevel": "MID",
+                      "approvalRoute": "/workai/my/approvals",
+                      "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+                      "state": "pending_confirmation",
+                      "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）"
+                    }
+                  }
+                ],
+                "sourceRefs": [],
+                "dataReady": false,
+                "notice": "该操作为写操作，需人工确认后才会执行；当前尚未写入任何数据",
+                "data": null,
+                "actionProposal": {
+                  "id": "prop-s1",
+                  "stepId": "s1",
+                  "capabilityId": "workflow.instance.start",
+                  "actionLabel": "发起流程",
+                  "params": {
+                    "title": "AI运行验证-130958",
+                    "procKey": "model_7fcc0acc336e4fbd"
+                  },
+                  "paramsPreview": {
+                    "title": "AI运行验证-130958",
+                    "procKey": "model_7fcc0acc336e4fbd"
+                  },
+                  "riskLevel": "MID",
+                  "approvalRoute": "/workai/my/approvals",
+                  "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+                  "sourceRefs": [],
+                  "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）",
+                  "state": "pending_confirmation"
+                },
+                "traceId": null,
+                "demo": false
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:07.841+08:00"
+            }
+          },
+          {
+            "id": "5",
+            "event": "message",
+            "data": {
+              "type": "approval.required",
+              "runId": "run-20261229-zwgnn01scn4",
+              "proposal": {
+                "id": "prop-s1",
+                "stepId": "s1",
+                "capabilityId": "workflow.instance.start",
+                "actionLabel": "发起流程",
+                "params": {
+                  "title": "AI运行验证-130958",
+                  "procKey": "model_7fcc0acc336e4fbd"
+                },
+                "paramsPreview": {
+                  "title": "AI运行验证-130958",
+                  "procKey": "model_7fcc0acc336e4fbd"
+                },
+                "riskLevel": "MID",
+                "approvalRoute": "/workai/my/approvals",
+                "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+                "sourceRefs": [],
+                "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）",
+                "state": "pending_confirmation"
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:07.844+08:00"
+            }
+          },
+          {
+            "id": "6",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnn01scn4",
+              "block": {
+                "id": "blk-prop-s1",
+                "type": "approvalCard",
+                "version": "1",
+                "title": "待确认操作：发起流程",
+                "dataReady": true,
+                "sourceRefs": [],
+                "fallbackRoute": "/workflow/workflow/task",
+                "data": {
+                  "capabilityId": "workflow.instance.start",
+                  "actionLabel": "发起流程",
+                  "paramsPreview": {
+                    "title": "AI运行验证-130958",
+                    "procKey": "model_7fcc0acc336e4fbd"
+                  },
+                  "riskLevel": "MID",
+                  "approvalRoute": "/workai/my/approvals",
+                  "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+                  "state": "pending_confirmation",
+                  "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）"
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:07.847+08:00"
+            }
+          },
+          {
+            "id": "7",
+            "event": "message",
+            "data": {
+              "type": "approval.required",
+              "runId": "run-20261229-zwgnn01scn4",
+              "proposal": {
+                "id": "prop-s1",
+                "stepId": "s1",
+                "capabilityId": "workflow.instance.start",
+                "actionLabel": "发起流程",
+                "params": {
+                  "title": "AI运行验证-130958",
+                  "procKey": "model_7fcc0acc336e4fbd"
+                },
+                "paramsPreview": {
+                  "title": "AI运行验证-130958",
+                  "procKey": "model_7fcc0acc336e4fbd"
+                },
+                "riskLevel": "MID",
+                "approvalRoute": "/workai/my/approvals",
+                "idempotencyKey": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+                "sourceRefs": [],
+                "reason": "确定性规则匹配：用户请求「发起流程 标题：AI运行验证-130958 procKey：model_7fcc0acc336e4fbd」命中已登记能力 workflow.instance.start（发起流程）",
+                "state": "pending_approval",
+                "approvalId": "131262518345596928"
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:23.124+08:00"
+            }
+          },
+          {
+            "id": "8",
+            "event": "message",
+            "data": {
+              "type": "tool.completed",
+              "runId": "run-20261229-zwgnn01scn4",
+              "stepId": "s1",
+              "capabilityId": "workflow.instance.start",
+              "result": {
+                "blocks": [
+                  {
+                    "id": "blk-wf-exec-notice",
+                    "type": "notice",
+                    "version": "1",
+                    "title": "执行结果",
+                    "dataReady": true,
+                    "sourceRefs": [],
+                    "fallbackRoute": "/workflow/workflow/start",
+                    "data": {
+                      "level": "success",
+                      "text": "已执行「发起流程」"
+                    }
+                  }
+                ],
+                "sourceRefs": [
+                  {
+                    "type": "D3WorkflowInstance",
+                    "id": "89a17f56e7eb46cd9430360a0749fe0d",
+                    "route": "/workflow/workflow/mine"
+                  }
+                ],
+                "dataReady": true,
+                "notice": null,
+                "data": {
+                  "success": true,
+                  "instId": "89a17f56e7eb46cd9430360a0749fe0d",
+                  "sn": "WF20261229-89a17f56e7eb46cd9430360a0749fe0d",
+                  "status": 1
+                },
+                "actionProposal": null,
+                "traceId": "workflow.instance.start:run-20261229-zwgnn01scn4:s1",
+                "demo": false
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:23.964+08:00"
+            }
+          },
+          {
+            "id": "9",
+            "event": "message",
+            "data": {
+              "type": "block.upsert",
+              "runId": "run-20261229-zwgnn01scn4",
+              "block": {
+                "id": "blk-wf-exec-notice",
+                "type": "notice",
+                "version": "1",
+                "title": "执行结果",
+                "dataReady": true,
+                "sourceRefs": [],
+                "fallbackRoute": "/workflow/workflow/start",
+                "data": {
+                  "level": "success",
+                  "text": "已执行「发起流程」"
+                }
+              },
+              "demo": false,
+              "at": "2026-12-29T13:10:23.967+08:00"
+            }
+          },
+          {
+            "id": "10",
+            "event": "message",
+            "data": {
+              "type": "run.completed",
+              "runId": "run-20261229-zwgnn01scn4",
+              "summary": "已执行「发起流程」。来源：D3WorkflowInstance:89a17f56e7eb46cd9430360a0749fe0d",
+              "demo": false,
+              "at": "2026-12-29T13:10:23.972+08:00"
+            }
+          }
+        ],
+        "comments": [],
+        "rawLinesCount": 40,
+        "elapsedMs": 10.4,
+        "endedBy": "eof"
+      },
+      "approveReplay": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "status": "EXECUTED"
+      },
+      "countAfterApproveReplay": 50,
+      "sameInstAfterReplay": 1,
+      "outboxAfterReplay": 1
+    },
+    "reject": {
+      "awaiting": {
+        "status": "awaiting_confirm",
+        "runId": "run-20261229-zwgoi9djklc"
+      },
+      "confirm": {
+        "http": 200,
+        "code": 200,
+        "status": "completed",
+        "summary": "用户拒绝，未执行：发起流程",
+        "approvalCount": 0,
+        "pendingProposal": null
+      },
+      "dbDelta": 0,
+      "runApprovalRows": 0,
+      "outboxForRun": 0,
+      "sseTypes": [
+        "run.started",
+        "plan.created",
+        "tool.started",
+        "tool.completed",
+        "approval.required",
+        "block.upsert",
+        "run.completed"
+      ],
+      "terminalEvent": {
+        "type": "run.completed",
+        "runId": "run-20261229-zwgoi9djklc",
+        "summary": "用户拒绝，未执行：发起流程",
+        "outcome": "REJECTED",
+        "demo": false,
+        "at": "2026-12-29T13:10:24.329+08:00"
+      }
+    },
+    "approvalReject": {
+      "confirm": {
+        "http": 200,
+        "code": 200,
+        "status": "awaiting_approval",
+        "approvalId": "131262524733521920"
+      },
+      "reject": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "status": "REJECTED"
+      },
+      "finalView": {
+        "status": "completed",
+        "summary": "审批被驳回，未执行「发起流程」：e_run approval reject"
+      },
+      "dbDelta": 0,
+      "approvalAfter": {
+        "id": "131262524733521920",
+        "run_code": "run-20261229-zwgoivs4s8w",
+        "step_id": "s1",
+        "proposal_id": "prop-s1",
+        "idempotency_key": "workflow.instance.start:run-20261229-zwgoivs4s8w:s1",
+        "tool_code": "workflow.instance.start",
+        "status": "REJECTED",
+        "risk": "L2",
+        "required_approvals": 1,
+        "review_round": 0,
+        "approver_ids": null,
+        "approver_id": 1,
+        "user_id": 1,
+        "confirmed_by": 1,
+        "confirmed_at": "2026-12-29 13:10:24.636988",
+        "expire_time": "2026-12-30 13:10:24.636988",
+        "result_text": null,
+        "result_action_trace_id": null,
+        "reject_reason": "e_run approval reject",
+        "error_message": null
+      },
+      "outboxForRun": 0,
+      "sseTypes": [
+        "run.started",
+        "plan.created",
+        "tool.started",
+        "tool.completed",
+        "approval.required",
+        "block.upsert",
+        "approval.required",
+        "run.completed"
+      ],
+      "terminalEvent": {
+        "type": "run.completed",
+        "runId": "run-20261229-zwgoivs4s8w",
+        "summary": "审批被驳回，未执行「发起流程」：e_run approval reject",
+        "outcome": "REJECTED",
+        "demo": false,
+        "at": "2026-12-29T13:10:24.666+08:00"
+      }
+    },
+    "cancelDuringApproval": {
+      "confirm": {
+        "status": "awaiting_approval",
+        "approvalId": "131262526100865024"
+      },
+      "cancel": {
+        "http": 200,
+        "code": 200,
+        "status": "cancelled",
+        "summary": "e_run cancel",
+        "pendingProposal": null
+      },
+      "approvalAfter": {
+        "id": "131262526100865024",
+        "run_code": "run-20261229-zwgojjpnri8",
+        "step_id": "s1",
+        "proposal_id": "prop-s1",
+        "idempotency_key": "workflow.instance.start:run-20261229-zwgojjpnri8:s1",
+        "tool_code": "workflow.instance.start",
+        "status": "CANCELLED",
+        "risk": "L2",
+        "required_approvals": 1,
+        "review_round": 0,
+        "approver_ids": null,
+        "approver_id": null,
+        "user_id": 1,
+        "confirmed_by": 1,
+        "confirmed_at": "2026-12-29 13:10:24.962082",
+        "expire_time": "2026-12-30 13:10:24.962082",
+        "result_text": null,
+        "result_action_trace_id": null,
+        "reject_reason": null,
+        "error_message": null
+      },
+      "dbDelta": 0,
+      "outboxForRun": 0,
+      "sseTypes": [
+        "run.started",
+        "plan.created",
+        "tool.started",
+        "tool.completed",
+        "approval.required",
+        "block.upsert",
+        "approval.required",
+        "run.cancelled"
+      ],
+      "terminalEvent": {
+        "type": "run.cancelled",
+        "runId": "run-20261229-zwgojjpnri8",
+        "reason": "e_run cancel",
+        "demo": false,
+        "at": "2026-12-29T13:10:25.011+08:00"
+      },
+      "cancelReplay": {
+        "http": 200,
+        "code": 200,
+        "status": "cancelled"
+      }
+    },
+    "concurrentApprove": {
+      "confirm": {
+        "status": "awaiting_approval",
+        "approvalId": "131262527623397376"
+      },
+      "responses": [
+        {
+          "n": 0,
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "status": "EXECUTED"
+        },
+        {
+          "n": 1,
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "status": "APPROVED"
+        }
+      ],
+      "finalView": {
+        "status": "completed",
+        "summary": "已执行「发起流程」。来源：D3WorkflowInstance:f29078fee3ba4810a5cd962ff7515b14"
+      },
+      "dbDelta": 1,
+      "approvalAfter": {
+        "id": "131262527623397376",
+        "run_code": "run-20261229-zwgok93mm0w",
+        "step_id": "s1",
+        "proposal_id": "prop-s1",
+        "idempotency_key": "workflow.instance.start:run-20261229-zwgok93mm0w:s1",
+        "tool_code": "workflow.instance.start",
+        "status": "EXECUTED",
+        "risk": "L2",
+        "required_approvals": 1,
+        "review_round": 1,
+        "approver_ids": "1",
+        "approver_id": 1,
+        "user_id": 1,
+        "confirmed_by": 1,
+        "confirmed_at": "2026-12-29 13:10:25.325339",
+        "expire_time": "2026-12-30 13:10:25.325339",
+        "result_text": "{\"success\":true,\"instId\":\"f29078fee3ba4810a5cd962ff7515b14\",\"sn\":\"WF20261229-f29078fee3ba4810a5cd962ff7515b14\",\"status\":1}",
+        "result_action_trace_id": "workflow.instance.start:run-20261229-zwgok93mm0w:s1",
+        "reject_reason": null,
+        "error_message": null
+      },
+      "sseTypes": [
+        "run.started",
+        "plan.created",
+        "tool.started",
+        "tool.completed",
+        "approval.required",
+        "block.upsert",
+        "approval.required",
+        "tool.completed",
+        "block.upsert",
+        "run.completed"
+      ],
+      "outboxRows": [
+        {
+          "event_type": "D3WorkflowInstanceStarted",
+          "aggregate_type": "D3WorkflowInstance",
+          "aggregate_id": "f29078fee3ba4810a5cd962ff7515b14",
+          "correlation_id": "workflow.instance.start:run-20261229-zwgok93mm0w:s1"
+        }
+      ]
+    },
+    "classicCompat": {
+      "path": "/process/tasks?pageNum=1&pageSize=1",
+      "http": 200,
+      "code": 200,
+      "elapsedMs": 250.9
+    }
+  },
+  "assertions": {
+    "C01.validation": true,
+    "C01.createView": true,
+    "C01.replaySameRun": true,
+    "C01.runViewFields": true,
+    "C02.contentType": true,
+    "C02.seqMonotonic": true,
+    "C02.eventFields": true,
+    "C02.readOrder": true,
+    "C02.lastEventIdReplay": true,
+    "C02.writeToolCompletedContract": true,
+    "C02.approvalRequiredContract": true,
+    "C02.writeOrder": true,
+    "C02.heartbeat": true,
+    "C03.modelPlanValid": true,
+    "C03.repairedPlanField": true,
+    "C03.plannerUnitTests": true,
+    "C03.noMatchHonest": true,
+    "C04.manifestAllowList": true,
+    "C04.budgetFields": true,
+    "C04.unitPolicyTests": true,
+    "C04.deniedActionNotInvoked": true,
+    "C05.confirmNoWriteBefore": true,
+    "C05.rejectZeroWrite": true,
+    "C05.unitConfirmRejectTest": true,
+    "C06.approvalPendingNoWrite": true,
+    "C07.executedOnce": true,
+    "C07.identityApplicant": true,
+    "C07.outboxAuditConsistent": true,
+    "C07.unitApplicantIdentity": true,
+    "C08.unitL3L4": true,
+    "C09.approvalReject": true,
+    "C09.cancelPendingApproval": true,
+    "C09.cancelReplayIdempotent": true,
+    "C09.unitRejectCancelExpire": true,
+    "C10.confirmReplayIdempotent": true,
+    "C10.approveReplayIdempotent": true,
+    "C10.concurrentApproveOnce": true,
+    "C10.unitIdempotencyConcurrency": true,
+    "C11.modelFailureHonestUnit": true,
+    "C11.classicUnaffected": true,
+    "C12.evalPassed": true
+  },
+  "failedAssertions": [],
+  "rawSources": [
+    "evidence/D3-RUNTIME/raw/D3-01-04-agent-run-live.json"
+  ]
+}

@@ -11,6 +11,16 @@
     },
     "deleted": {
       "type": "boolean"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "id": { "type": "string" }
+        }
+      }
     }
   },
   "additionalProperties": true

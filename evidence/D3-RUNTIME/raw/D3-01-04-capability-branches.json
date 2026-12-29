@@ -1,6 +1,6 @@
 {
   "test" : "D3-01-04-capability-branches",
-  "recordedAt" : "2026-12-28T11:35:06.897210400",
+  "recordedAt" : "2026-12-29T13:04:10.811445600",
   "method" : "真实 PostgreSQL 事务内执行 + 回滚（读能力真实 SQL；写能力参数校验+网关分派记录）",
   "statusBranches" : true,
   "approvalBranches" : true,
@@ -11,7 +11,7 @@
     "initiated" : "暂无我发起的流程",
     "done" : "暂无已办任务"
   },
-  "detailMissingRejected" : "流程实例不存在：IT-WF-3b37b4b9-NOPE",
+  "detailMissingRejected" : "流程实例不存在：IT-WF-3ae68d53-NOPE",
   "transactionRolledBack" : true,
   "rowsAfterRollback" : 0
 }

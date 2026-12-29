@@ -1,17 +1,17 @@
 {
   "test" : "D3-01-04-ai-step-outbox",
   "tenant" : "D3WFRM",
-  "recordedAt" : "2026-12-28T11:33:53.911279100",
-  "requestKey" : "rm-aistep-400fbc48",
+  "recordedAt" : "2026-12-29T13:03:45.966364400",
+  "requestKey" : "rm-aistep-84be9c64",
   "action" : "workflow.ai.step",
   "declaredEvents" : [ ],
   "outboxRowsForRequestKey" : 0,
   "extraOutboxEvents" : 0,
-  "taskId" : 218,
+  "taskId" : 965,
   "taskCountInTx" : 1,
   "taskCountBefore" : 0,
   "status" : "SUCCESS",
-  "traceId" : "rm-aistep-400fbc48",
-  "auditId" : "5e4c7079-c941-4efb-a9d2-41313c9e5633",
+  "traceId" : "rm-aistep-84be9c64",
+  "auditId" : "96efa113-2257-40aa-bc72-36a0002a8a8f",
   "auditRows" : 1
 }

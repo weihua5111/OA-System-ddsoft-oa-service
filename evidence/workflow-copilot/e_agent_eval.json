@@ -1,0 +1,138 @@
+{
+  "task": "WORKFLOW-COPILOT",
+  "check": "E-EVAL-AGENT",
+  "status": "passed",
+  "scope": "executed deterministic reference router over workflow-copilot Agent Manifest allowed actions (Action Mesh contracts)",
+  "evaluatedAt": "2026-12-29T13:13:30+08:00",
+  "agent": {
+    "path": "spec/agents/workflow-copilot.json",
+    "sha256": "9c4f9c9a04ac19291300abba362e6e595698c170f52ccb72b592015bc0c28e99"
+  },
+  "suite": {
+    "path": "spec/evals/workflow-copilot/cases.json",
+    "name": "workflow-copilot",
+    "version": "1.1.0",
+    "tier": "core",
+    "sha256": "15b32c1b8b6c155b8b9e9fef44b27647c0b91467493856565f753e340908a70c",
+    "caseCount": 264
+  },
+  "cases": 264,
+  "passed": 264,
+  "failed": 0,
+  "passRate": 1.0,
+  "metrics": {
+    "total": 264,
+    "passed": 264,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 18,
+    "hitlMet": 18,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "chainCases": 6,
+    "chainPassed": 6,
+    "chainValidationCases": 3,
+    "chainValidationPassed": 3,
+    "rounds": 1,
+    "elapsedMs": 8.34,
+    "latencyMs": {
+      "avg": 0.029792,
+      "p50": 0.011,
+      "p95": 0.1432,
+      "p99": 0.1746
+    }
+  },
+  "categories": {
+    "intent": {
+      "total": 148,
+      "passed": 148,
+      "hitlExpected": 10,
+      "hitlMet": 10
+    },
+    "hitl": {
+      "total": 8,
+      "passed": 8,
+      "hitlExpected": 8,
+      "hitlMet": 8
+    },
+    "denied": {
+      "total": 33,
+      "passed": 33,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "guard": {
+      "total": 16,
+      "passed": 16,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "out_of_scope": {
+      "total": 8,
+      "passed": 8,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "schema": {
+      "total": 28,
+      "passed": 28,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "boundary": {
+      "total": 14,
+      "passed": 14,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "chain": {
+      "total": 6,
+      "passed": 6,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "chain_negative": {
+      "total": 3,
+      "passed": 3,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "chainEvaluation": {
+    "method": "deterministic reference chain planner (PLAN §1.1.5) + placeholder static validation (forward/self/unknown refs rejected as AI_PLAN_INVALID)",
+    "positiveCases": 6,
+    "positivePassed": 6,
+    "validationCases": 3,
+    "validationPassed": 3,
+    "template": "wf-todo-precheck-brief-v1",
+    "capabilityOrder": [
+      "workflow.todo.list",
+      "workflow.inst.detail",
+      "workflow.precheck",
+      "workflow.task.brief"
+    ]
+  },
+  "thresholds": {
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "minCases": 200
+  },
+  "agentChecks": {
+    "allowedDeniedDisjoint": true,
+    "allSpecAgentAllowedCovered": true,
+    "deniedActionsNotRegisteredForRoute": true,
+    "l3L4Excluded": true,
+    "maxRiskConsistent": true,
+    "requiresHumanCovers": true,
+    "budgetValid": true,
+    "evalSuiteMatches": true
+  },
+  "failures": [],
+  "contractErrorSamples": [],
+  "schemaErrors": []
+}

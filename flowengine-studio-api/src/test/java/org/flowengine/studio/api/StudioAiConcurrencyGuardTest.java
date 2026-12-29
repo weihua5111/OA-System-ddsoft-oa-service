@@ -1,5 +1,6 @@
 package org.flowengine.studio.api;
 
+import org.flowengine.studio.application.ai.observability.StudioAiQueueMetricsSource;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -8,6 +9,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -75,6 +77,21 @@ class StudioAiConcurrencyGuardTest {
             running.get(2, TimeUnit.SECONDS);
         } finally {
             release.countDown();
+            guard.shutdown();
+        }
+    }
+
+    @Test
+    void exposesQueueMetricsSourceForAlertEvaluation() {
+        StudioAiConcurrencyGuard guard = StudioAiConcurrencyGuard.forTest(
+                new StudioAiConcurrencyGuard.TestConfig(4, 8, 2, 2));
+        try {
+            StudioAiQueueMetricsSource source = guard;
+            assertEquals(8, source.queueCapacity());
+            assertEquals(0, source.queueSize());
+            assertEquals(0, source.activeCount());
+            assertEquals(0, guard.activeCount());
+        } finally {
             guard.shutdown();
         }
     }

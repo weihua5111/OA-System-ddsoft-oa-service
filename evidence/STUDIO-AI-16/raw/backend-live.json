@@ -1,0 +1,2163 @@
+{
+  "schemaVersion" : "studio.ai16-live-perf/v1",
+  "generatedAt" : "2026-12-28T23:54:33.527807900+08:00",
+  "runner" : "scripts/ai-native/studio_ai16/StudioAi16PerfRunner.java",
+  "model" : "deepseek-v4.1-flash-1214",
+  "baseUrl" : "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "keyPresent" : true,
+  "pagePrompt" : "生成一个订单管理列表页：顶部标题栏「订单管理」；查询区包含订单号输入框、状态下拉框、查询按钮、重置按钮；下方是订单表格（订单号、客户名称、金额、状态、创建时间列），带状态标签与查看/编辑操作列；表格下方是分页；页面右上角有「新建订单」「批量导出」按钮。节点总数控制在 40 个以内。",
+  "maxOutputTokens" : 32768,
+  "localPerf" : {
+    "contextAssembly" : {
+      "iterations" : 100,
+      "query" : "创建一个销售数据仪表盘，包含 KPI 指标卡、折线图、筛选栏和数据表格",
+      "p50Ms" : 2.744,
+      "p95Ms" : 8.095,
+      "p99Ms" : 10.219,
+      "maxMs" : 13.655,
+      "promptFragmentChars" : 8411,
+      "totalChars" : 8411,
+      "totalBudgetChars" : 12000,
+      "withinBudget" : true,
+      "trimCount" : 2
+    },
+    "pageSummary1000" : {
+      "pageNodes" : 1000,
+      "iterations" : 50,
+      "p50Ms" : 3.749,
+      "p95Ms" : 10.966,
+      "p99Ms" : 15.807,
+      "maxMs" : 15.807,
+      "summaryNodeCount" : 500,
+      "summaryTruncated" : true,
+      "summaryMaxNodes" : 500,
+      "renderedChars" : 1800
+    },
+    "contextAssemblyWith1000NodePage" : {
+      "iterations" : 50,
+      "pageNodes" : 1000,
+      "p50Ms" : 8.391,
+      "p95Ms" : 18.024,
+      "p99Ms" : 27.262,
+      "maxMs" : 27.262,
+      "promptFragmentChars" : 10173,
+      "withinBudget" : true,
+      "trimCount" : 3
+    },
+    "generationCache" : {
+      "enabled" : true,
+      "iterations" : 500,
+      "size" : 64,
+      "put.p50Ms" : 0.022,
+      "put.p95Ms" : 0.065,
+      "put.p99Ms" : 0.493,
+      "put.maxMs" : 17.459,
+      "get.p50Ms" : 0.013,
+      "get.p95Ms" : 0.047,
+      "get.p99Ms" : 0.148,
+      "get.maxMs" : 1.169
+    }
+  },
+  "live" : {
+    "status" : "COMPLETED",
+    "pagePrompt" : "生成一个订单管理列表页：顶部标题栏「订单管理」；查询区包含订单号输入框、状态下拉框、查询按钮、重置按钮；下方是订单表格（订单号、客户名称、金额、状态、创建时间列），带状态标签与查看/编辑操作列；表格下方是分页；页面右上角有「新建订单」「批量导出」按钮。节点总数控制在 40 个以内。",
+    "runs" : [ {
+      "index" : 1,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 62600.099,
+      "serviceLatencyMs" : 62592,
+      "repairCount" : 1,
+      "promptTokens" : 11665,
+      "completionTokens" : 13265,
+      "draftId" : 9001,
+      "nodeCount" : 39,
+      "sseDeltaEvents" : 151,
+      "sseDeltaChars" : 19902,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 4,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[16].props.dash",
+          "code" : "PROP_TYPE",
+          "message" : "props.dash 类型不匹配：期望 string，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[20].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[27].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[34].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 35224.907,
+        "lastDeltaMs" : 46721.675,
+        "totalMs" : 46725.152,
+        "rawFragments" : 591,
+        "rawChars" : 9943,
+        "promptTokens" : 4114,
+        "completionTokens" : 9227,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 4942.976,
+        "lastDeltaMs" : 15535.566,
+        "totalMs" : 15542.385,
+        "rawFragments" : 579,
+        "rawChars" : 9936,
+        "promptTokens" : 7551,
+        "completionTokens" : 4038,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 35224.907,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 885.452,
+        "firstReasoningMs" : 885.452,
+        "firstContentDeltaMs" : 35186.306,
+        "reasoningEvents" : 1795,
+        "deltaEvents" : 591,
+        "totalMs" : 46686.25,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 394.297,
+        "firstReasoningMs" : 394.297,
+        "firstContentDeltaMs" : 4942.719,
+        "reasoningEvents" : 251,
+        "deltaEvents" : 579,
+        "totalMs" : 15542.112,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 35319.556
+    }, {
+      "index" : 2,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 68256.963,
+      "serviceLatencyMs" : 68256,
+      "repairCount" : 1,
+      "promptTokens" : 11443,
+      "completionTokens" : 13159,
+      "draftId" : 9001,
+      "nodeCount" : 13,
+      "sseDeltaEvents" : 125,
+      "sseDeltaChars" : 19914,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 1,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[4].props.dash",
+          "code" : "PROP_TYPE",
+          "message" : "props.dash 类型不匹配：期望 string，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 35005.069,
+        "lastDeltaMs" : 46861.912,
+        "totalMs" : 46863.949,
+        "rawFragments" : 624,
+        "rawChars" : 13161,
+        "promptTokens" : 4114,
+        "completionTokens" : 8978,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 14604.514,
+        "lastDeltaMs" : 21328.068,
+        "totalMs" : 21328.864,
+        "rawFragments" : 378,
+        "rawChars" : 6730,
+        "promptTokens" : 7329,
+        "completionTokens" : 4181,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 35005.069,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 450.702,
+        "firstReasoningMs" : 450.702,
+        "firstContentDeltaMs" : 35004.881,
+        "reasoningEvents" : 1756,
+        "deltaEvents" : 624,
+        "totalMs" : 46863.741,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 1064.999,
+        "firstReasoningMs" : 1064.999,
+        "firstContentDeltaMs" : 14604.354,
+        "reasoningEvents" : 716,
+        "deltaEvents" : 378,
+        "totalMs" : 21328.671,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 35016.226
+    }, {
+      "index" : 3,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 65528.521,
+      "serviceLatencyMs" : 65528,
+      "repairCount" : 1,
+      "promptTokens" : 11753,
+      "completionTokens" : 12897,
+      "draftId" : 9001,
+      "nodeCount" : 11,
+      "sseDeltaEvents" : 148,
+      "sseDeltaChars" : 21579,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 4,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 inputOrderNo 越界父容器 filterBar：子 [left=16.00, top=19.00, right=236.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 selectStatus 越界父容器 filterBar：子 [left=252.00, top=19.00, right=472.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnSearch 越界父容器 filterBar：子 [left=488.00, top=19.00, right=576.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnReset 越界父容器 filterBar：子 [left=584.00, top=19.00, right=672.00, bottom=57.00]，父 [left=24.00, top=76.00, right=1416.00, bottom=152.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 40747.044,
+        "lastDeltaMs" : 51241.84,
+        "totalMs" : 51244.015,
+        "rawFragments" : 563,
+        "rawChars" : 10778,
+        "promptTokens" : 4114,
+        "completionTokens" : 9228,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 3549.816,
+        "lastDeltaMs" : 14249.075,
+        "totalMs" : 14249.674,
+        "rawFragments" : 548,
+        "rawChars" : 10778,
+        "promptTokens" : 7639,
+        "completionTokens" : 3669,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 40747.044,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 343.591,
+        "firstReasoningMs" : 343.591,
+        "firstContentDeltaMs" : 40746.856,
+        "reasoningEvents" : 2061,
+        "deltaEvents" : 563,
+        "totalMs" : 51243.811,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 1017.253,
+        "firstReasoningMs" : 1017.253,
+        "firstContentDeltaMs" : 3549.669,
+        "reasoningEvents" : 129,
+        "deltaEvents" : 548,
+        "totalMs" : 14249.509,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 40765.826
+    }, {
+      "index" : 4,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 74869.118,
+      "serviceLatencyMs" : 74868,
+      "repairCount" : 1,
+      "promptTokens" : 13747,
+      "completionTokens" : 15008,
+      "draftId" : 9001,
+      "nodeCount" : 37,
+      "sseDeltaEvents" : 164,
+      "sseDeltaChars" : 21536,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[14].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[21].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[28].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 input_order 越界父容器 filter_frame：子 [left=16.00, top=24.00, right=236.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 select_status 越界父容器 filter_frame：子 [left=256.00, top=24.00, right=436.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn_query 越界父容器 filter_frame：子 [left=456.00, top=24.00, right=536.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn_reset 越界父容器 filter_frame：子 [left=552.00, top=24.00, right=632.00, bottom=62.00]，父 [left=32.00, top=80.00, right=1408.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_order 越界父容器 row1：子 [left=16.00, top=14.00, right=176.00, bottom=34.00]，父 [left=32.00, top=212.00, right=1408.00, bottom=260.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_customer 越界父容器 row1：子 [left=200.00, top=14.00, right=460.00, bottom=34.00]，父 [left=32.00, top=212.00, right=1408.00, bottom=260.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_amount 越界父容器 row1：子 [left=480.00, top=14.00, right=600.00, bottom=34.00]，父 [left=32.00, top=212.00, right=1408.00, bottom=260.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_status 越界父容器 row1：子 [left=620.00, top=10.00, right=700.00, bottom=34.00]，父 [left=32.00, top=212.00, right=1408.00, bottom=260.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[15]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_created 越界父容器 row1：子 [left=720.00, top=14.00, right=900.00, bottom=34.00]，父 [left=32.00, top=212.00, right=1408.00, bottom=260.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 42552.489,
+        "lastDeltaMs" : 55176.293,
+        "totalMs" : 55177.072,
+        "rawFragments" : 644,
+        "rawChars" : 10757,
+        "promptTokens" : 4114,
+        "completionTokens" : 10133,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 7830.016,
+        "lastDeltaMs" : 19648.109,
+        "totalMs" : 19651.546,
+        "rawFragments" : 628,
+        "rawChars" : 10756,
+        "promptTokens" : 9633,
+        "completionTokens" : 4875,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 42552.489,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 385.184,
+        "firstReasoningMs" : 385.184,
+        "firstContentDeltaMs" : 42552.353,
+        "reasoningEvents" : 2154,
+        "deltaEvents" : 644,
+        "totalMs" : 55176.921,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 505.862,
+        "firstReasoningMs" : 505.862,
+        "firstContentDeltaMs" : 7829.873,
+        "reasoningEvents" : 371,
+        "deltaEvents" : 628,
+        "totalMs" : 19651.362,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 42558.974
+    }, {
+      "index" : 5,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 74087.201,
+      "serviceLatencyMs" : 74087,
+      "repairCount" : 1,
+      "promptTokens" : 12022,
+      "completionTokens" : 15289,
+      "draftId" : 9001,
+      "nodeCount" : 40,
+      "sseDeltaEvents" : 156,
+      "sseDeltaChars" : 21401,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 3,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[21].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[28].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[35].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 46837.585,
+        "lastDeltaMs" : 58952.648,
+        "totalMs" : 58953.992,
+        "rawFragments" : 655,
+        "rawChars" : 10695,
+        "promptTokens" : 4114,
+        "completionTokens" : 11273,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 5697.747,
+        "lastDeltaMs" : 15091.236,
+        "totalMs" : 15091.913,
+        "rawFragments" : 641,
+        "rawChars" : 10683,
+        "promptTokens" : 7908,
+        "completionTokens" : 4016,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 46837.585,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 378.961,
+        "firstReasoningMs" : 378.961,
+        "firstContentDeltaMs" : 46837.422,
+        "reasoningEvents" : 2382,
+        "deltaEvents" : 655,
+        "totalMs" : 58953.813,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 4316.839,
+        "firstReasoningMs" : 4316.839,
+        "firstContentDeltaMs" : 5697.595,
+        "reasoningEvents" : 93,
+        "deltaEvents" : 641,
+        "totalMs" : 15091.741,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 46841.831
+    }, {
+      "index" : 6,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 66998.991,
+      "serviceLatencyMs" : 66998,
+      "repairCount" : 1,
+      "promptTokens" : 14221,
+      "completionTokens" : 13517,
+      "draftId" : 9001,
+      "nodeCount" : 39,
+      "sseDeltaEvents" : 149,
+      "sseDeltaChars" : 19172,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "$.nodes[20].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "$.nodes[27].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "$.nodes[34].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "$.nodes[2]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 header-title 越界父容器 header：子 [left=20.00, top=16.00, right=260.00, bottom=48.00]，父 [left=24.00, top=24.00, right=1416.00, bottom=88.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[3]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-new 越界父容器 header：子 [left=1120.00, top=12.00, right=1240.00, bottom=52.00]，父 [left=24.00, top=24.00, right=1416.00, bottom=88.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[4]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-export 越界父容器 header：子 [left=1252.00, top=12.00, right=1372.00, bottom=52.00]，父 [left=24.00, top=24.00, right=1416.00, bottom=88.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 input-order-no 越界父容器 filter-bar：子 [left=20.00, top=25.00, right=260.00, bottom=63.00]，父 [left=24.00, top=104.00, right=1416.00, bottom=192.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 select-status 越界父容器 filter-bar：子 [left=276.00, top=25.00, right=476.00, bottom=63.00]，父 [left=24.00, top=104.00, right=1416.00, bottom=192.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-search 越界父容器 filter-bar：子 [left=492.00, top=25.00, right=580.00, bottom=63.00]，父 [left=24.00, top=104.00, right=1416.00, bottom=192.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[9]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-reset 越界父容器 filter-bar：子 [left=596.00, top=25.00, right=684.00, bottom=63.00]，父 [left=24.00, top=104.00, right=1416.00, bottom=192.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-order-no 越界父容器 table-card：子 [left=16.00, top=18.00, right=196.00, bottom=42.00]，父 [left=24.00, top=208.00, right=1416.00, bottom=488.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-customer 越界父容器 table-card：子 [left=216.00, top=18.00, right=396.00, bottom=42.00]，父 [left=24.00, top=208.00, right=1416.00, bottom=488.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 40436.479,
+        "lastDeltaMs" : 51936.831,
+        "totalMs" : 51937.531,
+        "rawFragments" : 557,
+        "rawChars" : 9572,
+        "promptTokens" : 4114,
+        "completionTokens" : 9250,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 5518.45,
+        "lastDeltaMs" : 15035.583,
+        "totalMs" : 15035.713,
+        "rawFragments" : 547,
+        "rawChars" : 9577,
+        "promptTokens" : 10107,
+        "completionTokens" : 4267,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 40436.479,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 2621.437,
+        "firstReasoningMs" : 2621.437,
+        "firstContentDeltaMs" : 40436.388,
+        "reasoningEvents" : 2039,
+        "deltaEvents" : 557,
+        "totalMs" : 51937.423,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 434.367,
+        "firstReasoningMs" : 434.367,
+        "firstContentDeltaMs" : 5518.248,
+        "reasoningEvents" : 282,
+        "deltaEvents" : 547,
+        "totalMs" : 15035.493,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 40438.776
+    }, {
+      "index" : 7,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 64847.709,
+      "serviceLatencyMs" : 64847,
+      "repairCount" : 1,
+      "promptTokens" : 12054,
+      "completionTokens" : 13464,
+      "draftId" : 9001,
+      "nodeCount" : 35,
+      "sseDeltaEvents" : 174,
+      "sseDeltaChars" : 23244,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 3,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[19].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[25].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[31].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 37105.435,
+        "lastDeltaMs" : 50726.114,
+        "totalMs" : 50728.195,
+        "rawFragments" : 666,
+        "rawChars" : 11615,
+        "promptTokens" : 4114,
+        "completionTokens" : 9427,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 2723.298,
+        "lastDeltaMs" : 14099.747,
+        "totalMs" : 14101.03,
+        "rawFragments" : 651,
+        "rawChars" : 11606,
+        "promptTokens" : 7940,
+        "completionTokens" : 4037,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 37105.435,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 393.205,
+        "firstReasoningMs" : 393.205,
+        "firstContentDeltaMs" : 37105.306,
+        "reasoningEvents" : 1756,
+        "deltaEvents" : 666,
+        "totalMs" : 50728.046,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 862.199,
+        "firstReasoningMs" : 862.199,
+        "firstContentDeltaMs" : 2723.166,
+        "reasoningEvents" : 105,
+        "deltaEvents" : 651,
+        "totalMs" : 14100.882,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 37108.216
+    }, {
+      "index" : 8,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 66387.522,
+      "serviceLatencyMs" : 66387,
+      "repairCount" : 1,
+      "promptTokens" : 13288,
+      "completionTokens" : 13680,
+      "draftId" : 9001,
+      "nodeCount" : 39,
+      "sseDeltaEvents" : 138,
+      "sseDeltaChars" : 17416,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n7 越界父容器 n6：子 [left=24.00, top=24.00, right=244.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n8 越界父容器 n6：子 [left=264.00, top=24.00, right=464.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n9 越界父容器 n6：子 [left=484.00, top=24.00, right=572.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[9]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n10 越界父容器 n6：子 [left=584.00, top=24.00, right=672.00, bottom=62.00]，父 [left=0.00, top=72.00, right=1440.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n12 越界父容器 n11：子 [left=24.00, top=20.00, right=184.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n13 越界父容器 n11：子 [left=208.00, top=20.00, right=368.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n14 越界父容器 n11：子 [left=392.00, top=20.00, right=512.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n15 越界父容器 n11：子 [left=536.00, top=20.00, right=636.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[15]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n16 越界父容器 n11：子 [left=660.00, top=20.00, right=840.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[16]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n17 越界父容器 n11：子 [left=880.00, top=20.00, right=1080.00, bottom=40.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[17]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n18 越界父容器 n11：子 [left=24.00, top=64.00, right=184.00, bottom=84.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[18]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n19 越界父容器 n11：子 [left=208.00, top=64.00, right=368.00, bottom=84.00]，父 [left=24.00, top=168.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 40659.74,
+        "lastDeltaMs" : 51479.991,
+        "totalMs" : 51481.791,
+        "rawFragments" : 529,
+        "rawChars" : 8690,
+        "promptTokens" : 4114,
+        "completionTokens" : 9708,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 5549.84,
+        "lastDeltaMs" : 14834.574,
+        "totalMs" : 14835.232,
+        "rawFragments" : 528,
+        "rawChars" : 8703,
+        "promptTokens" : 9174,
+        "completionTokens" : 3972,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 40659.74,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 347.85,
+        "firstReasoningMs" : 347.85,
+        "firstContentDeltaMs" : 40659.631,
+        "reasoningEvents" : 2005,
+        "deltaEvents" : 529,
+        "totalMs" : 51481.667,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 977.807,
+        "firstReasoningMs" : 977.807,
+        "firstContentDeltaMs" : 5549.713,
+        "reasoningEvents" : 253,
+        "deltaEvents" : 528,
+        "totalMs" : 14835.089,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 40664.012
+    }, {
+      "index" : 9,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 116273.21,
+      "serviceLatencyMs" : 116273,
+      "repairCount" : 1,
+      "promptTokens" : 13866,
+      "completionTokens" : 22770,
+      "draftId" : 9001,
+      "nodeCount" : 39,
+      "sseDeltaEvents" : 270,
+      "sseDeltaChars" : 38304,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[21].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[28].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[35].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 inputOrder 越界父容器 filter：子 [left=24.00, top=24.00, right=304.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 selectStatus 越界父容器 filter：子 [left=328.00, top=24.00, right=528.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnQuery 越界父容器 filter：子 [left=552.00, top=24.00, right=640.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnReset 越界父容器 filter：子 [left=656.00, top=24.00, right=744.00, bottom=62.00]，父 [left=24.00, top=72.00, right=1416.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 tableHeaderBg 越界父容器 table：子 [left=1.00, top=1.00, right=1391.00, bottom=48.00]，父 [left=24.00, top=188.00, right=1416.00, bottom=428.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thOrder 越界父容器 table：子 [left=24.00, top=16.00, right=204.00, bottom=36.00]，父 [left=24.00, top=188.00, right=1416.00, bottom=428.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thCustomer 越界父容器 table：子 [left=220.00, top=16.00, right=420.00, bottom=36.00]，父 [left=24.00, top=188.00, right=1416.00, bottom=428.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thAmount 越界父容器 table：子 [left=440.00, top=16.00, right=560.00, bottom=36.00]，父 [left=24.00, top=188.00, right=1416.00, bottom=428.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thStatus 越界父容器 table：子 [left=580.00, top=16.00, right=700.00, bottom=36.00]，父 [left=24.00, top=188.00, right=1416.00, bottom=428.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 50812.473,
+        "lastDeltaMs" : 70931.84,
+        "totalMs" : 70932.055,
+        "rawFragments" : 983,
+        "rawChars" : 20246,
+        "promptTokens" : 4114,
+        "completionTokens" : 13285,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 23747.989,
+        "lastDeltaMs" : 45311.79,
+        "totalMs" : 45312.574,
+        "rawFragments" : 1020,
+        "rawChars" : 18035,
+        "promptTokens" : 9752,
+        "completionTokens" : 9485,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 50812.473,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 412.586,
+        "firstReasoningMs" : 412.586,
+        "firstContentDeltaMs" : 50812.139,
+        "reasoningEvents" : 2502,
+        "deltaEvents" : 983,
+        "totalMs" : 70931.705,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 528.124,
+        "firstReasoningMs" : 528.124,
+        "firstContentDeltaMs" : 23747.825,
+        "reasoningEvents" : 1114,
+        "deltaEvents" : 1020,
+        "totalMs" : 45312.391,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 50828.439
+    }, {
+      "index" : 10,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 59963.069,
+      "serviceLatencyMs" : 59962,
+      "repairCount" : 1,
+      "promptTokens" : 11710,
+      "completionTokens" : 11526,
+      "draftId" : 9001,
+      "nodeCount" : 38,
+      "sseDeltaEvents" : 162,
+      "sseDeltaChars" : 19887,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 3,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[19].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[26].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[33].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 31651.492,
+        "lastDeltaMs" : 44605.133,
+        "totalMs" : 44607.022,
+        "rawFragments" : 600,
+        "rawChars" : 9938,
+        "promptTokens" : 4114,
+        "completionTokens" : 7773,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 2623.124,
+        "lastDeltaMs" : 15276.743,
+        "totalMs" : 15309.075,
+        "rawFragments" : 586,
+        "rawChars" : 9926,
+        "promptTokens" : 7596,
+        "completionTokens" : 3753,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 31651.492,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 593.192,
+        "firstReasoningMs" : 593.192,
+        "firstContentDeltaMs" : 31651.365,
+        "reasoningEvents" : 1428,
+        "deltaEvents" : 600,
+        "totalMs" : 44606.877,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 400.678,
+        "firstReasoningMs" : 400.678,
+        "firstContentDeltaMs" : 2622.938,
+        "reasoningEvents" : 100,
+        "deltaEvents" : 586,
+        "totalMs" : 15308.876,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 31654.448
+    }, {
+      "index" : 11,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 32940.813,
+      "serviceLatencyMs" : 32940,
+      "repairCount" : 1,
+      "promptTokens" : 10392,
+      "completionTokens" : 6325,
+      "draftId" : 9001,
+      "nodeCount" : 13,
+      "sseDeltaEvents" : 70,
+      "sseDeltaChars" : 9373,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 8,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[2]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 title 越界父容器 header：子 [left=0.00, top=10.00, right=200.00, bottom=42.00]，父 [left=24.00, top=20.00, right=1416.00, bottom=76.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[3]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnCreate 越界父容器 header：子 [left=1100.00, top=8.00, right=1220.00, bottom=48.00]，父 [left=24.00, top=20.00, right=1416.00, bottom=76.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[4]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnExport 越界父容器 header：子 [left=1232.00, top=8.00, right=1352.00, bottom=48.00]，父 [left=24.00, top=20.00, right=1416.00, bottom=76.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 filterOrderNo 越界父容器 filter：子 [left=20.00, top=21.00, right=280.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 filterStatus 越界父容器 filter：子 [left=300.00, top=21.00, right=480.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnSearch 越界父容器 filter：子 [left=500.00, top=21.00, right=588.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[9]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnReset 越界父容器 filter：子 [left=600.00, top=21.00, right=688.00, bottom=59.00]，父 [left=24.00, top=92.00, right=1416.00, bottom=172.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 orderTable 越界父容器 tableContainer：子 [left=16.00, top=16.00, right=1376.00, bottom=484.00]，父 [left=24.00, top=188.00, right=1416.00, bottom=688.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 17265.627,
+        "lastDeltaMs" : 23154.459,
+        "totalMs" : 23154.588,
+        "rawFragments" : 289,
+        "rawChars" : 4671,
+        "promptTokens" : 4114,
+        "completionTokens" : 3874,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 5471.355,
+        "lastDeltaMs" : 9770.338,
+        "totalMs" : 9772.766,
+        "rawFragments" : 269,
+        "rawChars" : 4679,
+        "promptTokens" : 6278,
+        "completionTokens" : 2451,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 17265.627,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 604.839,
+        "firstReasoningMs" : 604.839,
+        "firstContentDeltaMs" : 17264.94,
+        "reasoningEvents" : 778,
+        "deltaEvents" : 289,
+        "totalMs" : 23153.887,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 348.635,
+        "firstReasoningMs" : 348.635,
+        "firstContentDeltaMs" : 5471.243,
+        "reasoningEvents" : 280,
+        "deltaEvents" : 269,
+        "totalMs" : 9772.643,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 17271.05
+    }, {
+      "index" : 12,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 97819.683,
+      "serviceLatencyMs" : 97819,
+      "repairCount" : 1,
+      "promptTokens" : 13522,
+      "completionTokens" : 21547,
+      "draftId" : 9001,
+      "nodeCount" : 32,
+      "sseDeltaEvents" : 271,
+      "sseDeltaChars" : 40806,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[19].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[25].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[31].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 query-input 越界父容器 query-bar：子 [left=16.00, top=19.00, right=256.00, bottom=57.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 query-select 越界父容器 query-bar：子 [left=272.00, top=19.00, right=452.00, bottom=57.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-search 越界父容器 query-bar：子 [left=468.00, top=19.00, right=556.00, bottom=55.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-reset 越界父容器 query-bar：子 [left=568.00, top=19.00, right=656.00, bottom=55.00]，父 [left=24.00, top=68.00, right=1096.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-1 越界父容器 table-box：子 [left=24.00, top=14.00, right=184.00, bottom=34.00]，父 [left=24.00, top=160.00, right=1096.00, bottom=380.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-2 越界父容器 table-box：子 [left=200.00, top=14.00, right=360.00, bottom=34.00]，父 [left=24.00, top=160.00, right=1096.00, bottom=380.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-3 越界父容器 table-box：子 [left=380.00, top=14.00, right=500.00, bottom=34.00]，父 [left=24.00, top=160.00, right=1096.00, bottom=380.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-4 越界父容器 table-box：子 [left=520.00, top=14.00, right=640.00, bottom=34.00]，父 [left=24.00, top=160.00, right=1096.00, bottom=380.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-5 越界父容器 table-box：子 [left=660.00, top=14.00, right=860.00, bottom=34.00]，父 [left=24.00, top=160.00, right=1096.00, bottom=380.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 47125.379,
+        "lastDeltaMs" : 70937.236,
+        "totalMs" : 70939.306,
+        "rawFragments" : 1173,
+        "rawChars" : 24159,
+        "promptTokens" : 4114,
+        "completionTokens" : 14065,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 11246.018,
+        "lastDeltaMs" : 26864.709,
+        "totalMs" : 26865.432,
+        "rawFragments" : 933,
+        "rawChars" : 16624,
+        "promptTokens" : 9408,
+        "completionTokens" : 7482,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 47125.379,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 500.0,
+        "firstReasoningMs" : 500.0,
+        "firstContentDeltaMs" : 47125.132,
+        "reasoningEvents" : 2249,
+        "deltaEvents" : 1173,
+        "totalMs" : 70939.045,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 565.682,
+        "firstReasoningMs" : 565.682,
+        "firstContentDeltaMs" : 11245.897,
+        "reasoningEvents" : 629,
+        "deltaEvents" : 933,
+        "totalMs" : 26865.301,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 47127.488
+    }, {
+      "index" : 13,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 63009.502,
+      "serviceLatencyMs" : 63009,
+      "repairCount" : 1,
+      "promptTokens" : 14290,
+      "completionTokens" : 13411,
+      "draftId" : 9001,
+      "nodeCount" : 38,
+      "sseDeltaEvents" : 152,
+      "sseDeltaChars" : 20344,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 inpOrderNo 越界父容器 filterBar：子 [left=24.00, top=21.00, right=244.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 selStatus 越界父容器 filterBar：子 [left=268.00, top=21.00, right=468.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnQuery 越界父容器 filterBar：子 [left=1148.00, top=21.00, right=1244.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btnReset 越界父容器 filterBar：子 [left=1256.00, top=21.00, right=1352.00, bottom=59.00]，父 [left=32.00, top=88.00, right=1408.00, bottom=168.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thNo 越界父容器 tableBox：子 [left=24.00, top=20.00, right=224.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thCustomer 越界父容器 tableBox：子 [left=244.00, top=20.00, right=444.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thAmount 越界父容器 tableBox：子 [left=504.00, top=20.00, right=664.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thStatus 越界父容器 tableBox：子 [left=684.00, top=20.00, right=804.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thTime 越界父容器 tableBox：子 [left=824.00, top=20.00, right=1064.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[15]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 thAction 越界父容器 tableBox：子 [left=1124.00, top=20.00, right=1284.00, bottom=42.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[16]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 r1No 越界父容器 tableBox：子 [left=24.00, top=62.00, right=224.00, bottom=84.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[17]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 r1Customer 越界父容器 tableBox：子 [left=244.00, top=62.00, right=444.00, bottom=84.00]，父 [left=32.00, top=184.00, right=1408.00, bottom=420.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 37035.285,
+        "lastDeltaMs" : 49209.031,
+        "totalMs" : 49209.542,
+        "rawFragments" : 604,
+        "rawChars" : 10187,
+        "promptTokens" : 4114,
+        "completionTokens" : 9204,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 4474.948,
+        "lastDeltaMs" : 13779.366,
+        "totalMs" : 13780.431,
+        "rawFragments" : 590,
+        "rawChars" : 10134,
+        "promptTokens" : 10176,
+        "completionTokens" : 4207,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 37035.285,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 543.733,
+        "firstReasoningMs" : 543.733,
+        "firstContentDeltaMs" : 37035.135,
+        "reasoningEvents" : 1792,
+        "deltaEvents" : 604,
+        "totalMs" : 49209.381,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 565.504,
+        "firstReasoningMs" : 565.504,
+        "firstContentDeltaMs" : 4474.782,
+        "reasoningEvents" : 233,
+        "deltaEvents" : 590,
+        "totalMs" : 13780.254,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 37037.561
+    }, {
+      "index" : 14,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 47389.492,
+      "serviceLatencyMs" : 47389,
+      "repairCount" : 1,
+      "promptTokens" : 11645,
+      "completionTokens" : 10239,
+      "draftId" : 9001,
+      "nodeCount" : 14,
+      "sseDeltaEvents" : 157,
+      "sseDeltaChars" : 23926,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 5,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n7 越界父容器 n6：子 [left=17.00, top=17.00, right=257.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n8 越界父容器 n6：子 [left=275.00, top=17.00, right=435.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n9 越界父容器 n6：子 [left=453.00, top=17.00, right=533.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[9]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n10 越界父容器 n6：子 [left=545.00, top=17.00, right=625.00, bottom=55.00]，父 [left=25.00, top=89.00, right=1415.00, bottom=161.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 n12 越界父容器 n11：子 [left=17.00, top=17.00, right=1373.00, bottom=497.00]，父 [left=25.00, top=177.00, right=1415.00, bottom=725.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 17596.447,
+        "lastDeltaMs" : 28475.845,
+        "totalMs" : 28481.157,
+        "rawFragments" : 536,
+        "rawChars" : 11949,
+        "promptTokens" : 4114,
+        "completionTokens" : 5811,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 8716.676,
+        "lastDeltaMs" : 18891.372,
+        "totalMs" : 18892.909,
+        "rawFragments" : 513,
+        "rawChars" : 11954,
+        "promptTokens" : 7531,
+        "completionTokens" : 4428,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 17596.447,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 433.309,
+        "firstReasoningMs" : 433.309,
+        "firstContentDeltaMs" : 17596.374,
+        "reasoningEvents" : 883,
+        "deltaEvents" : 536,
+        "totalMs" : 28481.019,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 366.589,
+        "firstReasoningMs" : 366.589,
+        "firstContentDeltaMs" : 8716.437,
+        "reasoningEvents" : 425,
+        "deltaEvents" : 513,
+        "totalMs" : 18892.658,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 17597.87
+    }, {
+      "index" : 15,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 64932.554,
+      "serviceLatencyMs" : 64932,
+      "repairCount" : 1,
+      "promptTokens" : 13431,
+      "completionTokens" : 14413,
+      "draftId" : 9001,
+      "nodeCount" : 32,
+      "sseDeltaEvents" : 139,
+      "sseDeltaChars" : 19421,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 input_order 越界父容器 query_frame：子 [left=24.00, top=24.00, right=264.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 select_status 越界父容器 query_frame：子 [left=288.00, top=24.00, right=508.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn_query 越界父容器 query_frame：子 [left=532.00, top=24.00, right=620.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn_reset 越界父容器 query_frame：子 [left=636.00, top=24.00, right=724.00, bottom=62.00]，父 [left=32.00, top=76.00, right=1408.00, bottom=164.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 header_frame 越界父容器 table_frame：子 [left=1.00, top=1.00, right=1375.00, bottom=45.00]，父 [left=32.00, top=180.00, right=1408.00, bottom=600.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[17]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_frame 越界父容器 table_frame：子 [left=1.00, top=46.00, right=1375.00, bottom=110.00]，父 [left=32.00, top=180.00, right=1408.00, bottom=600.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[18]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_order 越界父容器 row1_frame：子 [left=16.00, top=22.00, right=196.00, bottom=42.00]，父 [left=1.00, top=46.00, right=1375.00, bottom=110.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[19]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_customer 越界父容器 row1_frame：子 [left=216.00, top=22.00, right=416.00, bottom=42.00]，父 [left=1.00, top=46.00, right=1375.00, bottom=110.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[20]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_amount 越界父容器 row1_frame：子 [left=436.00, top=22.00, right=576.00, bottom=42.00]，父 [left=1.00, top=46.00, right=1375.00, bottom=110.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[21]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_status 越界父容器 row1_frame：子 [left=596.00, top=18.00, right=668.00, bottom=42.00]，父 [left=1.00, top=46.00, right=1375.00, bottom=110.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[22]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_time 越界父容器 row1_frame：子 [left=736.00, top=22.00, right=976.00, bottom=42.00]，父 [left=1.00, top=46.00, right=1375.00, bottom=110.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[23]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1_action 越界父容器 row1_frame：子 [left=1000.00, top=22.00, right=1140.00, bottom=42.00]，父 [left=1.00, top=46.00, right=1375.00, bottom=110.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 39064.858,
+        "lastDeltaMs" : 51362.045,
+        "totalMs" : 51362.168,
+        "rawFragments" : 621,
+        "rawChars" : 10533,
+        "promptTokens" : 4114,
+        "completionTokens" : 10046,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 6319.485,
+        "lastDeltaMs" : 13554.49,
+        "totalMs" : 13557.791,
+        "rawFragments" : 510,
+        "rawChars" : 8865,
+        "promptTokens" : 9317,
+        "completionTokens" : 4367,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 39064.858,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 374.9,
+        "firstReasoningMs" : 374.9,
+        "firstContentDeltaMs" : 39064.765,
+        "reasoningEvents" : 1977,
+        "deltaEvents" : 621,
+        "totalMs" : 51362.058,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 436.07,
+        "firstReasoningMs" : 436.07,
+        "firstContentDeltaMs" : 6319.339,
+        "reasoningEvents" : 383,
+        "deltaEvents" : 510,
+        "totalMs" : 13557.618,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 39067.189
+    }, {
+      "index" : 16,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 60184.843,
+      "serviceLatencyMs" : 60184,
+      "repairCount" : 1,
+      "promptTokens" : 13621,
+      "completionTokens" : 12111,
+      "draftId" : 9001,
+      "nodeCount" : 37,
+      "sseDeltaEvents" : 136,
+      "sseDeltaChars" : 18301,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 filter-order-no 越界父容器 filter：子 [left=16.00, top=24.00, right=256.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 filter-status 越界父容器 filter：子 [left=272.00, top=24.00, right=472.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-search 越界父容器 filter：子 [left=488.00, top=24.00, right=576.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-reset 越界父容器 filter：子 [left=588.00, top=24.00, right=676.00, bottom=62.00]，父 [left=40.00, top=88.00, right=1160.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-order 越界父容器 order-table：子 [left=16.00, top=16.00, right=136.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-customer 越界父容器 order-table：子 [left=180.00, top=16.00, right=360.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-amount 越界父容器 order-table：子 [left=420.00, top=16.00, right=540.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-status 越界父容器 order-table：子 [left=580.00, top=16.00, right=680.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-created 越界父容器 order-table：子 [left=700.00, top=16.00, right=880.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[15]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-action 越界父容器 order-table：子 [left=980.00, top=16.00, right=1100.00, bottom=40.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[16]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1-order 越界父容器 order-table：子 [left=16.00, top=60.00, right=166.00, bottom=84.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[17]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 row1-customer 越界父容器 order-table：子 [left=180.00, top=60.00, right=360.00, bottom=84.00]，父 [left=40.00, top=192.00, right=1160.00, bottom=692.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 34627.693,
+        "lastDeltaMs" : 44343.354,
+        "totalMs" : 44344.575,
+        "rawFragments" : 535,
+        "rawChars" : 9129,
+        "promptTokens" : 4114,
+        "completionTokens" : 7703,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 6948.791,
+        "lastDeltaMs" : 15814.028,
+        "totalMs" : 15817.91,
+        "rawFragments" : 523,
+        "rawChars" : 9149,
+        "promptTokens" : 9507,
+        "completionTokens" : 4408,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 34627.693,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 317.59,
+        "firstReasoningMs" : 317.59,
+        "firstContentDeltaMs" : 34627.556,
+        "reasoningEvents" : 1737,
+        "deltaEvents" : 535,
+        "totalMs" : 44344.423,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 481.072,
+        "firstReasoningMs" : 481.072,
+        "firstContentDeltaMs" : 6948.691,
+        "reasoningEvents" : 370,
+        "deltaEvents" : 523,
+        "totalMs" : 15817.739,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 34629.629
+    }, {
+      "index" : 17,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 107967.471,
+      "serviceLatencyMs" : 107967,
+      "repairCount" : 1,
+      "promptTokens" : 13737,
+      "completionTokens" : 24220,
+      "draftId" : 9001,
+      "nodeCount" : 32,
+      "sseDeltaEvents" : 209,
+      "sseDeltaChars" : 33188,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[16].props.dash",
+          "code" : "PROP_TYPE",
+          "message" : "props.dash 类型不匹配：期望 string，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[20].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[27].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[34].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 input-order-no 越界父容器 filter-bar：子 [left=20.00, top=25.00, right=280.00, bottom=63.00]，父 [left=24.00, top=72.00, right=1256.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 select-status 越界父容器 filter-bar：子 [left=296.00, top=25.00, right=476.00, bottom=63.00]，父 [left=24.00, top=72.00, right=1256.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-search 越界父容器 filter-bar：子 [left=492.00, top=25.00, right=580.00, bottom=63.00]，父 [left=24.00, top=72.00, right=1256.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-reset 越界父容器 filter-bar：子 [left=592.00, top=25.00, right=680.00, bottom=63.00]，父 [left=24.00, top=72.00, right=1256.00, bottom=160.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-order 越界父容器 table-card：子 [left=24.00, top=16.00, right=184.00, bottom=36.00]，父 [left=24.00, top=176.00, right=1256.00, bottom=412.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-customer 越界父容器 table-card：子 [left=200.00, top=16.00, right=380.00, bottom=36.00]，父 [left=24.00, top=176.00, right=1256.00, bottom=412.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-amount 越界父容器 table-card：子 [left=400.00, top=16.00, right=520.00, bottom=36.00]，父 [left=24.00, top=176.00, right=1256.00, bottom=412.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-status 越界父容器 table-card：子 [left=540.00, top=16.00, right=640.00, bottom=36.00]，父 [left=24.00, top=176.00, right=1256.00, bottom=412.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 63026.008,
+        "lastDeltaMs" : 81823.175,
+        "totalMs" : 81823.75,
+        "rawFragments" : 1071,
+        "rawChars" : 22599,
+        "promptTokens" : 4114,
+        "completionTokens" : 18132,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 15698.803,
+        "lastDeltaMs" : 26127.773,
+        "totalMs" : 26128.229,
+        "rawFragments" : 612,
+        "rawChars" : 10566,
+        "promptTokens" : 9623,
+        "completionTokens" : 6088,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 63026.008,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 445.404,
+        "firstReasoningMs" : 445.404,
+        "firstContentDeltaMs" : 63025.88,
+        "reasoningEvents" : 3649,
+        "deltaEvents" : 1071,
+        "totalMs" : 81823.604,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 651.645,
+        "firstReasoningMs" : 651.645,
+        "firstContentDeltaMs" : 15698.67,
+        "reasoningEvents" : 846,
+        "deltaEvents" : 612,
+        "totalMs" : 26128.086,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 63028.454
+    }, {
+      "index" : 18,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 92733.864,
+      "serviceLatencyMs" : 92733,
+      "repairCount" : 1,
+      "promptTokens" : 12011,
+      "completionTokens" : 23339,
+      "draftId" : 9001,
+      "nodeCount" : 24,
+      "sseDeltaEvents" : 255,
+      "sseDeltaChars" : 43743,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 7,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 list_order_input 越界父容器 list_filter：子 [left=20.00, top=24.00, right=260.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 list_status_select 越界父容器 list_filter：子 [left=276.00, top=24.00, right=456.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 list_query_button 越界父容器 list_filter：子 [left=472.00, top=24.00, right=560.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 list_reset_button 越界父容器 list_filter：子 [left=572.00, top=24.00, right=660.00, bottom=62.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=176.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[1].$.nodes[3]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 detail_section_title 越界父容器 detail_card：子 [left=32.00, top=24.00, right=192.00, bottom=48.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=608.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[1].$.nodes[4]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 detail_order_input 越界父容器 detail_card：子 [left=32.00, top=60.00, right=392.00, bottom=98.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=608.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[1].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 detail_customer_input 越界父容器 detail_card：子 [left=432.00, top=60.00, right=792.00, bottom=98.00]，父 [left=24.00, top=88.00, right=1416.00, bottom=608.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 52042.97,
+        "lastDeltaMs" : 67662.41,
+        "totalMs" : 67663.076,
+        "rawFragments" : 973,
+        "rawChars" : 21224,
+        "promptTokens" : 4114,
+        "completionTokens" : 15511,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 8906.378,
+        "lastDeltaMs" : 25053.018,
+        "totalMs" : 25053.358,
+        "rawFragments" : 1022,
+        "rawChars" : 22496,
+        "promptTokens" : 7897,
+        "completionTokens" : 7828,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 52042.97,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 433.296,
+        "firstReasoningMs" : 433.296,
+        "firstContentDeltaMs" : 52042.891,
+        "reasoningEvents" : 3246,
+        "deltaEvents" : 973,
+        "totalMs" : 67662.98,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 392.096,
+        "firstReasoningMs" : 392.096,
+        "firstContentDeltaMs" : 8906.282,
+        "reasoningEvents" : 515,
+        "deltaEvents" : 1022,
+        "totalMs" : 25053.231,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 52044.493
+    }, {
+      "index" : 19,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 66235.7,
+      "serviceLatencyMs" : 66235,
+      "repairCount" : 1,
+      "promptTokens" : 11598,
+      "completionTokens" : 15978,
+      "draftId" : 9001,
+      "nodeCount" : 40,
+      "sseDeltaEvents" : 145,
+      "sseDeltaChars" : 19319,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 1,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[17].props.dash",
+          "code" : "PROP_TYPE",
+          "message" : "props.dash 类型不匹配：期望 string，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 45304.688,
+        "lastDeltaMs" : 54454.309,
+        "totalMs" : 54457.36,
+        "rawFragments" : 588,
+        "rawChars" : 9647,
+        "promptTokens" : 4114,
+        "completionTokens" : 12246,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 2810.862,
+        "lastDeltaMs" : 11761.802,
+        "totalMs" : 11762.218,
+        "rawFragments" : 577,
+        "rawChars" : 9649,
+        "promptTokens" : 7484,
+        "completionTokens" : 3732,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 45304.688,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 337.326,
+        "firstReasoningMs" : 337.326,
+        "firstContentDeltaMs" : 45304.482,
+        "reasoningEvents" : 2826,
+        "deltaEvents" : 588,
+        "totalMs" : 54457.14,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 513.163,
+        "firstReasoningMs" : 513.163,
+        "firstContentDeltaMs" : 2810.459,
+        "reasoningEvents" : 104,
+        "deltaEvents" : 577,
+        "totalMs" : 11761.802,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 45308.557
+    }, {
+      "index" : 20,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 83200.805,
+      "serviceLatencyMs" : 83200,
+      "repairCount" : 1,
+      "promptTokens" : 14243,
+      "completionTokens" : 20392,
+      "draftId" : 9001,
+      "nodeCount" : 40,
+      "sseDeltaEvents" : 195,
+      "sseDeltaChars" : 28274,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "validation", "repair", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ {
+        "errorCount" : 20,
+        "errors" : [ {
+          "path" : "pages[0].$.nodes[19].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[25].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[31].props.active",
+          "code" : "PROP_TYPE",
+          "message" : "props.active 类型不匹配：期望 number，实际 boolean",
+          "hint" : "按 Catalog propsSchema 修正类型"
+        }, {
+          "path" : "pages[0].$.nodes[5]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 input-order-no 越界父容器 filter-bar：子 [left=24.00, top=17.00, right=264.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[6]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 select-status 越界父容器 filter-bar：子 [left=280.00, top=17.00, right=460.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[7]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-search 越界父容器 filter-bar：子 [left=476.00, top=17.00, right=564.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[8]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 btn-reset 越界父容器 filter-bar：子 [left=572.00, top=17.00, right=660.00, bottom=55.00]，父 [left=32.00, top=72.00, right=1408.00, bottom=144.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[10]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-order-no 越界父容器 table：子 [left=24.00, top=16.00, right=204.00, bottom=36.00]，父 [left=32.00, top=160.00, right=1408.00, bottom=396.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[11]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-customer 越界父容器 table：子 [left=220.00, top=16.00, right=400.00, bottom=36.00]，父 [left=32.00, top=160.00, right=1408.00, bottom=396.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[12]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-amount 越界父容器 table：子 [left=430.00, top=16.00, right=550.00, bottom=36.00]，父 [left=32.00, top=160.00, right=1408.00, bottom=396.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[13]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-status 越界父容器 table：子 [left=590.00, top=16.00, right=690.00, bottom=36.00]，父 [left=32.00, top=160.00, right=1408.00, bottom=396.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        }, {
+          "path" : "pages[0].$.nodes[14]",
+          "code" : "LAYOUT_OUT_OF_BOUNDS",
+          "message" : "节点 th-created-at 越界父容器 table：子 [left=740.00, top=16.00, right=940.00, bottom=36.00]，父 [left=32.00, top=160.00, right=1408.00, bottom=396.00]",
+          "hint" : "将子节点约束在父容器矩形内，或调整父子尺寸/坐标"
+        } ]
+      } ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 40986.123,
+        "lastDeltaMs" : 54217.794,
+        "totalMs" : 54218.192,
+        "rawFragments" : 821,
+        "rawChars" : 14235,
+        "promptTokens" : 4114,
+        "completionTokens" : 13054,
+        "finishReason" : "stop",
+        "error" : null
+      }, {
+        "firstDeltaMs" : 14502.013,
+        "lastDeltaMs" : 28948.745,
+        "totalMs" : 28951.787,
+        "rawFragments" : 798,
+        "rawChars" : 14016,
+        "promptTokens" : 10129,
+        "completionTokens" : 7338,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 40986.123,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 279.637,
+        "firstReasoningMs" : 279.637,
+        "firstContentDeltaMs" : 40986.047,
+        "reasoningEvents" : 2539,
+        "deltaEvents" : 821,
+        "totalMs" : 54218.104,
+        "error" : null
+      }, {
+        "firstUpstreamEventMs" : 415.879,
+        "firstReasoningMs" : 415.879,
+        "firstContentDeltaMs" : 14501.921,
+        "reasoningEvents" : 798,
+        "deltaEvents" : 798,
+        "totalMs" : 28951.657,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 2,
+      "firstDeltaEventMs" : 40987.661
+    } ],
+    "runCount" : 20,
+    "slowConsumer" : {
+      "index" : 9901,
+      "status" : "SUCCEEDED",
+      "errorCode" : null,
+      "totalMs" : 41721.211,
+      "serviceLatencyMs" : 41718,
+      "repairCount" : 0,
+      "promptTokens" : 4114,
+      "completionTokens" : 10498,
+      "draftId" : 9001,
+      "nodeCount" : 38,
+      "sseDeltaEvents" : 101,
+      "sseDeltaChars" : 17694,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "delta", "section", "validation", "diff", "draft", "done" ],
+      "errorEvents" : [ ],
+      "validationFailures" : [ ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 26482.791,
+        "lastDeltaMs" : 41513.281,
+        "totalMs" : 41513.741,
+        "rawFragments" : 927,
+        "rawChars" : 17686,
+        "promptTokens" : 4114,
+        "completionTokens" : 10498,
+        "finishReason" : "stop",
+        "error" : null
+      } ],
+      "firstTokenMs" : 26482.791,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 455.014,
+        "firstReasoningMs" : 455.014,
+        "firstContentDeltaMs" : 26482.574,
+        "reasoningEvents" : 1648,
+        "deltaEvents" : 927,
+        "totalMs" : 41513.474,
+        "error" : null
+      } ],
+      "hintDeltaEvents" : 1,
+      "firstDeltaEventMs" : 26574.028,
+      "sinkSleepMsPerDelta" : 80,
+      "sinkDelayMs" : 8080
+    },
+    "slowConsumerStatus" : "SUCCEEDED",
+    "cancelProbe" : {
+      "index" : 9902,
+      "status" : "CANCELLED",
+      "errorCode" : "CANCELLED",
+      "totalMs" : 42144.887,
+      "serviceLatencyMs" : 42144,
+      "repairCount" : 0,
+      "promptTokens" : 0,
+      "completionTokens" : 0,
+      "draftId" : null,
+      "nodeCount" : 0,
+      "sseDeltaEvents" : 2,
+      "sseDeltaChars" : 10,
+      "eventTypes" : [ "run_started", "plan", "delta", "delta", "error", "done" ],
+      "errorEvents" : [ {
+        "code" : "CANCELLED",
+        "message" : "生成已取消",
+        "retryable" : false
+      } ],
+      "validationFailures" : [ ],
+      "modelCalls" : [ {
+        "firstDeltaMs" : 42132.885,
+        "lastDeltaMs" : 42132.885,
+        "totalMs" : 42141.824,
+        "rawFragments" : 1,
+        "rawChars" : 2,
+        "promptTokens" : 0,
+        "completionTokens" : 0,
+        "finishReason" : null,
+        "error" : "Cancelled:生成已取消"
+      } ],
+      "firstTokenMs" : 42132.885,
+      "upstreamCalls" : [ {
+        "firstUpstreamEventMs" : 390.867,
+        "firstReasoningMs" : 390.867,
+        "firstContentDeltaMs" : 42132.702,
+        "reasoningEvents" : 2500,
+        "deltaEvents" : 1,
+        "totalMs" : 42141.587,
+        "error" : "WaChatException:已停止生成"
+      } ],
+      "hintDeltaEvents" : 1,
+      "firstDeltaEventMs" : 42136.399,
+      "cancelAtMs" : 42136.292,
+      "cancelToEndMs" : 8.596,
+      "emittedAfterCancel" : 1,
+      "draftCreated" : false
+    },
+    "cancelProbeStatus" : "CANCELLED"
+  },
+  "jvmMemory" : {
+    "heapBeforeLocalBytes" : 21747080,
+    "heapAfterLocalBytes" : 23545040,
+    "heapAfterLiveBytes" : 29628032,
+    "heapMaxBytes" : 8535408640,
+    "localDeltaBytes" : 1797960,
+    "liveDeltaBytes" : 6082992,
+    "note" : "System.gc() 后 usedHeap 快照；只作内存趋势佐证，非泄漏判定器（泄漏以 FE-08 runtimePerf 堆门禁为准）"
+  }
+}

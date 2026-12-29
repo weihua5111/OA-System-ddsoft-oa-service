@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -209,12 +210,12 @@ class D3RealDbIntegrationTest {
                     try (SqlSession s = factory.openSession(true)) {
                         org.flowengine.system.mapper.D3TeableAppMapper mapper = s.getMapper(org.flowengine.system.mapper.D3TeableAppMapper.class);
                         SysEventOutboxMapper outbox = s.getMapper(SysEventOutboxMapper.class);
-                        warm.await();
+                        warm.await(60, TimeUnit.SECONDS);
                         mapper.selectById(id); // 预热连接与 TableInfo 缓存
                         D3TeableAppActionService svc = new D3TeableAppActionService(
                                 mapper, injectedSupport(outbox), SEC,
                                 new D3ConfirmationStore(s.getMapper(SysD3ConfirmationMapper.class), SEC));
-                        fire.await();
+                        fire.await(60, TimeUnit.SECONDS);
                         try {
                             svc.act(id, "addRecord", "{\"type\":\"NUMBER\",\"value\":42}");
                             success.incrementAndGet();
@@ -228,7 +229,9 @@ class D3RealDbIntegrationTest {
                     }
                 }).start();
             }
-            done.await();
+            // 屏障与计数均设上界：任一线程因连接池耗尽等环境原因未能到达屏障时，
+            // 本用例必须以断言失败结束，而不是让整个 Maven 阶段永久挂起（共享环境下曾两次发生）。
+            assertTrue(done.await(180, TimeUnit.SECONDS), "并发线程未在 180s 内全部结束（疑似连接池耗尽导致屏障断裂）");
         }
         assertTrue(conflict.get() >= 1, "高并发下乐观锁应检出至少一次版本冲突");
         assertTrue(success.get() >= 1, "至少应有一个请求成功推进版本");

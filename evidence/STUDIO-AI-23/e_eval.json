@@ -1,0 +1,971 @@
+{
+  "schemaVersion": "studio.ai.fidelity-eval/v1",
+  "task": "STUDIO-AI-23",
+  "taskId": "STUDIO-AI-23",
+  "phase": "P4",
+  "title": "视觉保真度评测与迭代门禁（E-EVAL 视觉部分）",
+  "scriptVersion": "v1",
+  "generatedAt": "2026-12-28T23:21:30+08:00",
+  "script": {
+    "path": "scripts/ai-native/eval_studio_ai23.py",
+    "sha256": "674110811c27ae98c2d78cdf29780842c0da6bc9efa4196904418e9b13e36eb3"
+  },
+  "status": "PASS_WITH_LIMITATIONS",
+  "gateVerdict": "RESIDUAL_NOT_MET",
+  "suite": {
+    "path": "spec/studio/visual-samples/index.json",
+    "sampleSetVersion": "1.0.0",
+    "schemaVersion": "studio.visual-samples/v1",
+    "sha256": "dde3ac6d3083ac73ba3657c0005fc7c6d3a83e9953a1ace30a5adf7e0026a744",
+    "sampleCount": 26,
+    "byKind": {
+      "prototype": 12,
+      "chart": 4,
+      "url": 10
+    },
+    "archetypeCount": 12,
+    "captureStatusCounts": {
+      "captured": 26
+    },
+    "fixtures": {
+      "path": "spec/studio/visual-samples/fixtures.json",
+      "fixtureSetVersion": "1.0.0",
+      "sha256": "fc10cdd5af314e450a2feedafd758d729b4f2cad06aadd486bc1a6da2466865f",
+      "ids": [
+        "fx-chart-1440-light",
+        "fx-prototype-1440-light",
+        "fx-url-1440-light"
+      ]
+    },
+    "protocol": {
+      "path": "spec/studio/vision-protocol/v1.json",
+      "protocolVersion": "1.0",
+      "sha256": "7f2682e7eb0b729fde5d0359708e96706f0af44e149a3af07e07a64db4bc0533"
+    }
+  },
+  "thresholds": {
+    "protocolPath": "spec/studio/vision-protocol/v1.json",
+    "protocolSha256": "7f2682e7eb0b729fde5d0359708e96706f0af44e149a3af07e07a64db4bc0533",
+    "values": {
+      "prototype": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "chart": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "url": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      }
+    },
+    "planAnchor": {
+      "prototype": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "chart": {
+        "componentMappingCoverage": 0.85,
+        "textAccuracy": 0.95,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.9,
+        "ssim": 0.8,
+        "diffConvergence": 0.85
+      },
+      "url": {
+        "componentMappingCoverage": 0.9,
+        "textAccuracy": 0.98,
+        "chartRecognition": 0.9,
+        "blockStructureConsistency": 0.92,
+        "ssim": 0.85,
+        "diffConvergence": 0.9
+      }
+    },
+    "preserved": true,
+    "note": "阈值来自 vision-protocol fidelity.thresholds 与 plan §3.1.1，protocol 值低于锚点即输入校验失败（不降阈值）"
+  },
+  "sources": [
+    {
+      "name": "ai21-p2-regression",
+      "path": "evidence/P2-ACCEPTANCE/ai21-regression/eval-results-p2r.json",
+      "sha256": "62d54e224079a66ec5cf2d2b06b5fbd26ae11ed7fb78838cb2053af0fa75bac6",
+      "stage": "STUDIO-AI-21-P2-REGRESSION",
+      "taskId": "STUDIO-AI-21",
+      "generatedAt": "2026-12-28T01:57:08.578481500+08:00",
+      "rows": 16,
+      "kinds": [
+        "prototype",
+        "chart"
+      ],
+      "artifactBase": "evidence/P2-ACCEPTANCE/ai21-regression",
+      "sampleIds": [
+        "chart-category-share",
+        "chart-dept-compare",
+        "chart-radar-gauge",
+        "chart-sales-trend",
+        "proto-approval",
+        "proto-calendar",
+        "proto-crud-list",
+        "proto-dashboard",
+        "proto-detail",
+        "proto-form",
+        "proto-kanban",
+        "proto-login",
+        "proto-report",
+        "proto-settings",
+        "proto-tree-table",
+        "proto-workbench"
+      ],
+      "renderPlaywrightRows": 16,
+      "nonPlaywrightRenderRows": 0,
+      "renderMode": "backend-playwright",
+      "viewport": "1440x900@1x",
+      "animationsDisabled": true
+    },
+    {
+      "name": "ai22-r3",
+      "path": "evidence/STUDIO-AI-22/r3/eval-results-r3.json",
+      "sha256": "69ffce373db750a7d05501309cf27950ef2b31bbed5399803b5b59fa6741c949",
+      "stage": "STUDIO-AI-22",
+      "taskId": "STUDIO-AI-22",
+      "generatedAt": "2026-12-28T02:15:34.081738+08:00",
+      "rows": 10,
+      "kinds": [
+        "url"
+      ],
+      "artifactBase": "evidence/STUDIO-AI-22",
+      "sampleIds": [
+        "url-antd-table",
+        "url-bootstrap-dashboard",
+        "url-chakra-table",
+        "url-echarts-examples",
+        "url-element-plus-calendar",
+        "url-element-plus-form",
+        "url-httpbin-form-post",
+        "url-mdn-form-reference",
+        "url-mui-text-field",
+        "url-playwright-docs-intro"
+      ],
+      "renderPlaywrightRows": 10,
+      "nonPlaywrightRenderRows": 0,
+      "renderMode": "backend-playwright",
+      "viewport": "1440x900@1x",
+      "animationsDisabled": true
+    }
+  ],
+  "sampleCount": 26,
+  "aggregates": {
+    "prototype": {
+      "total": 12,
+      "allPassCount": 7,
+      "means": {
+        "componentMappingCoverage": 0.979608,
+        "textAccuracy": 0.961583,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.951392,
+        "ssim": 0.8592,
+        "pixelDiffRatio": 0.039008,
+        "meanAbsLumaDiff": 5.122183,
+        "diffRounds": 0.333333
+      },
+      "convergedCount": 10,
+      "convergedRate": 0.833333,
+      "perMetricPass": {
+        "componentMappingCoverage": {
+          "passed": 12,
+          "total": 12
+        },
+        "textAccuracy": {
+          "passed": 10,
+          "total": 12
+        },
+        "chartRecognition": {
+          "passed": 12,
+          "total": 12
+        },
+        "blockStructureConsistency": {
+          "passed": 10,
+          "total": 12
+        },
+        "ssim": {
+          "passed": 10,
+          "total": 12
+        },
+        "diffConvergence": {
+          "passed": 10,
+          "total": 12
+        }
+      },
+      "artifactSsimRecomputedMean": 0.859198,
+      "interactiveElementMappingMean": null,
+      "sampleIds": [
+        "proto-login",
+        "proto-workbench",
+        "proto-dashboard",
+        "proto-crud-list",
+        "proto-tree-table",
+        "proto-detail",
+        "proto-form",
+        "proto-approval",
+        "proto-calendar",
+        "proto-kanban",
+        "proto-report",
+        "proto-settings"
+      ]
+    },
+    "chart": {
+      "total": 4,
+      "allPassCount": 1,
+      "means": {
+        "componentMappingCoverage": 1.0,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.870525,
+        "ssim": 0.84635,
+        "pixelDiffRatio": 0.0792,
+        "meanAbsLumaDiff": 10.024925,
+        "diffRounds": 0.0
+      },
+      "convergedCount": 4,
+      "convergedRate": 1.0,
+      "perMetricPass": {
+        "componentMappingCoverage": {
+          "passed": 4,
+          "total": 4
+        },
+        "textAccuracy": {
+          "passed": 4,
+          "total": 4
+        },
+        "chartRecognition": {
+          "passed": 4,
+          "total": 4
+        },
+        "blockStructureConsistency": {
+          "passed": 1,
+          "total": 4
+        },
+        "ssim": {
+          "passed": 4,
+          "total": 4
+        },
+        "diffConvergence": {
+          "passed": 4,
+          "total": 4
+        }
+      },
+      "artifactSsimRecomputedMean": 0.846364,
+      "interactiveElementMappingMean": null,
+      "sampleIds": [
+        "chart-sales-trend",
+        "chart-dept-compare",
+        "chart-category-share",
+        "chart-radar-gauge"
+      ]
+    },
+    "url": {
+      "total": 10,
+      "allPassCount": 5,
+      "means": {
+        "componentMappingCoverage": 0.97571,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.96333,
+        "ssim": 0.85415,
+        "pixelDiffRatio": 0.05592,
+        "meanAbsLumaDiff": 6.56846,
+        "diffRounds": 0.4
+      },
+      "convergedCount": 6,
+      "convergedRate": 0.6,
+      "perMetricPass": {
+        "componentMappingCoverage": {
+          "passed": 9,
+          "total": 10
+        },
+        "textAccuracy": {
+          "passed": 10,
+          "total": 10
+        },
+        "chartRecognition": {
+          "passed": 10,
+          "total": 10
+        },
+        "blockStructureConsistency": {
+          "passed": 8,
+          "total": 10
+        },
+        "ssim": {
+          "passed": 6,
+          "total": 10
+        },
+        "diffConvergence": {
+          "passed": 6,
+          "total": 10
+        }
+      },
+      "artifactSsimRecomputedMean": 0.849572,
+      "interactiveElementMappingMean": 1.0,
+      "sampleIds": [
+        "url-httpbin-form-post",
+        "url-mdn-form-reference",
+        "url-playwright-docs-intro",
+        "url-antd-table",
+        "url-element-plus-form",
+        "url-element-plus-calendar",
+        "url-echarts-examples",
+        "url-bootstrap-dashboard",
+        "url-mui-text-field",
+        "url-chakra-table"
+      ]
+    },
+    "overall": {
+      "total": 26,
+      "allPassCount": 13,
+      "means": {
+        "componentMappingCoverage": 0.981246,
+        "textAccuracy": 0.982269,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.943542,
+        "ssim": 0.855281,
+        "pixelDiffRatio": 0.051696,
+        "meanAbsLumaDiff": 6.432712,
+        "diffRounds": 0.307692
+      },
+      "convergedCount": 20,
+      "convergedRate": 0.769231,
+      "perMetricPass": {
+        "componentMappingCoverage": {
+          "passed": 25,
+          "total": 26
+        },
+        "textAccuracy": {
+          "passed": 24,
+          "total": 26
+        },
+        "chartRecognition": {
+          "passed": 26,
+          "total": 26
+        },
+        "blockStructureConsistency": {
+          "passed": 19,
+          "total": 26
+        },
+        "ssim": {
+          "passed": 20,
+          "total": 26
+        },
+        "diffConvergence": {
+          "passed": 20,
+          "total": 26
+        }
+      },
+      "artifactSsimRecomputedMean": 0.853521,
+      "interactiveElementMappingMean": 1.0,
+      "sampleIds": [
+        "proto-login",
+        "proto-workbench",
+        "proto-dashboard",
+        "proto-crud-list",
+        "proto-tree-table",
+        "proto-detail",
+        "proto-form",
+        "proto-approval",
+        "proto-calendar",
+        "proto-kanban",
+        "proto-report",
+        "proto-settings",
+        "chart-sales-trend",
+        "chart-dept-compare",
+        "chart-category-share",
+        "chart-radar-gauge",
+        "url-httpbin-form-post",
+        "url-mdn-form-reference",
+        "url-playwright-docs-intro",
+        "url-antd-table",
+        "url-element-plus-form",
+        "url-element-plus-calendar",
+        "url-echarts-examples",
+        "url-bootstrap-dashboard",
+        "url-mui-text-field",
+        "url-chakra-table"
+      ]
+    }
+  },
+  "thresholdChecks": [
+    {
+      "id": "prototype.componentMappingCoverage",
+      "kind": "prototype",
+      "metric": "componentMappingCoverage",
+      "actual": 0.979608,
+      "op": ">=",
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "id": "prototype.textAccuracy",
+      "kind": "prototype",
+      "metric": "textAccuracy",
+      "actual": 0.961583,
+      "op": ">=",
+      "threshold": 0.95,
+      "passed": true
+    },
+    {
+      "id": "prototype.chartRecognition",
+      "kind": "prototype",
+      "metric": "chartRecognition",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "id": "prototype.blockStructureConsistency",
+      "kind": "prototype",
+      "metric": "blockStructureConsistency",
+      "actual": 0.951392,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "id": "prototype.ssim",
+      "kind": "prototype",
+      "metric": "ssim",
+      "actual": 0.8592,
+      "op": ">=",
+      "threshold": 0.8,
+      "passed": true
+    },
+    {
+      "id": "prototype.diffConvergence",
+      "kind": "prototype",
+      "metric": "diffConvergence",
+      "actual": 0.833333,
+      "op": ">=",
+      "threshold": 0.85,
+      "passed": false
+    },
+    {
+      "id": "chart.componentMappingCoverage",
+      "kind": "chart",
+      "metric": "componentMappingCoverage",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "id": "chart.textAccuracy",
+      "kind": "chart",
+      "metric": "textAccuracy",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.95,
+      "passed": true
+    },
+    {
+      "id": "chart.chartRecognition",
+      "kind": "chart",
+      "metric": "chartRecognition",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "id": "chart.blockStructureConsistency",
+      "kind": "chart",
+      "metric": "blockStructureConsistency",
+      "actual": 0.870525,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": false
+    },
+    {
+      "id": "chart.ssim",
+      "kind": "chart",
+      "metric": "ssim",
+      "actual": 0.84635,
+      "op": ">=",
+      "threshold": 0.8,
+      "passed": true
+    },
+    {
+      "id": "chart.diffConvergence",
+      "kind": "chart",
+      "metric": "diffConvergence",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "id": "url.componentMappingCoverage",
+      "kind": "url",
+      "metric": "componentMappingCoverage",
+      "actual": 0.97571,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "id": "url.textAccuracy",
+      "kind": "url",
+      "metric": "textAccuracy",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.98,
+      "passed": true
+    },
+    {
+      "id": "url.chartRecognition",
+      "kind": "url",
+      "metric": "chartRecognition",
+      "actual": 1.0,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "id": "url.blockStructureConsistency",
+      "kind": "url",
+      "metric": "blockStructureConsistency",
+      "actual": 0.96333,
+      "op": ">=",
+      "threshold": 0.92,
+      "passed": true
+    },
+    {
+      "id": "url.ssim",
+      "kind": "url",
+      "metric": "ssim",
+      "actual": 0.85415,
+      "op": ">=",
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "id": "url.diffConvergence",
+      "kind": "url",
+      "metric": "diffConvergence",
+      "actual": 0.6,
+      "op": ">=",
+      "threshold": 0.9,
+      "passed": false
+    }
+  ],
+  "artifactChecks": [
+    {
+      "id": "artifact:prototype.ssimRecomputed",
+      "kind": "prototype",
+      "metric": "ssimRecomputed",
+      "actual": 0.859198,
+      "op": ">=",
+      "threshold": 0.8,
+      "passed": true
+    },
+    {
+      "id": "artifact:chart.ssimRecomputed",
+      "kind": "chart",
+      "metric": "ssimRecomputed",
+      "actual": 0.846364,
+      "op": ">=",
+      "threshold": 0.8,
+      "passed": true
+    },
+    {
+      "id": "artifact:url.ssimRecomputed",
+      "kind": "url",
+      "metric": "ssimRecomputed",
+      "actual": 0.849572,
+      "op": ">=",
+      "threshold": 0.85,
+      "passed": false
+    }
+  ],
+  "thresholdGate": {
+    "status": "failed",
+    "passedCount": 15,
+    "total": 18,
+    "failedIds": [
+      "prototype.diffConvergence",
+      "chart.blockStructureConsistency",
+      "url.diffConvergence"
+    ]
+  },
+  "artifactGate": {
+    "status": "failed",
+    "reproducibleSamples": 24,
+    "recomputedSamples": 26,
+    "mismatchSampleIds": [
+      "url-mdn-form-reference",
+      "url-mui-text-field"
+    ],
+    "failedCheckIds": [
+      "artifact:url.ssimRecomputed"
+    ]
+  },
+  "section311": {
+    "imageInputs": {
+      "kinds": [
+        "prototype",
+        "chart"
+      ],
+      "total": 16,
+      "aggregates": {
+        "componentMappingCoverage": 0.984706,
+        "textAccuracy": 0.971187,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.931175,
+        "ssim": 0.855988,
+        "convergedRate": 0.875,
+        "interactiveElementMapping": null
+      },
+      "checks": [
+        {
+          "metric": "componentMappingCoverage",
+          "actual": 0.984706,
+          "op": ">=",
+          "threshold": 0.85,
+          "passed": true
+        },
+        {
+          "metric": "textAccuracy",
+          "actual": 0.971187,
+          "op": ">=",
+          "threshold": 0.95,
+          "passed": true
+        },
+        {
+          "metric": "chartRecognition",
+          "actual": 1.0,
+          "op": ">=",
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "blockStructureConsistency",
+          "actual": 0.931175,
+          "op": ">=",
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "ssim",
+          "actual": 0.855988,
+          "op": ">=",
+          "threshold": 0.8,
+          "passed": true
+        },
+        {
+          "metric": "diffConvergence",
+          "actual": 0.875,
+          "op": ">=",
+          "threshold": 0.85,
+          "passed": true
+        }
+      ],
+      "allPassed": true,
+      "allPassCount": 8
+    },
+    "urlInputs": {
+      "kinds": [
+        "url"
+      ],
+      "total": 10,
+      "aggregates": {
+        "componentMappingCoverage": 0.97571,
+        "textAccuracy": 1.0,
+        "chartRecognition": 1.0,
+        "blockStructureConsistency": 0.96333,
+        "ssim": 0.85415,
+        "convergedRate": 0.6,
+        "interactiveElementMapping": 1.0
+      },
+      "checks": [
+        {
+          "metric": "componentMappingCoverage",
+          "actual": 0.97571,
+          "op": ">=",
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "textAccuracy",
+          "actual": 1.0,
+          "op": ">=",
+          "threshold": 0.98,
+          "passed": true
+        },
+        {
+          "metric": "chartRecognition",
+          "actual": 1.0,
+          "op": ">=",
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "blockStructureConsistency",
+          "actual": 0.96333,
+          "op": ">=",
+          "threshold": 0.92,
+          "passed": true
+        },
+        {
+          "metric": "ssim",
+          "actual": 0.85415,
+          "op": ">=",
+          "threshold": 0.85,
+          "passed": true
+        },
+        {
+          "metric": "interactiveElementMapping",
+          "actual": 1.0,
+          "op": ">=",
+          "threshold": 0.9,
+          "passed": true
+        }
+      ],
+      "allPassed": true,
+      "allPassCount": 5
+    }
+  },
+  "section311Gate": {
+    "status": "passed",
+    "passedCount": 12,
+    "total": 12,
+    "notMeasured": [
+      "manualAcceptance"
+    ],
+    "referenced": [
+      "previewApplyRollback"
+    ]
+  },
+  "manualReview": {
+    "status": "NOT_MEASURED",
+    "threshold": 0.85,
+    "form": "evidence/STUDIO-AI-23/manual-review-form.md",
+    "note": "§3.1.1 人工验收≥85% 需人工评分表；本执行器不替代人工（不得宣称已通过）"
+  },
+  "previewApplyRollback": {
+    "status": "REFERENCED",
+    "note": "§3.1.1「生成页可预览/可应用/可回滚」由 P3 真实浏览器 E2E 与 FE-09 证据覆盖，本执行器不重复执行。",
+    "evidence": [
+      "evidence/P3-ACCEPTANCE/summary.json",
+      "ddsoft-oa-web:docs/ai-native/evidence/STUDIO-FE-09/summary.json"
+    ]
+  },
+  "artifactIntegrity": {
+    "available": true,
+    "recomputedSamples": 26,
+    "totalSamples": 26,
+    "reproducibleSamples": 24,
+    "mismatchSamples": [
+      "url-mdn-form-reference",
+      "url-mui-text-field"
+    ],
+    "mismatches": [
+      {
+        "sampleId": "url-mdn-form-reference",
+        "kind": "url",
+        "reportedSsim": 0.8086,
+        "recomputedSsim": 0.764019,
+        "deltaSsim": -0.044581,
+        "reportedPixelDiffRatio": 0.0675,
+        "recomputedPixelDiffRatio": 0.111323,
+        "reportedMeanAbsLumaDiff": 9.5273,
+        "recomputedMeanAbsLumaDiff": 16.5555,
+        "round0Ssim": 0.8079,
+        "round0Accepted": false,
+        "note": "存档渲染 PNG 独立复算与 runner 报告值不一致（超出容差）：diff 第 1 轮补丁 accepted=false（round0Ssim=0.8079，存档复算 ssim=0.764019，报告 ssim=0.8086）；疑似存档渲染图为被拒补丁轮而非接受态渲染；官方指标仍按 runner 报告值统计，同时保留存档复算值作独立性披露（不改口径/不降阈值）"
+      },
+      {
+        "sampleId": "url-mui-text-field",
+        "kind": "url",
+        "reportedSsim": 0.8162,
+        "recomputedSsim": 0.814978,
+        "deltaSsim": -0.001222,
+        "reportedPixelDiffRatio": 0.0667,
+        "recomputedPixelDiffRatio": 0.067452,
+        "reportedMeanAbsLumaDiff": 9.5174,
+        "recomputedMeanAbsLumaDiff": 10.3916,
+        "round0Ssim": 0.815,
+        "round0Accepted": false,
+        "note": "存档渲染 PNG 独立复算与 runner 报告值不一致（超出容差）：diff 第 1 轮补丁 accepted=false（round0Ssim=0.815，存档复算 ssim=0.814978，报告 ssim=0.8162）；疑似存档渲染图为被拒补丁轮而非接受态渲染；官方指标仍按 runner 报告值统计，同时保留存档复算值作独立性披露（不改口径/不降阈值）"
+      }
+    ],
+    "tolerance": {
+      "ssim": 0.002,
+      "pixelDiffRatio": 0.002,
+      "meanAbsLumaDiff": 0.05
+    },
+    "method": "numpy 灰度 SSIM（8×8 窗口，luma=0.299R+0.587G+0.114B，C1=(0.01*255)^2，C2=(0.03*255)^2）+ 像素差比例(|Δluma|>24) + 平均亮度差；与 VisionImageMetrics.java 同口径"
+  },
+  "failureClassification": {
+    "belowThresholdSampleCount": 13,
+    "belowThresholdSampleIds": [
+      "proto-login",
+      "proto-workbench",
+      "proto-form",
+      "proto-approval",
+      "proto-report",
+      "chart-sales-trend",
+      "chart-category-share",
+      "chart-radar-gauge",
+      "url-mdn-form-reference",
+      "url-element-plus-calendar",
+      "url-echarts-examples",
+      "url-bootstrap-dashboard",
+      "url-mui-text-field"
+    ],
+    "perMetricFailedSampleCount": {
+      "componentMappingCoverage": 1,
+      "textAccuracy": 2,
+      "chartRecognition": 0,
+      "blockStructureConsistency": 7,
+      "ssim": 6,
+      "diffConvergence": 6
+    },
+    "artifactNotReproducibleCount": 2,
+    "artifactNotReproducibleSampleIds": [
+      "url-mdn-form-reference",
+      "url-mui-text-field"
+    ]
+  },
+  "residuals": [
+    {
+      "id": "prototype.diffConvergence",
+      "category": "contract_threshold",
+      "metric": "prototype.diffConvergence",
+      "actual": 0.833333,
+      "op": ">=",
+      "threshold": 0.85,
+      "note": "vision-protocol fidelity.thresholds 契约阈值未达（未下调阈值、未改样本期望；如实登记）"
+    },
+    {
+      "id": "chart.blockStructureConsistency",
+      "category": "contract_threshold",
+      "metric": "chart.blockStructureConsistency",
+      "actual": 0.870525,
+      "op": ">=",
+      "threshold": 0.9,
+      "note": "vision-protocol fidelity.thresholds 契约阈值未达（未下调阈值、未改样本期望；如实登记）"
+    },
+    {
+      "id": "url.diffConvergence",
+      "category": "contract_threshold",
+      "metric": "url.diffConvergence",
+      "actual": 0.6,
+      "op": ">=",
+      "threshold": 0.9,
+      "note": "vision-protocol fidelity.thresholds 契约阈值未达（未下调阈值、未改样本期望；如实登记）"
+    },
+    {
+      "id": "artifact:url.ssimRecomputed",
+      "category": "artifact_integrity",
+      "metric": "artifact:url.ssimRecomputed",
+      "actual": 0.849572,
+      "op": ">=",
+      "threshold": 0.85,
+      "note": "存档渲染 PNG 独立复算均值未达阈值（官方 runner 报告值见 thresholdChecks；不改官方口径、不降阈值）"
+    },
+    {
+      "id": "artifact_mismatch:url-mdn-form-reference",
+      "category": "artifact_integrity",
+      "metric": "url-mdn-form-reference.ssim(artifact-recomputed vs reported)",
+      "actual": 0.764019,
+      "op": "==",
+      "threshold": 0.8086,
+      "note": "存档渲染 PNG 独立复算与 runner 报告值不一致（超出容差）：diff 第 1 轮补丁 accepted=false（round0Ssim=0.8079，存档复算 ssim=0.764019，报告 ssim=0.8086）；疑似存档渲染图为被拒补丁轮而非接受态渲染；官方指标仍按 runner 报告值统计，同时保留存档复算值作独立性披露（不改口径/不降阈值）"
+    },
+    {
+      "id": "artifact_mismatch:url-mui-text-field",
+      "category": "artifact_integrity",
+      "metric": "url-mui-text-field.ssim(artifact-recomputed vs reported)",
+      "actual": 0.814978,
+      "op": "==",
+      "threshold": 0.8162,
+      "note": "存档渲染 PNG 独立复算与 runner 报告值不一致（超出容差）：diff 第 1 轮补丁 accepted=false（round0Ssim=0.815，存档复算 ssim=0.814978，报告 ssim=0.8162）；疑似存档渲染图为被拒补丁轮而非接受态渲染；官方指标仍按 runner 报告值统计，同时保留存档复算值作独立性披露（不改口径/不降阈值）"
+    },
+    {
+      "id": "manual_acceptance",
+      "category": "not_measured",
+      "metric": "§3.1.1 人工验收≥85%",
+      "actual": null,
+      "op": ">=",
+      "threshold": 0.85,
+      "note": "需人工评审表（manual-review-form.md）；本执行器不替代人工评分（NOT_MEASURED）"
+    },
+    {
+      "id": "per_sample_below_threshold",
+      "category": "per_sample",
+      "metric": "样本级 allPass",
+      "actual": "13/26",
+      "op": null,
+      "threshold": null,
+      "sampleIds": [
+        "proto-login",
+        "proto-workbench",
+        "proto-form",
+        "proto-approval",
+        "proto-report",
+        "chart-sales-trend",
+        "chart-category-share",
+        "chart-radar-gauge",
+        "url-mdn-form-reference",
+        "url-element-plus-calendar",
+        "url-echarts-examples",
+        "url-bootstrap-dashboard",
+        "url-mui-text-field"
+      ],
+      "note": "存在样本级阈值未达的样本（聚合口径见 aggregates；未改阈值/未剔除样本）"
+    }
+  ],
+  "problems": [
+    "契约阈值未达 prototype.diffConvergence=0.833333 < 0.85",
+    "契约阈值未达 chart.blockStructureConsistency=0.870525 < 0.9",
+    "契约阈值未达 url.diffConvergence=0.6 < 0.9",
+    "存档渲染复算未达 artifact:url.ssimRecomputed=0.849572 < 0.85",
+    "存档渲染图与 runner 报告不一致：url-mdn-form-reference reportedSsim=0.8086 recomputedSsim=0.764019 delta=-0.044581",
+    "存档渲染图与 runner 报告不一致：url-mui-text-field reportedSsim=0.8162 recomputedSsim=0.814978 delta=-0.001222",
+    "人工验收≥85% 未执行（NOT_MEASURED，需人工评审表）"
+  ],
+  "limitations": [
+    "本评测（AI-23）消费 AI-21 P2 回归与 AI-22 R3 的真实评测产物（真实 Playwright 草稿渲染截图 + 真实 VLM/视觉管线生成的 UI Document 与指标），并对其参考图/渲染图做独立像素级复算；不重新调用模型生成页面、不重新启动浏览器抓取 URL（重跑真实生成需 AI-21/22 的 Java runner 与模型/网络）。",
+    "CSV 存档渲染图可复现性：26 样本中 24 个存档渲染 PNG 复算 SSIM 与 runner 报告值一致（容差 ≤0.002）；2 个 URL 样本（url-mdn-form-reference、url-mui-text-field）不一致——diff 第 1 轮补丁 accepted=false，存档 PNG 疑似为被拒补丁轮渲染而非接受态渲染；官方指标仍用 runner 报告值，同时披露存档复算值（URL 平均 SSIM 0.8542 报告值 vs 0.8496 存档复算）。",
+    "URL diffConvergence 0.60 低于 vision-protocol 契约阈值 0.90（§3.1.1 URL 行未列收敛项；AI-22 R3 遗留转 AI-23）；未降阈值，如实登记。",
+    "13/26 样本存在样本级阈值未达（8 proto/chart + 5 url），聚合口径（§3.1.1 两种输入形态 16/10 样本）全部达标；样本级 allPassCount 13/26，失败样本已归档 failure-samples.json 作为回归集。",
+    "按类型（prototype/chart/url）分别套用 vision-protocol 阈值时另有 2 项细则未达：prototype.diffConvergence=10/12=0.8333<0.85、chart.blockStructureConsistency=0.8705<0.90（§3.1.1 图片输入形态按 16 样本合并口径 14/16=0.875 与 0.9312 达标；两项均已进入残留、未降阈值）。",
+    "URL 平均 SSIM 由逐样本 4 位小数值求均得 0.85415（AI-22 汇总记 0.8542，属舍入表示差；二者均 ≥0.85）；存档渲染 PNG 独立复算均值为 0.84957（低于 0.85，见 artifactIntegrity）。",
+    "人工验收≥85% 未执行（NOT_MEASURED，需人工评审表）；预览/应用/回滚引用 P3/FE-09 证据，不在本执行器重复执行。",
+    "prototype/chart 参考图为原型 DSL 确定性 HTML/CSS 渲染器产物（非 Studio 运行时 Naive UI/ECharts 像素基线）；URL 参考为公网 live 页面截图，内容可能随时间漂移；外部图片/图标按策略占位影响 SSIM。"
+  ],
+  "repro": {
+    "command": "py -3 scripts/ai-native/eval_studio_ai23.py --live",
+    "python": "3.14.10",
+    "deps": {
+      "numpy": "2.5.5",
+      "pillow": "13.0.0"
+    },
+    "elapsedSec": 4.286
+  }
+}

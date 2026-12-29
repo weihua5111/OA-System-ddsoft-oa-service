@@ -5,12 +5,12 @@
   "status": "passed",
   "endpoint": "/d3/wf-ai-orch/list",
   "method": "GET",
-  "timestamp": "2026-12-28T10:43:01+08:00",
+  "timestamp": "2026-12-29T13:11:56+08:00",
   "authenticated": {
     "http": 200,
     "code": 200,
     "success": true,
-    "latency_ms": 533.633,
+    "latency_ms": 191.172,
     "response_bytes": 58
   },
   "unauthenticated": {

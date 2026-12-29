@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "workflow.done.list output schema（B-11：dataReady/notice/sourceRefs）",
+  "description": "R3 口径与经典页对齐：count=满足条件的业务总数（不受 limit 截断），returned=本次返回条数",
   "required": [
     "count",
     "items",
@@ -10,7 +10,8 @@
   ],
   "properties": {
     "count": {
-      "type": "integer"
+      "type": "integer",
+      "description": "满足条件的业务总条数（与经典页角标同口径，不受 limit 截断）；如 admin 真实库待办=41"
     },
     "items": {
       "type": "array",
@@ -24,13 +25,30 @@
             "type": "string"
           },
           "processInstanceId": {
-            "type": "string"
+            "type": "string",
+            "description": "流程引擎侧数字实例号（来源 fe_wf_task.proc_inst_id，如 112525；语义保持不变）。不等同 instId（fe_wf_inst_info.inst_id 32 位十六进制主键），不可直接作为 workflow.inst.detail 的 instId 入参。"
+          },
+          "instId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "流程实例业务主键 fe_wf_inst_info.inst_id（32 位十六进制），经 fe_wf_inst_info.taskid 指针、fe_wf_step_sign_user 签批桥及候选号统一解析，供 workflow.inst.detail 使用；关联不到时为 null（不得编造），顶层 notice 会提示未关联条数。"
           },
           "status": {
             "type": "string"
           },
           "endTime": {
             "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "DEALT",
+              "INITIATED",
+              "LEGACY_ASSIGNEE"
+            ],
+            "description": "来源口径：DEALT=本人已办签批行；INITIATED=本人发起且无已办签批行（经典「我已办理」第二段）；LEGACY_ASSIGNEE=历史 assignee 兼容口径（真实库 0 行）"
           }
         }
       }
@@ -45,6 +63,7 @@
     },
     "sourceRefs": {
       "type": "array",
+      "minItems": 1,
       "description": "可追溯来源引用（§6.4）",
       "items": {
         "type": "object",
@@ -71,6 +90,10 @@
         },
         "additionalProperties": true
       }
+    },
+    "returned": {
+      "type": "integer",
+      "description": "本次实际返回的列表条数（<= limit）；total>returned 时表示有分页"
     }
   },
   "additionalProperties": true

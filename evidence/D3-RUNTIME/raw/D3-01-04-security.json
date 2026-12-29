@@ -1,7 +1,7 @@
 {
   "test" : "D3-01-04-security",
   "tenant" : "D3WFRM",
-  "recordedAt" : "2026-12-28T11:33:52.691616700",
+  "recordedAt" : "2026-12-29T13:03:45.710801500",
   "anonymousRejected" : "[ACTION_FORBIDDEN] 未登录",
   "missingPermissionStatus" : "FAILED",
   "missingPermissionCode" : "ACTION_FORBIDDEN",

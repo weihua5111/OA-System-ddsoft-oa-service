@@ -5,7 +5,15 @@
   "actions": [
     "d30102.start",
     "d30102.decide",
-    "d30102.transfer"
+    "d30102.transfer",
+    "workflow.form.prefill",
+    "workflow.precheck",
+    "workflow.task.brief",
+    "workflow.route.evaluate",
+    "workflow.autoapprove.apply",
+    "workflow.autoapprove.rollback",
+    "workflow.post.dispatch",
+    "workflow.post.status"
   ],
   "states": [
     "RUNNING",
@@ -42,14 +50,14 @@
       "D3WorkflowInstancePrinted"
     ],
     "missingDeclaredEvents": [],
-    "gatewayRemediationTraceId": "gw-d30102start-458fbdf0",
-    "gatewayRemediationAuditId": "2b6f6a76-9548-4487-ab46-104edaffe664"
+    "gatewayRemediationTraceId": "gw-d30102start-43586946",
+    "gatewayRemediationAuditId": "964d9062-d651-433a-b5e9-c00413c3bf54"
   },
   "gatewayRemediation": {
     "rawFile": "evidence/D3-RUNTIME/raw/D3-01-02-gateway-remediation.json",
     "test": "D3-01-02-gateway-remediation",
     "tenant": "D3WFGW",
-    "recordedAt": "2026-12-28T11:33:33.613757900",
+    "recordedAt": "2026-12-29T13:03:43.056385600",
     "action": "d30102.start",
     "version": "1.0.0",
     "risk": "L1",
@@ -72,16 +80,16 @@
       "EventBackboneActionService (real Outbox writes)",
       "D3AuditTrailService (real audit_operation_log + fe_ai_audit_log writes)"
     ],
-    "traceId": "gw-d30102start-458fbdf0",
-    "auditId": "2b6f6a76-9548-4487-ab46-104edaffe664",
+    "traceId": "gw-d30102start-43586946",
+    "auditId": "964d9062-d651-433a-b5e9-c00413c3bf54",
     "auditRows": 1,
     "feAiAuditLogRows": 1,
     "execution": {
-      "requestKey": "gw-d30102start-458fbdf0",
+      "requestKey": "gw-d30102start-43586946",
       "status": "SUCCESS",
-      "traceId": "gw-d30102start-458fbdf0",
-      "auditId": "2b6f6a76-9548-4487-ab46-104edaffe664",
-      "invocationId": 5388,
+      "traceId": "gw-d30102start-43586946",
+      "auditId": "964d9062-d651-433a-b5e9-c00413c3bf54",
+      "invocationId": 13690,
       "idempotentReplay": false,
       "confirmation": "NOT_REQUIRED",
       "risk": "L1",
@@ -90,8 +98,8 @@
       ],
       "result": {
         "success": true,
-        "id": 225,
-        "instanceKey": "gw-inst-458fbdf0",
+        "id": 1258,
+        "instanceKey": "gw-inst-43586946",
         "status": "RUNNING",
         "currentAssignee": 101,
         "idempotent": false
@@ -102,16 +110,16 @@
       "invocationRowsForTrace": 1,
       "auditRowsForTrace": 1,
       "successAuditRows": 1,
-      "auditDetailAuditId": "2b6f6a76-9548-4487-ab46-104edaffe664",
+      "auditDetailAuditId": "964d9062-d651-433a-b5e9-c00413c3bf54",
       "auditDetailOutcome": "SUCCESS",
-      "feAiAuditLogId": 1798428799074001,
+      "feAiAuditLogId": 1798520619281001,
       "feAiAuditLogRows": 1,
       "outboxRowsForTrace": 1,
       "outboxEventTypes": [
         "D3WorkflowInstanceStarted"
       ],
       "idempotencyConflict": {
-        "requestKey": "gw-d30102start-458fbdf0",
+        "requestKey": "gw-d30102start-43586946",
         "status": "FAILED",
         "code": "ACTION_IDEMPOTENCY_CONFLICT",
         "expectedHttpStatus": 409,
@@ -125,7 +133,7 @@
       "auditTraceQuery": "D3AuditTrailService.trace(tenant, traceId)"
     },
     "concurrentSameKey": {
-      "requestKey": "gw-conc-d30102start-458fbdf0c",
+      "requestKey": "gw-conc-d30102start-43586946c",
       "threads": 6,
       "executions": 1,
       "firstSuccessCount": 1,
@@ -138,43 +146,43 @@
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30102start-458fbdf0c",
-          "auditId": "3df26f76-2a2c-414c-b72b-deb2f65a5705"
-        },
-        {
-          "status": "FAILED",
-          "code": "ACTION_IN_PROGRESS",
-          "idempotentReplay": null,
-          "traceId": "gw-conc-d30102start-458fbdf0c",
-          "auditId": "b8d02e99-ac94-43bf-9ad2-a8382fb63724"
+          "traceId": "gw-conc-d30102start-43586946c",
+          "auditId": "2c78a170-02b5-4de8-958d-720e77ff050f"
         },
         {
           "status": "SUCCESS",
           "code": null,
           "idempotentReplay": false,
-          "traceId": "gw-conc-d30102start-458fbdf0c",
-          "auditId": "1f22cda1-efc2-4dc3-ac77-641df9a219cf"
+          "traceId": "gw-conc-d30102start-43586946c",
+          "auditId": "caa463ed-9b5e-4f30-aa16-6abf3fd66c09"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30102start-458fbdf0c",
-          "auditId": "ef022303-9c2f-46c8-8b7d-0166caa3043a"
+          "traceId": "gw-conc-d30102start-43586946c",
+          "auditId": "e5f75fe5-56d4-4fa6-b2ce-677ad3af17d5"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30102start-458fbdf0c",
-          "auditId": "bad0d8c7-82ce-4927-a498-822d22cc8c36"
+          "traceId": "gw-conc-d30102start-43586946c",
+          "auditId": "31144d6a-cff2-472c-9d67-0ab17071517a"
         },
         {
           "status": "FAILED",
           "code": "ACTION_IN_PROGRESS",
           "idempotentReplay": null,
-          "traceId": "gw-conc-d30102start-458fbdf0c",
-          "auditId": "5e9e4924-21e6-4c0f-bfa5-024d6c7fb5f5"
+          "traceId": "gw-conc-d30102start-43586946c",
+          "auditId": "7f12ab98-cd8d-4742-b9dd-99315bdab35c"
+        },
+        {
+          "status": "FAILED",
+          "code": "ACTION_IN_PROGRESS",
+          "idempotentReplay": null,
+          "traceId": "gw-conc-d30102start-43586946c",
+          "auditId": "12429f39-f8fc-4ad7-b99f-30ff643efee1"
         }
       ]
     },
@@ -187,28 +195,28 @@
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
         "sideEffects": null,
         "idempotencyRecorded": null,
-        "traceId": "gw-dry-d30102start-458fbdf0d",
-        "auditId": "b99d95b8-2904-4399-8637-4a68758fae23"
+        "traceId": "gw-dry-d30102start-43586946d",
+        "auditId": "435cbdf0-587f-42d6-9218-55c01ba1d86c"
       },
       "dryRunFalseActionRejected": {
         "action": "d30102.start",
         "requestedDryRun": true,
         "status": "FAILED",
         "code": "ACTION_DRY_RUN_UNSUPPORTED",
-        "traceId": "gw-dry-d30102start-458fbdf0d",
-        "auditId": "b99d95b8-2904-4399-8637-4a68758fae23"
+        "traceId": "gw-dry-d30102start-43586946d",
+        "auditId": "435cbdf0-587f-42d6-9218-55c01ba1d86c"
       },
       "status": "FAILED",
       "sideEffects": null,
       "idempotencyRecorded": null,
       "code": "ACTION_DRY_RUN_UNSUPPORTED",
-      "traceId": "gw-dry-d30102start-458fbdf0d",
-      "auditId": "b99d95b8-2904-4399-8637-4a68758fae23",
+      "traceId": "gw-dry-d30102start-43586946d",
+      "auditId": "435cbdf0-587f-42d6-9218-55c01ba1d86c",
       "unsupportedAction": "d30102.start",
       "unsupportedStatus": "FAILED",
       "unsupportedCode": "ACTION_DRY_RUN_UNSUPPORTED",
-      "unsupportedTraceId": "gw-dry-d30102start-458fbdf0d",
-      "unsupportedAuditId": "b99d95b8-2904-4399-8637-4a68758fae23",
+      "unsupportedTraceId": "gw-dry-d30102start-43586946d",
+      "unsupportedAuditId": "435cbdf0-587f-42d6-9218-55c01ba1d86c",
       "executorCalls": 0,
       "businessRowsBefore": 0,
       "businessRowsAfter": 0,
@@ -311,5 +319,5 @@
   "task": "D3-01-02",
   "check": "E_CONTRACT",
   "rawDerived": true,
-  "generatedAt": "2026-12-28T15:03:53+08:00"
+  "generatedAt": "2026-12-29T13:13:30+08:00"
 }

@@ -1,0 +1,69 @@
+{
+  "schema": "studio-ai-alerts/v1",
+  "task": "STUDIO-AI-17",
+  "title": "Studio AI 生成链路告警规则",
+  "configPrefix": "flowengine.studio.ai.alerts",
+  "description": "四类生成链路告警（模型超时、失败率、成本突增、队列积压）；阈值全部由 StudioAiAlertProperties 承载，默认值开箱即用，配置文件 flowengine.studio.ai.alerts.* 或环境变量存在时覆盖。执行器：StudioAiAlertEvaluator；证据：evidence/STUDIO-AI-17/raw/alert-drill.json。",
+  "defaults": {
+    "enabled": true,
+    "windowSeconds": 300,
+    "modelTimeoutCount": 3,
+    "failureRateThreshold": 0.2,
+    "failureRateMinRuns": 5,
+    "costSpikeMultiplier": 3.0,
+    "costSpikeMinUsd": 0.5,
+    "queueBacklogThreshold": 64,
+    "cooldownSeconds": 60
+  },
+  "rules": [
+    {
+      "id": "STUDIO-AI-MODEL-TIMEOUT",
+      "severity": "P1",
+      "metric": "studio.ai.generation.model_timeout.count",
+      "op": ">=",
+      "threshold": 3,
+      "property": "model-timeout-count",
+      "window": "300s",
+      "source": "evidence/STUDIO-AI-17/raw/fault-drill.json",
+      "action": "检查上游模型可用性与超时配置；必要时切换备用模型/提供方并通知值班"
+    },
+    {
+      "id": "STUDIO-AI-FAILURE-RATE",
+      "severity": "P1",
+      "metric": "studio.ai.generation.failure_rate",
+      "op": ">=",
+      "threshold": 0.2,
+      "minSamples": 5,
+      "property": "failure-rate-threshold",
+      "minSamplesProperty": "failure-rate-min-runs",
+      "window": "300s",
+      "source": "evidence/STUDIO-AI-17/raw/fault-drill.json",
+      "action": "查看 trace 的 errorCode/step 分布定位失败阶段；必要时降级到经典工作台人工兜底"
+    },
+    {
+      "id": "STUDIO-AI-COST-SPIKE",
+      "severity": "P2",
+      "metric": "studio.ai.cost.estimated_usd.window",
+      "op": ">=",
+      "threshold": 3.0,
+      "multiplier": true,
+      "minUsd": 0.5,
+      "property": "cost-spike-multiplier",
+      "minUsdProperty": "cost-spike-min-usd",
+      "window": "300s vs previous 300s",
+      "source": "evidence/STUDIO-AI-17/raw/alert-drill.json",
+      "action": "按租户/模型核对成本事件与 token；如异常调整预算阈值或暂停使用高成本模型"
+    },
+    {
+      "id": "STUDIO-AI-QUEUE-BACKLOG",
+      "severity": "P1",
+      "metric": "studio.ai.concurrency.queue_size",
+      "op": ">=",
+      "threshold": 64,
+      "property": "queue-backlog-threshold",
+      "window": "instant",
+      "source": "evidence/STUDIO-AI-17/raw/alert-drill.json",
+      "action": "查看 global-max-concurrency/queue-capacity 与运行中 run；扩容或限流并关注慢消费者"
+    }
+  ]
+}

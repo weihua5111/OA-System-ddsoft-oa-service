@@ -1,6 +1,6 @@
 {
   "test" : "D3-01-04-http-security",
-  "liveBase" : "http://127.0.0.1:8083",
+  "liveBase" : "http://127.0.0.1:8084",
   "liveGetD3WorkflowInstanceListStatus" : 401,
   "liveGetD3WorkflowInstanceListBody" : "{\"code\":401,\"data\":null,\"msg\":\"认证失败，无法访问系统资源\",\"success\":false}",
   "livePostActionInvokeStatus" : 401,
@@ -10,10 +10,10 @@
   "mockMvc401HttpStatus" : 401,
   "mockMvc401Proof" : "GlobalExceptionHandler NotLoginException→HTTP 401 MockMvc",
   "live403Proven" : false,
-  "live403Blocker" : "未持有 8083 有效登录凭据，无法在 live 上构造「已登录但缺权限」请求；不猜密码、不绕过登录",
+  "live403Blocker" : "本地仅有具备管理员权限的自动登录凭据（e_e2e/压测已在 liveBase=http://127.0.0.1:8084 登录成功），无法构造「已登录但缺权限」的受限账号请求；不猜密码、不绕过登录，live 403 改由 @SaCheckPermission 注解核对 + GlobalExceptionHandler MockMvc 映射证明",
   "mapped403HttpStatus" : 403,
   "mapped403Proof" : "真实控制器 @SaCheckPermission 注解核对(urge=workflow:step:edit, print=workflow:task:query) + GlobalExceptionHandler NotPermissionException→HTTP 403 MockMvc",
   "dryRunUnsupportedHttpStatus" : 422,
   "dryRunUnsupportedBodyCode" : "ACTION_DRY_RUN_UNSUPPORTED",
-  "recordedAt" : "2026-12-28T11:33:20.512035"
+  "recordedAt" : "2026-12-29T13:03:39.733060200"
 }

@@ -130,6 +130,59 @@ class VisionUploadSecurityTest {
     }
 
     @Test
+    void virusSignatureDetectedBeyondTwoMegabytePrefix() {
+        // 旧实现只扫前 2MB：把 EICAR 特征夹带在 2MB 之后可绕过启发式扫描
+        byte[] clean = VisionTestSupport.png(64, 48);
+        byte[] eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+                .getBytes(StandardCharsets.ISO_8859_1);
+        byte[] infected = new byte[clean.length + 2 * 1024 * 1024 + eicar.length];
+        System.arraycopy(clean, 0, infected, 0, clean.length);
+        System.arraycopy(eicar, 0, infected, clean.length + 2 * 1024 * 1024, eicar.length);
+        expectCode(VisionConstants.ERR_VIRUS_DETECTED, () -> upload(TENANT, infected, true));
+    }
+
+    private static byte[] jpeg(int width, int height) {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(
+                width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = image.createGraphics();
+        try {
+            g.setColor(java.awt.Color.WHITE);
+            g.fillRect(0, 0, width, height);
+        } finally {
+            g.dispose();
+        }
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(image, "jpg", out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
+    void jpegTrailingBytesAfterEoiAreStrippedAndImageStillDecodes() throws Exception {
+        byte[] jpeg = jpeg(120, 90);
+        byte[] trailing = "TRAILINGDATA-AFTER-EOI".getBytes(StandardCharsets.ISO_8859_1);
+        byte[] withTrailing = new byte[jpeg.length + trailing.length];
+        System.arraycopy(jpeg, 0, withTrailing, 0, jpeg.length);
+        System.arraycopy(trailing, 0, withTrailing, jpeg.length, trailing.length);
+
+        VisionUploadService.UploadOutcome outcome = uploadService.upload(new VisionUploadService.UploadCommand(
+                TENANT, USER, false, null, "sample.jpg", withTrailing, true));
+        assertEquals("JPEG", outcome.asset().getFormat());
+        assertEquals(120, outcome.asset().getWidth());
+        assertEquals(90, outcome.asset().getHeight());
+        byte[] stored = storage.load(outcome.asset().getStorageRef());
+        String storedText = new String(stored, StandardCharsets.ISO_8859_1);
+        assertFalse(storedText.contains("TRAILINGDATA-AFTER-EOI"), "JPEG EOI 后尾部数据必须被丢弃");
+        var decoded = ImageIO.read(new ByteArrayInputStream(stored));
+        assertNotNull(decoded, "剥离尾部后 JPEG 仍应可解码");
+        assertEquals(120, decoded.getWidth());
+        assertEquals(90, decoded.getHeight());
+    }
+
+    @Test
     void metadataChunksStrippedBeforeManagedStorage() throws Exception {
         byte[] base = VisionTestSupport.png(120, 90);
         byte[] withText = VisionTestSupport.insertPngChunk(base, "tEXt",

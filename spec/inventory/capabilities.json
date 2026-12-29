@@ -1,12 +1,12 @@
 {
   "generatedBy": "scripts/ai-native/capability_inventory.py",
-  "scannedJavaFiles": 32,
-  "totalRegistrations": 333,
-  "distinctCodes": 333,
+  "scannedJavaFiles": 43,
+  "totalRegistrations": 341,
+  "distinctCodes": 341,
   "duplicates": {},
   "duplicateBeanMethods": {},
-  "readCount": 140,
-  "writeCount": 193,
+  "readCount": 145,
+  "writeCount": 196,
   "capabilities": [
     {
       "code": "agent.task.create",
@@ -3574,6 +3574,28 @@
       "kind": "SimpleCapability"
     },
     {
+      "code": "workflow.autoapprove.apply",
+      "name": "低风险直通审批",
+      "description": "规则引擎判定 LOW 且满足金额/组织条件时，幂等登记直通记录并委派既有审批服务完成审批；支持 dryRun 预览",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowAutoApproveCapability.java",
+      "line": 40,
+      "beanMethod": "workflowAutoApproveCapability",
+      "kind": "ClassHandler"
+    },
+    {
+      "code": "workflow.autoapprove.rollback",
+      "name": "低风险直通回滚登记",
+      "description": "校验直通记录租户/状态/回滚窗口后登记 ROLLED_BACK；无真实撤销领域能力时返回 ROLLED_BACK_RECORDED 并提示经典页人工复核",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowAutoApproveRollbackCapability.java",
+      "line": 27,
+      "beanMethod": "workflowAutoApproveRollbackCapability",
+      "kind": "ClassHandler"
+    },
+    {
       "code": "workflow.done.list",
       "name": "我的已办",
       "description": "查询当前员工最近已处理的流程任务（已完成/已驳回）",
@@ -3582,6 +3604,17 @@
       "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowDoneCapability.java",
       "line": 15,
       "beanMethod": "workflowDoneCapability",
+      "kind": "ClassHandler"
+    },
+    {
+      "code": "workflow.form.prefill",
+      "name": "智能发起预填",
+      "description": "从自然语言发起描述中确定性抽取金额、日期、数量、标题、事由等表单字段（带置信度与缺失标记），",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowFormPrefillCapability.java",
+      "line": 35,
+      "beanMethod": "workflowFormPrefillCapability",
       "kind": "ClassHandler"
     },
     {
@@ -3602,7 +3635,7 @@
       "domain": "流程",
       "sideEffect": "READ",
       "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowCapabilities.java",
-      "line": 51,
+      "line": 55,
       "beanMethod": "workflowInstDetail",
       "kind": "SimpleCapability"
     },
@@ -3624,9 +3657,53 @@
       "domain": "流程",
       "sideEffect": "WRITE",
       "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
-      "line": 89,
+      "line": 92,
       "beanMethod": "workflowInstanceWithdraw",
       "kind": "SimpleCapability"
+    },
+    {
+      "code": "workflow.post.dispatch",
+      "name": "审批后执行消费",
+      "description": "幂等消费已审批通过/驳回/中止的流程实例，登记台账摘要、合同草稿、待投递通知与退回说明到执行账本",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowPostDispatchCapability.java",
+      "line": 17,
+      "beanMethod": "workflowPostDispatchCapability",
+      "kind": "ClassHandler"
+    },
+    {
+      "code": "workflow.post.status",
+      "name": "审批后执行台账",
+      "description": "查询审批后下游执行项账本（台账摘要/合同草稿/通知登记/退回说明的状态、重试次数与明细）",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowPostStatusCapability.java",
+      "line": 17,
+      "beanMethod": "workflowPostStatusCapability",
+      "kind": "ClassHandler"
+    },
+    {
+      "code": "workflow.precheck",
+      "name": "流程智能预审",
+      "description": "按确定性规则预审流程申请：金额阈值、预算、三单匹配、拆分/重复嫌疑、黑名单与关联方数据可得性，输出结论、风险分与证据链",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowPrecheckCapability.java",
+      "line": 27,
+      "beanMethod": "workflowPrecheckCapability",
+      "kind": "ClassHandler"
+    },
+    {
+      "code": "workflow.route.evaluate",
+      "name": "风险动态路由评估",
+      "description": "按金额/预审风险分/历史驳回率确定性打分，输出 LOW/MEDIUM/HIGH 审批路径、SLA 与低风险直通资格及拦截原因",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowRouteEvaluateCapability.java",
+      "line": 23,
+      "beanMethod": "workflowRouteEvaluateCapability",
+      "kind": "ClassHandler"
     },
     {
       "code": "workflow.task.approve",
@@ -3635,9 +3712,20 @@
       "domain": "流程",
       "sideEffect": "WRITE",
       "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
-      "line": 65,
+      "line": 66,
       "beanMethod": "workflowTaskApprove",
       "kind": "SimpleCapability"
+    },
+    {
+      "code": "workflow.task.brief",
+      "name": "审批摘要",
+      "description": "按任务ID汇总任务/实例真实字段、预审结论、相似历史与确定性审批建议，附完整证据链；仅办理人、发起人或管理员可查看",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowTaskBriefCapability.java",
+      "line": 25,
+      "beanMethod": "workflowTaskBriefCapability",
+      "kind": "ClassHandler"
     },
     {
       "code": "workflow.task.reject",
@@ -3646,7 +3734,7 @@
       "domain": "流程",
       "sideEffect": "WRITE",
       "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
-      "line": 77,
+      "line": 79,
       "beanMethod": "workflowTaskReject",
       "kind": "SimpleCapability"
     },
@@ -3657,7 +3745,7 @@
       "domain": "流程",
       "sideEffect": "WRITE",
       "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
-      "line": 101,
+      "line": 105,
       "beanMethod": "workflowTaskTransfer",
       "kind": "SimpleCapability"
     },

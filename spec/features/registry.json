@@ -4044,7 +4044,8 @@
       ],
       "entry": [
         "intent",
-        "page-copilot"
+        "page-copilot",
+        "agent"
       ],
       "ui_schema": "spec/ui/d3-workflow-model.json"
     },
@@ -4053,7 +4054,15 @@
     ],
     "actions": [
       "d30101.save",
-      "d30101.publish"
+      "d30101.publish",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "events": [
       "D3WorkflowModelSaved",
@@ -4061,7 +4070,15 @@
     ],
     "policies": [
       "d30101.save",
-      "d30101.publish"
+      "d30101.publish",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "tasks": [
       "D3-01-01"
@@ -4070,7 +4087,7 @@
       "ui-parity/d3/d3-workflow-model.yaml"
     ],
     "owner": "d3-workflow-team",
-    "status": "done",
+    "status": "in_progress",
     "risk_tier": "high",
     "gates": {
       "N-01": {
@@ -4144,8 +4161,11 @@
         "note": "AI 入口、UI 兜底与确认策略齐全"
       },
       "N-10": {
-        "status": "not_applicable",
-        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/workflow-copilot.json"
+        ],
+        "note": "Agent Manifest workflow-copilot 覆盖本功能动作（allowed 9 / denied 8；本功能 d30101.save allowed、d30101.publish denied；N-10 由 spec_lint 校验通过）"
       },
       "N-11": {
         "status": "passed",
@@ -4171,7 +4191,7 @@
       },
       "N-14": {
         "status": "passed",
-        "note": "2026-12-25 真实 8083 HTTP 多线程压测（throughput_rps/延迟分布）",
+        "note": "2026-12-29 真实 HTTP 8095(隔离端口) 压测（raw status=passed）：读 read p95=144.437ms/p99=174.484ms；真实写 d30101.save(dryRun=false,唯一前缀清理 ok=True) p95=199.983ms/p99=352.111ms；读写 SLO 达标（读 p95≤300ms/p99≤1000ms，写 p95≤200ms/p99≤600ms）；§13.1 5000 并发未证明（ADR-010 未申请豁免），D-08 仍 FAIL",
         "evidence": [
           "evidence/D3-01-01/e_perf.json"
         ]
@@ -4238,7 +4258,8 @@
       ],
       "entry": [
         "intent",
-        "page-copilot"
+        "page-copilot",
+        "agent"
       ],
       "ui_schema": "spec/ui/d3-workflow-instance.json"
     },
@@ -4248,7 +4269,15 @@
     "actions": [
       "d30102.start",
       "d30102.decide",
-      "d30102.transfer"
+      "d30102.transfer",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "events": [
       "D3WorkflowInstanceStarted",
@@ -4262,7 +4291,15 @@
     "policies": [
       "d30102.start",
       "d30102.decide",
-      "d30102.transfer"
+      "d30102.transfer",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "tasks": [
       "D3-01-02"
@@ -4271,7 +4308,7 @@
       "ui-parity/d3/d3-workflow-instance.yaml"
     ],
     "owner": "d3-workflow-team",
-    "status": "done",
+    "status": "in_progress",
     "risk_tier": "high",
     "gates": {
       "N-01": {
@@ -4352,8 +4389,11 @@
         "note": "AI 入口、UI 兜底与确认策略齐全"
       },
       "N-10": {
-        "status": "not_applicable",
-        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/workflow-copilot.json"
+        ],
+        "note": "Agent Manifest workflow-copilot 覆盖本功能动作（allowed 9 / denied 8；本功能 d30102.start allowed、d30102.decide/d30102.transfer denied；N-10 由 spec_lint 校验通过）"
       },
       "N-11": {
         "status": "passed",
@@ -4378,8 +4418,8 @@
         "note": "Outbox 事件/trace 字段真实 PG 实测；Relay/消费者幂等属平台级 D1-04-01 未在本任务实测"
       },
       "N-14": {
-        "status": "passed",
-        "note": "2026-12-25 真实 8083 HTTP 多线程压测（throughput_rps/延迟分布）",
+        "status": "pending",
+        "note": "2026-12-29 真实 HTTP 8095(隔离端口) 压测（raw status=failed）：读 read p95=191.607ms/p99=251.888ms；真实写 d30102.start(dryRun=false,唯一前缀清理 ok=True) p95=211.610ms/p99=260.545ms；读写 SLO 未达标（读 p95=191.607ms/300ms，p99=251.888ms/1000ms；真实写 p95=211.610ms/200ms，p99=260.545ms/600ms；错误数=0）；§13.1 5000 并发未证明（ADR-010 未申请豁免），D-08 仍 FAIL",
         "evidence": [
           "evidence/D3-01-02/e_perf.json"
         ]
@@ -4438,7 +4478,8 @@
       ],
       "entry": [
         "intent",
-        "page-copilot"
+        "page-copilot",
+        "agent"
       ],
       "ui_schema": "spec/ui/d3-wf-ai-orch.json"
     },
@@ -4447,7 +4488,15 @@
     ],
     "actions": [
       "d30103.save",
-      "d30103.act"
+      "d30103.act",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "events": [
       "D3WfAiDrafted",
@@ -4456,7 +4505,15 @@
     ],
     "policies": [
       "d30103.save",
-      "d30103.act"
+      "d30103.act",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "tasks": [
       "D3-01-03"
@@ -4465,7 +4522,7 @@
       "ui-parity/d3/d3-wf-ai-orch.yaml"
     ],
     "owner": "d3-workflow-team",
-    "status": "done",
+    "status": "in_progress",
     "risk_tier": "high",
     "gates": {
       "N-01": {
@@ -4540,8 +4597,11 @@
         "note": "AI 入口、UI 兜底与确认策略齐全"
       },
       "N-10": {
-        "status": "not_applicable",
-        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/workflow-copilot.json"
+        ],
+        "note": "Agent Manifest workflow-copilot 覆盖本功能动作（allowed 9 / denied 8；本功能 d30103.save allowed、d30103.act denied；N-10 由 spec_lint 校验通过）"
       },
       "N-11": {
         "status": "passed",
@@ -4566,8 +4626,8 @@
         "note": "Outbox 事件/trace 字段真实 PG 实测；Relay/消费者幂等属平台级 D1-04-01 未在本任务实测"
       },
       "N-14": {
-        "status": "passed",
-        "note": "2026-12-25 真实 8083 HTTP 多线程压测（throughput_rps/延迟分布）",
+        "status": "pending",
+        "note": "2026-12-29 真实 HTTP 8095(隔离端口) 压测（raw status=failed）：读 read p95=187.136ms/p99=306.894ms；真实写 d30103.save(dryRun=false,唯一前缀清理 ok=True) p95=283.631ms/p99=307.924ms；读写 SLO 未达标（读 p95=187.136ms/300ms，p99=306.894ms/1000ms；真实写 p95=283.631ms/200ms，p99=307.924ms/600ms；错误数=0）；§13.1 5000 并发未证明（ADR-010 未申请豁免），D-08 仍 FAIL",
         "evidence": [
           "evidence/D3-01-03/e_perf.json"
         ]
@@ -11095,7 +11155,8 @@
       ],
       "entry": [
         "intent",
-        "page-copilot"
+        "page-copilot",
+        "agent"
       ],
       "ui_schema": "spec/ui/workflow-runtime.json"
     },
@@ -11113,7 +11174,15 @@
       "workflow.task.reject",
       "workflow.task.transfer",
       "workflow.instance.withdraw",
-      "workflow.ai.step"
+      "workflow.ai.step",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "events": [
       "D3WorkflowInstanceStarted",
@@ -11132,7 +11201,15 @@
       "workflow.task.reject",
       "workflow.task.transfer",
       "workflow.instance.withdraw",
-      "workflow.ai.step"
+      "workflow.ai.step",
+      "workflow.form.prefill",
+      "workflow.precheck",
+      "workflow.task.brief",
+      "workflow.route.evaluate",
+      "workflow.autoapprove.apply",
+      "workflow.autoapprove.rollback",
+      "workflow.post.dispatch",
+      "workflow.post.status"
     ],
     "tasks": [
       "D3-01-04"
@@ -11141,7 +11218,7 @@
       "ui-parity/workflow/workflow-runtime.yaml"
     ],
     "owner": "d3-workflow-team",
-    "status": "done",
+    "status": "in_progress",
     "risk_tier": "high",
     "gates": {
       "N-01": {
@@ -11237,8 +11314,11 @@
         "note": "AI 入口、10 条意图、UI 兜底路径 fallback.classicRoute/component 与 L2/L3 确认策略齐全"
       },
       "N-10": {
-        "status": "not_applicable",
-        "note": "ai_native.entry 未包含 agent，不涉及 Agent Manifest"
+        "status": "passed",
+        "evidence": [
+          "spec/agents/workflow-copilot.json"
+        ],
+        "note": "Agent Manifest workflow-copilot 覆盖本功能动作（allowed 9 / denied 8；本功能 6 个 allowed（workflow.todo.list/done.list/initiated.list/inst.detail/instance.start/ai.step）、4 个 denied（workflow.task.approve/reject/transfer、workflow.instance.withdraw）；N-10 由 spec_lint 校验通过）"
       },
       "N-11": {
         "status": "passed",
@@ -11263,8 +11343,8 @@
         ]
       },
       "N-14": {
-        "status": "passed",
-        "note": "能力层真实 PostgreSQL 并发压测冒烟（WaCapabilityHandler 直连 JDBC）；HTTP 8083 压测未执行（8083 未运行）",
+        "status": "pending",
+        "note": "2026-12-29 真实 HTTP 8095(隔离端口) 压测（raw status=failed）：读 workflow.todo.list p95=408.707ms/p99=535.528ms；真实写 workflow.ai.step(dryRun=false,唯一前缀清理 ok=True) p95=509.653ms/p99=615.729ms；读写 SLO 未达标（读 p95=408.707ms/300ms，p99=535.528ms/1000ms；真实写 p95=509.653ms/800ms，p99=615.729ms/2000ms；错误数=0）；§13.1 5000 并发未证明（ADR-010 未申请豁免），D-08 仍 FAIL",
         "evidence": [
           "evidence/D3-01-04/e_perf.json"
         ]

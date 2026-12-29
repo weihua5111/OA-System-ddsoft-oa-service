@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "workflow.post.dispatch 入参：可选实例/任务过滤与批量上限",
+  "properties": {
+    "instanceId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "taskId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 20
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

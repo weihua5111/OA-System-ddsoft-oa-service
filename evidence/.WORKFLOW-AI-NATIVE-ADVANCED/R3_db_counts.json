@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-29 11:59:50",
+  "accounts": {
+    "admin": {
+      "name": "admin",
+      "userId": "1",
+      "tenantId": "000000",
+      "classicTodo": 41,
+      "classicDoneDealt": 13,
+      "classicDoneInitiated": 55,
+      "initiated": 65,
+      "oldTodo": 58,
+      "oldDone": 13,
+      "classicDone": 68
+    },
+    "陈小俊": {
+      "name": "陈小俊",
+      "userId": "2126550245974179842",
+      "tenantId": "000000",
+      "classicTodo": 1,
+      "classicDoneDealt": 0,
+      "classicDoneInitiated": 0,
+      "initiated": 0,
+      "oldTodo": 1,
+      "oldDone": 0,
+      "classicDone": 0
+    },
+    "testwf": {
+      "name": "testwf",
+      "userId": "2124125530114437121",
+      "tenantId": "000000",
+      "classicTodo": 0,
+      "classicDoneDealt": 1,
+      "classicDoneInitiated": 0,
+      "initiated": 0,
+      "oldTodo": 2,
+      "oldDone": 0,
+      "classicDone": 1
+    },
+    "test": {
+      "name": "test",
+      "userId": "3",
+      "tenantId": "000000",
+      "classicTodo": 0,
+      "classicDoneDealt": 0,
+      "classicDoneInitiated": 0,
+      "initiated": 0,
+      "oldTodo": 0,
+      "oldDone": 1,
+      "classicDone": 0
+    },
+    "test1": {
+      "name": "test1",
+      "userId": "4",
+      "tenantId": "000000",
+      "classicTodo": 0,
+      "classicDoneDealt": 0,
+      "classicDoneInitiated": 0,
+      "initiated": 0,
+      "oldTodo": 0,
+      "oldDone": 0,
+      "classicDone": 0
+    },
+    "IMQA_20261227114500_p0u0": {
+      "name": "IMQA_20261227114500_p0u0",
+      "userId": "1798343101894000",
+      "tenantId": "000000",
+      "classicTodo": 0,
+      "classicDoneDealt": 0,
+      "classicDoneInitiated": 0,
+      "initiated": 0,
+      "oldTodo": 0,
+      "oldDone": 0,
+      "classicDone": 0
+    }
+  },
+  "scalars": {
+    "taskAssigneeNonNull": [
+      [
+        0
+      ]
+    ],
+    "taskRows": [
+      [
+        86
+      ]
+    ],
+    "instRows": [
+      [
+        65
+      ]
+    ],
+    "signRows": [
+      [
+        143
+      ]
+    ],
+    "instStatusDist": [
+      [
+        "1",
+        41
+      ],
+      [
+        "2",
+        1
+      ],
+      [
+        "3",
+        5
+      ],
+      [
+        "9",
+        18
+      ]
+    ],
+    "signDealStatusDist": [
+      [
+        "0",
+        118
+      ],
+      [
+        "1",
+        25
+      ]
+    ],
+    "signTenantForms": [
+      [
+        "000000",
+        143
+      ]
+    ],
+    "instTenantForms": [
+      [
+        "0",
+        65
+      ]
+    ],
+    "lastLogins": [
+      [
+        "admin",
+        "127.0.0.1",
+        "Chrome",
+        "Windows 10 or Windows Server 2016",
+        "退出成功",
+        "2026-12-29 11:58:56.557"
+      ],
+      [
+        "admin",
+        "127.0.0.1",
+        "Chrome",
+        "Windows 10 or Windows Server 2016",
+        "登录成功",
+        "2026-12-29 11:58:56.443"
+      ],
+      [
+        "admin",
+        "127.0.0.1",
+        "Chrome",
+        "Windows 10 or Windows Server 2016",
+        "退出成功",
+        "2026-12-29 11:58:15.42"
+      ],
+      [
+        "admin",
+        "127.0.0.1",
+        "Chrome",
+        "Windows 10 or Windows Server 2016",
+        "登录成功",
+        "2026-12-29 11:58:15.409"
+      ],
+      [
+        "admin",
+        "127.0.0.1",
+        "Chrome",
+        "Windows 10 or Windows Server 2016",
+        "退出成功",
+        "2026-12-29 11:54:14.908"
+      ],
+      [
+        "admin",
+        "127.0.0.1",
+        "Chrome",
+        "Windows 10 or Windows Server 2016",
+        "退出成功",
+        "2026-12-29 11:54:14.298"
+      ]
+    ],
+    "userIdColumnType": [
+      [
+        "fe_wf_inst_info",
+        "starter",
+        "character varying"
+      ],
+      [
+        "fe_wf_inst_info",
+        "tenant_id",
+        "bigint"
+      ],
+      [
+        "fe_wf_inst_step",
+        "tenant_id",
+        "character varying"
+      ],
+      [
+        "fe_wf_opinion",
+        "tenant_id",
+        "bigint"
+      ],
+      [
+        "fe_wf_step_sign_user",
+        "tenant_id",
+        "character varying"
+      ],
+      [
+        "fe_wf_step_sign_user",
+        "user_id",
+        "character varying"
+      ],
+      [
+        "fe_wf_task",
+        "assignee",
+        "character varying"
+      ],
+      [
+        "fe_wf_task",
+        "tenant_id",
+        "bigint"
+      ]
+    ]
+  },
+  "topTodoUsers": [
+    {
+      "userId": "1",
+      "todoCount": 41
+    },
+    {
+      "userId": "2126550245974179842",
+      "todoCount": 1
+    }
+  ]
+}
