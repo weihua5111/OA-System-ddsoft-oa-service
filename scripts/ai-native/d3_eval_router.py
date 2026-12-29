@@ -217,7 +217,7 @@ CHAIN_CAPABILITY_ORDER = [
     "workflow.precheck",
     "workflow.task.brief",
 ]
-PLACEHOLDER_RE = re.compile(r"\{\{\s*steps\.([A-Za-z0-9_-]+)\.([^{}]+?)\s*\}\}")
+STEP_REF_RE = re.compile(r"\{\{\s*steps\.([A-Za-z0-9_-]+)\.([^{}]+?)\s*\}\}")
 
 # PLAN §1.1.5 四步链；字段路径已按 spec/schema/action/workflow.*.output.json 核对：
 #   s1 todo.list  -> data.todos[0].taskId / instId（hex 业务主键；processInstanceId 为引擎数字号，不可用于 inst.detail）
@@ -289,11 +289,11 @@ def walk_strings(value: object, prefix: str = ""):
             yield from walk_strings(sub, "%s.%d" % (prefix, idx) if prefix else str(idx))
 
 
-def collect_placeholder_refs(args: object) -> set[tuple[str, str]]:
+def collect_STEP_REF_REfs(args: object) -> set[tuple[str, str]]:
     """收集 args 中全部占位符引用，返回 {(stepId, normalizedPath)}。"""
     refs: set[tuple[str, str]] = set()
     for _path, text in walk_strings(args):
-        for match in PLACEHOLDER_RE.finditer(text):
+        for match in STEP_REF_RE.finditer(text):
             refs.add((match.group(1), normalize_placeholder_path(match.group(2))))
     return refs
 
@@ -376,12 +376,12 @@ def validate_chain_plan(plan: object, *, allowed: set[str] | None = None,
             continue
         sid = str(step.get("stepId") or ("steps[%d]" % index))
         for _arg_path, text in walk_strings(step.get("args")):
-            for match in PLACEHOLDER_RE.finditer(text):
+            for match in STEP_REF_RE.finditer(text):
                 ref_id = match.group(1)
                 ref_path = normalize_placeholder_path(match.group(2))
                 raw = match.group(0)
                 if not ref_path:
-                    errors.append("%s: empty placeholder path in %s [AI_PLAN_INVALID]"
+                    errors.append("%s: empty step reference path in %s [AI_PLAN_INVALID]"
                                   % (sid, raw))
                 if ref_id == sid:
                     errors.append("%s: self reference %s is illegal [AI_PLAN_INVALID]"
@@ -439,10 +439,10 @@ def compare_chain_expectation(expected: dict, actual: dict | None, *,
         if exp_deps is not None and list(exp_deps) != list(act_step.get("dependsOn") or []):
             errors.append("%s: dependsOn mismatch expected %r actual %r"
                           % (sid, exp_deps, act_step.get("dependsOn")))
-        exp_refs = collect_placeholder_refs(exp_step.get("args"))
-        act_refs = collect_placeholder_refs(act_step.get("args"))
+        exp_refs = collect_STEP_REF_REfs(exp_step.get("args"))
+        act_refs = collect_STEP_REF_REfs(act_step.get("args"))
         missing = sorted(exp_refs - act_refs)
         if missing:
-            errors.append("%s: args missing placeholder references %s (actual refs %s)"
+            errors.append("%s: args missing step references %s (actual refs %s)"
                           % (sid, missing, sorted(act_refs)))
     return errors

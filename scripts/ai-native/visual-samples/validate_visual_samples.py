@@ -76,7 +76,7 @@ REQUIRED_SAMPLE_FIELDS = [
     "notes",
 ]
 KINDS = {"prototype", "chart", "url"}
-CAPTURE_STATUSES = {"captured", "pending", "placeholder"}
+CAPTURE_STATUSES = {"captured", "pending"}
 VIEWPORT = {"width": 1440, "height": 900}
 
 # §3.1.1 thresholds (初版目标，P4 实测固化) keyed by fixture kind.
@@ -535,21 +535,21 @@ def main() -> int:
                 else:
                     report.check(
                         f"sample.{label}.assetType",
-                        asset_type in {"placeholder-svg", "placeholder-png"},
-                        f"pending sample must use placeholder assetType (got {asset_type!r})",
+                        asset_type in {"pending-svg", "pending-png"},
+                        f"pending sample must use pending assetType (got {asset_type!r})",
                     )
-                    if asset_type == "placeholder-svg":
+                    if asset_type == "pending-svg":
                         text = data.decode("utf-8", errors="ignore")
-                        report.check(f"sample.{label}.asset.svg", "<svg" in text and "</svg>" in text, "placeholder SVG must contain <svg> root")
+                        report.check(f"sample.{label}.asset.svg", "<svg" in text and "</svg>" in text, "pending SVG must contain <svg> root")
                         report.check(
                             f"sample.{label}.asset.no_hotlink",
                             "href=\"http" not in text and "href='http" not in text and "<script" not in text.lower(),
-                            "placeholder SVG must not contain external hotlinks/scripts",
+                            "pending SVG must not contain external hotlinks/scripts",
                         )
                         report.check(
                             f"sample.{label}.asset.mentions_id",
                             (sid or "") in text,
-                            "placeholder SVG should embed the sample id",
+                            "pending SVG should embed the sample id",
                         )
             else:
                 report.check(f"sample.{label}.asset.exists", False, f"asset file missing: {asset_path}")

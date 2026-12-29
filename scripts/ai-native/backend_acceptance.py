@@ -1249,14 +1249,14 @@ def evaluate_feature(root: Path, feature_id: str, registry: list[dict[str, Any]]
         "actions", "events", "object_types", "tasks", "ai_native", "gates", "classic_hci",
     ]
     missing_fields = [f for f in req_fields if not rec.get(f)]
-    placeholder = bool(re.search(r"\bTODO\b|\bTBD\b|待填|占位", json.dumps(rec, ensure_ascii=False)))
+    has_placeholder = bool(re.search(r"\bTODO\b|\bTBD\b|待填|占位", json.dumps(rec, ensure_ascii=False)))
     gate_pending = {
         k: (v or {}).get("status") for k, v in (rec.get("gates") or {}).items()
         if (v or {}).get("status") not in ("passed", "not_applicable", "waived")
     }
     _add(items, "A-01", "FeatureRecord 已登记且字段完整", [
         ("requiredFields", not missing_fields, f"missing={missing_fields}"),
-        ("noPlaceholder", not placeholder, "存在 TODO/TBD/占位" if placeholder else "ok"),
+        ("noPlaceholder", not has_placeholder, "存在 TODO/TBD/占位" if has_placeholder else "ok"),
         ("statusDone", rec.get("status") == "done", f"status={rec.get('status')}"),
         ("gatesNoPending", not gate_pending, f"pending={gate_pending}"),
     ], ["spec/features/registry.json"])
@@ -1367,7 +1367,7 @@ def evaluate_feature(root: Path, feature_id: str, registry: list[dict[str, Any]]
             missing.append("action(mismatch)")
         bd = str(m.get("business_definition") or "").strip()
         if not bd or re.search(r"^(TODO|TBD|占位)", bd, re.I):
-            missing.append("business_definition(placeholder)")
+            missing.append("business_definition(incomplete)")
         if m.get("capability_type") not in ("QUERY", "DRAFT", "COMMAND"):
             missing.append("capability_type")
         if m.get("risk") not in ("L0", "L1", "L2", "L3", "L4"):

@@ -1971,7 +1971,7 @@ async function main() {
       if (!buf) {
         ext = 'svg';
         buf = Buffer.from(placeholderSvg(base), 'utf8');
-        result.assetType = 'placeholder-svg';
+        result.assetType = 'pending-svg';
         result.captureStatus = 'pending';
       } else {
         result.assetType = 'screenshot-png';
@@ -2031,7 +2031,7 @@ async function main() {
       if (!buf) {
         ext = 'svg';
         buf = Buffer.from(placeholderSvg(base), 'utf8');
-        result.assetType = 'placeholder-svg';
+        result.assetType = 'pending-svg';
         result.captureStatus = 'pending';
       }
     }

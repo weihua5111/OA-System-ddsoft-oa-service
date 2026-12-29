@@ -1,0 +1,10 @@
+title = "DDSOFT-OA gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Evidence snapshots record idempotency requestKey values, not credentials"
+paths = ['''evidence/.*\.json$''']
+regexTarget = "match"
+regexes = ['''"requestKey"\s*:\s*"[^"]+"''']

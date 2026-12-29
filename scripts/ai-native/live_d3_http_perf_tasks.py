@@ -150,7 +150,7 @@ def _db_row_counts(tables: list[str]) -> tuple[dict[str, Any], str | None]:
         yml = yml_path.read_text(encoding="utf-8", errors="replace")
         m = re.search(r"SPRING_DATASOURCE_PASSWORD:([^}]+)\}", yml)
         if not m:
-            return {}, "db password placeholder not found"
+            return {}, "db password binding not found"
         conn = psycopg2.connect(
             host="127.0.0.1", port=5432, user="postgres", password=m.group(1), dbname="postgres",
             connect_timeout=5,
@@ -177,7 +177,7 @@ def _db_connect() -> Any:
     yml = yml_path.read_text(encoding="utf-8", errors="replace")
     m = re.search(r"SPRING_DATASOURCE_PASSWORD:([^}]+)\}", yml)
     if not m:
-        raise RuntimeError("db password placeholder not found")
+        raise RuntimeError("db password binding not found")
     return psycopg2.connect(
         host="127.0.0.1", port=5432, user="postgres", password=m.group(1), dbname="postgres",
         connect_timeout=5,

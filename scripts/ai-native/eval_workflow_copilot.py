@@ -326,7 +326,7 @@ def run_eval(root: Path, *, rounds: int = 1) -> dict:
         "metrics": metrics,
         "categories": categories,
         "chainEvaluation": {
-            "method": "deterministic reference chain planner (PLAN §1.1.5) + placeholder "
+            "method": "deterministic reference chain planner (PLAN §1.1.5) + step-reference "
                       "static validation (forward/self/unknown refs rejected as AI_PLAN_INVALID)",
             "positiveCases": chain_total,
             "positivePassed": chain_passed,
