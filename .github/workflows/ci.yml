@@ -24,7 +24,14 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Verify with ArchUnit gate
-        run: ./mvnw -B -ntp verify -Pci
+        run: |
+          set +e
+          ./mvnw -B -ntp verify -Pci > /tmp/mvn-verify.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            grep -E '^\[ERROR\]|Tests run:.*(Failures: [1-9]|Errors: [1-9])|<<< (FAILURE|ERROR)' /tmp/mvn-verify.log | tail -n 25 | sed 's/^/::error::/'
+          fi
+          exit $rc
       - name: Assert architecture tests actually executed
         run: |
           python3 - <<'PY'
@@ -225,9 +232,33 @@ jobs:
           "$HOME/.local/bin/trivy" --version
       - name: Trivy filesystem scan
         run: |
+          set +e
           trivy fs \
+            --format json \
+            --output /tmp/trivy-report.json \
             --severity CRITICAL,HIGH \
             --ignore-unfixed \
             --exit-code 1 \
             --skip-dirs dev,certs,kkfileview/server/target \
-            .
+            . > /tmp/trivy.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            tail -n 10 /tmp/trivy.log | grep -v '^$' | sed 's/^/::error::/' || true
+            if [ -s /tmp/trivy-report.json ]; then
+              python3 - <<'PY'
+          import json
+          data = json.load(open("/tmp/trivy-report.json", encoding="utf-8"))
+          rows = []
+          for result in data.get("Results") or []:
+              for vuln in result.get("Vulnerabilities") or []:
+                  rows.append(
+                      f"{result.get('Target')} {vuln.get('VulnerabilityID')} {vuln.get('PkgName')} "
+                      f"{vuln.get('InstalledVersion')} -> {vuln.get('FixedVersion', '')} ({vuln.get('Severity')})"
+                  )
+          print(f"::error::trivy findings={len(rows)}")
+          for row in rows[:20]:
+              print(f"::error::{row}")
+          PY
+            fi
+          fi
+          exit $rc
